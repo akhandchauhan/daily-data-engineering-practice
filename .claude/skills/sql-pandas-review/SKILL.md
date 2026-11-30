@@ -35,6 +35,24 @@ If the user passes a file path instead, read the file: SQL files hold the DDL/IN
 9. **Likely follow-ups + how to say it live** - short final section:
    - *Follow-ups* (2-3 bullets): the next questions an interviewer would ask on this problem (e.g. "what if ties?", "now top-N per group", "how does this behave at 1B rows?").
    - *Say it live* (2-3 bullets): the order to explain the solution out loud - approach in one line, key edge case handled, complexity/trade-off.
+10. **Annotate the file** - only when the input was a file path. For every solution with a bug, fix or nit, write the findings into the file as comments directly above that solution. Comments only - never change the solution code itself.
+    - SQL: `-- improve: <one-line finding>` lines immediately above the `-- mN` label.
+    - Notebook: `# improve: <one-line finding>` lines right after the `# mN` first line of that code cell (`# mN` must stay line 1).
+    - One finding per line, terse, name the exact construct (e.g. `-- improve: LEFT JOIN -> INNER JOIN, FK guarantees a match`).
+    - Re-running the review replaces existing `improve:` lines for that solution - never duplicate them.
+    - Solutions with nothing to improve get no comment.
+    - Apply the "Do not flag" list below - no noise comments.
+11. **Knowledge base proposal** - always, as the last section, after the review:
+    - Propose 1-4 learnings from this question worth remembering for interviews: reusable patterns, traps, concept distinctions. Not problem-specific trivia, not anything in the "Do not flag" list.
+    - Format each as a ready-to-append entry for `KNOWLEDGE_BASE.md` at the DATA_ENGG repo root:
+      ```
+      ### <short title>
+      - **Learning:** <one line>
+      - **Example:** <one-line SQL/pandas snippet>
+      - **Source:** LeetCode <N> (<date solved>)
+      ```
+    - Show them under `## Proposed knowledge base entries` and STOP. Do not write the file.
+    - Only after the user approves (all or a subset): append the approved entries under the matching `## <Topic>` header (create the header if missing; topics mirror repo folders: WINDOW_FUNCTION, JOIN, GROUPBY, ...), skip anything already in the file, then commit only `KNOWLEDGE_BASE.md` and push to main with message `add knowledge base entries from leetcode <N> on <D> <Month>, <YYYY>` (no Co-Authored-By trailer).
 
 ## If MY ANSWER is absent
 
@@ -42,6 +60,7 @@ If the user passes a file path instead, read the file: SQL files hold the DDL/IN
 2. Then alternatives with trade-offs.
 3. Tags line (Tested only).
 4. Likely follow-ups + how to say it live (same format as step 9 above).
+5. Knowledge base proposal (same as step 11 above).
 
 ## SQL checks
 
@@ -66,6 +85,13 @@ If the user passes a file path instead, read the file: SQL files hold the DDL/IN
 | 5-6 | mostly correct but missed edge cases or inefficient; borderline |
 | 3-4 | significant bugs or wrong approach |
 | 0-2 | does not solve the problem |
+
+## Do not flag (noise - never put in findings, nits or improve comments)
+
+- File/script mechanics: comment syntax (`--m1` vs `-- m1`), missing `;` between methods, run-as-script issues. Each method is run on its own.
+- Table/column name casing (`products` vs `Products`) - the user runs on local Windows MySQL.
+- Interchangeable constructs that are equally correct and equally efficient: RANK vs DENSE_RANK for `= 1`, MAX() OVER vs FIRST_VALUE() with DESC order, CTE vs derived table.
+- Only flag what changes correctness, edge-case behavior, or cost (scans, pre-aggregation, fan-out, join type).
 
 ## Data types
 
