@@ -1,5 +1,5 @@
 -- 1596. The Most Frequently Ordered Products for Each Customer
--- SQL Schema 
+ 
 -- Table: Customers
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -9,6 +9,7 @@
 -- +---------------+---------+
 -- customer_id is the primary key for this table.
 -- This table contains information about the customers.
+
 -- Table: Orders
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -21,6 +22,7 @@
 -- order_id is the primary key for this table.
 -- This table contains information about the orders made by customer_id.
 -- No customer will order the same product more than once in a single day.
+
 -- Table: Products
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -31,10 +33,12 @@
 -- +---------------+---------+
 -- product_id is the primary key for this table.
 -- This table contains information about the products.
+
 -- Write an  SQL query to find the most frequently ordered product(s) for each customer.
 -- The result table should have the product_id and product_name for each customer_id who 
---ordered at least one order. Return the result table in any order.
+-- ordered at least one order. Return the result table in any order.
 -- The query result format is in the following example:
+
 -- Customers
 -- +-------------+-------+
 -- | customer_id | name  |
@@ -81,7 +85,6 @@
 -- | 3           | 3          | screen       |
 -- | 4           | 1          | keyboard     |
 -- +-------------+------------+--------------+
-
 -- Alice (customer 1) ordered the mouse three times and the keyboard one time, so the mouse is 
 --the most frquently ordered product for them.
 -- Bob (customer 2) ordered the keyboard, the mouse, and the screen one time, so those are the 
@@ -100,6 +103,12 @@ CREATE TABLE Customers (
     name VARCHAR(255)
 );
 
+CREATE TABLE Products (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(255),
+    price INT
+);
+
 CREATE TABLE Orders (
     order_id INT PRIMARY KEY,
     order_date DATE,
@@ -109,11 +118,6 @@ CREATE TABLE Orders (
     FOREIGN KEY (product_id) REFERENCES Products(product_id)
 );
 
-CREATE TABLE Products (
-    product_id INT PRIMARY KEY,
-    product_name VARCHAR(255),
-    price INT
-);
 INSERT INTO Customers (customer_id, name) VALUES
 (1, 'Alice'),
 (2, 'Bob'),
@@ -141,8 +145,9 @@ INSERT INTO Orders (order_id, order_date, customer_id, product_id) VALUES
 
 
 
---method 1
 
+-- improve: LEFT JOIN -> INNER JOIN, FK guarantees a product match; explicit columns instead of SELECT * in cte2
+--m1
 WITH cte AS
 (
     SELECT customer_id, product_id, COUNT(*) AS num_ordered 
@@ -158,8 +163,10 @@ SELECT c.customer_id, c.product_id, p.product_name
 FROM cte2 c
 LEFT JOIN Products p
 ON c.product_id = p.product_id
-WHERE c.num_ordered = c.most_frequent
+WHERE c.num_ordered = c.most_frequent ;
 
+
+-- improve: window runs on raw order rows; GROUP BY customer_id, product_id first and the DISTINCT goes away
 -- m2:
 WITH cte as(
 SELECT *,COUNT(product_id) OVER(PARTITION BY customer_id, product_id) as cnt
@@ -174,6 +181,7 @@ SELECT DISTINCT customer_id,product_id,product_name
 FROM cte2
 WHERE maxi = cnt;
 
+-- improve: best of the five (one aggregate + one rank); only nit: LEFT JOIN -> INNER JOIN
 -- m3:
 SELECT customer_id, T.product_id, product_name
 FROM(
@@ -187,6 +195,8 @@ on p.product_id = T.product_id
 WHERE RK=1;
 
 
+-- improve: order_info is scanned twice (main query + IN subquery)
+-- improve: ordinal GROUP BY 1,2 / ORDER BY 1 are fragile; ORDER BY not needed - problem says "any order"
 -- m4
 WITH order_info as (
     SELECT customer_id,product_id,COUNT(product_id) as product_cnt
@@ -198,4 +208,31 @@ FROM order_info oi
 JOIN Products p 
 ON oi.product_id = p.product_id
 WHERE (customer_id,product_cnt) IN (SELECT customer_id,max(product_cnt) FROM order_info group by 1)
-ORDER BY 1
+ORDER BY 1;
+
+-- improve: aggregate Orders before joining Products so product_name drops out of the GROUP BY
+-- m5
+WITH customer_info AS (
+    SELECT 
+        o.customer_id,
+        p.product_id,
+        p.product_name,
+        COUNT(o.order_id) AS order_count,
+        DENSE_RANK() OVER(
+                PARTITION BY o.customer_id 
+                ORDER BY COUNT(o.order_id) DESC
+            ) AS customer_product_order_ranked
+    FROM Orders o 
+    JOIN Products p
+    ON p.product_id=o.product_id
+    GROUP BY 
+        o.customer_id,
+        p.product_id,
+        p.product_name
+)
+SELECT
+    customer_id,
+    product_id,
+    product_name
+FROM customer_info
+WHERE customer_product_order_ranked = 1;
