@@ -18,14 +18,23 @@ CASE WHEN MONTH(sale_date) IN (12, 1, 2) THEN 'Winter' ... END
 ### 2. What HAVING can reference
 _general_
 
-`HAVING` filters groups, so it only sees one value per group: the `GROUP BY` keys and aggregates. A bare column that is not grouped has many values inside a group, so there is nothing to test, and MySQL errors.
+`HAVING` runs once per group, so it can only see things that have one value per group: the `GROUP BY` columns and aggregates like `SUM(...)`. A plain column that is not grouped has many values in a group, so there is nothing to compare, and MySQL errors.
 
-| in `HAVING` | in `GROUP BY`? | result |
+Table `sales(category, amount)`, grouped by `category`:
+
+| HAVING you write | does `amount` need GROUP BY? | result |
 |---|---|---|
-| aggregate, `HAVING SUM(v) > 15` | not needed | works (the normal use) |
-| grouped column, `HAVING g > 1` | yes | works |
-| bare column, `HAVING other > 50` | no | `ERROR 1054 Unknown column 'other' in 'having clause'` |
+| `HAVING SUM(amount) > 1000` | no, it is inside `SUM()` | works, returns `Tech 1100` |
+| `HAVING category = 'Tech'` | `category` is the group key | works |
+| `HAVING amount > 100` | yes, it is bare, so this fails | `ERROR 1054 Unknown column 'amount' in 'having clause'` |
 
-So a column only has to be in `GROUP BY` when you use it **bare**. Wrap it in an aggregate and it needs no `GROUP BY`, that is the whole point of `HAVING`.
+Key point: a column inside an aggregate (`SUM(amount)`, `COUNT(amount)`) does **not** need to be in `GROUP BY`. That is the normal way to use `HAVING`. Only a bare column, used on its own, has to be a `GROUP BY` column.
 
-Caveat: MySQL resolves a `HAVING` name against `SELECT` aliases first, then grouped columns. If the bare column is also in the `SELECT` list, `HAVING` may match that alias instead of erroring (a MySQL extension, not standard SQL).
+```sql
+SELECT category, SUM(amount) AS total
+FROM sales
+GROUP BY category
+HAVING SUM(amount) > 1000;   -- amount is fine here, it is inside SUM()
+```
+
+Caveat: MySQL checks a `HAVING` name against your `SELECT` aliases first, then the grouped columns. If a bare column is also in the `SELECT` list, `HAVING` may use that instead of erroring (a MySQL extra, not standard SQL).
