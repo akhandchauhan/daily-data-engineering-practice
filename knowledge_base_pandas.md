@@ -24,7 +24,7 @@ _LeetCode 3570_
 
 ### 2. .loc with a lambda filters inside a chain
 
-A lambda inside `.loc` builds the mask from the current frame, so you can filter right after a merge without naming an intermediate df. Pick rows and columns in one step.
+`.loc` keeps the rows where a True/False mask is True. Writing the mask as `lambda d: ...` lets `d` mean "the dataframe right here", so you can filter straight after a merge without saving it to a variable first.
 
 | form | does |
 |---|---|
