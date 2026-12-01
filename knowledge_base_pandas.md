@@ -5,6 +5,7 @@ Short interview learnings from solved problems. One idea each, plain language.
 ## MERGE
 
 ### 1. validate= catches bad joins early
+_LeetCode 3570_
 
 `validate` checks the key relationship and throws `MergeError` if it's wrong, instead of quietly duplicating rows. It never changes a correct result, it's just a safety check.
 
@@ -18,11 +19,11 @@ Short interview learnings from solved problems. One idea each, plain language.
 ```python
 agg.merge(books, on='book_id', validate='m:1')   # errors if a book_id repeats in books
 ```
-_LeetCode 3570_
 
 ## LOC
 
 ### 2. .loc with a lambda filters inside a chain
+_LeetCode 577_
 
 `.loc` keeps the rows where a mask is True. If you write the mask as a lambda, pandas passes the current dataframe into it as `d`, so you can filter right after a merge without saving that dataframe to a variable first.
 
@@ -54,4 +55,3 @@ Gotcha: combine conditions with `&` / `|` and wrap each one in parentheses. `&` 
 (employee.merge(bonus, how='left', on='empId')
     .loc[lambda d: (d['bonus'].isna()) | (d['bonus'] < 1000), ['name', 'bonus']])
 ```
-_LeetCode 577_

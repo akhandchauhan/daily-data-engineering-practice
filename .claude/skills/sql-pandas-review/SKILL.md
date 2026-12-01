@@ -50,13 +50,15 @@ If the user passes a file path instead, read the file: SQL files hold the DDL/IN
     - Format:
       ```
       ### <n>. <short title>
+      _LeetCode <N>_
+
       <one or two plain sentences explaining it>
 
       ```<lang>
       <tiny snippet>
       ```
-      _LeetCode <N>_
       ```
+    - The `_LeetCode <N>_` source line goes right under the entry heading, not at the bottom.
     - Show them under `## Proposed knowledge base entries` and STOP. Do not write the file.
     - Only after the user approves (all or a subset): append under the matching `## <TOPIC>` header (create if missing; topics mirror repo folders: MERGE, WINDOW_FUNCTION, GROUPBY, ...), skip anything already in the file, then commit only the KB file(s) and push to main with message `add knowledge base entries from leetcode <N> on <D> <Month>, <YYYY>` (no Co-Authored-By trailer).
 
