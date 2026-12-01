@@ -32,6 +32,20 @@ A lambda inside `.loc` builds the mask from the current frame, so you can filter
 | `.loc[mask, cols]` | filter rows and pick columns, one step |
 | `.loc[lambda d: mask]` | mask built from the current frame (chain friendly) |
 
+Each form on this `df`:
+
+```python
+   name  bonus
+   Brad    NaN
+   John    NaN
+    Dan  500.0
+ Thomas 2000.0
+
+df.loc[df['bonus'] < 1000]            ->   Dan  500.0
+df.loc[df['bonus'] < 1000, ['name']]  ->   Dan                 # name column only
+df.loc[lambda d: d['bonus'].isna()]   ->   Brad NaN / John NaN
+```
+
 Gotcha: combine conditions with `&` / `|` and wrap each one in parentheses. `&` and `|` bind tighter than `<`, `==`, so an unwrapped `d['bonus'] < 1000 | ...` is parsed wrong.
 
 ```python
