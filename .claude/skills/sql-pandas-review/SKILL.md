@@ -46,9 +46,10 @@ If the user passes a file path instead, read the file: SQL files hold the DDL/IN
     - Propose 1-4 learnings from this question worth remembering for interviews: reusable patterns, traps, concept distinctions. Not problem-specific trivia, not anything in the "Do not flag" list.
     - Keep each entry SIMPLE and short - plain language, one idea, a tiny snippet. Simple means easy to scan, NOT stripped of useful reference: when an option has a fixed set of values/modes, show them as a compact table (that reads better than prose or long bullets).
     - Target file at the DATA_ENGG repo root: `knowledge_base_pandas.md` for pandas learnings, `knowledge_base_sql.md` for SQL learnings.
+    - Number entries sequentially across the whole file (`### 1.`, `### 2.`, ...); continue from the highest existing number.
     - Format:
       ```
-      ### <short title>
+      ### <n>. <short title>
       <one or two plain sentences explaining it>
 
       ```<lang>

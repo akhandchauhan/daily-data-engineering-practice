@@ -4,9 +4,7 @@ Short interview learnings from solved problems. One idea each, plain language.
 
 ## MERGE
 
-_LeetCode 3570_
-
-### validate= catches bad joins early
+### 1. validate= catches bad joins early
 
 `validate` checks the key relationship and throws `MergeError` if it's wrong, instead of quietly duplicating rows. It never changes a correct result, it's just a safety check.
 
@@ -20,10 +18,12 @@ _LeetCode 3570_
 ```python
 agg.merge(books, on='book_id', validate='m:1')   # errors if a book_id repeats in books
 ```
+_LeetCode 3570_
 
 ## LOC
 
-### .loc with a lambda filters inside a chain
+### 2. .loc with a lambda filters inside a chain
+
 A lambda inside `.loc` builds the mask from the current frame, so you can filter right after a merge without naming an intermediate df. Pick rows and columns in one step.
 
 | form | does |
