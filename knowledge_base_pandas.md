@@ -32,10 +32,10 @@ prices+sales   --between filter-->   groupby g   --rebuild-->   fillna
   3 present          3 dropped        3 absent     3 = NaN       3 = 0
 ```
 
-1. **Filter.** `df[purchase_date.between(start, end)]` keeps a sale only if its date sits inside that price's window. Product 3 has no sale, so no row survives. (Making the first merge `how='left'` does not save it: the left join gives product 3 one row with `purchase_date = NaT`, and `NaT.between(...)` is `False`, so the filter drops it anyway.)
-2. **Groupby.** `g` now holds only products that had a matching sale, so 1 and 2. Product 3 is gone.
-3. **Rebuild.** You need the complete product list to add 3 back. Take it from `prices`, not from the sales, because `prices` has a row for every product while the sales do not. Left-join `g` onto that list so every product stays; product 3 has no match, so its `average_price` comes back `NaN`.
-4. **fillna.** Turn that `NaN` into `0`.
+1. **Filter** = `df[purchase_date.between(start, end)]`. Keeps a sale only if its date sits inside that price's window. Product 3 has no sale, so no row survives. (Making the first merge `how='left'` does not save it: the left join gives product 3 one row with `purchase_date = NaT`, and `NaT.between(...)` is `False`, so the filter drops it anyway.)
+2. **Groupby** = `df.groupby('product_id')`. Leaves only products that had a matching sale, so 1 and 2. Product 3 is gone.
+3. **Rebuild** = the complete product list. Take it from `prices`, not from the sales, because `prices` has a row for every product while the sales do not. Left-join `g` onto that list so every product stays; product 3 has no match, so its `average_price` comes back `NaN`.
+4. **fillna** = `NaN -> 0`. Product 3's `average_price` becomes `0`.
 
 ```python
 df = merged[merged['purchase_date'].between(merged['start_date'], merged['end_date'])]
