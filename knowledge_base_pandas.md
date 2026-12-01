@@ -23,9 +23,9 @@ agg.merge(books, on='book_id', validate='m:1')   # errors if a book_id repeats i
 ### 2. Left join + fillna to re-add rows a filter dropped
 _LeetCode 1251_
 
-In 1251 the `where`-style filter `df[purchase_date.between(start, end)]` keeps only sales that land inside a price window. A product with no qualifying sale (or no sale at all) has no surviving row, so after the groupby `g` is missing that product_id. But the spec wants those products back with `average_price = 0`.
+The filter `df[purchase_date.between(start, end)]` keeps only the sales made while that price was active. A product that was never sold has no rows left, so it is missing from `g` after the groupby. The question still wants it in the answer, with an average price of 0.
 
-So you left-join a second time, onto the full product list. Every product has at least one price row, so `prices['product_id']` is the complete key list. Left join keeps all of them; the missing ones come back `NaN`, and `fillna(0)` sets them to 0.
+To bring it back, join a second time. Start from the full list of products (`prices` has every product), and left-join the averages onto it. The missing products get `NaN`, and `fillna(0)` turns that into 0.
 
 ```python
 df = merged[merged['purchase_date'].between(merged['start_date'], merged['end_date'])]
