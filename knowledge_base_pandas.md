@@ -20,3 +20,22 @@ _LeetCode 3570_
 ```python
 agg.merge(books, on='book_id', validate='m:1')   # errors if a book_id repeats in books
 ```
+
+## LOC
+
+### .loc with a lambda filters inside a chain
+A lambda inside `.loc` builds the mask from the current frame, so you can filter right after a merge without naming an intermediate df. Pick rows and columns in one step.
+
+| form | does |
+|---|---|
+| `.loc[mask]` | filter rows |
+| `.loc[mask, cols]` | filter rows and pick columns, one step |
+| `.loc[lambda d: mask]` | mask built from the current frame (chain friendly) |
+
+Gotcha: combine conditions with `&` / `|` and wrap each one in parentheses. `&` and `|` bind tighter than `<`, `==`, so an unwrapped `d['bonus'] < 1000 | ...` is parsed wrong.
+
+```python
+(employee.merge(bonus, how='left', on='empId')
+    .loc[lambda d: (d['bonus'].isna()) | (d['bonus'] < 1000), ['name', 'bonus']])
+```
+_LeetCode 577_
