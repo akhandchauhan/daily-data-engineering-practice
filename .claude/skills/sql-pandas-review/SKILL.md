@@ -44,15 +44,20 @@ If the user passes a file path instead, read the file: SQL files hold the DDL/IN
     - Apply the "Do not flag" list below - no noise comments.
 11. **Knowledge base proposal** - always, as the last section, after the review:
     - Propose 1-4 learnings from this question worth remembering for interviews: reusable patterns, traps, concept distinctions. Not problem-specific trivia, not anything in the "Do not flag" list.
-    - Format each as a ready-to-append entry for `KNOWLEDGE_BASE.md` at the DATA_ENGG repo root:
+    - Keep each entry SIMPLE and short - plain language, one idea, a tiny snippet. No long bullet lists, no "SQL equivalent" unless it genuinely helps.
+    - Target file at the DATA_ENGG repo root: `knowledge_base_pandas.md` for pandas learnings, `knowledge_base_sql.md` for SQL learnings.
+    - Format:
       ```
       ### <short title>
-      - **Learning:** <one line>
-      - **Example:** <one-line SQL/pandas snippet>
-      - **Source:** LeetCode <N> (<date solved>)
+      <one or two plain sentences explaining it>
+
+      ```<lang>
+      <tiny snippet>
+      ```
+      _LeetCode <N>_
       ```
     - Show them under `## Proposed knowledge base entries` and STOP. Do not write the file.
-    - Only after the user approves (all or a subset): append the approved entries under the matching `## <Topic>` header (create the header if missing; topics mirror repo folders: WINDOW_FUNCTION, JOIN, GROUPBY, ...), skip anything already in the file, then commit only `KNOWLEDGE_BASE.md` and push to main with message `add knowledge base entries from leetcode <N> on <D> <Month>, <YYYY>` (no Co-Authored-By trailer).
+    - Only after the user approves (all or a subset): append under the matching `## <TOPIC>` header (create if missing; topics mirror repo folders: MERGE, WINDOW_FUNCTION, GROUPBY, ...), skip anything already in the file, then commit only the KB file(s) and push to main with message `add knowledge base entries from leetcode <N> on <D> <Month>, <YYYY>` (no Co-Authored-By trailer).
 
 ## If MY ANSWER is absent
 
