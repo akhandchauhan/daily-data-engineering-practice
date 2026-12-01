@@ -20,22 +20,25 @@ _LeetCode 3570_
 agg.merge(books, on='book_id', validate='m:1')   # errors if a book_id repeats in books
 ```
 
-### 2. Left join + fillna to keep rows with no match
+### 2. Left join + fillna to re-add rows a filter dropped
 _LeetCode 1251_
 
-An inner join (or a filter after merge) drops keys that had no match. To keep every key, left-merge the aggregate onto the full key list, then `fillna` the gap.
+In 1251 the `where`-style filter `df[purchase_date.between(start, end)]` keeps only sales that land inside a price window. A product with no qualifying sale (or no sale at all) has no surviving row, so after the groupby `g` is missing that product_id. But the spec wants those products back with `average_price = 0`.
 
-Full keys `[1, 2, 3]`, aggregate only has 1 and 2:
-
-| step | result |
-|---|---|
-| `all_ids.merge(agg, how='left', on='product_id')` | 3's `average_price` is `NaN` |
-| `.fillna(0)` | 3's `average_price` becomes `0` |
+So you left-join a second time, onto the full product list. Every product has at least one price row, so `prices['product_id']` is the complete key list. Left join keeps all of them; the missing ones come back `NaN`, and `fillna(0)` sets them to 0.
 
 ```python
-out = all_ids.merge(agg, how='left', on='product_id')
-out['average_price'] = out['average_price'].fillna(0)
+df = merged[merged['purchase_date'].between(merged['start_date'], merged['end_date'])]
+g  = df.groupby('product_id')...          # only products with a qualifying sale
+
+out = prices[['product_id']].drop_duplicates().merge(g, how='left', on='product_id')
+out['average_price'] = out['average_price'].fillna(0)   # unsold product -> 0
 ```
+
+| product | in `g`? | after left join | after fillna |
+|---|---|---|---|
+| 1, 2 (sold) | yes | real price | unchanged |
+| 3 (no sale) | no | `NaN` | `0` |
 
 ## LOC
 
