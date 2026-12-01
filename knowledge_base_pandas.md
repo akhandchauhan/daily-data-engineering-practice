@@ -55,3 +55,20 @@ Gotcha: combine conditions with `&` / `|` and wrap each one in parentheses. `&` 
 (employee.merge(bonus, how='left', on='empId')
     .loc[lambda d: (d['bonus'].isna()) | (d['bonus'] < 1000), ['name', 'bonus']])
 ```
+
+## MEMBERSHIP
+
+### 3. isin() for filtering, never `in`
+_general_
+
+Use `.isin()` to filter: it checks each value and returns a True/False per row. The `in` operator returns one bool, and on a Series it checks the **index labels, not the values**, so it quietly gives wrong answers.
+
+```python
+s = pd.Series([10, 20, 30])   # index 0,1,2
+20 in s        # False  <- 20 is a value, not an index label
+2 in s         # True   <- 2 IS an index label
+s.isin([20, 30])   # 0:False 1:True 2:True  <- what you actually want
+```
+
+- `.isin()` takes a list / set / Series; negate the whole mask with `~df['x'].isin([...])`.
+- `in` is only right for label checks like `'bonus' in df.columns`.
