@@ -23,22 +23,34 @@ agg.merge(books, on='book_id', validate='m:1')   # errors if a book_id repeats i
 ### 2. Left join + fillna to re-add rows a filter dropped
 _LeetCode 1251_
 
-The filter `df[purchase_date.between(start, end)]` keeps only the sales made while that price was active. A product that was never sold has no rows left, so it is missing from `g` after the groupby. The question still wants it in the answer, with an average price of 0.
+**The problem.** A filter can quietly remove whole products. The question says a product with no sales still belongs in the answer, with `average_price = 0`. So after you filter, you have to put those products back.
 
-To bring it back, join a second time. Start from the full list of products (`prices` has every product), and left-join the averages onto it. The missing products get `NaN`, and `fillna(0)` turns that into 0.
+**Follow one product through the pipeline.** Product 3 has a price but was never sold:
+
+```
+prices+sales   --between filter-->   groupby g   --rebuild-->   fillna
+  3 present          3 dropped        3 absent     3 = NaN       3 = 0
+```
+
+1. **Filter.** `df[purchase_date.between(start, end)]` keeps a sale only if its date sits inside that price's window. Product 3 has no sale, so no row survives. (Making the first merge `how='left'` does not save it: the left join gives product 3 one row with `purchase_date = NaT`, and `NaT.between(...)` is `False`, so the filter drops it anyway.)
+2. **Groupby.** `g` now holds only products that had a matching sale, so 1 and 2. Product 3 is gone.
+3. **Rebuild.** You need the complete product list to add 3 back. Take it from `prices`, not from the sales, because `prices` has a row for every product while the sales do not. Left-join `g` onto that list so every product stays; product 3 has no match, so its `average_price` comes back `NaN`.
+4. **fillna.** Turn that `NaN` into `0`.
 
 ```python
 df = merged[merged['purchase_date'].between(merged['start_date'], merged['end_date'])]
-g  = df.groupby('product_id')...          # only products with a qualifying sale
+g  = df.groupby('product_id')...                 # only products with a matching sale
 
 out = prices[['product_id']].drop_duplicates().merge(g, how='left', on='product_id')
-out['average_price'] = out['average_price'].fillna(0)   # unsold product -> 0
+out['average_price'] = out['average_price'].fillna(0)   # product 3 (unsold) -> 0
 ```
 
 | product | in `g`? | after left join | after fillna |
 |---|---|---|---|
 | 1, 2 (sold) | yes | real price | unchanged |
 | 3 (no sale) | no | `NaN` | `0` |
+
+**The reusable rule:** whenever a filter or inner join can drop an entity you still need, rebuild from the complete key list with a left join, then `fillna`.
 
 ## LOC
 
