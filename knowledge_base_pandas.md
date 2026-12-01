@@ -20,7 +20,7 @@ _LeetCode 3570_
 agg.merge(books, on='book_id', validate='m:1')   # errors if a book_id repeats in books
 ```
 
-### 4. Left join + fillna to keep rows with no match
+### 2. Left join + fillna to keep rows with no match
 _LeetCode 1251_
 
 An inner join (or a filter after merge) drops keys that had no match. To keep every key, left-merge the aggregate onto the full key list, then `fillna` the gap.
@@ -39,7 +39,7 @@ out['average_price'] = out['average_price'].fillna(0)
 
 ## LOC
 
-### 2. .loc with a lambda filters inside a chain
+### 3. .loc with a lambda filters inside a chain
 _LeetCode 577_
 
 `.loc` keeps the rows where a mask is True. If you write the mask as a lambda, pandas passes the current dataframe into it as `d`, so you can filter right after a merge without saving that dataframe to a variable first.
@@ -75,7 +75,7 @@ Gotcha: combine conditions with `&` / `|` and wrap each one in parentheses. `&` 
 
 ## MEMBERSHIP
 
-### 3. isin() for filtering, never `in`
+### 4. isin() for filtering, never `in`
 _general_
 
 Use `.isin()` to filter: it checks each value and returns a True/False per row. The `in` operator returns one bool, and on a Series it checks the **index labels, not the values**, so it quietly gives wrong answers.
