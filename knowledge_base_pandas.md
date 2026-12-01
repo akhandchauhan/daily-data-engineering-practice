@@ -20,6 +20,23 @@ _LeetCode 3570_
 agg.merge(books, on='book_id', validate='m:1')   # errors if a book_id repeats in books
 ```
 
+### 4. Left join + fillna to keep rows with no match
+_LeetCode 1251_
+
+An inner join (or a filter after merge) drops keys that had no match. To keep every key, left-merge the aggregate onto the full key list, then `fillna` the gap.
+
+Full keys `[1, 2, 3]`, aggregate only has 1 and 2:
+
+| step | result |
+|---|---|
+| `all_ids.merge(agg, how='left', on='product_id')` | 3's `average_price` is `NaN` |
+| `.fillna(0)` | 3's `average_price` becomes `0` |
+
+```python
+out = all_ids.merge(agg, how='left', on='product_id')
+out['average_price'] = out['average_price'].fillna(0)
+```
+
 ## LOC
 
 ### 2. .loc with a lambda filters inside a chain
