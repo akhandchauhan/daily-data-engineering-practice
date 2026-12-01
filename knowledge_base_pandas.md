@@ -24,7 +24,7 @@ _LeetCode 3570_
 
 ### 2. .loc with a lambda filters inside a chain
 
-`.loc` keeps the rows where a True/False mask is True. Writing the mask as `lambda d: ...` lets `d` mean "the dataframe right here", so you can filter straight after a merge without saving it to a variable first.
+`.loc` keeps the rows where a mask is True. If you write the mask as a lambda, pandas passes the current dataframe into it as `d`, so you can filter right after a merge without saving that dataframe to a variable first.
 
 | form | does |
 |---|---|
