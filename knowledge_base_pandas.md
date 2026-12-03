@@ -104,3 +104,26 @@ s.isin([20, 30])   # 0:False 1:True 2:True  <- what you actually want
 
 - `.isin()` takes a list / set / Series; negate the whole mask with `~df['x'].isin([...])`.
 - `in` is only right for label checks like `'bonus' in df.columns`.
+
+## WINDOW_FUNCTION
+
+### 5. Anchor on a real row, don't lean on NaN to filter
+_LeetCode 3580_
+
+When `shift` (or `LEAD`/`LAG`) runs off the edge of a group, it leaves `NaN`. A filter like `rating > next_rating` then drops those edge rows on its own, because a comparison with `NaN` is `False`. It works, but the reader cannot see which row you meant to keep. Add an explicit anchor so the intent is on the page.
+
+```python
+# keep each employee's newest row (rnk == 1), then test the 3-review run on it
+d = d[(d['rnk'] == 1) & (d['rating'] > d['second']) & (d['second'] > d['third'])]
+```
+
+## DTYPES
+
+### 6. Cast back to int after a shift/NaN step
+_LeetCode 3580_
+
+`shift` introduces `NaN`, which turns the whole column `float64`. A later subtraction stays float, so the answer prints `3.0` instead of `3`. Once the `NaN` rows are filtered out, cast back to `int`.
+
+```python
+out['improvement_score'] = (out['rating'] - out['third']).astype(int)
+```
