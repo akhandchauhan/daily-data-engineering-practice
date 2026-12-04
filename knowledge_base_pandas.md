@@ -127,3 +127,23 @@ _LeetCode 3580_
 ```python
 out['improvement_score'] = (out['rating'] - out['third']).astype(int)
 ```
+
+## GROUPBY
+
+### 7. sum() of an all-NaN group is 0, not NaN
+_LeetCode 2372_
+
+After a left merge, a group with no matches holds only NaN. pandas `sum()` still returns `0` for it, so you do not need `fillna(0)` before or after. The column does become `float64`, so cast back to `int`. Use `min_count=1` if you want NaN instead.
+
+| expression | returns |
+|---|---|
+| `pd.Series([np.nan]).sum()` | 0.0 |
+| `pd.Series([np.nan]).sum(min_count=1)` | NaN |
+
+```python
+.groupby(['salesperson_id', 'name'], as_index=False)
+.agg(total=('price', 'sum'))     # Jerry -> 0.0, no fillna needed
+.astype({'total': int})          # float64 -> int
+```
+
+This differs from SQL, where `SUM` on no rows returns NULL (SQL KB entry 3).
