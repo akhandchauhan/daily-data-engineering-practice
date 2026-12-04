@@ -51,7 +51,6 @@ CREATE TABLE Traffic (
     activity_date DATE
 );
 
--- Insert data
 INSERT INTO Traffic (user_id, activity, activity_date) VALUES
 (1, 'login', '2019-05-01'),
 (1, 'homepage', '2019-05-01'),

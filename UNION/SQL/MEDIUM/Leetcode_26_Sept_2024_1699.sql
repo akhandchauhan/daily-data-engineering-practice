@@ -50,7 +50,6 @@ CREATE TABLE Calls (
     duration INT
 );
 
--- Insert the provided values into the Calls table
 INSERT INTO Calls (from_id, to_id, duration) VALUES
 (1, 2, 59),
 (2, 1, 11),

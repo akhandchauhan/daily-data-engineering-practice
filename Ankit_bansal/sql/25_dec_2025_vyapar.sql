@@ -19,7 +19,6 @@
 
 DROP TABLE student;
 DROP TABLE department;
--- Create tables
 CREATE TABLE department (
     dep_id INT,
     dep_name VARCHAR(50)
@@ -43,7 +42,6 @@ CREATE TABLE empsales (
     sales INT
 );
 
--- Insert data
 INSERT INTO department (dep_id, dep_name) VALUES
 (1, 'Electronics'),
 (2, 'Furniture'),

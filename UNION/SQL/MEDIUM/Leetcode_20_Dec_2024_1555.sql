@@ -81,14 +81,12 @@
 DROP TABLE IF EXISTS Users;
 DROP TABLE IF EXISTS Transaction;
 
--- Create the Users table
 CREATE TABLE Users (
     user_id INT PRIMARY KEY,
     user_name VARCHAR(255),
     credit INT
 );
 
--- Create the Transaction table
 CREATE TABLE Transaction (
     trans_id INT PRIMARY KEY,
     paid_by INT,
@@ -99,14 +97,12 @@ CREATE TABLE Transaction (
     FOREIGN KEY (paid_to) REFERENCES Users(user_id)
 );
 
--- Insert sample data into Users table
 INSERT INTO Users (user_id, user_name, credit) VALUES
 (1, 'Moustafa', 100),
 (2, 'Jonathan', 200),
 (3, 'Winston', 10000),
 (4, 'Luis', 800);
 
--- Insert sample data into Transaction table
 INSERT INTO Transaction (trans_id, paid_by, paid_to, amount, transacted_on) VALUES
 (1, 1, 3, 400, '2020-08-01'),
 (2, 3, 2, 500, '2020-08-02'),

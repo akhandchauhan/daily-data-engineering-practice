@@ -47,10 +47,8 @@
 -- In total, the highest number of consecutive transactions is 3, achieved by 
 -- customer_id 101 and 105. The customer_id are sorted in ascending order.
 
--- Drop table if exists
 DROP TABLE IF EXISTS Transactions;
 
--- Create table
 CREATE TABLE Transactions (
     transaction_id INT,
     customer_id INT,
@@ -58,7 +56,6 @@ CREATE TABLE Transactions (
     amount INT
 );
 
--- Insert data
 INSERT INTO Transactions (transaction_id, customer_id, transaction_date, amount) VALUES
 (1, 101, '2023-05-01', 100),
 (2, 101, '2023-05-02', 150),

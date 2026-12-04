@@ -66,13 +66,11 @@
 
 DROP TABLE Product;
 DROP TABLE Sales;
--- Create Product table
 CREATE TABLE Product (
     product_id INT PRIMARY KEY,
     product_name VARCHAR(100)
 );
 
--- Create Sales table
 CREATE TABLE Sales (
     product_id INT,
     period_start VARCHAR(10),
@@ -81,13 +79,11 @@ CREATE TABLE Sales (
     PRIMARY KEY (product_id, period_start, period_end)
 );
 
--- Insert data into Product table
 INSERT INTO Product (product_id, product_name) VALUES
 (1, 'LC Phone'),
 (2, 'LC T-Shirt'),
 (3, 'LC Keychain');
 
--- Insert data into Sales table
 INSERT INTO Sales (product_id, period_start, period_end, average_daily_sales) VALUES
 (1, '2019-01-25', '2019-02-28', 100),
 (2, '2018-12-01', '2020-01-01', 10),

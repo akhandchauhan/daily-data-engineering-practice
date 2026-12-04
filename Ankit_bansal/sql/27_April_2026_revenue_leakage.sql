@@ -69,11 +69,9 @@ EXPECTED OUTPUT:
 | 7           | 107       | 3                  | 7500          | 2024-01-01         | 2024-03-01        |
 +-------------+-----------+--------------------+---------------+--------------------+-------------------+
 */
--- DROP TABLES
 DROP TABLE IF EXISTS invoices;
 DROP TABLE IF EXISTS contracts;
 
--- CREATE TABLES
 CREATE TABLE contracts (
     contract_id INT PRIMARY KEY,
     client_id INT,
@@ -89,7 +87,6 @@ CREATE TABLE invoices (
     invoice_date DATE
 );
 
--- INSERT INTO contracts
 INSERT INTO contracts VALUES
 (1, 101, 10000, '2024-01-01', '2024-12-31'),
 (2, 102, 8000,  '2024-01-01', '2024-12-31'),
@@ -99,7 +96,6 @@ INSERT INTO contracts VALUES
 (6, 106, 5000,  '2024-01-01', '2024-06-30'),
 (7, 107, 6000,  '2024-01-01', '2024-12-31');
 
--- INSERT INTO invoices
 INSERT INTO invoices VALUES
 -- contract 1
 (1,1,10000,'2024-01-01'),

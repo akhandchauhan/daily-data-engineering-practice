@@ -91,12 +91,10 @@
 
 
 
--- Drop tables if they already exist
 DROP TABLE IF EXISTS Orders;
 DROP TABLE IF EXISTS Customers;
 DROP TABLE IF EXISTS Products;
 
--- Create Customers table
 CREATE TABLE Customers (
     customer_id INT PRIMARY KEY,
     name VARCHAR(50)
@@ -109,7 +107,6 @@ INSERT INTO Customers (customer_id, name) VALUES
 (4, 'Marwan'),
 (5, 'Khaled');
 
--- Create Products table
 CREATE TABLE Products (
     product_id INT PRIMARY KEY,
     product_name VARCHAR(50),
@@ -122,7 +119,6 @@ INSERT INTO Products (product_id, product_name, price) VALUES
 (3, 'screen', 600),
 (4, 'hard disk', 450);
 
--- Create Orders table
 CREATE TABLE Orders (
     order_id INT PRIMARY KEY,
     order_date DATE,

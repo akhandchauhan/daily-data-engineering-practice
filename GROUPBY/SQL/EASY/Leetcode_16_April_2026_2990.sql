@@ -46,17 +46,14 @@
 -- type, thus, user_id 104 won't be considered.
 -- Output table is ordered by user_id in ascending order.
 
--- Drop table if exists
 DROP TABLE IF EXISTS Sessions;
 
--- Create table
 CREATE TABLE Sessions (
     loan_id INT,
     user_id INT,
     loan_type VARCHAR(50)
 );
 
--- Insert data
 INSERT INTO Sessions (loan_id, user_id, loan_type) VALUES
 (683, 101, 'Mortgage'),
 (218, 101, 'AutoLoan'),

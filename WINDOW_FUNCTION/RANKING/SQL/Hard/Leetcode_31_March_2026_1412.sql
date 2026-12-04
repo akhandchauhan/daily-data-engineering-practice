@@ -71,17 +71,14 @@
 -- So, we only return the information of Student 2.
 
 
--- Drop tables if they exist
 DROP TABLE IF EXISTS Exam;
 DROP TABLE IF EXISTS Student;
 
--- Create Student table
 CREATE TABLE Student (
     student_id INT PRIMARY KEY,
     student_name VARCHAR(50)
 );
 
--- Create Exam table
 CREATE TABLE Exam (
     exam_id INT,
     student_id INT,
@@ -89,7 +86,6 @@ CREATE TABLE Exam (
     FOREIGN KEY (student_id) REFERENCES Student(student_id)
 );
 
--- Insert into Student
 INSERT INTO Student (student_id, student_name) VALUES
 (1, 'Daniel'),
 (2, 'Jade'),
@@ -97,7 +93,6 @@ INSERT INTO Student (student_id, student_name) VALUES
 (4, 'Jonathan'),
 (5, 'Will');
 
--- Insert into Exam
 INSERT INTO Exam (exam_id, student_id, score) VALUES
 (10, 1, 70),
 (10, 2, 80),

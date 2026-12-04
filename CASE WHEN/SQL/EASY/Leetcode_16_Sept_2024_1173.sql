@@ -43,7 +43,6 @@ CREATE TABLE Delivery (
     customer_pref_delivery_date DATE
 );
 
--- Insert values
 INSERT INTO Delivery (delivery_id, customer_id, order_date, customer_pref_delivery_date)
 VALUES 
 (1, 1, '2019-08-01', '2019-08-02'),

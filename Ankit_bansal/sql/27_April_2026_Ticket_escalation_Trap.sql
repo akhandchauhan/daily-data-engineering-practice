@@ -68,11 +68,9 @@ EXPECTED OUTPUT:
 +-----------+-------------+----------+------------------+------------------+--------------------------+-------------------------+------------------+
 */
 
--- DROP TABLES
 DROP TABLE IF EXISTS escalations;
 DROP TABLE IF EXISTS tickets;
 
--- CREATE TABLES
 CREATE TABLE tickets (
     ticket_id INT PRIMARY KEY,
     customer_id INT,
@@ -89,7 +87,6 @@ CREATE TABLE escalations (
     escalated_at DATETIME
 );
 
--- INSERT INTO tickets
 INSERT INTO tickets VALUES
 (1,101,'2024-05-01 08:00:00','open','high'),
 (2,102,'2024-05-10 10:00:00','open','medium'),
@@ -100,7 +97,6 @@ INSERT INTO tickets VALUES
 (7,107,'2024-05-25 10:00:00','open','medium'),
 (8,108,'2024-05-08 07:00:00','open','critical');
 
--- INSERT INTO escalations
 INSERT INTO escalations VALUES
 (1,1,201,202,'2024-05-02 09:00:00'),
 (2,1,202,203,'2024-05-05 10:00:00'),

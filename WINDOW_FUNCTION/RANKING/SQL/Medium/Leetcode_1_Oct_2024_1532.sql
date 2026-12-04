@@ -90,7 +90,6 @@ CREATE TABLE Orders (
     cost INT,
     FOREIGN KEY (customer_id) REFERENCES Customers(customer_id)
 );
--- Insert values into Customers table
 INSERT INTO Customers (customer_id, name) VALUES
 (1, 'Winston'),
 (2, 'Jonathan'),
@@ -98,7 +97,6 @@ INSERT INTO Customers (customer_id, name) VALUES
 (4, 'Marwan'),
 (5, 'Khaled');
 
--- Insert values into Orders table
 INSERT INTO Orders (order_id, order_date, customer_id, cost) VALUES
 (1, '2020-07-31', 1, 30),
 (2, '2020-07-30', 2, 40),

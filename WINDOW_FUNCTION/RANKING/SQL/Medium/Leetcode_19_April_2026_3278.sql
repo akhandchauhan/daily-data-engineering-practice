@@ -84,11 +84,9 @@
 -- For Project 502, Candidate 102 has the highest score of 130.
 -- The output table is ordered by project_id in ascending order.
 
--- Drop tables if they exist
 DROP TABLE IF EXISTS Candidates;
 DROP TABLE IF EXISTS Projects;
 
--- Create tables
 CREATE TABLE Candidates (
     candidate_id INT,
     skill VARCHAR(50),
@@ -101,7 +99,6 @@ CREATE TABLE Projects (
     importance INT
 );
 
--- Insert data into Candidates
 INSERT INTO Candidates (candidate_id, skill, proficiency) VALUES
 (101, 'Python', 5),
 (101, 'Tableau', 3),
@@ -116,7 +113,6 @@ INSERT INTO Candidates (candidate_id, skill, proficiency) VALUES
 (103, 'PostgreSQL', 5),
 (103, 'Spark', 4);
 
--- Insert data into Projects
 INSERT INTO Projects (project_id, skill, importance) VALUES
 (501, 'Python', 4),
 (501, 'Tableau', 3),

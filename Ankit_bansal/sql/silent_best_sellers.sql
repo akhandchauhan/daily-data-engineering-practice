@@ -73,11 +73,9 @@ EXPECTED OUTPUT:
 +------------+-------------+---------------+--------------+----------------+-----------------+----------------+
 */
 
--- DROP TABLES
 DROP TABLE IF EXISTS promotions;
 DROP TABLE IF EXISTS sales;
 
--- CREATE TABLES
 CREATE TABLE sales (
     sale_id INT PRIMARY KEY,
     product_id INT,
@@ -96,7 +94,6 @@ CREATE TABLE promotions (
     promo_end DATE
 );
 
--- INSERT INTO sales
 INSERT INTO sales VALUES
 (1,101,'Electronics',1,'2024-01-15',10,500),
 (2,101,'Electronics',2,'2024-02-20',8,500),
@@ -140,7 +137,6 @@ INSERT INTO sales VALUES
 (38,304,'Furniture',1,'2024-02-10',2,650),
 (39,304,'Furniture',2,'2024-03-15',1,650);
 
--- INSERT INTO promotions
 INSERT INTO promotions VALUES
 (1,102,1,'2024-01-01','2024-01-31'),
 (2,202,3,'2024-03-01','2024-03-31'),

@@ -81,39 +81,33 @@
 -- Jonathan spent 600 (300 * 2) in June and 20 ( 2 * 10) in July 2020.
 
 
--- Drop tables if they already exist
 DROP TABLE IF EXISTS Orders;
 DROP TABLE IF EXISTS Product;
 DROP TABLE IF EXISTS Customers;
 -- drop table Sales;
--- Create Customers table
 CREATE TABLE Customers (
     customer_id INT PRIMARY KEY,
     name VARCHAR(100),
     country VARCHAR(50)
 );
 
--- Insert values into Customers table
 INSERT INTO Customers (customer_id, name, country)
 VALUES (1, 'Winston', 'USA'),
        (2, 'Jonathan', 'Peru'),
        (3, 'Moustafa', 'Egypt');
 
--- Create Product table
 CREATE TABLE Product (
     product_id INT PRIMARY KEY,
     description VARCHAR(100),
     price INT
 );
 
--- Insert values into Product table
 INSERT INTO Product (product_id, description, price)
 VALUES (10, 'LC Phone', 300),
        (20, 'LC T-Shirt', 10),
        (30, 'LC Book', 45),
        (40, 'LC Keychain', 2);
 
--- Create Orders table
 CREATE TABLE Orders (
     order_id INT PRIMARY KEY,
     customer_id INT,
@@ -124,7 +118,6 @@ CREATE TABLE Orders (
     FOREIGN KEY (product_id) REFERENCES Product(product_id)
 );
 
--- Insert values into Orders table
 INSERT INTO Orders (order_id, customer_id, product_id, order_date, quantity)
 VALUES (1, 1, 10, '2020-06-10', 1),
        (2, 1, 20, '2020-07-01', 1),

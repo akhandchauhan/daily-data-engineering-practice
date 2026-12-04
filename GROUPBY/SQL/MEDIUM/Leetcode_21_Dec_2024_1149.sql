@@ -47,7 +47,6 @@ CREATE TABLE Views (
     view_date DATE
 );
 
--- Insert sample data
 INSERT INTO Views (article_id, author_id, viewer_id, view_date) VALUES
 (1, 3, 5, '2019-08-01'),
 (3, 4, 5, '2019-08-01'),

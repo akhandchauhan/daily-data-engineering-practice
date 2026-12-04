@@ -71,14 +71,12 @@
 
 DROP TABLE Users;
 DROP TABLE Contests;
--- Create the Users table
 CREATE TABLE Users (
     user_id INT PRIMARY KEY,
     mail VARCHAR(255),
     name VARCHAR(255)
 );
 
--- Create the Contests table
 CREATE TABLE Contests (
     contest_id INT PRIMARY KEY,
     gold_medal INT,

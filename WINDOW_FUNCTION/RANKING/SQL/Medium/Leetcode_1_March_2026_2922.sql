@@ -82,12 +82,10 @@
 -- as a favorite. We will include just that non-favorite item in our count.
 -- Since seller_ids 2 and 3 have the same count of one item each, they both will be
 -- displayed in the output
--- Drop tables if they already exist
 DROP TABLE IF EXISTS Orders;
 DROP TABLE IF EXISTS Users;
 DROP TABLE IF EXISTS Items;
 
--- Create Users table
 CREATE TABLE Users (
     seller_id INT PRIMARY KEY,
     join_date DATE,
@@ -100,7 +98,6 @@ INSERT INTO Users (seller_id, join_date, favorite_brand) VALUES
 (3, '2019-01-19', 'LG');
 
 
--- Create Items table
 CREATE TABLE Items (
     item_id INT PRIMARY KEY,
     item_brand VARCHAR(50)
@@ -113,7 +110,6 @@ INSERT INTO Items (item_id, item_brand) VALUES
 (4, 'HP');
 
 
--- Create Orders table
 CREATE TABLE Orders (
     order_id INT PRIMARY KEY,
     order_date DATE,

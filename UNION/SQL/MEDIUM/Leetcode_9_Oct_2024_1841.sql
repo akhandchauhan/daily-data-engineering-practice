@@ -77,13 +77,11 @@
 
 DROP TABLE Teams;
 DROP TABLE Matches;
--- Create Teams Table
 CREATE TABLE IF NOT EXISTS Teams (
     team_id INT PRIMARY KEY,
     team_name VARCHAR(50)
 );
 
--- Create Matches Table
 CREATE TABLE IF NOT EXISTS Matches (
     home_team_id INT,
     away_team_id INT,
@@ -92,13 +90,11 @@ CREATE TABLE IF NOT EXISTS Matches (
     PRIMARY KEY (home_team_id, away_team_id)
 );
 
--- Insert Data into Teams Table
 INSERT INTO Teams (team_id, team_name) VALUES
 (1, 'Ajax'),
 (4, 'Dortmund'),
 (6, 'Arsenal');
 
--- Insert Data into Matches Table
 INSERT INTO Matches (home_team_id, away_team_id, home_team_goals, away_team_goals) VALUES
 (1, 4, 0, 1),
 (1, 6, 3, 3),

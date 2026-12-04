@@ -38,7 +38,6 @@ CREATE TABLE Data (
     second_col INT
 );
 
--- Insert values into the Data table
 INSERT INTO Data (first_col, second_col) VALUES
 (4, 2),
 (2, 3),

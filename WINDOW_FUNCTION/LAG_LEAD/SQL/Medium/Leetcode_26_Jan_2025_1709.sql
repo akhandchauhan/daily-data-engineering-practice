@@ -50,13 +50,11 @@
 
 DROP TABLE Purchases;
 DROP TABLE Visits;
--- Create table
 CREATE TABLE Visits (
     user_id INT,
     visit_date DATE
 );
 
--- Insert data
 INSERT INTO Visits (user_id, visit_date) VALUES
 (1, '2020-11-28'),
 (1, '2020-10-20'),

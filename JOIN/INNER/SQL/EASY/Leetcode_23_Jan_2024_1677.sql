@@ -68,13 +68,11 @@
 DROP TABLE IF EXISTS Product;
 DROP TABLE IF EXISTS Invoice;
 
--- Create the Product table
 CREATE TABLE Product (
     product_id INT PRIMARY KEY,
     name VARCHAR(255)
 );
 
--- Create the Invoice table
 CREATE TABLE Invoice (
     invoice_id INT PRIMARY KEY,
     product_id INT,
@@ -84,13 +82,11 @@ CREATE TABLE Invoice (
     refunded INT
 );
 
--- Insert data into the Product table
 INSERT INTO Product (product_id, name)
 VALUES
     (0, 'ham'),
     (1, 'bacon');
 
--- Insert data into the Invoice table
 INSERT INTO Invoice (invoice_id, product_id, rest, paid, canceled, refunded)
 VALUES
     (23, 0, 2, 0, 5, 0),

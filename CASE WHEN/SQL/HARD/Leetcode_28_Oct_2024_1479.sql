@@ -72,7 +72,6 @@
 -- There are no sales of T-Shirt.
 drop table Orders;
 drop table Items;
--- Create the Orders table
 CREATE TABLE Orders (
     order_id INT,
     customer_id INT,
@@ -82,7 +81,6 @@ CREATE TABLE Orders (
     PRIMARY KEY (order_id, item_id)
 );
 
--- Create the Items table
 CREATE TABLE Items (
     item_id VARCHAR(10),
     item_name VARCHAR(50),
@@ -90,7 +88,6 @@ CREATE TABLE Items (
     PRIMARY KEY (item_id)
 );
 
--- Insert values into the Orders table
 INSERT INTO Orders (order_id, customer_id, order_date, item_id, quantity) VALUES
 (1, 1, '2020-06-01', '1', 10),
 (2, 1, '2020-06-08', '2', 10),
@@ -102,7 +99,6 @@ INSERT INTO Orders (order_id, customer_id, order_date, item_id, quantity) VALUES
 (8, 5, '2020-06-14', '4', 5),
 (9, 5, '2020-06-21', '3', 5);
 
--- Insert values into the Items table
 INSERT INTO Items (item_id, item_name, item_category) VALUES
 ('1', 'LC Alg. Book', 'Book'),
 ('2', 'LC DB. Book', 'Book'),

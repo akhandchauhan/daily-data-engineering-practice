@@ -83,13 +83,11 @@
 
 DROP TABLE Countries;
 DROP TABLE Weather;
--- Create Countries table
 CREATE TABLE Countries (
     country_id INT PRIMARY KEY,
     country_name VARCHAR(50)
 );
 
--- Create Weather table
 CREATE TABLE Weather (
     country_id INT,
     weather_state INT,
@@ -97,7 +95,6 @@ CREATE TABLE Weather (
     PRIMARY KEY (country_id, day)
 );
 
--- Insert data into Countries table
 INSERT INTO Countries (country_id, country_name) VALUES
 (2, 'USA'),
 (3, 'Australia'),
@@ -106,7 +103,6 @@ INSERT INTO Countries (country_id, country_name) VALUES
 (8, 'Morocco'),
 (9, 'Spain');
 
--- Insert data into Weather table
 INSERT INTO Weather (country_id, weather_state, day) VALUES
 (2, 15, '2019-11-01'),
 (2, 12, '2019-10-28'),

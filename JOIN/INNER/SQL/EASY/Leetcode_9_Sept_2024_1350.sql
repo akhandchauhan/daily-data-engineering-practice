@@ -65,27 +65,23 @@
 
 drop table Students;
 drop table Departments; 
--- Create Departments table
 CREATE TABLE Departments (
     id INT PRIMARY KEY,
     name VARCHAR(100)
 );
 
--- Insert sample values into Departments table
 INSERT INTO
     Departments (id, name)
 VALUES (1, 'Electrical Engineering'),
     (7, 'Computer Engineering'),
     (13, 'Business Administration');
 
--- Create Students table
 CREATE TABLE Students (
     id INT PRIMARY KEY,
     name VARCHAR(100),
     department_id INT
 );
 
--- Insert sample values into Students table
 INSERT INTO
     Students (id, name, department_id)
 VALUES (23, 'Alice', 1),

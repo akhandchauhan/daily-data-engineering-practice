@@ -47,10 +47,8 @@
 -- and 5 + 6 + 1 = 12 games played by 2017-06-25.
 -- For the player with id 3, 0 + 5 = 5 games played by 2018-07-03.
 -- Note that for each player we only care about the days when the player logged in.
--- Drop Table
 DROP TABLE Activity;
 
--- Create Table
 CREATE TABLE Activity (
     player_id INT,
     device_id INT,
@@ -59,7 +57,6 @@ CREATE TABLE Activity (
     PRIMARY KEY (player_id, event_date)
 );
 
--- Insert Data
 INSERT INTO Activity (player_id, device_id, event_date, games_played) VALUES
 (1, 2, '2016-03-01', 5),
 (1, 2, '2016-05-02', 6),

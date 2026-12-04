@@ -69,14 +69,12 @@
 
 DROP TABLE IF EXISTS Candidates;
 
--- Create the Candidates table
 CREATE TABLE Candidates (
     employee_id INT PRIMARY KEY,
     experience ENUM('Senior', 'Junior'),
     salary INT
 );
 
--- Insert values into the Candidates table
 INSERT INTO Candidates (employee_id, experience, salary) VALUES
 (1, 'Junior', 10000),
 (9, 'Junior', 10000),

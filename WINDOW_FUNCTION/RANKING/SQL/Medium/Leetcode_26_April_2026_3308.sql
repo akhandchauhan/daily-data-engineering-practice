@@ -95,12 +95,10 @@
 -- rating of 4.5, so he is selected.
 -- The output table is ordered by fuel_type in ascending order.
 
--- Drop tables if they exist
 DROP TABLE IF EXISTS Trips;
 DROP TABLE IF EXISTS Vehicles;
 DROP TABLE IF EXISTS Drivers;
 
--- Create Drivers table
 CREATE TABLE Drivers (
     driver_id INT PRIMARY KEY,
     name VARCHAR(50),
@@ -109,7 +107,6 @@ CREATE TABLE Drivers (
     accidents INT
 );
 
--- Create Vehicles table
 CREATE TABLE Vehicles (
     vehicle_id INT,
     driver_id INT,
@@ -119,7 +116,6 @@ CREATE TABLE Vehicles (
     PRIMARY KEY (vehicle_id, driver_id, fuel_type)
 );
 
--- Create Trips table
 CREATE TABLE Trips (
     trip_id INT PRIMARY KEY,
     vehicle_id INT,
@@ -128,19 +124,16 @@ CREATE TABLE Trips (
     rating INT
 );
 
--- Insert into Drivers
 INSERT INTO Drivers VALUES
 (1, 'Alice', 34, 10, 1),
 (2, 'Bob', 45, 20, 3),
 (3, 'Charlie', 28, 5, 0);
 
--- Insert into Vehicles
 INSERT INTO Vehicles VALUES
 (100, 1, 'Sedan', 'Gasoline', 20000),
 (101, 2, 'SUV', 'Electric', 30000),
 (102, 3, 'Coupe', 'Gasoline', 15000);
 
--- Insert into Trips
 INSERT INTO Trips VALUES
 (201, 100, 50, 30, 5),
 (202, 100, 30, 20, 4),

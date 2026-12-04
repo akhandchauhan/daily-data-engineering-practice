@@ -49,10 +49,8 @@
 --  and no one purchased using both platforms.
 
 
--- DROP TABLE
 DROP TABLE IF EXISTS Spending;
 
--- CREATE TABLE
 CREATE TABLE Spending (
     user_id INT,
     spend_date DATE,
@@ -61,7 +59,6 @@ CREATE TABLE Spending (
     PRIMARY KEY (user_id, spend_date, platform)
 );
 
--- INSERT DATA
 INSERT INTO Spending (user_id, spend_date, platform, amount) VALUES
 (1, '2019-07-01', 'mobile', 100),
 (1, '2019-07-01', 'desktop', 100),

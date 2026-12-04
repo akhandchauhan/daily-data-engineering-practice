@@ -64,10 +64,8 @@ EXPECTED OUTPUT:
 +--------------+-------------------+-------------------+---------------+---------------+-------------+-------------+------------------+-------------------+
 */
 
--- DROP TABLE
 DROP TABLE IF EXISTS shifts;
 
--- CREATE TABLE
 CREATE TABLE shifts (
     shift_id INT PRIMARY KEY,
     warehouse_id INT,
@@ -77,7 +75,6 @@ CREATE TABLE shifts (
     closing_stock INT
 );
 
--- INSERT DATA
 INSERT INTO shifts VALUES
 (1,1,'2024-01-01 06:00:00','2024-01-01 14:00:00',100,100),
 (2,1,'2024-01-01 14:00:00','2024-01-01 22:00:00',95,95),

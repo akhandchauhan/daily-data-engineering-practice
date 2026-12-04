@@ -61,9 +61,7 @@
 -- For example, Salary for Morninngcat (3, 15) after taxes = 7777 - 7777 * (24 / 100) 
 -- = 7777 - 1866.48 = 5910.52, which is rounded to 5911.
 
--- Drop table
 DROP TABLE IF EXISTS Salaries;
--- Create table
 CREATE TABLE Salaries (
     company_id INT,
     employee_id INT,
@@ -71,7 +69,6 @@ CREATE TABLE Salaries (
     salary INT
 );
 
--- Insert data
 INSERT INTO Salaries (company_id, employee_id, employee_name, salary) VALUES
 (1, 1, 'Tony', 2000),
 (1, 2, 'Pronub', 21300),

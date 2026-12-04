@@ -49,17 +49,14 @@
 --  - Student 8: percentage = (1 - 1) * 100 / (2 - 1) = 0.0
 
 
--- Drop table if exists
 DROP TABLE IF EXISTS Students;
 
--- Create table
 CREATE TABLE Students (
     student_id INT,
     department_id INT,
     mark INT
 );
 
--- Insert data
 INSERT INTO Students (student_id, department_id, mark) VALUES
 (2, 2, 650),
 (8, 2, 650),

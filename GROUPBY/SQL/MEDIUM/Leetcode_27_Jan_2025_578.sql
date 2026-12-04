@@ -44,7 +44,6 @@
 -- Question 285 has the highest answer rate.
  
 DROP TABLE surveylog;
--- Create the SurveyLog table
 CREATE TABLE SurveyLog (
     id INT,
     action ENUM('show', 'answer', 'skip'),
@@ -54,7 +53,6 @@ CREATE TABLE SurveyLog (
     timestamp INT
 );
 
--- Insert the values into the SurveyLog table
 INSERT INTO SurveyLog (id, action, question_id, answer_id, q_num, timestamp) VALUES
 (5, 'show', 285, NULL, 1, 123),
 (5, 'answer', 285, 124124, 1, 124),

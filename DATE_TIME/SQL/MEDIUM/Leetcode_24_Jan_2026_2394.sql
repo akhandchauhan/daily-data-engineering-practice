@@ -78,27 +78,23 @@
 
 DROP TABLE Employees;
 
--- Create Employees table
 CREATE TABLE Employees (
     employee_id INT PRIMARY KEY,
     needed_hours INT
 );
 
--- Insert data into Employees table
 INSERT INTO Employees (employee_id, needed_hours) VALUES
 (1, 20),
 (2, 12),
 (3, 2);
 
 DROP TABLE logs;
--- Create Logs table
 CREATE TABLE Logs (
     employee_id INT,
     in_time TIMESTAMP,
     out_time TIMESTAMP
 );
 
--- Insert data into Logs table
 INSERT INTO Logs (employee_id, in_time, out_time) VALUES
 (1, '2022-10-01 09:00:00', '2022-10-01 17:00:00'),
 (1, '2022-10-06 09:05:04', '2022-10-06 17:09:03'),

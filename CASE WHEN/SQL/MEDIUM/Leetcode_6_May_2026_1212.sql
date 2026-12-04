@@ -70,18 +70,15 @@
 -- +------------+--------------+---------------+
 
 
--- Drop tables
 DROP TABLE IF EXISTS Matches;
 DROP TABLE passes;
 DROP TABLE IF EXISTS Teams;
 
--- Create Teams table
 CREATE TABLE Teams (
     team_id INT PRIMARY KEY,
     team_name VARCHAR(100)
 );
 
--- Insert into Teams
 INSERT INTO Teams (team_id, team_name) VALUES
 (10, 'Leetcode FC'),
 (20, 'NewYork FC'),
@@ -89,7 +86,6 @@ INSERT INTO Teams (team_id, team_name) VALUES
 (40, 'Chicago FC'),
 (50, 'Toronto FC');
 
--- Create Matches table
 CREATE TABLE Matches (
     match_id INT PRIMARY KEY,
     host_team INT,
@@ -98,7 +94,6 @@ CREATE TABLE Matches (
     guest_goals INT
 );
 
--- Insert into Matches
 INSERT INTO Matches (match_id, host_team, guest_team, host_goals, guest_goals) VALUES
 (1, 10, 20, 3, 0),
 (2, 30, 10, 2, 2),

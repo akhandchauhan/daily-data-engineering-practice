@@ -54,16 +54,13 @@
 -- +-------------+
 -- Explanation: The first project has 3 employees while the second one has 2.
 
--- Drop tables if they already exist
 DROP TABLE IF EXISTS Project;
 
--- Create Project table
 CREATE TABLE Project (
     project_id INT,
     employee_id INT
 );
 
--- Insert data into Project table
 INSERT INTO Project (project_id, employee_id) VALUES
 (1, 1),
 (1, 2),

@@ -18,13 +18,11 @@
 
 DROP TABLE emp_details;
 
--- Create the table
 CREATE TABLE emp_details (
     emp_name VARCHAR(10),
     city VARCHAR(15)
 );
 
--- Insert sample data
 INSERT INTO emp_details (emp_name, city) VALUES
 ('Sam', 'New York'),
 ('David', 'New York'),

@@ -38,17 +38,14 @@
 # -- +------------+-----------+-------+
 
 
--- Drop table if exists
 DROP TABLE IF EXISTS Enrollments;
 
--- Create table
 CREATE TABLE Enrollments (
     student_id INT,
     course_id INT,
     grade INT
 );
 
--- Insert data
 INSERT INTO Enrollments (student_id, course_id, grade) VALUES
 (2, 2, 95),
 (2, 3, 95),

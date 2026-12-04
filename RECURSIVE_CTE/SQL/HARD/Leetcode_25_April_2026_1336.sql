@@ -91,18 +91,15 @@
 -- * For transactions_count >= 4, No customers visited the bank and did more 
 -- than three transactions so we will stop at transactions_count = 3
 
--- Drop tables if they exist
 DROP TABLE IF EXISTS Visits;
 DROP TABLE IF EXISTS Transactions;
 
--- Create Visits table with PRIMARY KEY
 CREATE TABLE Visits (
     user_id INT,
     visit_date DATE,
     PRIMARY KEY (user_id, visit_date)
 );
 
--- Insert data into Visits
 INSERT INTO Visits (user_id, visit_date) VALUES
 (1, '2020-01-01'),
 (2, '2020-01-02'),
@@ -115,14 +112,12 @@ INSERT INTO Visits (user_id, visit_date) VALUES
 (9, '2020-01-25'),
 (8, '2020-01-28');
 
--- Create Transactions table (no PK, duplicates allowed)
 CREATE TABLE Transactions (
     user_id INT,
     transaction_date DATE,
     amount INT
 );
 
--- Insert data into Transactions
 INSERT INTO Transactions (user_id, transaction_date, amount) VALUES
 (1, '2020-01-02', 120),
 (2, '2020-01-03', 22),

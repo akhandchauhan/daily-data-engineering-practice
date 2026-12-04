@@ -72,18 +72,15 @@
 -- Elizabeth made 2 sales in 2020 and 1 sale in 2019.
 -- Frank made 1 sale in 2019 but no sales in 2020.
 
--- Drop tables if they exist
 DROP TABLE IF EXISTS Customer;
 DROP TABLE IF EXISTS Orders;
 DROP TABLE IF EXISTS Seller;
 
--- Create the Customer table
 CREATE TABLE Customer (
     customer_id INT PRIMARY KEY,
     customer_name VARCHAR(255)
 );
 
--- Create the Orders table
 CREATE TABLE Orders (
     order_id INT PRIMARY KEY,
     sale_date DATE,
@@ -92,20 +89,17 @@ CREATE TABLE Orders (
     seller_id INT
 );
 
--- Create the Seller table
 CREATE TABLE Seller (
     seller_id INT PRIMARY KEY,
     seller_name VARCHAR(255)
 );
 
--- Insert data into the Customer table
 INSERT INTO Customer (customer_id, customer_name)
 VALUES
 (101, 'Alice'),
 (102, 'Bob'),
 (103, 'Charlie');
 
--- Insert data into the Orders table
 INSERT INTO Orders (order_id, sale_date, order_cost, customer_id, seller_id)
 VALUES
 (1, '2020-03-01', 1500, 101, 1),
@@ -114,7 +108,6 @@ VALUES
 (4, '2020-09-13', 1000, 103, 2),
 (5, '2019-02-11', 700, 101, 2);
 
--- Insert data into the Seller table
 INSERT INTO Seller (seller_id, seller_name)
 VALUES
 (1, 'Daniel'),

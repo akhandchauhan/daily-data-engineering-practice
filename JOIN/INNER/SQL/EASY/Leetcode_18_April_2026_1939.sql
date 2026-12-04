@@ -72,7 +72,6 @@ USE  PRACTICE;
 DROP TABLE IF EXISTS Confirmations;
 DROP TABLE IF EXISTS Signups;
 
--- CREATE TABLES
 CREATE TABLE Signups (
     user_id INT PRIMARY KEY,
     time_stamp DATETIME
@@ -86,14 +85,12 @@ CREATE TABLE Confirmations (
     FOREIGN KEY (user_id) REFERENCES Signups(user_id)
 );
 
--- INSERT DATA INTO Signups
 INSERT INTO Signups (user_id, time_stamp) VALUES
 (3, '2020-03-21 10:16:13'),
 (7, '2020-01-04 13:57:59'),
 (2, '2020-07-29 23:09:44'),
 (6, '2020-12-09 10:39:37');
 
--- INSERT DATA INTO Confirmations
 INSERT INTO Confirmations (user_id, time_stamp, action) VALUES
 (3, '2021-01-06 03:30:46', 'timeout'),
 (3, '2021-01-06 03:37:45', 'timeout'),

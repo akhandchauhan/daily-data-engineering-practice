@@ -38,10 +38,8 @@
 -- | 3         | 1         |
 -- +-----------+-----------+
 
--- Drop table if exists
 DROP TABLE IF EXISTS Activity;
 
--- Create table
 CREATE TABLE Activity (
     player_id INT,
     device_id INT,
@@ -49,7 +47,6 @@ CREATE TABLE Activity (
     games_played INT
 );
 
--- Insert data
 INSERT INTO Activity (player_id, device_id, event_date, games_played) VALUES
 (1, 2, '2016-03-01', 5),
 (1, 2, '2016-05-02', 6),

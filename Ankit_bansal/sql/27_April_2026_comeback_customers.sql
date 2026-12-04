@@ -56,10 +56,8 @@ EXPECTED OUTPUT:
 +-------------+----------+------------------------+-----------------------+-----------------------+----------------------+---------------+
 */
 
--- DROP TABLE
 DROP TABLE IF EXISTS orders;
 
--- CREATE TABLE
 CREATE TABLE orders (
     order_id INT PRIMARY KEY,
     customer_id INT,
@@ -67,7 +65,6 @@ CREATE TABLE orders (
     order_amount INT
 );
 
--- INSERT DATA
 INSERT INTO orders VALUES
 (1,101,'2024-01-01',500),
 (2,101,'2024-02-01',300),

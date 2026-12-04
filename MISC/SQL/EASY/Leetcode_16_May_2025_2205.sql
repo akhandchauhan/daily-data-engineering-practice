@@ -76,7 +76,6 @@
 -- Is the only user who satisfies both conditions.
 
 DROP TABLE IF EXISTS Purchases;
--- Create Table
 CREATE TABLE Purchases (
     user_id INT,
     time_stamp DATETIME,
@@ -85,7 +84,6 @@ CREATE TABLE Purchases (
 );
 
 
--- Insert Sample Data
 INSERT INTO Purchases (user_id, time_stamp, amount) VALUES
 (1, '2022-04-20 09:03:00', 4416),
 (2, '2022-03-19 19:24:02', 678),

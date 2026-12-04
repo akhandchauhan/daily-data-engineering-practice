@@ -57,24 +57,20 @@
 -- Player 2 (Federer) won 5 titles: Wimbledon (2020), US_open (2019, 2020), and Au_open (2019, 2020).
 -- Player 3 (Novak) did not win anything, we did not include them in the result table.
 
--- Drop the tables if they already exist
 DROP TABLE IF EXISTS Players;
 DROP TABLE IF EXISTS Championships;
 
--- Create the Players table
 CREATE TABLE Players (
     player_id INT PRIMARY KEY,
     player_name VARCHAR(50)
 );
 
--- Insert data into the Players table
 INSERT INTO Players (player_id, player_name)
 VALUES 
 (1, 'Nadal'),
 (2, 'Federer'),
 (3, 'Novak');
 
--- Create the Championships table
 CREATE TABLE Championships (
     year INT PRIMARY KEY,
     Wimbledon INT,
@@ -83,7 +79,6 @@ CREATE TABLE Championships (
     Au_open INT
 );
 
--- Insert data into the Championships table
 INSERT INTO Championships (year, Wimbledon, Fr_open, US_open, Au_open)
 VALUES 
 (2018, 1, 1, 1, 1),

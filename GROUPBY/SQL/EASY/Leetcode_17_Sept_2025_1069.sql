@@ -57,7 +57,6 @@ drop table Sales;
 drop table Product;
 
 
--- Create the Product table
 CREATE TABLE Product (
     product_id INT,
     product_name VARCHAR(255),
@@ -72,13 +71,11 @@ CREATE TABLE Sales (
     PRIMARY KEY (sale_id, year),
     FOREIGN KEY (product_id) REFERENCES Product(product_id)
 );
--- Insert data into the Product table
 INSERT INTO Product (product_id, product_name) VALUES
 (100, 'Nokia'),
 (200, 'Apple'),
 (300, 'Samsung');
 
--- Insert data into the Sales table
 INSERT INTO Sales (sale_id, product_id, year, quantity, price) VALUES
 (1, 100, 2008, 10, 5000),
 (2, 100, 2009, 12, 5000),

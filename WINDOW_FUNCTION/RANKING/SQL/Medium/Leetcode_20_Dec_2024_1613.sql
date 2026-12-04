@@ -36,12 +36,10 @@
 --  in the table is 5, so in the range [1,5], IDs 2 and 3 are missing from the table.
 DROP TABLE Orders;
 DROP TABLE Customers;
--- Create the Customers table
 CREATE TABLE Customers (
     customer_id INT PRIMARY KEY,
     customer_name VARCHAR(255)
 );
--- Insert data into the Customers table
 INSERT INTO Customers (customer_id, customer_name) VALUES
 (1, 'Alice'),
 (4, 'Bob'),

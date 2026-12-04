@@ -128,12 +128,10 @@
 
 
 
--- DROP TABLES
 DROP TABLE IF EXISTS AcceptedRides;
 DROP TABLE IF EXISTS Rides;
 DROP TABLE IF EXISTS Drivers;
 
--- CREATE TABLES
 CREATE TABLE Drivers (
     driver_id INT PRIMARY KEY,
     join_date DATE
@@ -152,7 +150,6 @@ CREATE TABLE AcceptedRides (
     ride_duration INT
 );
 
--- INSERT DATA INTO Drivers
 INSERT INTO Drivers (driver_id, join_date) VALUES
 (10, '2019-12-10'),
 (8, '2020-01-13'),
@@ -162,7 +159,6 @@ INSERT INTO Drivers (driver_id, join_date) VALUES
 (1, '2020-10-24'),
 (6, '2021-01-05');
 
--- INSERT DATA INTO Rides
 INSERT INTO Rides (ride_id, user_id, requested_at) VALUES
 (6, 75, '2019-12-09'),
 (1, 54, '2020-02-09'),
@@ -180,7 +176,6 @@ INSERT INTO Rides (ride_id, user_id, requested_at) VALUES
 (12, 11, '2021-01-19'),
 (14, 18, '2021-01-27');
 
--- INSERT DATA INTO AcceptedRides
 INSERT INTO AcceptedRides (ride_id, driver_id, ride_distance, ride_duration) VALUES
 (10, 10, 63, 38),
 (13, 10, 73, 96),

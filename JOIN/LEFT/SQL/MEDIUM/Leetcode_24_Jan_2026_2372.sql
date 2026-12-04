@@ -1,5 +1,4 @@
 -- 2372. Calculate the Influence of Each Salesperson 
--- Description
 -- Table: Salesperson
 -- +----------------+---------+
 -- | Column Name    | Type    |
@@ -73,7 +72,6 @@
 -- | 2              | Bob   | 1844  |
 -- | 3              | Jerry | 0     |
 -- +----------------+-------+-------+
-
 -- Explanation: 
 -- Alice is the salesperson for customers 1 and 2.
 --   - Customer 1 made one purchase with 354.
@@ -84,39 +82,35 @@
 -- The total for Bob is 988 + 856 = 1844.
 -- Jerry is not the salesperson of any customer.
 -- The total for Jerry is 0.=create table and insert values
--- Drop tables if they already exist
+
+
 DROP TABLE IF EXISTS Sales;
 DROP TABLE IF EXISTS Customer;
 DROP TABLE IF EXISTS Salesperson;
 
--- Create the Salesperson table
 CREATE TABLE Salesperson (
     salesperson_id INT PRIMARY KEY,
     name VARCHAR(100)
 );
 
--- Insert data into Salesperson table
 INSERT INTO Salesperson (salesperson_id, name)
 VALUES
 (1, 'Alice'),
 (2, 'Bob'),
 (3, 'Jerry');
 
--- Create the Customer table
 CREATE TABLE Customer (
     customer_id INT PRIMARY KEY,
     salesperson_id INT,
     FOREIGN KEY (salesperson_id) REFERENCES Salesperson(salesperson_id)
 );
 
--- Insert data into Customer table
 INSERT INTO Customer (customer_id, salesperson_id)
 VALUES
 (1, 1),
 (2, 1),
 (3, 2);
 
--- Create the Sales table
 CREATE TABLE Sales (
     sale_id INT PRIMARY KEY,
     customer_id INT,
@@ -124,7 +118,6 @@ CREATE TABLE Sales (
     FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
 );
 
--- Insert data into Sales table
 INSERT INTO Sales (sale_id, customer_id, price)
 VALUES
 (1, 2, 892),
@@ -132,30 +125,22 @@ VALUES
 (3, 3, 988),
 (4, 3, 856);
 
-SELECT s.salesperson_id, s.name, COALESCE(SUM(sales.price), 0) AS total
-FROM Salesperson s 
-LEFT JOIN Customer c 
-ON s.salesperson_id = c.salesperson_id 
-LEFT JOIN Sales sales 
-ON c.customer_id = sales.customer_id
-GROUP BY s.salesperson_id, s.name;
 
-------------------------------------------------------------------------------------------------------
+-- m1
+SELECT
+    sp.salesperson_id,
+    sp.name,
+    COALESCE(SUM(s.price), 0) AS total
+FROM salesperson sp
+LEFT JOIN Customer c
+ON sp.salesperson_id = c.salesperson_id
+LEFT JOIN Sales s
+ON s.customer_id = c.customer_id
+GROUP BY 
+    sp.salesperson_id,
+    sp.name;
 
 -- m2
-SELECT sp.salesperson_id,
-       sp.name,
-       IFNULL(SUM(price),0) AS total
-FROM Salesperson sp 
-LEFT JOIN customer c 
-ON sp.salesperson_id = c.salesperson_id
-LEFT JOIN Sales s 
-ON s.customer_id = c.customer_id
-GROUP BY sp.salesperson_id,
-         sp.name;
-
-------------------------------------------------------------------------------------------------------
--- m3 
 WITH customer_sales AS (
     SELECT 
         customer_id,

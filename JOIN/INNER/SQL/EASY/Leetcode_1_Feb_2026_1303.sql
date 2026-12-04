@@ -42,12 +42,10 @@
 -- Employees with Id 5,6 are part of a team with team_id = 9.
 
 DROP TABLE Employee;
--- Create Employee table
 CREATE TABLE Employee (
     employee_id INT PRIMARY KEY,
     team_id INT
 );
--- Insert data into Employee table
 INSERT INTO Employee (employee_id, team_id) VALUES
 (1, 8),
 (2, 8),

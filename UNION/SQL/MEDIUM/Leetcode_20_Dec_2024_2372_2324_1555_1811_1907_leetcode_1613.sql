@@ -98,39 +98,33 @@
 -- Jerry is not the salesperson of any customer.
 -- The total for Jerry is 0.=create table and insert values
 
--- Drop tables if they already exist
 DROP TABLE IF EXISTS Sales;
 DROP TABLE IF EXISTS Customer;
 DROP TABLE IF EXISTS Salesperson;
 
--- Create the Salesperson table
 CREATE TABLE Salesperson (
     salesperson_id INT PRIMARY KEY,
     name VARCHAR(100)
 );
 
--- Insert data into Salesperson table
 INSERT INTO Salesperson (salesperson_id, name)
 VALUES
 (1, 'Alice'),
 (2, 'Bob'),
 (3, 'Jerry');
 
--- Create the Customer table
 CREATE TABLE Customer (
     customer_id INT PRIMARY KEY,
     salesperson_id INT,
     FOREIGN KEY (salesperson_id) REFERENCES Salesperson(salesperson_id)
 );
 
--- Insert data into Customer table
 INSERT INTO Customer (customer_id, salesperson_id)
 VALUES
 (1, 1),
 (2, 1),
 (3, 2);
 
--- Create the Sales table
 CREATE TABLE Sales (
     sale_id INT PRIMARY KEY,
     customer_id INT,
@@ -138,7 +132,6 @@ CREATE TABLE Sales (
     FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
 );
 
--- Insert data into Sales table
 INSERT INTO Sales (sale_id, customer_id, price)
 VALUES
 (1, 2, 892),
@@ -241,13 +234,11 @@ CREATE TABLE Sales (
     quantity INT,
     FOREIGN KEY (product_id) REFERENCES Product(product_id)
 );
--- Inserting data into Product table
 INSERT INTO Product (product_id, price) VALUES
 (1, 10),
 (2, 25),
 (3, 15);
 
--- Inserting data into Sales table
 INSERT INTO Sales (sale_id, product_id, user_id, quantity) VALUES
 (1, 1, 101, 10),
 (2, 3, 101, 7),
@@ -351,14 +342,12 @@ WHERE rk = 1;
 DROP TABLE IF EXISTS Users;
 DROP TABLE IF EXISTS Transaction;
 
--- Create the Users table
 CREATE TABLE Users (
     user_id INT PRIMARY KEY,
     user_name VARCHAR(255),
     credit INT
 );
 
--- Create the Transaction table
 CREATE TABLE Transaction (
     trans_id INT PRIMARY KEY,
     paid_by INT,
@@ -369,14 +358,12 @@ CREATE TABLE Transaction (
     FOREIGN KEY (paid_to) REFERENCES Users(user_id)
 );
 
--- Insert sample data into Users table
 INSERT INTO Users (user_id, user_name, credit) VALUES
 (1, 'Moustafa', 100),
 (2, 'Jonathan', 200),
 (3, 'Winston', 10000),
 (4, 'Luis', 800);
 
--- Insert sample data into Transaction table
 INSERT INTO Transaction (trans_id, paid_by, paid_to, amount, transacted_on) VALUES
 (1, 1, 3, 400, '2020-08-01'),
 (2, 3, 2, 500, '2020-08-02'),
@@ -474,14 +461,12 @@ GROUP BY u.user_id, u.user_name, u.credit;
 
 DROP TABLE Users;
 DROP TABLE Contests;
--- Create the Users table
 CREATE TABLE Users (
     user_id INT PRIMARY KEY,
     mail VARCHAR(255),
     name VARCHAR(255)
 );
 
--- Create the Contests table
 CREATE TABLE Contests (
     contest_id INT PRIMARY KEY,
     gold_medal INT,
@@ -566,12 +551,10 @@ ON cte3.user = u.user_id;
 --  in the table is 5, so in the range [1,5], IDs 2 and 3 are missing from the table.
 
 DROP TABLE Customers;
--- Create the Customers table
 CREATE TABLE Customers (
     customer_id INT PRIMARY KEY,
     customer_name VARCHAR(255)
 );
--- Insert data into the Customers table
 INSERT INTO Customers (customer_id, customer_name) VALUES
 (1, 'Alice'),
 (4, 'Bob'),

@@ -88,7 +88,6 @@
 
 drop table project;
 drop table Employee;
--- Create the Employee table
 CREATE TABLE Employee (
     Id INT PRIMARY KEY,
     Company VARCHAR(255),

@@ -82,13 +82,11 @@ CREATE TABLE Sales (
     quantity INT,
     FOREIGN KEY (product_id) REFERENCES Product(product_id)
 );
--- Inserting data into Product table
 INSERT INTO Product (product_id, price) VALUES
 (1, 10),
 (2, 25),
 (3, 15);
 
--- Inserting data into Sales table
 INSERT INTO Sales (sale_id, product_id, user_id, quantity) VALUES
 (1, 1, 101, 10),
 (2, 3, 101, 7),
