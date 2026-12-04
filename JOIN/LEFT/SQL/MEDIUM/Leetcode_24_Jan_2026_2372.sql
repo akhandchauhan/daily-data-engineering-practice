@@ -83,7 +83,6 @@
 -- Jerry is not the salesperson of any customer.
 -- The total for Jerry is 0.=create table and insert values
 
-
 DROP TABLE IF EXISTS Sales;
 DROP TABLE IF EXISTS Customer;
 DROP TABLE IF EXISTS Salesperson;
