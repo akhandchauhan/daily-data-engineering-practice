@@ -81,3 +81,26 @@ Exception: if you count in a CTE first and `LEFT JOIN` it after, the CTE has no 
 |---|---|
 | CTE count joined on, raw | NULL |
 | `COALESCE(c.n, 0)` | 0 |
+
+### 4. Keep every join LEFT in a chain
+_LeetCode 2372_
+
+To keep a row that has no match (Jerry has no customers), every join after the first `LEFT JOIN` must also be `LEFT`. A later `INNER JOIN` throws away the NULL row the earlier `LEFT JOIN` kept, so it behaves as if the whole chain were `INNER`.
+
+Data: `Salesperson` = Alice, Bob, Jerry. Jerry has no customers. Task: total sales per salesperson, 0 if none.
+
+| join chain | Alice | Bob | Jerry |
+|---|---|---|---|
+| `LEFT`, `LEFT` | 1246 | 1844 | 0 |
+| `LEFT`, `INNER` | 1246 | 1844 | row lost |
+| `INNER`, `INNER` | 1246 | 1844 | row lost |
+
+```sql
+SELECT sp.name, COALESCE(SUM(s.price), 0) AS total
+FROM Salesperson sp
+LEFT JOIN Customer c ON sp.salesperson_id = c.salesperson_id
+LEFT JOIN Sales s    ON s.customer_id = c.customer_id   -- must stay LEFT
+GROUP BY sp.salesperson_id, sp.name;
+```
+
+Why the second join matters: Jerry's row after the first join has `c.customer_id = NULL`. `NULL = s.customer_id` is never true, so an `INNER JOIN` finds no match and drops him. The `LEFT JOIN` keeps him with NULLs, and `COALESCE` turns his total into 0.
