@@ -139,6 +139,7 @@ GROUP BY
     sp.salesperson_id,
     sp.name;
 
+-- improve: CTE pre-aggregation by customer_id adds a second GROUP BY for no gain, SUM through one join path cannot double count (m1 is enough)
 -- m2
 WITH customer_sales AS (
     SELECT 
