@@ -137,7 +137,6 @@ ORDER BY 1
 
 
 
--- improve: MONTH(next) = MONTH(cur)+1 misses Dec -> Jan (12+1 = 13, and the YEAR equality also fails); use TIMESTAMPDIFF(MONTH, aci.transaction_month, aci_next.transaction_month) = 1
 -- improve: self-join runs before the max_income filter, so every month pair is built; filter credited_amt > max_income inside the CTE first (like m2)
 -- m3 5 Dec,2026
 WITH account_credit_info AS(
@@ -160,8 +159,10 @@ full_account_info AS (
     FROM account_credit_info aci
     JOIN account_credit_info aci_next
     ON aci.account_id = aci_next.account_id
-    AND MONTH(aci_next.transaction_month) = MONTH(aci.transaction_month)+1
-    AND YEAR(aci_next.transaction_month) = YEAR(aci.transaction_month)
+    AND TIMESTAMPDIFF(MONTH, aci.transaction_month, aci_next.transaction_month) = 1
+    -- wrong (kept for learning): misses Dec -> Jan, because MONTH(Jan) = 1 but MONTH(Dec)+1 = 13, and the YEAR check also fails
+    -- AND MONTH(aci_next.transaction_month) = MONTH(aci.transaction_month)+1
+    -- AND YEAR(aci_next.transaction_month) = YEAR(aci.transaction_month)
 )
 SELECT 
     DISTINCT a.account_id
