@@ -29,8 +29,8 @@
 -- A bank account is suspicious if the total income exceeds the max_income for this account 
 -- for two or more consecutive months. The total income of an account in some month is
 -- the sum of all its deposits in that month (i.e., transactions of the type 'Creditor').
-
 -- Return the result table in ascending order by transaction_id.
+
 -- Accounts table:
 -- +------------+------------+
 -- | account_id | max_income |
@@ -79,8 +79,7 @@ drop table Transactions;
 Create table If Not Exists Accounts (account_id int, max_income int);
 Create table If Not Exists Transactions (transaction_id int, account_id int, type ENUM('creditor', 'debtor'), amount int, day datetime);
 Truncate table Accounts;
-insert into Accounts (account_id, max_income) values ('3', '21000');
-insert into Accounts (account_id, max_income) values ('4', '10400');
+INSERT INTO Accounts (account_id, max_income) VALUES (3, 21000), (4, 10400);
 Truncate table Transactions;
 INSERT INTO Transactions (transaction_id, account_id, type, amount, day)
 VALUES
@@ -108,7 +107,6 @@ ON a.account_id=c.account_id
 WHERE curr_balance > max_income;
 
 
--------------------------------------------------------------------------------------------------------------------------------------
 -- m2 
 
 WITH user_transaction_history as (
@@ -139,3 +137,39 @@ ORDER BY 1
 
 
 
+-- improve: MONTH(next) = MONTH(cur)+1 misses Dec -> Jan (12+1 = 13, and the YEAR equality also fails); use TIMESTAMPDIFF(MONTH, aci.transaction_month, aci_next.transaction_month) = 1
+-- improve: self-join runs before the max_income filter, so every month pair is built; filter credited_amt > max_income inside the CTE first (like m2)
+-- m3 5 Dec,2026
+WITH account_credit_info AS(
+    SELECT
+        account_id,
+        DATE_FORMAT(day, '%Y-%m-01') AS transaction_month,
+        SUM(amount) AS total_amount
+    FROM Transactions
+    WHERE
+        type = 'Creditor'
+    GROUP BY 
+        account_id,
+        DATE_FORMAT(day, '%Y-%m-01')
+),
+full_account_info AS (
+    SELECT 
+        aci.account_id,
+        aci.total_amount,
+        aci_next.total_amount AS next_total_amount 
+    FROM account_credit_info aci
+    JOIN account_credit_info aci_next
+    ON aci.account_id = aci_next.account_id
+    AND MONTH(aci_next.transaction_month) = MONTH(aci.transaction_month)+1
+    AND YEAR(aci_next.transaction_month) = YEAR(aci.transaction_month)
+)
+SELECT 
+    DISTINCT a.account_id
+FROM full_account_info fai
+JOIN Accounts a
+ON a.account_id = fai.account_id
+WHERE 
+    fai.total_amount > a.max_income
+    AND fai.next_total_amount > a.max_income
+ORDER BY 
+    account_id;

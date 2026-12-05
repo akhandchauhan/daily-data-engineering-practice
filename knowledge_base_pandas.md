@@ -146,4 +146,4 @@ After a left merge, a group with no matches holds only NaN. pandas `sum()` still
 .astype({'total': int})          # float64 -> int
 ```
 
-This differs from SQL, where `SUM` on no rows returns NULL (SQL KB entry 3).
+This differs from SQL, where `SUM` on no rows returns NULL (SQL KB entry 4).

@@ -20,9 +20,24 @@ CASE WHEN MONTH(sale_date) IN (12, 1, 2) THEN 'Winter' ... END
 -- breaks on fr_FR: MONTHNAME(sale_date) IN ('December', 'January', 'February')
 ```
 
+### 2. Compare months with date math, not MONTH() + 1
+_LeetCode 1843_
+
+`MONTH(next) = MONTH(cur) + 1` fails at the year boundary, because December is 12 and January is 1, not 13. Compare the dates instead with `TIMESTAMPDIFF(MONTH, a, b) = 1`, which works across years.
+
+| cur month | next month | `MONTH(next) = MONTH(cur)+1` | `TIMESTAMPDIFF(MONTH, cur, next) = 1` |
+|---|---|---|---|
+| 2021-06-01 | 2021-07-01 | true | true |
+| 2021-12-01 | 2022-01-01 | **false** | true |
+
+```sql
+ON a.account_id = b.account_id
+AND TIMESTAMPDIFF(MONTH, a.month_start, b.month_start) = 1   -- safe across years
+```
+
 ## GROUP BY
 
-### 2. What HAVING can reference
+### 3. What HAVING can reference
 _general_
 
 `HAVING` can use aggregates freely. A bare column needs to be a `GROUP BY` column, or MySQL errors.
@@ -49,7 +64,7 @@ MySQL caveat: `HAVING` looks at `SELECT` aliases first. `SELECT category, MAX(am
 
 ## JOIN
 
-### 3. COUNT(*) vs COUNT(column) after a LEFT JOIN
+### 4. COUNT(*) vs COUNT(column) after a LEFT JOIN
 _LeetCode 580_
 
 After a `LEFT JOIN`, count a right-table column, not `*`. Law has 0 students, so the join still gives it one row of NULLs. `COUNT(*)` counts that row. `COUNT(s.student_id)` skips the NULL.
@@ -82,7 +97,7 @@ Exception: if you count in a CTE first and `LEFT JOIN` it after, the CTE has no 
 | CTE count joined on, raw | NULL |
 | `COALESCE(c.n, 0)` | 0 |
 
-### 4. Keep every join LEFT in a chain
+### 5. Keep every join LEFT in a chain
 _LeetCode 2372_
 
 To keep a row that has no match (Jerry has no customers), every join after the first `LEFT JOIN` must also be `LEFT`. A later `INNER JOIN` throws away the NULL row the earlier `LEFT JOIN` kept, so it behaves as if the whole chain were `INNER`.
@@ -104,3 +119,22 @@ GROUP BY sp.salesperson_id, sp.name;
 ```
 
 Why the second join matters: Jerry's row after the first join has `c.customer_id = NULL`. `NULL = s.customer_id` is never true, so an `INNER JOIN` finds no match and drops him. The `LEFT JOIN` keeps him with NULLs, and `COALESCE` turns his total into 0.
+
+## WINDOW_FUNCTION
+
+### 6. LEAD over filtered rows finds the next qualifying row
+_LeetCode 1843_
+
+Filter first with `WHERE`, then use `LEAD` on what remains. `LEAD` now returns the next qualifying month, so a gap month shows up as a difference greater than 1 and drops out.
+
+| over-limit months | `LEAD` | `TIMESTAMPDIFF` | consecutive? |
+|---|---|---|---|
+| Jan, Feb | Feb | 1 | yes |
+| Jan, Mar (Feb below limit) | Mar | 2 | no |
+
+```sql
+SELECT account_id, month_start,
+       LEAD(month_start) OVER (PARTITION BY account_id ORDER BY month_start) AS nxt
+FROM monthly
+WHERE credited_amt > max_income      -- filter first, so LEAD skips the gaps
+```
