@@ -2,6 +2,8 @@
 
 Short interview learnings from solved problems. One idea each, plain language.
 
+**Always convert date columns to timestamps first** with `pd.to_datetime(df['col'])`. Strings cannot do date math or use `.dt`.
+
 ## MERGE
 
 ### 1. validate= catches bad joins early
@@ -147,3 +149,31 @@ After a left merge, a group with no matches holds only NaN. pandas `sum()` still
 ```
 
 This differs from SQL, where `SUM` on no rows returns NULL (SQL KB entry 4).
+
+## DATE_TIME
+
+### 8. strftime vs to_period for a month column
+_LeetCode 1843_
+
+Both turn a date into "its month", but they return different types. `strftime('%Y-%m-01')` returns a **string**, so it only labels the month. `to_period('M')` returns a **month period**, so pandas knows it is a month and you can do math on it.
+
+Use `strftime` when you only group, sort or display. Use `to_period('M')` when you need "the next month" or "the gap between months", for example consecutive months.
+
+Sample value `2021-12-10 10:00:00`:
+
+| | `dt.strftime('%Y-%m-01')` | `dt.to_period('M')` |
+|---|---|---|
+| returns | `'2021-12-01'` | `2021-12` |
+| dtype | `object` (string) | `period[M]` |
+| group / sort / `<` compare | works | works |
+| `month + 1` | not defined (a string) | `2022-01` (year rolls over) |
+| `month - month` | `TypeError` | works, a month offset |
+| back to a date | `pd.to_datetime(month)` | `month.dt.to_timestamp()` gives `2021-12-01` |
+
+```python
+.assign(month=lambda d: d['day'].dt.to_period('M'))     # keep it as a period
+...
+.loc[lambda d: d['month'] + 1 == d['next_month']]       # consecutive months, even Dec -> Jan
+```
+
+**Rule:** a string cannot do month math, a period can. If you picked `strftime` and then need to compare months, switch to `to_period('M')`.
