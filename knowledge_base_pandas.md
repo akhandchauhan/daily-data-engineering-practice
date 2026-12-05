@@ -177,3 +177,18 @@ Sample value `2021-12-10 10:00:00`:
 ```
 
 **Rule:** a string cannot do month math, a period can. If you picked `strftime` and then need to compare months, switch to `to_period('M')`.
+
+### 9. Islands over rows miss gaps where a month has no row
+_LeetCode 1843_
+
+The "changed value then `cumsum`" islands trick groups **adjacent rows**. If a month has no row at all, the months on either side become adjacent and look consecutive. Check the actual month gap, or fill in the missing months first.
+
+| months with rows | over limit | adjacent rows | islands says | truth |
+|---|---|---|---|---|
+| Jan, Mar (no Feb row) | both | yes | 2 in a row | **not consecutive** |
+| Jan, Feb | both | yes | 2 in a row | consecutive |
+
+```python
+# after filtering to over-limit months and shifting within the account:
+.loc[lambda d: d['month'] + 1 == d['next_month']]   # real gap check, rows alone are not enough
+```
