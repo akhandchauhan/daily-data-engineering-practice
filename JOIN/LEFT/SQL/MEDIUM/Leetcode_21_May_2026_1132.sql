@@ -104,6 +104,7 @@ INSERT INTO Removals (post_id, remove_date) VALUES
 (2, '2019-07-20'),
 (3, '2019-07-18');
 
+-- m1
 SELECT
     ROUND(AVG(daily_percent), 2) AS average_daily_percent
 FROM (
@@ -118,3 +119,28 @@ FROM (
     GROUP BY 
             a.action_date
 ) a ;
+
+-- improve: r.remove_date >= pai.action_date is not in the spec ("we do not care about the remove dates"), it only changes the result if a removal predates its report; keep it only if the interviewer confirms that rule
+--m2 Initially I forgot to add distinct
+WITH post_action_info AS (
+    SELECT
+        post_id,
+        action_date
+    FROM Actions a
+    WHERE action = 'report'
+    AND extra = 'spam'
+),
+action_info AS (
+SELECT 
+    pai.action_date,
+    COUNT(DISTINCT r.post_id)*100.0/COUNT(DISTINCT pai.post_id) AS removal_date_pct
+FROM post_action_info pai
+LEFT JOIN removals r
+ON r.post_id = pai.post_id
+AND r.remove_date >= pai.action_date
+GROUP BY 
+    pai.action_date
+)
+SELECT
+    ROUND(AVG(removal_date_pct), 2) AS average_daily_percent
+FROM action_info ;
