@@ -25,7 +25,13 @@ If the user passes a file path instead, read the file: SQL files hold the DDL/IN
 ## If MY ANSWER is present
 
 1. **Verdict** - X/10, one line: Strong Hire / Hire / Lean Hire / Lean No Hire / No Hire.
-2. **Correctness** - does it produce the right output? Trace it against the sample data (or a small edge-case set) with actual values. List every bug with the exact line.
+2. **Correctness** - does it produce the right output? Trace it against the sample data (or a small edge-case set) with actual values. List every bug with the exact line. Always explain it as a worked example in this order, step by step in plain language (chain of thought), never as bare bullet claims:
+   1. **Input tables** - the small data used for the trace (use an edge case that exposes the bug when the sample passes by luck).
+   2. **Right answer** - table with one row per group, a `calculation` column showing the math (e.g. `2 / 3 * 100`) and the final value.
+   3. **Step-by-step trace** - one numbered step per transformation (merge, filter, groupby, agg). Each step has its intermediate table and a **Why** line saying why the step exists or why it goes wrong.
+   4. **Bug explanation** - show what the wrong expression sees, then a table with the wrong calculation next to the expected value. Say why the sample still passed, if it did.
+   5. **Fix and output table** - the fixed step with its intermediate table, then the final output table with the math shown, matching the right answer.
+   Run the code to get real values; label any hand-calculated numbers as such.
 3. **Edge cases** - only those that apply: NULLs/NaN, ties, duplicates, empty input, index alignment, dtype coercion, off-by-one in window frames, timezones.
 4. **Rubric** (each /10, one line of justification): Correctness · Edge-case handling · Efficiency/scalability · Code quality/readability.
 5. **Minimal fix** - smallest change that makes it correct. Patch the user's code; do not rewrite the approach.
@@ -69,6 +75,111 @@ If the user passes a file path instead, read the file: SQL files hold the DDL/IN
 3. Tags line (Tested only).
 4. Likely follow-ups + how to say it live (same format as step 9 above).
 5. Knowledge base proposal (same as step 11 above).
+
+## Example: the Correctness explanation to copy (LeetCode 1132, pandas)
+
+Match this shape, tone and level of detail for every Correctness section. Plain simple words, each step has a table and a **Why**, math is shown in a `calculation` column, input and output tables bracket the trace.
+
+### Input
+Spam reports (already filtered to `action = 'report'` and `extra = 'spam'`)
+
+| action_date | post_id |
+|---|---|
+| 2019-07-04 | 2 |
+| 2019-07-04 | 4 |
+| 2019-07-04 | 7 |
+| 2019-07-02 | 3 |
+
+Removals
+
+| post_id | remove_date |
+|---|---|
+| 2 | 2019-07-20 |
+| 3 | 2019-07-18 |
+| 7 | 2019-07-20 |
+
+### What the question asks
+For each day, take the percent of that day's spam posts that were removed. Then average those daily percents.
+
+### Right answer (what we want to reach)
+| action_date | spam posts | removed posts | calculation | daily % |
+|---|---|---|---|---|
+| 07-02 | 1 (post 3) | 1 (post 3) | 1 / 1 * 100 | 100.00 |
+| 07-04 | 3 (posts 2, 4, 7) | 2 (posts 2, 7) | 2 / 3 * 100 | 66.67 |
+| average | | | (100.00 + 66.67) / 2 | **83.33** |
+
+### Step 1: left merge Removals onto the spam posts
+**Why:** the left join keeps every reported post, including post 4, which was never removed. Post 4 gets NaN, and that NaN is how we know it was not removed.
+
+| action_date | post_id | remove_date |
+|---|---|---|
+| 07-04 | 2 | 07-20 |
+| 07-04 | 4 | NaN |
+| 07-04 | 7 | 07-20 |
+| 07-02 | 3 | 07-18 |
+
+### Step 2: why m1 goes wrong
+m1 counts `nunique` of `remove_date`.
+
+| action_date | what `nunique` sees in remove_date | result |
+|---|---|---|
+| 07-04 | 07-20, NaN, 07-20 | **1** (NaN is ignored, 07-20 appears twice) |
+| 07-02 | 07-18 | 1 |
+
+**Why this is wrong:** `nunique` counts different dates, not posts. Posts 2 and 7 were both removed on 07-20, so they collapse into one.
+
+| action_date | calculation | daily % |
+|---|---|---|
+| 07-04 | 1 / 3 * 100 | **33.33** (should be 66.67) |
+| 07-02 | 1 / 1 * 100 | 100.00 |
+| average | (33.33 + 100) / 2 | **66.67** (should be 83.33) |
+
+On the sample data the removals fall on different dates (07-20 and 07-18), so counting dates happens to equal counting posts. That is why m1 passed there.
+
+### Step 3: why m2 goes wrong
+m2 groups by `action_date`, then counts `nunique` of `action_date` as the denominator.
+
+| action_date | what `nunique` sees in action_date | denominator |
+|---|---|---|
+| 07-04 | 07-04, 07-04, 07-04 | **1** |
+| 07-02 | 07-02 | 1 |
+
+**Why this is wrong:** inside one day's group, every row has the same date, so the count is always 1. The denominator never counts posts.
+
+| action_date | calculation | daily % |
+|---|---|---|
+| 07-04 | 1 / 1 * 100 | **100** (should be 66.67) |
+| 07-02 | 1 / 1 * 100 | 100 |
+| average | (100 + 100) / 2 | **100** (should be 83.33) |
+
+### Step 4: the fix, count posts only
+**Why:** the question is about posts, so both the top and the bottom of the fraction must count `post_id`. Keep the `post_id` only where a removal exists:
+
+```python
+.assign(removed=lambda d: d['post_id'].where(d['remove_date'].notna()))
+```
+
+| action_date | post_id | removed |
+|---|---|---|
+| 07-04 | 2 | 2 |
+| 07-04 | 4 | NaN |
+| 07-04 | 7 | 7 |
+| 07-02 | 3 | 3 |
+
+Then count with `nunique` on both columns:
+
+```python
+.agg(spam_count=('post_id', 'nunique'), remove_count=('removed', 'nunique'))
+```
+
+### Output after the fix
+| action_date | spam_count | remove_count | calculation | daily % |
+|---|---|---|---|---|
+| 07-02 | 1 | 1 | 1 / 1 * 100 | 100.00 |
+| 07-04 | 3 | 2 | 2 / 3 * 100 | 66.67 |
+| average | | | (100.00 + 66.67) / 2 | **83.33** |
+
+The result matches the right answer. Counting posts on both sides makes the calculation independent of which dates the removals happened on.
 
 ## SQL checks
 
