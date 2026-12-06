@@ -31,7 +31,10 @@ If the user passes a file path instead, read the file: SQL files hold the DDL/IN
    3. **Step-by-step trace** - one numbered step per transformation (merge, filter, groupby, agg). Each step has its intermediate table and a **Why** line saying why the step exists or why it goes wrong.
    4. **Bug explanation** - show what the wrong expression sees, then a table with the wrong calculation next to the expected value. Say why the sample still passed, if it did.
    5. **Fix and output table** - the fixed step with its intermediate table, then the final output table with the math shown, matching the right answer.
-   Run the code to get real values; label any hand-calculated numbers as such.
+   **Always run the code, never hand-calculate.** Every number in the trace comes from execution:
+   - SQL: run it on the local MySQL 8 (`mysql` CLI at `C:\Users\AkhandChauhan\scoop\shims\mysql.exe`, user `root`, host `127.0.0.1`, port 3306, database `leetcode_practice`; password is in the repo CLAUDE.md or ask once). In PowerShell pass `--host=127.0.0.1 --port=3306` (the short `-h127.0.0.1` form breaks) and set `MYSQL_PWD` instead of `-p`. Use `CREATE TEMPORARY TABLE` for the sample data so no real tables are touched, put the script in the scratchpad, run each `-- mN` solution plus every alternative and proposed KB snippet, and paste the real output tables.
+   - pandas: run the `# mN` cells with the kernel Python (`python` 3.11 with pandas).
+   - If the local server is down or the run fails, say so plainly and label every number as hand-calculated.
 3. **Edge cases** - only those that apply: NULLs/NaN, ties, duplicates, empty input, index alignment, dtype coercion, off-by-one in window frames, timezones.
 4. **Rubric** (each /10, one line of justification): Correctness · Edge-case handling · Efficiency/scalability · Code quality/readability.
 5. **Minimal fix** - smallest change that makes it correct. Patch the user's code; do not rewrite the approach.
