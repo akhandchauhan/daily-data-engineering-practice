@@ -150,9 +150,27 @@ After a left merge, a group with no matches holds only NaN. pandas `sum()` still
 
 This differs from SQL, where `SUM` on no rows returns NULL (SQL KB entry 4).
 
+### 8. nunique on the key, not on a date column
+_LeetCode 1132_
+
+`nunique` counts distinct values of the column you point it at. To count posts, use `post_id`. `remove_date` counts distinct dates, so two posts removed on the same day count once. `nunique` of the grouping column inside `groupby` is always 1.
+
+Data: spam posts 2, 4, 7 reported on 07-04. Posts 2 and 7 were removed on 07-20.
+
+| expression | value |
+|---|---|
+| `('post_id','nunique')` | 3 |
+| `('remove_date','nunique')` | **1** (2 posts were removed) |
+| `('action_date','nunique')` | **1** (grouping column) |
+
+```python
+.assign(removed=lambda d: d['post_id'].where(d['remove_date'].notna()))
+.agg(total=('post_id','nunique'), removed=('removed','nunique'))
+```
+
 ## DATE_TIME
 
-### 8. strftime vs to_period for a month column
+### 9. strftime vs to_period for a month column
 _LeetCode 1843_
 
 Both turn a date into "its month", but they return different types. `strftime('%Y-%m-01')` returns a **string**, so it only labels the month. `to_period('M')` returns a **month period**, so pandas knows it is a month and you can do math on it.
@@ -178,7 +196,7 @@ Sample value `2021-12-10 10:00:00`:
 
 **Rule:** a string cannot do month math, a period can. If you picked `strftime` and then need to compare months, switch to `to_period('M')`.
 
-### 9. Islands over rows miss gaps where a month has no row
+### 10. Islands over rows miss gaps where a month has no row
 _LeetCode 1843_
 
 The "changed value then `cumsum`" islands trick groups **adjacent rows**. If a month has no row at all, the months on either side become adjacent and look consecutive. Check the actual month gap, or fill in the missing months first.

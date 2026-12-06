@@ -120,9 +120,31 @@ GROUP BY sp.salesperson_id, sp.name;
 
 Why the second join matters: Jerry's row after the first join has `c.customer_id = NULL`. `NULL = s.customer_id` is never true, so an `INNER JOIN` finds no match and drops him. The `LEFT JOIN` keeps him with NULLs, and `COALESCE` turns his total into 0.
 
+### 6. Ratio per group after a LEFT JOIN: count distinct keys on both sides
+_LeetCode 1132_
+
+For "percent of left rows that have a match", use `COUNT(DISTINCT right.key) * 100.0 / COUNT(DISTINCT left.key)`. `COUNT` skips the NULLs from unmatched left rows, so the top counts only matched keys. The bottom counts every left key. Add `DISTINCT` when the left table can repeat a key (duplicate rows, several reporters per post). Do not add join conditions the spec does not state.
+
+Data: spam reports on 07-04 are posts 2 and 4, and only post 2 is in `Removals`.
+
+| expression | value |
+|---|---|
+| `COUNT(DISTINCT r.post_id)` | 1 |
+| `COUNT(DISTINCT a.post_id)` | 2 |
+| ratio * 100 | 50 |
+
+```sql
+SELECT a.action_date,
+       COUNT(DISTINCT r.post_id) * 100.0 / COUNT(DISTINCT a.post_id) AS pct
+FROM Actions a
+LEFT JOIN Removals r ON a.post_id = r.post_id
+WHERE a.action = 'report' AND a.extra = 'spam'
+GROUP BY a.action_date;
+```
+
 ## WINDOW_FUNCTION
 
-### 6. LEAD over filtered rows finds the next qualifying row
+### 7. LEAD over filtered rows finds the next qualifying row
 _LeetCode 1843_
 
 Filter first with `WHERE`, then use `LEAD` on what remains. `LEAD` now returns the next qualifying month, so a gap month shows up as a difference greater than 1 and drops out.
