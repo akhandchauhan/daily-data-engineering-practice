@@ -62,6 +62,41 @@ HAVING SUM(amount) > 1000;    -- aggregate: only works after grouping
 
 MySQL caveat: `HAVING` looks at `SELECT` aliases first. `SELECT category, MAX(amount) AS amount ... HAVING amount > 550` does not error: `amount` means `MAX(amount)` and returns `Tech 600`. Standard SQL does not allow this.
 
+### 8. Round once at the end, not before subtracting
+_LeetCode 3601_
+
+Subtract the raw values, then `ROUND` the result. Rounding each part first and then subtracting can shift the answer by 0.01.
+
+| approach | Bob's calculation | result |
+|---|---|---|
+| `ROUND(second - first, 2)` | ROUND(13.3333 - 11.2374, 2) | **2.10** |
+| `ROUND(second,2) - ROUND(first,2)` | 13.33 - 11.24 | **2.09** |
+
+```sql
+ROUND(second_half_avg - first_half_avg, 2)   -- raw difference, one ROUND
+```
+
+### 9. AVG(CASE WHEN ...) compares two groups in one GROUP BY
+_LeetCode 3601_
+
+`AVG` skips NULLs, so `AVG(CASE WHEN cond THEN x END)` averages only the rows that match. Two of them in the same `GROUP BY` give both halves side by side, with no pivot CTE. A group missing one side gets NULL, so the difference is NULL and drops out in `HAVING`.
+
+| driver | `AVG(CASE half 1)` | `AVG(CASE half 2)` | difference |
+|---|---|---|---|
+| 1 (both halves) | 11.9675 | 14.0182 | 2.0507 |
+| 2 (both halves) | 11.2374 | 13.3333 | 2.0959 |
+| 3 (first half only) | 9.5972 | NULL | NULL (dropped) |
+| 4 (second half only) | NULL | 12.6136 | NULL (dropped) |
+
+```sql
+SELECT driver_id,
+       AVG(CASE WHEN MONTH(trip_date) <= 6 THEN distance_km / fuel_consumed END) AS h1,
+       AVG(CASE WHEN MONTH(trip_date) >  6 THEN distance_km / fuel_consumed END) AS h2
+FROM trips
+GROUP BY driver_id
+HAVING h2 - h1 > 0;
+```
+
 ## JOIN
 
 ### 4. COUNT(*) vs COUNT(column) after a LEFT JOIN
