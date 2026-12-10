@@ -82,6 +82,7 @@
 -- as a favorite. We will include just that non-favorite item in our count.
 -- Since seller_ids 2 and 3 have the same count of one item each, they both will be
 -- displayed in the output
+
 DROP TABLE IF EXISTS Orders;
 DROP TABLE IF EXISTS Users;
 DROP TABLE IF EXISTS Items;
@@ -190,3 +191,27 @@ WHERE num_items = (
 )
 ORDER BY seller_id;
 
+-- m4 10 Dec, 2026
+WITH seller_item_ranked AS (
+    SELECT 
+        u.seller_id,
+        COUNT(DISTINCT o.item_id) AS num_items,
+        DENSE_RANK() OVER(ORDER BY COUNT(DISTINCT o.item_id) DESC) AS item_rank
+    FROM orders o
+    JOIN Users u
+    ON u.seller_id = o.seller_id
+    JOIN Items i
+    ON i.item_id = o.item_id
+    WHERE 
+        u.favorite_brand<>i.item_brand
+    GROUP BY 
+        u.seller_id
+)
+SELECT
+    seller_id,
+    num_items
+FROM seller_item_ranked
+WHERE
+    item_rank = 1
+ORDER BY 
+    seller_id ;
