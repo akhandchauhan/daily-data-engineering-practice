@@ -195,3 +195,30 @@ SELECT account_id, month_start,
 FROM monthly
 WHERE credited_amt > max_income      -- filter first, so LEAD skips the gaps
 ```
+
+### 10. Window SUM vs GROUP BY total joined later
+_LeetCode 3808_
+
+You need a per-user total next to per-user, per-reaction counts. `SUM(cnt) OVER (PARTITION BY user_id)` puts the total on every row with no join and no extra grouping. A second `GROUP BY` gives one row per user, which you then join back. Both give the same answer.
+
+Per-user, per-reaction counts, with the total per user:
+
+| user_id | reaction | cnt | window total (`SUM() OVER`) |
+|---|---|---|---|
+| 3 | LIKE | 5 | 8 |
+| 3 | LOVE | 3 | 8 |
+| 6 | LIKE | 7 | 8 |
+| 6 | LOVE | 1 | 8 |
+
+| approach | rows after the step | needs a join? | tie at the top |
+|---|---|---|---|
+| `SUM(cnt) OVER (PARTITION BY user_id)` + `ROW_NUMBER() = 1` | same as the counts, plus a total column | no | exactly one row per user |
+| `GROUP BY user_id` (`SUM`, `MAX`) joined on `cnt = MAX` | one per user | yes | two rows if two reactions tie |
+
+```sql
+-- window: total on every row, pick the top row with ROW_NUMBER
+SUM(reaction_cnt) OVER (PARTITION BY user_id) AS total_cnt,
+ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY reaction_cnt DESC) AS rn
+```
+
+With a 60% threshold two reactions cannot both qualify, so joining on the max is safe here. At 50% or lower, a tie returns two rows and `ROW_NUMBER` is safer.

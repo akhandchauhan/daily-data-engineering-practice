@@ -130,6 +130,30 @@ _LeetCode 3580_
 out['improvement_score'] = (out['rating'] - out['third']).astype(int)
 ```
 
+### 11. round() is round-half-to-even, so it can differ from SQL ROUND
+_LeetCode 3808_
+
+pandas `round` (same as `numpy.round` and Python `round`) rounds an exact halfway value to the nearest **even** digit ("banker's rounding"), so `0.625` becomes `0.62`. MySQL `ROUND` on an exact DECIMAL rounds half **up**, so `5/8` becomes `0.63`. The expected answer usually follows the SQL rule. Fix by nudging the value with a tiny epsilon before rounding, or by doing exact integer math.
+
+Value `5/8 = 0.625` (exactly representable in binary, so it is a true tie):
+
+| expression | result |
+|---|---|
+| MySQL `ROUND(5/8, 2)` (DECIMAL) | 0.63 |
+| MySQL `ROUND(0.625E0, 2)` (DOUBLE) | 0.62 |
+| pandas `(5/8)` `.round(2)` | **0.62** |
+| pandas `(5/8 + 1e-9).round(2)` | 0.63 |
+| `0.875` `.round(2)` (tie, but the even digit is 8) | 0.88 (same as half up) |
+
+Only ties where the lower digit is already even look "right". Checked fractions `k/n` with `n` from 5 to 300 and `k/n >= 0.6`: plain `round(2)` disagreed with half-up for 74 of them (for example 5/8, 25/40, 29/40), and adding `1e-9` fixed all 74.
+
+```python
+.assign(ratio=lambda d: (d['cnt'] / d['total'] + 1e-9).round(2))      # half-up, simple
+# exact alternative with integers (hundredths, half up): (200*cnt + total) // (2*total) / 100
+```
+
+Related: compare a threshold with integers, not floats: `cnt * 10 >= total * 6` instead of `cnt / total >= 0.6`. (For `n` up to 300 the float comparison happened to agree, but integers cannot drift.)
+
 ## GROUPBY
 
 ### 7. sum() of an all-NaN group is 0, not NaN
