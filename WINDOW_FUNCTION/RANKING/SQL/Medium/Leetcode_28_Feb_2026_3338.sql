@@ -55,7 +55,6 @@
 -- Only has one employee
 -- Not included in the result as it has fewer than 2 employees
 
-
 DROP TABLE IF EXISTS employees;
 
 CREATE TABLE employees(
@@ -79,15 +78,19 @@ INSERT INTO employees (emp_id, salary, dept) VALUES
 
 WITH department_salary AS (
     SELECT 
-            emp_id,
-            dept,
-            salary,
-            DENSE_RANK() OVER(PARTITION BY dept ORDER BY salary DESC) AS department_salary_rank
-    FROM employees
+        emp_id,
+        dept,
+        salary,
+        DENSE_RANK() OVER(PARTITION BY dept ORDER BY salary DESC) AS department_salary_rank
+    FROM 
+        employees
 )
 SELECT 
-      emp_id,
-      dept
-FROM department_salary
-WHERE department_salary_rank = 2 
-ORDER BY emp_id;
+    emp_id,
+    dept
+FROM 
+    department_salary
+WHERE 
+    department_salary_rank = 2 
+ORDER BY 
+    emp_id;
