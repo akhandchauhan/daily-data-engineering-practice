@@ -2,6 +2,8 @@
 
 Short interview learnings from solved problems. One idea each, plain language.
 
+**Always think through every condition and chain step as an intermediate result.** For each filter, merge, groupby or assign, write down the frame it produces and check which rows survive before trusting the final output.
+
 **Always convert date columns to timestamps first** with `pd.to_datetime(df['col'])`. Strings cannot do date math or use `.dt`.
 
 ## MERGE

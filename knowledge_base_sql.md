@@ -2,6 +2,8 @@
 
 Short interview learnings from solved problems. One idea each, plain language.
 
+**Always think through every condition and CTE as an intermediate result.** For each `WHERE`, join, CTE or subquery, write down the table it produces and check which rows survive before trusting the final output.
+
 ## DATE_TIME
 
 ### 1. MONTH() over MONTHNAME() for month logic
