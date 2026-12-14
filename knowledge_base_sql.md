@@ -224,3 +224,31 @@ ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY reaction_cnt DESC) AS rn
 ```
 
 With a 60% threshold two reactions cannot both qualify, so joining on the max is safe here. At 50% or lower, a tie returns two rows and `ROW_NUMBER` is safer.
+
+### 11. Forward-fill NULLs: running COUNT(col) as a group id
+_LeetCode 2388_
+
+`COUNT(col)` skips NULLs, so a running count goes up only on non-null rows. Every NULL then shares a group id with the last non-null above it, and `FIRST_VALUE` fills the group.
+
+```sql
+WITH S AS (SELECT *, ROW_NUMBER() OVER () AS rk FROM t),
+     T AS (SELECT *, COUNT(drink) OVER (ORDER BY rk) AS gid FROM S)
+SELECT id, FIRST_VALUE(drink) OVER (PARTITION BY gid ORDER BY rk) AS drink
+FROM T
+ORDER BY rk;
+```
+
+### 12. "Previous row" without a sort key is scan order, and a PK changes it
+_LeetCode 2388_
+
+If the table has no ordering column, `ROW_NUMBER() OVER ()` just freezes whatever order the engine scans. On a table without a PK that is insertion order. Add `PRIMARY KEY (id)` and InnoDB scans by id, so results silently change. In an interview, ask what defines the order.
+
+```sql
+-- same data, same query: no PK -> row 6 gets 'Rum and Coke'
+--                        PK(id) -> row 6 gets 'St Germain Spritz'
+```
+
+### 13. MySQL 8 has no `IGNORE NULLS`
+_LeetCode 2388_
+
+`LAST_VALUE(col IGNORE NULLS)` is a one-line forward-fill in Oracle, Snowflake and BigQuery, but MySQL 8 doesn't support it. Use the running-count group id from entry 11 instead.

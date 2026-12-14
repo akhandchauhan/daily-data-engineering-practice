@@ -121,6 +121,28 @@ When `shift` (or `LEAD`/`LAG`) runs off the edge of a group, it leaves `NaN`. A 
 d = d[(d['rnk'] == 1) & (d['rating'] > d['second']) & (d['second'] > d['third'])]
 ```
 
+### 12. ffill() is the one-line forward fill; groupby-first is the by-hand version
+_LeetCode 2388_
+
+`ffill()` copies the last non-null value down. To rebuild it with groupby, a running count of non-nulls gives each NaN the group id of the last real value, and `transform('first')` fills the group. `first` skips NaN, so no placeholder is needed.
+
+```python
+df['drink'] = df['drink'].ffill()
+# by hand
+g = df['drink'].notna().cumsum()
+df['drink'] = df.groupby(g)['drink'].transform('first')
+```
+
+### 13. max/min on a string column with NaN raises TypeError
+_LeetCode 2388_
+
+`groupby(...).transform('max')` on a string column that contains NaN fails with `TypeError: agg function failed`, because Python can't order a string against a float. Prefer `first`, which skips NaN. If you fill with `''` first, an all-NaN group comes back as `''`, not NaN.
+
+```python
+df.groupby('g')['drink'].transform('max')    # TypeError when NaN is present
+df.groupby('g')['drink'].transform('first')  # works, skips NaN
+```
+
 ## DTYPES
 
 ### 6. Cast back to int after a shift/NaN step
