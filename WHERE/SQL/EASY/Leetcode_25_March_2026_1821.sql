@@ -1,5 +1,5 @@
 -- 1821. Find Customers With Positive Revenue this Year
--- SQL Schema
+
 -- Table: Customers
 -- +--------------+------+
 -- | Column Name  | Type |
@@ -39,7 +39,6 @@
 -- Customer 4 has revenue equal to 20 in year 2021.
 -- Thus only customers 1 and 4 have postive revenue in year 2021.
 
-
 drop table Customers;
 drop table Orders;
 CREATE TABLE Customers (
@@ -58,8 +57,10 @@ INSERT INTO Customers (customer_id, year, revenue) VALUES
 (4, 2021, 20);
 
 -- m1 
-SELECT customer_id
+SELECT
+    customer_id
 FROM Customers
-WHERE Revenue>0 and year=2021;
+WHERE year=2021
+AND revenue>0 ;
 
 
