@@ -40,6 +40,7 @@
 -- | 1  | Orange Margarita  |
 -- | 2  | Orange Margarita  |
 -- +----+-------------------+
+
 -- Explanation: 
 -- For ID 6, the previous value that is not null is from ID 9. We replace the null with "Rum and Coke".
 -- For ID 7, the previous value that is not null is from ID 9. We replace the null with "Rum and Coke;.
@@ -57,6 +58,8 @@ INSERT INTO CoffeeShop (id, drink) VALUES
 ('2', NULL);
 
 
+-- improve: final SELECT has no ORDER BY; "previous row" = scan order, which only equals insertion order because the table has no PK (add a PK and it breaks, see review)
+-- improve: pin output order with ORDER BY rk on the final SELECT
 WITH S AS (
         SELECT *, ROW_NUMBER() OVER () AS rk
         FROM CoffeeShop
@@ -68,16 +71,40 @@ WITH S AS (
     )
 SELECT id,
         MAX(drink) OVER (PARTITION BY gid ORDER BY rk) AS drink
-FROM T;
+FROM T
+ORDER BY rk;
 
--------------------------------------------------------------------------------------------------------------
--- m2
-SELECT id,
-    CASE
-        WHEN drink IS NOT NULL THEN @cur := drink
-        ELSE @cur
-    END AS drink
+-- m2 @ - User-defined variable
+DELIMITER $$
+CREATE FUNCTION fill_prev(d VARCHAR(20)) RETURNS VARCHAR(20)
+    NOT DETERMINISTIC  -- same input can give different output (result depends on @cur), so MySQL must not cache or assume it
+    NO SQL             -- body has no SQL statements that read or write table data (only SET and RETURN)
+BEGIN
+    IF d IS NOT NULL THEN
+        SET @cur = d;
+    END IF;
+    RETURN @cur;
+END$$
+DELIMITER ;
+
+SET @cur = NULL;
+SELECT id, fill_prev(drink) AS drink
 FROM CoffeeShop;
 
-
+-- improve: ROWS frame with no ORDER BY and no rk column leaves row order implicit; m1 materialises it with ROW_NUMBER() OVER (), so prefer m1's shape
+-- improve: SUM(CASE WHEN drink IS NULL THEN 0 ELSE 1 END) == COUNT(drink)
+-- m3 14 Dec, 2026
+WITH coffee_info AS (
+    SELECT
+        id,
+        drink,
+        SUM(CASE WHEN drink IS NULL THEN 0 ELSE 1 END) OVER(
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) 
+        AS is_null
+    FROM coffeeshop 
+)
+SELECT
+    id,
+    MAX(drink) OVER(PARTITION BY is_null) AS drink
+FROM coffee_info ;
 
