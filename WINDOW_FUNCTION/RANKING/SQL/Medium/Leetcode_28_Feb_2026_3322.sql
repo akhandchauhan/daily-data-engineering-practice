@@ -111,19 +111,30 @@ VALUES
 
 
 
-SELECT 
+-- improve: final ORDER BY team_name is redundant, ROW_NUMBER already makes position unique per season_id
+WITH team_info AS (
+    SELECT
+        season_id,
+        team_id,
+        team_name,
+        (wins*3)+draws AS points,
+        goals_for-goals_against AS goal_difference
+    FROM seasonstats
+)
+SELECT
     season_id,
     team_id,
     team_name,
-    wins*3 + draws AS points,
-    goals_for - goals_against AS goal_difference,
+    points,
+    goal_difference,
     ROW_NUMBER() OVER(
-        PARTITION BY season_id 
-        ORDER BY wins*3+draws DESC, 
-        goals_for- goals_against DESC,
+        PARTITION BY season_id
+        ORDER BY points DESC,
+        goal_difference DESC,
         team_name
     ) AS position
-FROM seasonstats
-ORDER BY season_id,
-         position,
-         team_name;
+FROM team_info
+ORDER BY 
+    season_id,
+    position,
+    team_name ;
