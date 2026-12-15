@@ -252,3 +252,14 @@ If the table has no ordering column, `ROW_NUMBER() OVER ()` just freezes whateve
 _LeetCode 2388_
 
 `LAST_VALUE(col IGNORE NULLS)` is a one-line forward-fill in Oracle, Snowflake and BigQuery, but MySQL 8 doesn't support it. Use the running-count group id from entry 11 instead.
+
+## WHERE
+
+### 14. Divide by zero is NULL in MySQL, and the row silently drops
+_LeetCode 2026_
+
+`0/0` returns NULL, not an error. `NULL < 60` is not true, so `WHERE` removes the row without a warning. A row with zero votes never shows up as either low-quality or not.
+
+```sql
+-- likes=0, dislikes=0 -> (likes/(likes+dislikes))*100 is NULL -> filtered out
+```
