@@ -1,5 +1,5 @@
 -- 2026. Low-Quality Problems
--- Description
+
 -- Table: Problems
 -- +-------------+------+
 -- | Column Name | Type |
@@ -46,7 +46,6 @@
 -- - Problem 11: (2677 / (2677 + 8659)) * 100 = 23.61503%
 -- - Problem 13: (2050 / (2050 + 4164)) * 100 = 32.99002%
 -- Problems 7, 10, 11, and 13 are low-quality problems because their like percentages are less than 60%.
-
 DROP TABLE problems;
 
 CREATE TABLE Problems (
@@ -62,7 +61,10 @@ INSERT INTO Problems (problem_id, likes, dislikes) VALUES
 (13, 2050, 4164),
 (10, 9002, 7446);
 
-SELECT problem_id
-FROM Problems
-WHERE (likes/(likes+dislikes))*100 <60   -- 0.6
-ORDER BY problem_id;
+SELECT
+    problem_id
+FROM problems
+WHERE
+    likes/(likes+dislikes)<0.6
+ORDER BY
+    problem_id ;
