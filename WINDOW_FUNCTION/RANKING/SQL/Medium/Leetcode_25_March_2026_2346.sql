@@ -88,7 +88,6 @@ SELECT
 FROM student_rank_info
 
 
----------------------------------------------------------------------------------------
 
 -- m2 
 -- percent_rank doesnt return null, default it will return 0

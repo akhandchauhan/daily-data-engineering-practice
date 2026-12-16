@@ -82,7 +82,6 @@ FROM cte2
 WHERE DATEDIFF(steps_date, two_before) = 2
 ORDER BY 1, 2;
 
----------------------------------------------------------------------------------
 -- m2 
 WITH user_info AS (
     SELECT

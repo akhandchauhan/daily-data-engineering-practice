@@ -103,7 +103,6 @@ ON mi.purchase_date = pi.purchase_date
 ORDER BY
         mi.week_of_month ;
 
---------------------------------------------------------------------------------
 -- m2
 WITH RECURSIVE T AS (
   SELECT '2023-11-01' AS purchase_date

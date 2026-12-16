@@ -112,7 +112,6 @@ WHERE (sa.student_id <> sb.student_id and sa.student_name <> sb.student_name)
 AND (sc.student_id <> sb.student_id and sc.student_name <> sb.student_name)
 AND (sa.student_id <> sc.student_id and sa.student_name <> sc.student_name);
 
----------------------------------------------------------------------------------------
 -- m2 JOIN condition = inequality condition
 -- This is conceptually wrong.
 SELECT 

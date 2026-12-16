@@ -184,7 +184,6 @@ HAVING
     AND SUM(mandatory = 'no' AND grade IS NOT NULL) >= 2
 ORDER BY 1;
 
----------------------------------------------------------------------------------
 -- m2
 -- BUG: non_mandatory_course_count only counts electives with grade A or B.
 -- The condition non_mandatory_course_count >= 2 only checks that at least 2 electives
@@ -238,7 +237,6 @@ WHERE
 ORDER BY
         sci.student_id;
 
----------------------------------------------------------------------------------
 -- m3 (fixed m2: adds elec_ab = elec_total guard to enforce ALL taken electives have >= B)
 WITH student_course_info AS (
     SELECT

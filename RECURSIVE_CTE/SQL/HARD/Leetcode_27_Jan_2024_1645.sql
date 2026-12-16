@@ -221,7 +221,6 @@ FROM
     AND s.month = MONTH(t.requested_at)
 GROUP BY 1;
 
----------------------------------------------------------------------------------------------------
 -- m2
 WITH RECURSIVE month_generated_cte AS (
     SELECT 1 AS month,2020 AS year

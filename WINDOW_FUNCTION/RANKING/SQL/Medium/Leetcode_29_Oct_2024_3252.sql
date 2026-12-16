@@ -104,7 +104,6 @@ SELECT team_name, points, position,
 FROM T
 ORDER BY 2 DESC, 1;
 
-------------------------------------------------------------------------------------------------------------
 --m2
 WITH PointsTable AS (
     SELECT 

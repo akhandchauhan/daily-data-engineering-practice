@@ -151,7 +151,6 @@ AND sc.item_brand = u.favorite_brand ;
 --              OR: user sold <2 items?
 --              OR: 2nd item brand ≠ favorite brand?"
 
-------------------------------------------------------------------------------------------------------------
 -- m2 
 
 WITH ranked_orders AS (
@@ -180,7 +179,6 @@ FROM Users u
 LEFT JOIN second_item si 
 ON u.user_id = si.seller_id;
 
-------------------------------------------------------------------------------------------------------------
 -- m3
 
 WITH DATA AS (

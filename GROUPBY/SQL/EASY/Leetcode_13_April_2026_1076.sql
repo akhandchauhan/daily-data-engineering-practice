@@ -83,7 +83,6 @@ WHERE employee_count = (
     FROM project_info
 );
 
------------------------------------------------------------------------------------------
 -- m2 
 WITH project_info AS (
     SELECT project_id,
@@ -97,7 +96,6 @@ SELECT project_id
 FROM project_info
 WHERE employee_ranked = 1;
 
------------------------------------------------------------------------------------------
 -- m3
 SELECT project_id
 FROM (

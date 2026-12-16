@@ -76,7 +76,6 @@ SELECT
         ) AS games_played_so_far
 FROM Activity
 
-----------------------------------------------------------------------------------------
 SELECT 
        curr_a.player_id,
        curr_a.event_date,

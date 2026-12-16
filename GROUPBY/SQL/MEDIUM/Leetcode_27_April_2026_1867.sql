@@ -95,7 +95,6 @@ FROM order_info
 WHERE max_quantity > (SELECT MAX(avg_quantity) FROM order_info)
 ;
 
---------------------------------------------------------------------------------------
 -- m2
 WITH order_info AS (
     SELECT order_id,

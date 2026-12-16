@@ -69,7 +69,6 @@ AND next = 1
 ORDER BY seat_id;
 
 
---------------------------------------------------------------------------------------------
 -- m2 
 SELECT seat_id
 FROM (
@@ -84,7 +83,6 @@ WHERE free = 1
 AND (prev = 1 OR next = 1)
 ORDER BY seat_id;
 
---------------------------------------------------------------------------------------------
 -- m3
 SELECT DISTINCT c1.seat_id
 FROM Cinema c1

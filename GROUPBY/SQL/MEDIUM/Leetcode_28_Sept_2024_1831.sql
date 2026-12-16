@@ -71,7 +71,6 @@ FROM cte2
 WHERE amount = maximum_amount
 ORDER BY transaction_id;
 
-------------------------------------------------------------------------------------------
 --m2
 WITH cte AS(
 SELECT *, FIRST_VALUE(amount) OVER(PARTITION BY DATE(day) ORDER BY amount DESC) AS max_amount
@@ -81,7 +80,6 @@ SELECT transaction_id FROM cte
 WHERE amount = max_amount 
 ORDER BY transaction_id;
 
---------------------------------------------------------------------------------------
 -- m3
 WITH max_trans_info AS (
     SELECT
@@ -98,7 +96,6 @@ ON DATE(t.day) = mti.trans_date
 AND t.amount = mti.max_amount
 ORDER BY t.transaction_id;
 
---------------------------------------------------------------------------------------
 -- m4
 WITH cte as(
 SELECT *, DENSE_RANK() OVER(PARTITION BY DATE(day) ORDER BY amount desc) as rnk

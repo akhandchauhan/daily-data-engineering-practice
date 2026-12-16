@@ -68,7 +68,6 @@ FROM user_info
 WHERE DATEDIFF(next_created_at, created_at) <= 7;
 
 
---------------------------------------------------------------------------------
 -- m2 = if there is duplicate than this cant handle, since created_at will be same
 
 SELECT DISTINCT u1.user_id

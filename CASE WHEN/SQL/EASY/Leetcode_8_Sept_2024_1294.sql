@@ -132,7 +132,6 @@ WHERE YEAR(day)=2019 and month(day)=11
 GROUP BY c.country_name;
 
 -- m2 
-----------------------------------------------------------------------------------------------------------------------------------
 
 WITH country_weather_info as (
     SELECT c.country_name,
@@ -150,7 +149,6 @@ SELECT country_name,
        ELSE 'warm'
        END AS weather_type
 FROM country_weather_info;
-----------------------------------------------------------------------------------------------------------------------------------
 -- m3 
 SELECT c.country_name,
        CASE WHEN AVG(w.weather_state) <= 15 THEN 'Cold'

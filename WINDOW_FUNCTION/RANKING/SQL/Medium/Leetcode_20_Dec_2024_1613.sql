@@ -59,7 +59,6 @@ WHERE ids NOT IN (SELECT customer_id FROM Customers)
 ORDER BY ids;
 
 
-----------------------------------------------------------------------------------------------------------
 -- m2
 WITH recursive customer_info AS (
     SELECT 

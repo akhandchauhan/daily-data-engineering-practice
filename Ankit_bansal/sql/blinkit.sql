@@ -105,7 +105,6 @@ WHERE DATE_FORMAT(DATE_ADD(STR_TO_DATE(CONCAT(month1, '-01'), '%Y-%m-%d'), INTER
   AND first_mth_order_cnt * 3 = third_mth_order_cnt
   AND coupon_used IS NOT NULL;
 
-------------------------------------------------------------------------------------------------------------------------------
 
 -- m2 
 WITH cte AS (

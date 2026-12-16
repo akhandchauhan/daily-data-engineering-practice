@@ -64,7 +64,6 @@ SELECT
     ) AS salary_difference
 FROM Salaries;
 
---------------------------------------------------------------------------------------------------
 -- m2
 
 SELECT ABS((SELECT MAX(salary) 

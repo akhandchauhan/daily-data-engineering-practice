@@ -116,7 +116,6 @@ ON ei.employee_id = e.employee_id
 WHERE e.needed_hours * 60 > IFNULL(login_mins, 0);
 
 
--------------------------------------------------------------------------------------------------------------------------------
 --m2 
 SELECT e.employee_id
 FROM Employees e
@@ -131,7 +130,6 @@ ON e.employee_id = l.employee_id
 WHERE e.needed_hours * 60 > IFNULL(l.total_minutes, 0);
 
 
--------------------------------------------------------------------------------------------------------------------------------
 
 --m3
 

@@ -76,7 +76,6 @@ FROM student_grade_info
 WHERE student_rank = 1 
 ORDER BY student_id;
 
------------------------------------------------------------------------------------------------------------
 --m2
 WITH student_grade_info AS(
 SELECT 
@@ -97,7 +96,6 @@ WHERE max_grade_student = grade
 GROUP BY student_id
 ORDER BY student_id;
 
----------------------------------------------------------------------------------------------------------
 
 --m2 using min-max
 

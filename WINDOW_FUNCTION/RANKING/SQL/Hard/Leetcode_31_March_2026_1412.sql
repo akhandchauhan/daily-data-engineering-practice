@@ -134,7 +134,6 @@ AND COUNT(esi_max.exam_id) = 0
 ORDER BY s.student_id;
 
 
------------------------------------------------------------------------------------------------------------
 -- m2 
 WITH exam_score AS (
     SELECT 
@@ -158,7 +157,6 @@ HAVING COUNT(CASE WHEN score = min_score THEN 1 END) = 0
 AND COUNT(CASE WHEN score = max_score THEN 1 END) = 0
 ORDER BY student_id;
 
------------------------------------------------------------------------------------------------------------
 -- m3
 
 WITH all_scores AS (

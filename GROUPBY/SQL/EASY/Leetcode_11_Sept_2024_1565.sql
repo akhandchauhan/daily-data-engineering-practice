@@ -83,7 +83,6 @@ WHERE invoice > 20
 GROUP BY 
         DATE_FORMAT(order_date,"%Y-%m");
 
----------------------------------------------------------------------------------------
 -- m2
 SELECT SUBSTRING(order_date,1,7) AS month,
     COUNT(order_id) AS order_count,

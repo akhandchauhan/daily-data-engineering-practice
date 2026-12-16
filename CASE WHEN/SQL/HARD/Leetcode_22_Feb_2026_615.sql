@@ -128,7 +128,6 @@ JOIN average_salary_company_cte ascc
 ON ads.pay_month = ascc.pay_month;
 
 
------------------------------------------------------------------------------------------------------------
 --m2
 
 WITH company_department_info AS (
@@ -151,7 +150,6 @@ SELECT DISTINCT
 FROM company_department_info;
 
 
------------------------------------------------------------------------------------------------------------
 
 --m3
 

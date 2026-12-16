@@ -95,7 +95,6 @@ FROM flight_info
 GROUP BY flight_id
 ORDER BY flight_id;
 
--------------------------------------------------------------------------------
 
 -- m2
 WITH passenger_info AS (

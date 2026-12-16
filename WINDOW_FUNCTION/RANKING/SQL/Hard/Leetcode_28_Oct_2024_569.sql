@@ -125,7 +125,6 @@ FROM cte
 WHERE(n % 2 = 1 AND rnk = (n + 1) / 2)
 OR (n % 2 = 0 AND (rnk = n / 2 OR rnk = n / 2 + 1));
 
-----------------------------------------------------------------------------------------
 -- m2
 WITH cte AS (
     SELECT Id, Company, Salary, 
@@ -137,7 +136,6 @@ SELECT  Id, Company, Salary
 FROM cte
 WHERE rnk BETWEEN n/2 and (n/2)+1;
 
-----------------------------------------------------------------------------------------
 -- m3
 WITH cte as(
 SELECT *,ROW_NUMBER() OVER(PARTITION BY company ORDER BY salary, id) as rnk,
@@ -152,7 +150,6 @@ WHERE rnk IN (
 )
 ORDER BY company,rnk;
 
-----------------------------------------------------------------------------------------
 -- m4
 WITH employee_info AS (
     SELECT 

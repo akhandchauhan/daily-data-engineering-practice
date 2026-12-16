@@ -84,7 +84,6 @@ SELECT
 FROM
     cte1, cte2;
 
-----------------------------------------------------------------------------------------------------------------------------------  
 -- method 2
 WITH cte as(
     SELECT COUNT(student_id) as cnt1
@@ -100,7 +99,6 @@ SELECT case when cnt1>cnt2 THEN 'New york University'
         ELSE 'Draw' end as winner
 FROM cte,cte2;  
 
-----------------------------------------------------------------------------------------------------------------------------------
 -- m3 
 WITH student_info AS (
     SELECT student_id, score, 'New York University' AS university
@@ -127,7 +125,6 @@ SELECT
 FROM uni_cnt;
 
 
-----------------------------------------------------------------------------------------------------------------------------------
 -- m4
 WITH university_info AS (
     SELECT 'newyork' AS city,

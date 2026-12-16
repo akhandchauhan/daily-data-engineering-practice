@@ -75,7 +75,6 @@ ORDER BY
             c1.x,
             c1.y;
 
----------------------------------------------------------------------------------
 -- m2 (handles lone diagonal points)
 WITH cte AS (
     SELECT X, Y, 

@@ -63,7 +63,6 @@ FROM Bikes
 GROUP BY bike_number
 ORDER BY end_time DESC;
 
----------------------------------------------------------------------------------------
 -- m2
 SELECT bike_number, end_time
 FROM (

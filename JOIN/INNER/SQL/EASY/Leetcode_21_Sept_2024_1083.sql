@@ -89,7 +89,6 @@ JOIN Product USING (product_id)
 GROUP BY 1
 HAVING SUM(product_name = 'S8') > 0 AND SUM(product_name = 'iPhone') = 0;
 
---------------------------------------------------------------------------------------
 --m2
 WITH cte AS
 (
@@ -104,7 +103,6 @@ WHERE product_name = 'S8'
 AND buyer_id NOT IN (SELECT DISTINCT buyer_id
 FROM cte WHERE product_name = 'iPhone');
 
---------------------------------------------------------------------------------------
 --m3
 WITH buyer_info AS (
 SELECT  

@@ -104,7 +104,6 @@ LEFT JOIN Departments d
 ON s.department_id = d.id
 WHERE d.id IS NULL ;
 
-------------------------------------------------------------------------------------------------------------
 --method 2 =subquery
 
 SELECT 

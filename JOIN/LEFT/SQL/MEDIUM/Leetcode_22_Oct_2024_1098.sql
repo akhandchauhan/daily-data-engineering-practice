@@ -91,7 +91,6 @@ WHERE available_from < '2019-05-23'
 GROUP BY 1, 2
 HAVING SUM(IF(dispatch_date >= '2018-06-23', quantity, 0)) < 10;
 
---------------------------------------------------------------------------------
 -- m2
 SELECT 
     b.book_id,

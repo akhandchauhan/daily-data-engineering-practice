@@ -107,7 +107,6 @@ FROM cte2 c
 JOIN Players p
 USING (player_id)
 
--------------------------------------------------------------------------------------------------------
 -- m2 during practice
 WITH mathces_won as(
 SELECT year,'Wimbledon',CASE WHEN `Wimbledon` IS NOT NULL THEN Wimbledon  end as won
@@ -128,7 +127,6 @@ JOIN players p
 ON c.won = p.player_id
 GROUP BY 1,2;
 
--------------------------------------------------------------------------------------------------------
 -- m3
 WITH win_info AS (  
     SELECT Wimbledon AS player_id

@@ -148,7 +148,6 @@ FROM item_sell_info
 WHERE num_items_rank = 1
 ORDER BY seller_id;
 
------------------------------------------------------------------------------------------------------------
 -- m2 = Pre- aggregate then rank
 
 WITH seller_counts AS (
@@ -172,7 +171,6 @@ FROM (
 WHERE rnk = 1
 ORDER BY seller_id;
 
------------------------------------------------------------------------------------------------------------
 -- m3 max function
 WITH seller_counts AS (
     SELECT 

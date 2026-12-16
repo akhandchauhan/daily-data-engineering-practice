@@ -74,7 +74,6 @@ HAVING
         SUM(CASE WHEN loan_type = 'Refinance' THEN 1 ELSE 0 END) >= 1 
 ORDER BY user_id;
 
----------------------------------------------------------------------------------------
 -- m2 
 
 WITH user_info AS (
@@ -100,7 +99,6 @@ WHERE mortage_flag = 1
 AND refinance_flag = 1
 ORDER BY user_id;
 
------------------------------------------------------------------------------------------
 -- m3
 SELECT user_id
 FROM Sessions

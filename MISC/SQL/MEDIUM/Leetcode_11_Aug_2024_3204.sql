@@ -70,7 +70,6 @@ VALUES
 SELECT bit_and(permissions) as common_perm,bit_or(permissions) as any_perm
 FROM user_permissions;
 
-----------------------------------------------------------------------------------------------------
 -- m2
 
 WITH RECURSIVE perms AS (

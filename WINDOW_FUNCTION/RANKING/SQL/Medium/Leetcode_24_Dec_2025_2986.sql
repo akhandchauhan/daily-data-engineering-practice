@@ -73,7 +73,6 @@ SELECT user_id,transaction_date, spend,lag1, lag2
 FROM cte1
 WHERE rw = 3 AND spend > lag1 AND spend > lag2;
 
-------------------------------------------------------------------------------------------------------------
 -- m2
 WITH cte as(
     SELECT *, LEAD(spend,1) OVER(PARTITION BY user_id ORDER BY transaction_date) as nxt_spend,
@@ -86,7 +85,6 @@ SELECT user_id, nxt_nxt_spend as third_transaction_spend,nxt_nxt_dt as third_tra
 FROM cte
 WHERE rnk = 1 and nxt_nxt_spend > spend and nxt_nxt_spend > nxt_spend;
 
-------------------------------------------------------------------------------------------------------------
 --m3
 WITH cte as(
     SELECT *, DENSE_RANK() OVER(PARTITION BY user_id ORDER BY transaction_date) as order_rnk

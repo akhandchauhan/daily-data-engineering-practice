@@ -107,7 +107,6 @@ SELECT group_id,
 FROM ranked_cte
 WHERE rnk = 1;
 
-------------------------------------------------------------------------------------------
 -- m2
 WITH cte as(
     SELECT first_player as player_id, first_score as score
@@ -129,7 +128,6 @@ FROM cte3
 WHERE rnk = 1;
 
 
-------------------------------------------------------------------------------------------
 --m3
 
 -- Every player in the Players table must be considered; if they didn’t play any match,

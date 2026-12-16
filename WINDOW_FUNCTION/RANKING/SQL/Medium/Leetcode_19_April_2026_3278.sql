@@ -202,7 +202,6 @@ ORDER BY project_id;
 -- For candidate 102:
 -- project_id	candidate_id	rows
 -- 501	102	Python, Tableau
------------------------------------------------------------------------------------------
 -- m2 
 WITH matched AS (
     SELECT 

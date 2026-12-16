@@ -73,7 +73,6 @@ WHERE m.type = 'Metal'
 AND nm.type = 'Nonmetal'
 ;
 
----------------------------------------------------------------------------------------
 -- m2
 SELECT 
     m.symbol AS metal,

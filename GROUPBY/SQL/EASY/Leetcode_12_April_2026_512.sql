@@ -70,7 +70,6 @@ SELECT
 FROM first_event_info
 WHERE event_date = min_event_date;
 
----------------------------------------------------------------------------------------
 -- m2
 
 WITH first_event_info AS (
@@ -88,7 +87,6 @@ JOIN first_event_info fei
 ON a.player_id = fei.player_id
 AND a.event_date = fei.min_event_date;
 
----------------------------------------------------------------------------------------
 -- m3
 
 WITH first_event_info AS (

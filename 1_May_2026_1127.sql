@@ -141,7 +141,6 @@ AND ap.platform = api.platform
 ORDER BY dcc.start_date
 ;
 
-------------------------------------------------------------------------------------------------
 -- m2 = BEST SOLUTION
 WITH user_day AS (
     SELECT 
@@ -178,7 +177,6 @@ SELECT
 FROM user_day
 GROUP BY spend_date;
 
---------------------------------------------------------------------------------
 
 -- m3
 WITH combo_info AS (

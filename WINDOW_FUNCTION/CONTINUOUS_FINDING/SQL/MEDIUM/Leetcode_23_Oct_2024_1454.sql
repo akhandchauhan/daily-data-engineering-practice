@@ -91,7 +91,6 @@ GROUP BY id, name, DATE_SUB(login_date, INTERVAL rnk DAY)
 HAVING COUNT(*) >= 5;
 
 
---------------------------------------------------------------------------------
 -- m2
 WITH login_info AS (
     SELECT

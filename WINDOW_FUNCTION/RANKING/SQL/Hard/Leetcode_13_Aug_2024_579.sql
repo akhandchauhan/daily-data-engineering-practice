@@ -134,7 +134,6 @@ FROM cte
 WHERE rn > 1
 ORDER BY id, month DESC;
 
-----------------------------------------------------------------------------------------
 -- m2 = WRONG BUT GOOD TRY
 -- M2 fails because isolating month 7 into its own island via the gap 
 -- trick cuts it off from month 5's salary, which is within the 2-calendar-month
@@ -167,7 +166,6 @@ WHERE id_month_ranked_desc <> 1
 ORDER BY id,
         month DESC;
 
-----------------------------------------------------------------------------------------
 -- m3
 
 SELECT 

@@ -90,7 +90,6 @@ JOIN Products pr
 ON p.product_id = pr.product_id
 WHERE invoice_id IN (SELECT invoice_id FROM cte where rnk = 1);
 
-----------------------------------------------------------------------------------------
 -- m2
 WITH cte as(SELECT invoice_id,SUM(price*quantity) as sum_p_q
 FROM Products p 
@@ -106,7 +105,6 @@ LEFT JOIN Purchases pu
 ON p.product_id = pu.product_id
 WHERE invoice_id in (SELECT invoice_id FROM cte);
 
-----------------------------------------------------------------------------------------
 -- m3
 WITH invoice_info AS (
     SELECT 
@@ -129,7 +127,6 @@ ON pu.invoice_id = io.invoice_id
 JOIN Products pr 
 ON pr.product_id = pu.product_id;
 
-----------------------------------------------------------------------------------------
 -- m4
 WITH invoice_info AS (
     SELECT 

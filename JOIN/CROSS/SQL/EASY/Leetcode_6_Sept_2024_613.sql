@@ -29,14 +29,12 @@ FROM points p1
 CROSS JOIN points p2
 WHERE p1.x <> p2.x;
 
----------------------------------------------------------------------------------------
 -- m2 
 select min(abs(p2.x-p1.x)) as shortest 
 from Point p1 
 join Point p2
 where p1.x<p2.x;
 
----------------------------------------------------------------------------------------
 -- m3
 SELECT MIN(x - prev_x) AS shortest
 FROM (
@@ -47,7 +45,6 @@ FROM (
 ) t
 WHERE prev_x IS NOT NULL;
 
----------------------------------------------------------------------------------------
 -- Follow-up question:
 
 CREATE TABLE points2 (id INT,x INT);

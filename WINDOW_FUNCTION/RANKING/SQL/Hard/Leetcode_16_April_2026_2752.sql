@@ -95,7 +95,6 @@ WHERE grouped_count = (
 )
 ORDER BY customer_id;
 
-----------------------------------------------------------------------------------------
 
 -- m2 
 WITH transactions_ranked AS (
@@ -126,7 +125,6 @@ JOIN (
 ON tg.grouped_count = tg2.grouped_count
 ORDER BY customer_id;
 
-----------------------------------------------------------------------------------------
 
 -- m3
 

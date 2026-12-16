@@ -102,7 +102,6 @@ FROM cte2
 WHERE frequency <> (SELECT MAX(frequency) FROM cte2)
 AND frequency <> (SELECT MIN(frequency) FROM cte2);
 
---------------------------------------------------------------------------------
 -- m2
 WITH activity_info AS (
     SELECT 
@@ -127,7 +126,6 @@ LEFT JOIN not_included_list nil
 ON ai.activity_name = nil.activity_name
 WHERE nil.activity_name IS NULL ;
 
---------------------------------------------------------------------------------
 -- m3
 WITH activity_info AS (
     SELECT 

@@ -86,7 +86,6 @@ WHERE salary_count >= 2
 ORDER BY team_id, employee_id;
 
 
----------------------------------------------------------------------------------------------------------
 
 --m2 my method is wrong here, since filtering should be done before ranking
 WITH team_ranking_info AS (

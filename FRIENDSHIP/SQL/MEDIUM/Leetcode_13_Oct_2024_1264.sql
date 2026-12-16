@@ -112,7 +112,6 @@ FROM T
 JOIN Likes USING (user_id)
 WHERE page_id NOT IN (SELECT page_id FROM Likes WHERE user_id = 1);
 
---------------------------------------------------------------------------------
 -- m2
 
 WITH friendship_union AS (
@@ -143,7 +142,6 @@ WHERE l.page_id NOT IN (
     WHERE user_id = 1
 );
 
---------------------------------------------------------------------------------
 -- m3
 
 WITH cte AS

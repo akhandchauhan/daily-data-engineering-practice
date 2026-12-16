@@ -76,7 +76,6 @@ FROM user_visit_info
 GROUP BY user_id
 ORDER BY user_id;
 
----------------------------------------------------------------------------------------------------------------------------------
 
 -- m2 not working overcomplicated
 -- using ranking 

@@ -71,7 +71,6 @@ FROM cte
 WHERE fruit = 'apples'
 ORDER BY 1;
 
---------------------------------------------------------------------------------------------------
 -- m2
 SELECT 
     sale_date,
@@ -80,7 +79,6 @@ FROM Sales
 GROUP BY sale_date
 ORDER BY sale_date;
 
---------------------------------------------------------------------------------------------------
 -- m3
 WITH cte as(
 SELECT sale_date,SUM(CASE WHEN fruit = 'apples' THEN sold_num ELSE 0 end)  as apple_cnt,
@@ -92,7 +90,6 @@ SELECT sale_date, apple_cnt - orange_cnt as diff
 FROM cte
 ORDER BY sale_date;
 
---------------------------------------------------------------------------------------------------
 -- m4
 WITH fruit_info as (
     SELECT sale_date,
@@ -107,7 +104,6 @@ FROM fruit_info
 WHERE fruit = 'apples' and nxt_fruit = 'oranges'
 ORDER BY sale_date
 
---------------------------------------------------------------------------------------------------
 --m5
 SELECT a.sale_date, b.sold_num - a.sold_num as diff
 FROM (SELECT *
@@ -121,7 +117,6 @@ JOIN (SELECT *
 ON a.sale_date = b.sale_date
 ORDER BY a.sale_date
 
---------------------------------------------------------------------------------------------------
 -- m6
 SELECT 
     sale_date,

@@ -72,7 +72,6 @@ GROUP BY city
 HAVING AVG(price) >(SELECT AVG(price) from Listings)
 ORDER BY city;
 
----------------------------------------------------------------------------------------
 --m2
 WITH city_info AS (
 SELECT 

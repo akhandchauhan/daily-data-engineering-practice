@@ -67,7 +67,6 @@ SELECT DISTINCT product_id
 FROM cte2
 WHERE nxt_yr - purchase_yr = 1;
 
------------------------------------------------------------------------------------------------------------------------------------
 
 --m2
 
@@ -89,7 +88,6 @@ SELECT DISTINCT product_id AS product_id
 FROM order_year_info 
 WHERE next_purchase_date - year_purchase_date = 1;
 
------------------------------------------------------------------------------------------------------------------------------------
 --m3
 
 WITH yearly_orders AS (

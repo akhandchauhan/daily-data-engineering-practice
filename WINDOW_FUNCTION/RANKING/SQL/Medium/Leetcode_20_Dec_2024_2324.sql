@@ -111,7 +111,6 @@ FROM T
 WHERE rk = 1;
 
 -- m2
---------------------------------------------------------------------------------------------------------------
 WITH user_spending_info AS (
 SELECT 
         s.user_id,
@@ -130,7 +129,6 @@ FROM user_spending_info
 WHERE spend_rank = 1;
 
 
---------------------------------------------------------------------------------------------------------------
 -- m3
 WITH user_spending_info AS (
     SELECT 
@@ -157,7 +155,6 @@ FROM user_spending_ranked
 WHERE spend_rank = 1;
 
 
---------------------------------------------------------------------------------------------------------------
 -- m4 Using Max
 WITH user_spending_info AS (
     SELECT 

@@ -69,7 +69,6 @@ JOIN team_info ti
 ON e.team_id = ti.team_id;
 
 
-----------------------------------------------------------------------------------------------------------------------------------
 --m2
 SELECT employee_id,
        COUNT(team_id) OVER(PARTITION BY team_id) as team_size

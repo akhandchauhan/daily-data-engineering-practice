@@ -99,7 +99,6 @@ SELECT left_operand,operator,right_operand,CASE
     END AS value
 FROM cte;
 
--------------------------------------------------------------------------------------------------
 -- m2
 SELECT
     left_operand,operator,right_operand,
@@ -115,7 +114,6 @@ FROM
     JOIN Variables AS v1 ON e.left_operand = v1.name
     JOIN Variables AS v2 ON e.right_operand = v2.name;
 
--------------------------------------------------------------------------------------------------
 -- m3
 
 SELECT e.left_operand,

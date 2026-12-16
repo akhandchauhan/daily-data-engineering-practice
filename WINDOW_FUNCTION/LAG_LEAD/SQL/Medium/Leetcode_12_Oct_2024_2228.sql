@@ -63,7 +63,6 @@ FROM Purchase_info
 WHERE DATEDIFF(next_purchase_date, purchase_date) <= 7
 ORDER BY user_id ;
 
----------------------------------------------------------------------------------------------------------------------------------
 -- m2 using non equi join
 
 SELECT DISTINCT p1.user_id
@@ -76,7 +75,6 @@ GROUP BY p1.user_id
 HAVING COUNT(p1.user_id) > 1;
 
 
----------------------------------------------------------------------------------------------------------------------------------
 --m3
 SELECT DISTINCT p1.user_id
 FROM Purchases p1

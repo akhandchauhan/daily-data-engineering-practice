@@ -91,7 +91,6 @@ ELSE FLOOR((500000 - (SELECT area*max_combo FROM cte WHERE item_type='prime_elig
 FROM cte
 ORDER BY item_count DESC;
 
--------------------------------------------------------------------------------------------------
 -- m2
 
 WITH prime_item_info AS (

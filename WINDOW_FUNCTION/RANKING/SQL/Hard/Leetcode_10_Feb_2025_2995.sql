@@ -78,7 +78,6 @@ AND session_type ='Viewer'
 and sum_ses > 0
 ORDER BY sessions_count DESC, user_id DESC;
 
----------------------------------------------------------------------------------------
 -- m2
 WITH cte as(
 SELECT *,
@@ -97,7 +96,6 @@ AND session_type = 'Streamer'
 GROUP BY user_id
 ORDER BY sessions_count DESC, user_id DESC;
 
-----------------------------------------------------------------------------------------
 -- m3 
 WITH session_info AS (
     SELECT 
@@ -123,7 +121,6 @@ ORDER BY
         sessions_count DESC,
         user_id DESC;
 
-----------------------------------------------------------------------------------------
 -- m4 
 WITH session_ranked AS (
 SELECT 

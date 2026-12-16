@@ -70,7 +70,6 @@ GROUP BY candidate_id
 HAVING COUNT(DISTINCT skill) = 3
 ORDER BY candidate_id;
 
----------------------------------------------------------------------------------------
 -- m2
 SELECT candidate_id
 FROM (

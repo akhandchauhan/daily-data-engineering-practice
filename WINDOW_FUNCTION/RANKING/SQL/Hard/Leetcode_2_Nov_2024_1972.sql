@@ -68,7 +68,6 @@ select distinct id1 user_id from t2
 where rk1 = 1 or rk2 = 1
 group by dt, id1 having count(distinct id2) = 1;
 
------------------------------------------------------------------------------------------
 -- M2
 WITH cte AS (
     SELECT * FROM Calls

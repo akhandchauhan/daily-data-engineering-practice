@@ -83,7 +83,6 @@ FROM Salary
 GROUP BY emp_id, firstname, lastname,department_id
 ORDER BY emp_id;
 
-----------------------------------------------------------------------------------------
 -- m2
 WITH salary_info AS (
 SELECT
@@ -103,7 +102,6 @@ FROM salary_info
 WHERE salary = latest_salary
 ORDER BY emp_id;
 
----------------------------------------------------------------------------------------
 -- m3
 WITH emp_salary_ranked AS (
 SELECT

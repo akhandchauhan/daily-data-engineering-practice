@@ -106,7 +106,6 @@ FROM employee_experience_info
 WHERE employee_experience_rank = 1;
 
 -- start from the fact table when joining
-----------------------------------------------------------------------------------------------------------
 
 --m2
 
@@ -129,7 +128,6 @@ JOIN max_exp m
     ON p.project_id = m.project_id
    AND e.experience_years = m.max_exp;
 
-----------------------------------------------------------------------------------------------------------
 
 --m3 using max window function
 WITH cte AS (

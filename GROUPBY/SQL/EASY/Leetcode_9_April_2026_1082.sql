@@ -106,7 +106,6 @@ WHERE total_price = (
     FROM seller_sales_info
 );
 
-----------------------------------------------------------------------------------------
 -- m2
 WITH seller_ranked AS (
     SELECT 
@@ -122,7 +121,6 @@ SELECT
 FROM seller_ranked 
 WHERE total_price_ranked = 1 ;
 
-----------------------------------------------------------------------------------------
 -- m3
 WITH sales_info AS (
     SELECT 

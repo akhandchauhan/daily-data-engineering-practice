@@ -87,7 +87,6 @@ FROM cte
 WHERE rnk = 1
 GROUP BY event_date;
 
-----------------------------------------------------------------------------------------
 -- m1
 WITH T AS (
         SELECT player_id, event_date, 
@@ -107,7 +106,6 @@ SELECT install_dt,
 FROM T
 GROUP BY 1;
 
-----------------------------------------------------------------------------------------
 -- m2
 WITH cte as (
     SELECT *, 
@@ -125,7 +123,6 @@ FROM cte
 WHERE event_date = install_dt
 GROUP BY install_dt;
 
-----------------------------------------------------------------------------------------
 --m3
 
 WITH cte AS (
@@ -141,7 +138,6 @@ FROM cte
 WHERE rnk = 1
 GROUP BY event_date;
 
-----------------------------------------------------------------------------------------
 -- m4
 WITH cte as(
     SELECT *, 
@@ -161,7 +157,6 @@ LEFT JOIN cte2 c2
 ON c.player_id= c2.player_id
 GROUP BY c.install_dt;
 
-----------------------------------------------------------------------------------------
 -- m5
 WITH player_activity_ranked AS (
     SELECT

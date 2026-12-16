@@ -107,7 +107,6 @@ ON c.product_id = p.product_id
 JOIN sales as s 
 ON c.product_id = s.product_id;
 
--------------------------------------------------------------------------------------
 --m2 ankit bansal
 WITH RECURSIVE cte AS (
     SELECT 
@@ -143,7 +142,6 @@ ORDER BY
     p.product_id,
     reporting_year;
 
------------------------------------------------------------------------------------------
 -- m3
 WITH RECURSIVE product_cte AS (
     SELECT 
@@ -200,7 +198,6 @@ LEFT JOIN Sales s
 ORDER BY p.product_id,
          pc.start_year;
 
----------------------------------------------------------------------------------------
 -- m4
 WITH RECURSIVE years AS (
     SELECT product_id,

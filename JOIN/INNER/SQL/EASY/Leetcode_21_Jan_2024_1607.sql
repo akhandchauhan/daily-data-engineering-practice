@@ -126,7 +126,6 @@ SELECT seller_name
 FROM Seller
 WHERE seller_id NOT IN (SELECT seller_id FROM cte)
 ORDER BY seller_name;
---------------------------------------------------------------------------------------------
 -- m2
 SELECT 
     s.seller_name
@@ -140,7 +139,6 @@ GROUP BY
 HAVING SUM(CASE WHEN YEAR(o.sale_date)=2020 THEN 1 ELSE 0 END) = 0
 ORDER BY seller_name;
 
---------------------------------------------------------------------------------------------
 -- m3 
 SELECT s.seller_name
 FROM Seller s
@@ -149,7 +147,6 @@ ON s.seller_id = o.seller_id AND YEAR(o.sale_date) = 2020
 WHERE o.seller_id IS NULL
 ORDER BY s.seller_name;
 
---------------------------------------------------------------------------------------------
 -- m4
 WITH seller_info AS (
 SELECT 
@@ -172,7 +169,6 @@ SELECT
 FROM seller_info
 ORDER BY seller_name;
 
---------------------------------------------------------------------------------------------
 -- m5
 
 WITH sales_2020_info AS (
@@ -189,7 +185,6 @@ ON s.seller_id = si.seller_id
 WHERE si.seller_id IS NULL
 ORDER BY s.seller_name;
 
---------------------------------------------------------------------------------------------
 -- m6
 WITH cte AS (
     SELECT DISTINCT seller_id

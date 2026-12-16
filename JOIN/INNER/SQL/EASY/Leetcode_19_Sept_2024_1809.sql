@@ -96,7 +96,6 @@ SELECT session_id
 FROM Playback
 WHERE session_id NOT IN (select session_id FROM cte);
 
------------------------------------------------------------------------------------------------------------
 --method 2
 SELECT session_id
 FROM Playback p
@@ -106,7 +105,6 @@ AND a.timestamp BETWEEN p.start_time AND p.end_time
 WHERE a.customer_id IS NULL;
 
 
------------------------------------------------------------------------------------------------------------
 --m3
 
 WITH user_ads AS (

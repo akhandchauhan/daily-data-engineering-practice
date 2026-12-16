@@ -77,7 +77,6 @@ WHERE li.ip_address <> li2.ip_address
 AND li.login BETWEEN li2.login AND li2.logout
 GROUP BY li.account_id ;
 
-------------------------------------------------------------------------------------------------------------------------
 -- m2
 WITH login_info AS (
     SELECT 

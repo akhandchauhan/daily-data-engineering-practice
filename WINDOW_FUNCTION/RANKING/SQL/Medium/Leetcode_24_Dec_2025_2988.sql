@@ -74,7 +74,6 @@ ON c.dep_id = e.dep_id
 AND position = 'Manager' and cnt = (SELECT MAX(cnt) FROM cte)
 ORDER BY e.dep_id;
 
-----------------------------------------------------------------------------------------------------------
 -- m2
 WITH cte as(
     SELECT *, 
@@ -86,7 +85,6 @@ FROM cte
 WHERE position = 'Manager' and cnt  = (SELECT MAX(cnt) FROM cte)
 ORDER BY dep_id;
 
-----------------------------------------------------------------------------------------------------------
 -- m3
 WITH CTE AS (
     SELECT *, COUNT(emp_name) OVER (PARTITION BY dep_id) AS num_emp
@@ -102,7 +100,6 @@ WHERE rnk = 1 AND position = 'Manager'
 ORDER BY dep_id;
 
 
-----------------------------------------------------------------------------------------------------------
 -- m4 
 
 SELECT 

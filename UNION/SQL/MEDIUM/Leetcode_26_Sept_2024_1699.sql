@@ -83,7 +83,6 @@ WHERE person1 < person2
 GROUP BY   person1,
         person2 ;
 
---------------------------------------------------------------------------------------------------
 -- m2
 WITH cte AS (
     SELECT CASE WHEN from_id < to_id THEN from_id ELSE to_id END AS person1,
@@ -97,7 +96,6 @@ SELECT person1, person2,
 FROM cte
 GROUP BY person1, person2;
 
---------------------------------------------------------------------------------------------------
 -- m3
 SELECT
     LEAST(from_id, to_id) AS person1,

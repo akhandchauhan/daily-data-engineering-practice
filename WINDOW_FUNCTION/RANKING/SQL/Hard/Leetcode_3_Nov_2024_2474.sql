@@ -107,7 +107,6 @@ FROM cte
 GROUP BY customer_id
 HAVING SUM(rnk_yr = rnk_total) = MAX(num_yrs);
 
-----------------------------------------------------------------------------------------
 -- m2
 WITH RECURSIVE year_info AS(
     SELECT 

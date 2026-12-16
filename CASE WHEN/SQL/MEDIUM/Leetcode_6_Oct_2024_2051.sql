@@ -157,7 +157,6 @@ WHEN (100 * purchase_visit)/total_visit>80 THEN 'Diamond' end as Category
 FROM cte
 GROUP BY 1,2;
 
---------------------------------------------------------------------------------------------------------------------------------------------
 -- M2 WHICH IS WORKING
 
 WITH cte AS (
@@ -179,7 +178,6 @@ SELECT
     END AS Category
 FROM cte;
 
---------------------------------------------------------------------------------------------------------------------------------------------
 -- m3
 WITH cte as(
 SELECT m.member_id,m.name,COUNT(charged_amount) as purchase_cnt, COUNT(v.visit_id) as visit_cnt
@@ -198,7 +196,6 @@ CASE  WHEN visit_cnt = 0 THEN 'Bronze'
 END AS category
 FROM cte;
 
---------------------------------------------------------------------------------------------------------------------------------------------
 -- m4 
 WITH member_info as (
 SELECT 

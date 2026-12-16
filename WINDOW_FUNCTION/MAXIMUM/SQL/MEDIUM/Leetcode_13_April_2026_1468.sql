@@ -104,7 +104,6 @@ SELECT
         )AS salary
 FROM salary_info;
 
----------------------------------------------------------------------------------------
 -- m2 
 WITH salary_info AS (
     SELECT *,

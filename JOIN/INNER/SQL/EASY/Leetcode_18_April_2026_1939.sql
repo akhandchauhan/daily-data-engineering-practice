@@ -117,7 +117,6 @@ FROM user_info
 WHERE TIMESTAMPDIFF(second, time_stamp, next_timestamp) <= (60 * 60 *24) ;
 
 
--------------------------------------------------------------------------------------------------------------------------
 -- m2 
 SELECT DISTINCT c1.user_id
 FROM Confirmations c1 

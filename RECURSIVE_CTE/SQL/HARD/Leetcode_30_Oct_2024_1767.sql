@@ -94,7 +94,6 @@ LEFT JOIN Executed e
 on n.task_id = e.task_id and n.subtask_number = e.subtask_id
 WHERE e.task_id IS NULL ;
 
---------------------------------------------------------------------------------------------------
 -- m2
 WITH RECURSIVE cte AS(
 	SELECT *
@@ -108,7 +107,6 @@ SELECT task_id, subtasks_count as subtask_id
 FROM cte 
 WHERE (task_id, subtasks_count) not in (SELECT * FROM executed);
 
---------------------------------------------------------------------------------------------------
 -- M3 
 WITH RECURSIVE task_generator AS (
     SELECT

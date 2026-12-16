@@ -107,7 +107,6 @@ and content_type = "Movies"
 and YEAR(program_date) = 2020 
 and MONTH(program_date) =6;
 
----------------------------------------------------------------------------------------
 -- m2
 SELECT DISTINCT title
 FROM TVProgram tp 
@@ -119,7 +118,6 @@ AND tp.program_date >= '2020-06-01'
 AND tp.program_date < '2020-07-01';
 
 
----------------------------------------------------------------------------------------
 
 -- m3
 

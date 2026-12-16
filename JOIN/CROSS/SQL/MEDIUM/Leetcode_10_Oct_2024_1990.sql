@@ -81,7 +81,6 @@ LEFT JOIN Experiments exp
 GROUP BY ac.platform, ac.experiment_name
 ORDER BY ac.platform, ac.experiment_name;
 
-----------------------------------------------------------------------------------------------------------------------------------
 
 -- most brute force m2 
 WITH cte_platform as (
@@ -114,7 +113,6 @@ LEFT JOIN experiments e
 ON exp_name =experiment_name and cte3.platform = e.platform 
 GROUP BY 1,2;
 
-----------------------------------------------------------------------------------------------------------------------------------
 
 -- m3
 

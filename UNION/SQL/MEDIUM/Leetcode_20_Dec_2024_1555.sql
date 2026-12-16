@@ -119,7 +119,6 @@ LEFT JOIN Transaction t
 ON u.user_id = t.paid_by OR u.user_id = t.paid_to
 GROUP BY u.user_id, u.user_name, u.credit;
 
-------------------------------------------------------------------------------------------------
 -- m2 
 WITH user_info AS (
     SELECT

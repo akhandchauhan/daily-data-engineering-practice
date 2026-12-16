@@ -60,19 +60,16 @@ WITH cte as(
 SELECT ROUND(imm * 100/(SELECT COUNT(*) FROM Delivery),2) as immediate_percentage
 FROM cte;
 
------------------------------------------------------------------------------------------------------------
 -- m2
 SELECT 
     ROUND(SUM(order_date = customer_pref_delivery_date) / COUNT(1) * 100, 2) AS immediate_percentage
 FROM Delivery;
 
------------------------------------------------------------------------------------------------------------
 -- m3
 SELECT ROUND(COUNT(CASE WHEN order_date = customer_pref_delivery_date THEN 1 END) * 100.0/
        COUNT(order_date),2) as immediate_percentage
 FROM Delivery;
 
------------------------------------------------------------------------------------------------------------
 -- m4 
 SELECT ROUND(
         SUM(CASE WHEN order_date = customer_pref_delivery_date THEN 1 ELSE 0 END) * 100.0/

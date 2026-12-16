@@ -207,7 +207,6 @@ SELECT FLOOR(SUM(TIMESTAMPDIFF(SECOND, status_time, next_status_time)) / 86400) 
 FROM T
 WHERE session_status = 'start';
 
--------------------------------------------------------------------------------------------------------
 -- m2 
 
 WITH server_run_info AS (
@@ -222,7 +221,6 @@ FROM server_run_info
 WHERE session_status ='start';
 
 
--------------------------------------------------------------------------------------------------------
 -- m3 row_number and join
 
 WITH server_info as (

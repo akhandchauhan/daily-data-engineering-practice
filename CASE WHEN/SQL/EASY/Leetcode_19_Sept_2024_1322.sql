@@ -83,7 +83,6 @@ FROM Ads
 GROUP BY ad_id
 ORDER BY ctr DESC, ad_id ASC;
 
------------------------------------------------------------------------------------------------------------
 --method2
 SELECT
     ad_id,
@@ -92,7 +91,6 @@ FROM Ads
 GROUP BY 1
 ORDER BY 2 DESC, 1;
 
------------------------------------------------------------------------------------------------------------
 --method 3
 
 WITH cte AS (
@@ -109,7 +107,6 @@ SELECT
 FROM cte
 ORDER BY ctr DESC, ad_id;
 
------------------------------------------------------------------------------------------------------------
 -- m4:
 SELECT ad_id,CASE WHEN SUM(action ='Clicked')+ SUM(action ='Viewed') =0 THEN 0.00
 ELSE ROUND(SUM(action ='Clicked')*100/(SUM(action ='Clicked')+ SUM(action ='Viewed')),2) end as ctr
@@ -117,7 +114,6 @@ FROM Ads
 GROUP BY ad_id
 ORDER BY 2 DESC;
 
------------------------------------------------------------------------------------------------------------
 -- m5
 SELECT ad_id,
        IFNULL(ROUND(COUNT(CASE WHEN action = 'Clicked' THEN 1 END) * 100.0/ 
@@ -127,7 +123,6 @@ GROUP BY ad_id
 ORDER BY ctr DESC, ad_id;
 
 
------------------------------------------------------------------------------------------------------------
 -- m6 
 WITH agg AS (
     SELECT

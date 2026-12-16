@@ -107,7 +107,6 @@ FROM cte
 ORDER BY 1;
 
 
--------------------------------------------------------------------------------------------------------------------------
 -- METHOD 2 DURING PRACTICE
 WITH confirm_cte as(
 SELECT passenger_id,capacity, ROW_NUMBER() OVER(PARTITION BY p.flight_id ORDER BY booking_time) as rnk
@@ -119,7 +118,6 @@ SELECT passenger_id,IF(capacity-CAST(rnk AS signed) >=0 ,'Confirmed','Waitlist')
 FROM confirm_cte
 ORDER BY 1;
 
--------------------------------------------------------------------------------------------------------------------------
 --m3
 
 WITH ranked_passengers AS (

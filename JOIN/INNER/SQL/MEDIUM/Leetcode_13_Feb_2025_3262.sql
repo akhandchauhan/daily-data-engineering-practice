@@ -92,7 +92,6 @@ AND es1.start_time <> es2.start_time
 GROUP BY es1.employee_id
 ORDER BY es1.employee_id;
 
-------------------------------------------------------------------------------------------------------------
 -- m2 
 SELECT e1.employee_id, COUNT(*) AS overlapping_shifts
 FROM EmployeeShifts AS e1

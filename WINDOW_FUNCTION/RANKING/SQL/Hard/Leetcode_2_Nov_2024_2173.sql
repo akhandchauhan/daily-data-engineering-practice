@@ -81,7 +81,6 @@ SELECT player_id, max(s) AS longest_streak
 FROM T
 GROUP BY player_id;
 
----------------------------------------------------------------------------------------------------
 --m2
 -- EXPLANATION OF ABOVE QUERY
 WITH S AS (

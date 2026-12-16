@@ -88,7 +88,6 @@ and p.portal_name ='Resume Now'
 AND YEAR(registration_datetime) = 2024
 GROUP BY 1
 
----------------------------------------------------------------------------------------------
 
 -- Question 2:
 -- Which portal has the highest subscription rate for users registered in the last 30 days?
@@ -119,7 +118,6 @@ FROM (
     HAVING COUNT(r.resume_id) < 3
 ) A
 
--------------------------------------------------------------------------------------------------------------------
 -- q4
 -- Create a list of users who subscribed in 2024 on the 'Zety' portal and get
 -- the experience_years on their first resume

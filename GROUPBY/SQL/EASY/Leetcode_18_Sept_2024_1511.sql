@@ -139,7 +139,6 @@ WHERE YEAR(o.order_date) = 2020 AND MONTH(o.order_date) IN (6,7)
 GROUP BY 1,2
 HAVING SUM(quantity*price) >= 100 AND COUNT(DISTINCT MONTH(o.order_date)) =2;
 
----------------------------------------------------------------------------------------
 --method 2
 SELECT customer_id, name
 FROM Orders
@@ -152,7 +151,6 @@ GROUP BY 1
 HAVING SUM(IF(MONTH(order_date) = 6, quantity * price, 0)) >= 100
 AND SUM(IF(MONTH(order_date) = 7, quantity * price, 0)) >= 100;
 
------------------------------------------------------------------------------------------
 -- method3
 WITH cte AS (
     SELECT 
@@ -178,7 +176,6 @@ FROM cte2 c
 LEFT JOIN Customers Cu ON c.customer_id = Cu.customer_id;
 
     
-----------------------------------------------------------------------------------------
 -- m4 
 WITH order_month_info AS (
     SELECT 
