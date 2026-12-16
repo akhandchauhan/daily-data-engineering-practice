@@ -254,7 +254,7 @@ ORDER BY
     customer_id ;
 
 
--- m6 claude solution (MySQL only: GROUP_CONCAT breaks if a category contains a comma)
+-- m5 claude solution (MySQL only: GROUP_CONCAT breaks if a category contains a comma)
 WITH cat AS (
     SELECT
         t.customer_id,
