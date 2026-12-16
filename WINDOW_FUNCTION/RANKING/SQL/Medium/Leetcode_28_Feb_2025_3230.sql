@@ -1,5 +1,5 @@
 -- 3230. Customer Purchasing Behavior Analysis 
--- Description
+
 -- Table: Transactions
 -- +------------------+---------+
 -- | Column Name      | Type    |
@@ -13,6 +13,7 @@
 -- transaction_id is the unique identifier for this table.
 -- Each row of this table contains information about a transaction, including the 
 -- customer ID, product ID, date, and amount spent.
+
 -- Table: Products
 -- +-------------+---------+
 -- | Column Name | Type    |
@@ -23,6 +24,7 @@
 -- +-------------+---------+
 -- product_id is the unique identifier for this table.
 -- Each row of this table contains information about a product, including its category and price.
+
 -- Write a solution to analyze customer purchasing behavior. For each customer, calculate:
 -- The total amount spent.
 -- The number of transactions.
@@ -103,6 +105,10 @@ INSERT INTO Products VALUES
 
 
 
+-- improve: SUM(price) -> SUM(t.amount), price is the list price, amount is what was spent (201: 330.00 vs 300.00)
+-- improve: COUNT(DISTINCT t.product_id) counts products, not categories -> COUNT(DISTINCT p.category) (201: 3 vs 2)
+-- improve: rnk orders by transaction_date only, ignores category frequency -> ORDER BY COUNT(*) DESC, MAX(transaction_date) DESC per category (201: B vs A)
+-- improve: total_amount unrounded, unnamed COUNT col, SELECT * leaks rnk/category, no ORDER BY loyalty_score DESC, customer_id
 -- my method m1
 WITH rnk_cte as(
     SELECT customer_id,
@@ -130,7 +136,6 @@ JOIN rnk_cte
 USING (customer_id)
 WHERE rnk =1 ;
 
-------------------------------------------------------------------------------------------------------------
 -- m2
 WITH cte AS (
     SELECT t.*, p.category, COUNT(*) OVER(PARTITION BY customer_id, category) AS cnt
@@ -151,7 +156,7 @@ FROM cte2
 GROUP BY customer_id
 ORDER BY loyalty_score DESC, customer_id;
 
-------------------------------------------------------------------------------------------------------------
+-- improve: RANK() -> ROW_NUMBER(), a tie on count and date returns the customer twice (202 returned 2 rows)
 --m3
 WITH joined_data AS (
     SELECT t.customer_id,t.transaction_id,t.transaction_date,t.amount, p.category
@@ -191,46 +196,97 @@ JOIN top_categories tc
 ON cs.customer_id = tc.customer_id
 ORDER BY cs.loyalty_score DESC, cs.customer_id ASC;
 
-------------------------------------------------------------------------------------------------------------
---m4 latest try
-WITH top_category_info AS (
-SELECT 
+-- m4 16 Dec, 2026
+WITH customer_agg_info AS (
+    SELECT
+        t.customer_id,
+        SUM(t.amount) AS total_amount,
+        COUNT(t.transaction_id) AS transaction_count,
+        COUNT(DISTINCT p.category) AS unique_categories,
+        AVG(t.amount) AS avg_transaction_amount,
+        COUNT(t.transaction_id)*10+(SUM(t.amount)/100) AS loyalty_score
+    FROM 
+        Transactions t
+    JOIN 
+        products p
+    ON 
+        p.product_id=t.product_id
+    GROUP BY 
+        t.customer_id
+),
+customer_product_info AS (
+SELECT
+    t.customer_id,
+    p.category,
+    ROW_NUMBER() OVER(
+        PARTITION BY t.customer_id
+        ORDER BY COUNT(*) DESC,
+        MAX(t.transaction_date) DESC
+    ) AS customer_category_rank
+    FROM 
+        Transactions t
+    JOIN 
+        products p
+    ON 
+        p.product_id=t.product_id
+    GROUP BY 
+        t.customer_id,
+        p.category
+)
+SELECT
+    cai.customer_id,
+    ROUND(cai.total_amount, 2) AS total_amount,
+    cai.transaction_count,
+    cai.unique_categories,
+    ROUND(cai.avg_transaction_amount, 2) AS avg_transaction_amount,
+    cpi.category AS top_category,
+    ROUND(cai.loyalty_score, 2) AS loyalty_score
+FROM 
+    customer_agg_info cai
+JOIN 
+    customer_product_info cpi
+ON 
+    cai.customer_id=cpi.customer_id
+WHERE 
+    cpi.customer_category_rank=1
+ORDER BY 
+    loyalty_score DESC,
+    customer_id ;
+
+
+-- m6 claude solution (MySQL only: GROUP_CONCAT breaks if a category contains a comma)
+WITH cat AS (
+    SELECT
         t.customer_id,
         p.category,
-        ROW_NUMBER() OVER(
-            PARTITION BY t.customer_id 
-            ORDER BY COUNT(p.category) DESC, 
-            MAX(t.transaction_date) DESC
-        ) AS top_category
-FROM transactions t    
-JOIN Products p   
-ON t.product_id = p.product_id
-GROUP BY t.customer_id,
-         p.category
-),
-customer_info AS (
-SELECT 
-      t.customer_id,
-      SUM(t.amount) AS total_amount,
-      COUNT(t.transaction_id) AS transaction_count,
-      COUNT(DISTINCT p.category) AS unique_categories,
-      AVG(t.amount) AS avg_transaction_amount
-FROM transactions t    
-JOIN Products p   
-ON t.product_id = p.product_id
-GROUP BY t.customer_id
+        COUNT(*) AS cnt,
+        MAX(t.transaction_date) AS last_dt,
+        SUM(t.amount) AS amt
+    FROM
+        Transactions t
+    JOIN
+        Products p
+    ON
+        p.product_id = t.product_id
+    GROUP BY
+        t.customer_id,
+        p.category
 )
-SELECT 
-      ci.customer_id,
-      ROUND(ci.total_amount, 2) AS total_amount,
-      ci.transaction_count,
-      ci.unique_categories,
-      ROUND(ci.avg_transaction_amount, 2) AS avg_transaction_amount,
-      tci.category AS top_category,
-      ROUND(ci.transaction_count*10 + (ci.total_amount/100.0), 2) AS loyalty_score
-FROM customer_info ci 
-JOIN top_category_info tci 
-ON ci.customer_id = tci.customer_id
-AND tci.top_category = 1
-ORDER BY loyalty_score DESC,
-         customer_id;
+SELECT
+    customer_id,
+    ROUND(SUM(amt), 2) AS total_amount,
+    SUM(cnt) AS transaction_count,
+    COUNT(*) AS unique_categories,
+    ROUND(SUM(amt) / SUM(cnt), 2) AS avg_transaction_amount,
+    SUBSTRING_INDEX(
+        GROUP_CONCAT(category ORDER BY cnt DESC, last_dt DESC),
+        ',', 1
+    ) AS top_category,
+    ROUND(SUM(cnt) * 10 + SUM(amt) / 100, 2) AS loyalty_score
+FROM
+    cat
+GROUP BY
+    customer_id
+ORDER BY
+    loyalty_score DESC,
+    customer_id;
