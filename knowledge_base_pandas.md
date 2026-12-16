@@ -258,3 +258,27 @@ The "changed value then `cumsum`" islands trick groups **adjacent rows**. If a m
 # after filtering to over-limit months and shifting within the account:
 .loc[lambda d: d['month'] + 1 == d['next_month']]   # real gap check, rows alone are not enough
 ```
+
+## WHERE
+
+### 14. Build a one-row DataFrame from a scalar: wrap it in a list or pass index
+_LeetCode 2082_
+
+A dict of only scalars has no length, so pandas cannot tell how many rows to build and raises `ValueError`. `{'rich_count': [cnt]}` gives the column a length of 1. Passing `index=[0]` does the same for a bare scalar. `nunique()` / `count()` return a scalar, so this comes up every time you wrap an aggregate into a result table.
+
+| form | result |
+|---|---|
+| `pd.DataFrame({'rich_count': cnt})` | `ValueError: If using all scalar values, you must pass an index` |
+| `pd.DataFrame({'rich_count': [cnt]})` | 1 row, index 0 |
+| `pd.DataFrame({'rich_count': cnt}, index=[0])` | 1 row, index 0 |
+| `pd.DataFrame([{'rich_count': cnt}])` | 1 row, index 0 |
+| `pd.DataFrame({'rich_count': cnt}, index=['a','b','c'])` | 3 rows, scalar repeated |
+
+```python
+cnt = df.query('amount > 500')['customer_id'].nunique()   # scalar: 2
+pd.DataFrame({'rich_count': [cnt]})
+#    rich_count
+# 0           2
+```
+
+Name the column exactly as the expected output (`rich_count`), or the answer is wrong even with the right number.
