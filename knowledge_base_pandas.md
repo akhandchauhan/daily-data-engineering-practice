@@ -178,6 +178,17 @@ Only ties where the lower digit is already even look "right". Checked fractions 
 
 Related: compare a threshold with integers, not floats: `cnt * 10 >= total * 6` instead of `cnt / total >= 0.6`. (For `n` up to 300 the float comparison happened to agree, but integers cannot drift.)
 
+### 15. round() with a dict rounds only the listed columns
+_LeetCode 3230_
+
+`df.round(2)` rounds every float column. `df.round({'col': n})` rounds just the columns you name, each to its own precision, and leaves the rest alone. Use it on the final result: `sum()` / `mean()` of float money columns carry noise (`4.029999999999999`), and this cleans only the output columns. A misspelled key is ignored silently, and a text column in the dict is skipped without an error, so check the printed output. It does not change the tie rule, see entry 11.
+
+```python
+.round({'total_amount': 2, 'avg_transaction_amount': 2})
+#    total_amount  avg_transaction_amount
+# 0          4.03                    2.01     (raw: 4.029999999999999, 2.0149999999999997)
+```
+
 ## GROUPBY
 
 ### 7. sum() of an all-NaN group is 0, not NaN
