@@ -1,5 +1,5 @@
 -- 1077. Project Employees III
--- Description
+
 -- Table: Project
 -- +-------------+---------+
 -- | Column Name | Type    |
@@ -21,6 +21,7 @@
 -- +------------------+---------+
 -- employee_id is the primary key (column with unique values) of this table.
 -- Each row of this table contains information about one employee.
+
 -- Write a solution to report the most experienced employees in each project. In case of a tie,
 -- report all employees with the maximum number of experience years.
 -- Return the result table in any order.
@@ -57,7 +58,6 @@
 -- +-------------+---------------+
 -- Explanation: Both employees with id 1 and 3 have the most experience among the employees of the first
 
-
 DROP TABLE IF EXISTS Project;
 DROP TABLE IF EXISTS Employee;
 
@@ -87,28 +87,32 @@ INSERT INTO Project (project_id, employee_id) VALUES
 (2, 1),
 (2, 4);
 
-WITH employee_experience_info AS (
-    SELECT 
+-- improve: DENSE_RANK() = 1 returns employees whose experience_years is NULL when a whole project has NULLs (m2/m3 return none) -> add WHERE e.experience_years IS NOT NULL if that matters
+-- m1 17Dec, 2026
+WITH emp_info AS (
+    SELECT
         p.project_id,
-        p.employee_id,
+        e.employee_id,
         DENSE_RANK() OVER(
-            PARTITION BY p.project_id 
+            PARTITION BY p.project_id
             ORDER BY e.experience_years DESC
-        ) AS employee_experience_rank
-    FROM Employee e  
-    JOIN Project p   
-    ON e.employee_id = p.employee_id
+        ) AS project_emp_rank
+    FROM 
+        Project p
+    JOIN 
+        Employee e
+    ON 
+        p.employee_id=e.employee_id
 )
-SELECT 
-      project_id,
-      employee_id
-FROM employee_experience_info
-WHERE employee_experience_rank = 1;
-
--- start from the fact table when joining
+SELECT
+    project_id,
+    employee_id
+FROM 
+    emp_info
+WHERE 
+    project_emp_rank=1 ;
 
 --m2
-
 WITH max_exp AS (
     SELECT 
         p.project_id,
@@ -129,6 +133,7 @@ JOIN max_exp m
    AND e.experience_years = m.max_exp;
 
 
+-- improve: LEFT JOIN -> INNER JOIN, the FK guarantees a match and a NULL experience_years row is dropped by the WHERE anyway
 --m3 using max window function
 WITH cte AS (
     SELECT 
