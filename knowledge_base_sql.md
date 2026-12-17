@@ -179,6 +179,24 @@ WHERE a.action = 'report' AND a.extra = 'spam'
 GROUP BY a.action_date;
 ```
 
+### 15. Start from the fact table when joining
+_LeetCode 1077_
+
+Put the table the question reports on (the fact table, `Project`, many rows per key) first, and join the lookup table (`Employee`, one row per key) onto it. Starting from the lookup table with a `LEFT JOIN` also keeps its rows that have no fact row, and they come back as a `NULL` group the question never asked about.
+
+Data: employee 5 (9 years) is on no project.
+
+| join | rows for employee 5 | result |
+|---|---|---|
+| `FROM Project p JOIN Employee e` | none | correct |
+| `FROM Employee e LEFT JOIN Project p` | `project_id = NULL` | extra row `(NULL, 5)` in the output |
+
+```sql
+FROM Project p                       -- fact table first
+JOIN Employee e ON p.employee_id = e.employee_id
+-- not: FROM Employee e LEFT JOIN Project p ...   (adds the NULL project)
+```
+
 ## WINDOW_FUNCTION
 
 ### 7. LEAD over filtered rows finds the next qualifying row
