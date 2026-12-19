@@ -322,3 +322,13 @@ pd.DataFrame({'rich_count': [cnt]})
 ```
 
 Name the column exactly as the expected output (`rich_count`), or the answer is wrong even with the right number.
+
+### 19. where(cond) keeps values where True, NaN where False
+_LeetCode 1211_
+
+`where` keeps the value where the condition is True and puts NaN where it is False. That makes `where` plus `count` a "count only the rows that match" filter, because `count` skips NaN. Call it on one column, and it takes only `(cond, other)`.
+
+```python
+d['rating'].where(d['rating'] < 3)      # [NaN, 1, 2]  for ratings [5, 1, 2]
+d['rating'].where(d['rating'] < 3, 0)   # [0, 1, 2]    other replaces the False rows
+```
