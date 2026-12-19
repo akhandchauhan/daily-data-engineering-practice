@@ -227,6 +227,24 @@ Data: spam posts 2, 4, 7 reported on 07-04. Posts 2 and 7 were removed on 07-20.
 .agg(total=('post_id','nunique'), removed=('removed','nunique'))
 ```
 
+### 16. groupby drops NaN keys, SQL GROUP BY keeps NULL
+_LeetCode 1050_
+
+pandas `groupby` drops rows with NaN in the key columns by default. SQL `GROUP BY` keeps NULL as its own group. Pass `dropna=False` to get SQL behavior. Ran on a 3-row NaN group: pandas dropped `(NaN, 5)`, SQL returned `NULL 5`.
+
+```python
+df.groupby(['actor_id', 'director_id'], dropna=False).size()
+```
+
+### 17. Three ways to count rows per group
+_LeetCode 1050_
+
+| Form | Returns | Use when |
+|---|---|---|
+| `groupby(k, as_index=False).size()` | one row per group, count in `size` column | you want the group table |
+| `df.value_counts(k)` | Series, sorted by count descending | quick counts, then `.reset_index()` |
+| `groupby(k)[col].transform('size')` | one value per original row | you need to keep every row |
+
 ## DATE_TIME
 
 ### 9. strftime vs to_period for a month column
