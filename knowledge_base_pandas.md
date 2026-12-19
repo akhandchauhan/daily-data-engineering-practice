@@ -189,6 +189,17 @@ _LeetCode 3230_
 # 0          4.03                    2.01     (raw: 4.029999999999999, 2.0149999999999997)
 ```
 
+### 18. int / int in pandas gives a float
+_LeetCode 1211_
+
+`/` always returns a float, even when the result is whole (`6/3` is `2.0`). For whole-number division use `//`.
+
+```python
+5 / 2    # 2.5
+6 / 3    # 2.0
+5 // 2   # 2
+```
+
 ## GROUPBY
 
 ### 7. sum() of an all-NaN group is 0, not NaN

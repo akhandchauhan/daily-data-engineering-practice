@@ -99,6 +99,15 @@ GROUP BY driver_id
 HAVING h2 - h1 > 0;
 ```
 
+### 16. int / int in MySQL gives a decimal, not an int
+_LeetCode 1211_
+
+`5/2` is `2.5000` and `1/3` is `0.3333`. The result is always a decimal with 4 places. For whole-number division use `DIV`.
+
+```sql
+SELECT 5/2, 5 DIV 2;   -- 2.5000, 2
+```
+
 ## JOIN
 
 ### 4. COUNT(*) vs COUNT(column) after a LEFT JOIN
