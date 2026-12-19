@@ -93,6 +93,27 @@ df.groupby('g')['drink'].transform('max')    # TypeError when NaN is present
 df.groupby('g')['drink'].transform('first')  # works
 ```
 
+### 21. rolling(): moving sum or average over a sliding window
+_LeetCode 1321_
+
+`rolling(n)` looks at the current row plus the `n-1` rows before it, and you must add an aggregation (`.sum()`, `.mean()`, ...). The first `n-1` rows have no full window, so they are `NaN`. A window like `'7D'` counts days, not rows, so a missing date does not stretch it. It needs a datetime index or `on='col'`.
+
+Data: `amt` = 10, 20, 30, 40 on days Jan 1, Jan 2, Jan 3, Jan 6 (Jan 4 and 5 missing).
+
+| expression | result | note |
+|---|---|---|
+| `rolling(3).sum()` | NaN, NaN, 60, 90 | last 3 rows, first 2 are NaN |
+| `rolling(3, min_periods=1).sum()` | 10, 30, 60, 90 | keeps the partial windows |
+| `rolling('3D', on='day').sum()` | 10, 30, 60, **40** | last 3 days, Jan 6 only sees itself |
+| `rolling(3, center=True).sum()` | NaN, 60, 90, NaN | window centered on the row |
+
+```python
+d['amt'].rolling(7).sum()                          # last 7 rows
+d.rolling('7D', on='visited_on')['amount'].sum()   # last 7 days
+```
+
+Sort by the date first. For a row-based 7-day average where every day has a row, `rolling(7).mean()` then drop the first 6 rows with `.dropna()`.
+
 ## DTYPES
 
 ### 6. Cast back to int after a shift/NaN step
