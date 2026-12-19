@@ -61,6 +61,10 @@ Current SQL topics: `CASE WHEN`, `DATE_TIME`, `FRIENDSHIP`, `GROUPBY`, `JOIN`, `
 
 `WINDOW_FUNCTION` has sub-type folders (`RANKING`, `LAG_LEAD`, `SUM`, `MAXIMUM`, `AVERAGE`, `CONTINUOUS_FINDING`) — same structure.
 
+### Root notes
+
+`knowledge_base_sql.md`, `knowledge_base_pandas.md` (short interview learnings, one idea each, written by the `sql-pandas-review` skill) and `SQL_INTERVIEW_NOTES/` stay in the repo root. Solutions never go in the root.
+
 ### ANKIT_BANSAL (legacy — do not add new files here)
 
 Early real-world company SQL problems solved before the playlist workflow. Structure is flat:
@@ -90,7 +94,7 @@ Days completed: 01–03. Thread map: Days 01–05 Connection & Setup → 06–12
 
 ## Running Python files (curriculum only)
 
-`PYTHON_MYSQL_DE_V2/` and `DSA_DE/` stay as `.py` because they run from the terminal:
+`PYTHON_MYSQL_DE_V2/` stays as `.py` because it runs from the terminal:
 
 ```bash
 python PYTHON_MYSQL_DE_V2/day03_error_handling.py   # runs run_demo()
