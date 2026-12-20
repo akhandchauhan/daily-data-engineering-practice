@@ -1,5 +1,5 @@
 -- 1565. Unique Orders and Customers Per Month
--- Description
+
 -- Table: Orders
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -52,7 +52,6 @@
 -- In December 2020 we have two orders from 1 customer both with invoices > 20.
 -- In January 2021 we have two orders from 2 different customers, but only 
 -- one of them with invoice > 20
-
 DROP TABLE IF EXISTS Orders;
 
 CREATE TABLE Orders (
@@ -74,14 +73,17 @@ VALUES
 (9, '2021-01-07', 3, 31),
 (10, '2021-01-15', 2, 20);
 
-SELECT 
-    DATE_FORMAT(order_date,"%Y-%m"),
+-- m1 20 Dec, 2026
+SELECT
+    DATE_FORMAT(order_date, '%Y-%m') AS month,
     COUNT(order_id) AS order_count,
     COUNT(DISTINCT customer_id) AS customer_count
-FROM Orders 
-WHERE invoice > 20
+FROM 
+    Orders
+WHERE
+    invoice>20
 GROUP BY 
-        DATE_FORMAT(order_date,"%Y-%m");
+    DATE_FORMAT(order_date, '%Y-%m');
 
 -- m2
 SELECT SUBSTRING(order_date,1,7) AS month,
@@ -89,4 +91,4 @@ SELECT SUBSTRING(order_date,1,7) AS month,
     COUNT(DISTINCT customer_id) AS customer_count
 FROM Orders
 WHERE invoice > 20
-GROUP BY month;
+GROUP BY SUBSTRING(order_date,1,7) ;
