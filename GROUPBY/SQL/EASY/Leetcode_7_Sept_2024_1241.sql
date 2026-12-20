@@ -1,5 +1,5 @@
 -- 1241. Number of Comments per Post
--- Description
+
 -- Table: Submissions
 -- +---------------+----------+
 -- | Column Name   | Type     |
@@ -52,7 +52,8 @@
 -- The comment with id 3 is repeated in the table, we counted it only once.
 -- The post with id 2 has two comments in the table with id 5 and 10.
 -- The post with id 12 has no comments in the table.
--- The comment with id 6 is a comment on a deleted post with id 7 so we ignored it.
+-- The comment with id 6 is a comment on a deleted post with id 7 so we ignored it.\
+
 DROP TABLE submissions;
 CREATE TABLE Submissions (
     sub_id INT,
@@ -91,5 +92,28 @@ SELECT si.sub_id AS post_id,
 FROM sub_info si 
 LEFT JOIN post_info pi 
 ON si.sub_id = pi.post_id
-ORDER BY post_id
-;
+ORDER BY post_id ;
+
+
+-- m2 20 Dec, 2026
+WITH post_info AS (
+    SELECT
+        DISTINCT sub_id AS post_id
+    FROM 
+        submissions
+    WHERE
+        parent_id IS NULL
+)
+SELECT
+    pi.post_id,
+    COUNT(DISTINCT s.sub_id) AS number_of_comments
+FROM 
+    post_info pi
+LEFT JOIN 
+    submissions s
+ON 
+    s.parent_id=pi.post_id
+GROUP BY 
+    pi.post_id
+ORDER BY 
+    post_id ;
