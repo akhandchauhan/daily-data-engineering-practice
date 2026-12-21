@@ -114,6 +114,30 @@ d.rolling('7D', on='visited_on')['amount'].sum()   # last 7 days
 
 Sort by the date first. For a row-based 7-day average where every day has a row, `rolling(7).mean()` then drop the first 6 rows with `.dropna()`.
 
+### 22. rank(method=...) picks how ties are numbered
+_LeetCode 178_
+
+`rank()` returns floats, so cast with `.astype(int)`. Each method matches a SQL window function:
+- `method='min'` is `RANK` (gaps after a tie).
+- `method='dense'` is `DENSE_RANK` (no gaps).
+- `method='first'` is `ROW_NUMBER` (ties numbered in row order).
+
+```python
+df['rank'] = df['score'].rank(method='dense', ascending=False).astype(int)
+
+# ROW_NUMBER() OVER (PARTITION BY g ORDER BY x DESC), two ways
+df.groupby('g')['x'].rank(method='first', ascending=False).astype(int)
+df.sort_values('x', ascending=False).groupby('g').cumcount() + 1
+```
+
+| score | min | dense | first |
+|---|---|---|---|
+| 4 | 1 | 1 | 1 |
+| 4 | 1 | 1 | 2 |
+| 3 | 3 | 2 | 3 |
+| 3 | 3 | 2 | 4 |
+| 2 | 5 | 3 | 5 |
+
 ## DTYPES
 
 ### 6. Cast back to int after a shift/NaN step
