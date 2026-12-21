@@ -209,3 +209,23 @@ _LeetCode 2026_
 ```sql
 -- likes=0, dislikes=0 -> (likes/(likes+dislikes))*100 is NULL -> filtered out
 ```
+
+### 20. No matching rows gives an empty result, not NULL
+_LeetCode 176_
+
+A plain `SELECT ... WHERE` with no match returns zero rows. If the problem wants NULL, force exactly one output row: wrap the query as a scalar subquery, or use an aggregate with no `GROUP BY`. On empty input, an aggregate returns NULL (`COUNT` returns 0).
+
+Example: the "second highest salary" problem on a table with one salary (100), so no row has rank 2.
+
+| query | result |
+|---|---|
+| `SELECT salary FROM s WHERE rnk = 2` | **0 rows** (fails) |
+| `SELECT (SELECT salary FROM s WHERE rnk = 2 LIMIT 1)` | 1 row: NULL |
+| `SELECT MAX(salary) FROM s WHERE rnk = 2` | 1 row: NULL |
+| `SELECT MAX(CASE WHEN rnk = 2 THEN salary END) FROM s` | 1 row: NULL |
+
+```sql
+SELECT MAX(salary) AS SecondHighestSalary FROM s WHERE rnk = 2;
+```
+
+`MAX` is safe here because under `DENSE_RANK` every row with rank 2 has the same salary. `IFNULL(..., NULL)` adds nothing.
