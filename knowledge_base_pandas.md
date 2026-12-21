@@ -279,3 +279,13 @@ _LeetCode 1211_
 d['rating'].where(d['rating'] < 3)      # [NaN, 1, 2]  for ratings [5, 1, 2]
 d['rating'].where(d['rating'] < 3, 0)   # [0, 1, 2]    other replaces the False rows
 ```
+
+### 23. `.empty` returns the NULL row when a filter finds nothing
+_LeetCode 176_
+
+A filtered DataFrame with no matches has zero rows, the same as an empty SQL result. When the answer must be NULL, check `.empty` and return a one-row frame holding `None`.
+
+```python
+if result.empty:
+    return pd.DataFrame({'SecondHighestSalary': [None]})
+```
