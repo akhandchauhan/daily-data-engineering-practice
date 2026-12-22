@@ -1,6 +1,6 @@
 -- 1951. All the Pairs With the Maximum Number of Common Followers
 -- Level: Medium
--- Description
+
 -- Table: Relations
 -- +-------------+------+
 -- | Column Name | Type |

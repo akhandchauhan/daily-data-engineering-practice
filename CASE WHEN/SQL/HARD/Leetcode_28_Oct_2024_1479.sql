@@ -1,5 +1,6 @@
 -- 1479. Sales by Day of the Week
 -- SQL Schema 
+
 -- Table: Orders
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -13,6 +14,7 @@
 -- (order_id, item_id) is the primary key for this table.
 -- This table contains information of the orders placed.
 -- order_date is the date when item_id was ordered by the customer with id customer_id.
+
 -- Table: Items
 -- +---------------------+---------+
 -- | Column Name         | Type    |

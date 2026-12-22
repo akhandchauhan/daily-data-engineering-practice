@@ -1,4 +1,5 @@
 -- 1126. Active Businesses
+
 -- Table: Events
 -- +---------------+---------+
 -- | Column Name   | Type    |

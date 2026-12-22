@@ -1,5 +1,5 @@
 -- 3166. Calculate Parking Fees and Duration
--- Description
+
 -- Table: ParkingTransactions
 -- +--------------+-----------+
 -- | Column Name  | Type      |

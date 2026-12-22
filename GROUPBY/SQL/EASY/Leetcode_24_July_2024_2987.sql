@@ -1,5 +1,5 @@
 -- 2987. Find Expensive Cities
--- Description
+
 -- Table: Listings
 -- +-------------+---------+
 -- | Column Name | Type    |

@@ -1,4 +1,5 @@
 -- 3172. Second Day Verification
+
 -- Table: emails
 -- +-------------+----------+
 -- | Column Name | Type     |
@@ -8,6 +9,7 @@
 -- | signup_date | datetime |
 -- +-------------+----------+
 -- email_id is the primary key for this table.
+
 -- Table: texts
 -- +---------------+------------------------------+
 -- | Column Name   | Type                         |

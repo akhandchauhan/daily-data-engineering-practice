@@ -1,4 +1,5 @@
 -- 1205. Monthly Transactions II
+
 -- Table: Transactions
 -- +----------------+---------+
 -- | Column Name    | Type    |
@@ -12,6 +13,7 @@
 -- id is the primary key of this table.
 -- The table has information about incoming transactions.
 -- The state column is an enum of type ["approved", "declined"].
+
 -- Table: Chargebacks
 -- +----------------+---------+
 -- | Column Name    | Type    |

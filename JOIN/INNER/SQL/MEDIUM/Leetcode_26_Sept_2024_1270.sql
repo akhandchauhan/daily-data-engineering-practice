@@ -1,5 +1,5 @@
 -- 1270. All People Report to the Given Manager
--- Description
+
 -- Table: Employees
 -- +---------------+---------+
 -- | Column Name   | Type    |

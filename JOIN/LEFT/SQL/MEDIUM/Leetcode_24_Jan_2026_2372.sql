@@ -1,4 +1,5 @@
 -- 2372. Calculate the Influence of Each Salesperson 
+
 -- Table: Salesperson
 -- +----------------+---------+
 -- | Column Name    | Type    |

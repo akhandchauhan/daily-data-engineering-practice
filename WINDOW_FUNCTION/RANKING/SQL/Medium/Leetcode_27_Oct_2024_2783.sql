@@ -9,6 +9,7 @@
 -- +-------------+------+
 -- flight_id is the column with unique values for this table.
 -- Each row of this table contains flight id and its capacity.
+
 -- Table: Passengers
 -- +--------------+------+
 -- | Column Name  | Type |

@@ -1,6 +1,6 @@
 -- 1867. Orders With Maximum Quantity Above Average
 -- Level medium
--- Description
+
 -- Table: OrdersDetails
 -- +-------------+------+
 -- | Column Name | Type |

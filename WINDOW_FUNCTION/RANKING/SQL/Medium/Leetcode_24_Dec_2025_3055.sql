@@ -1,5 +1,5 @@
 -- 3055. Top Percentile Fraud 
--- Description
+
 -- Table: Fraud
 -- +-------------+---------+
 -- | Column Name | Type    |

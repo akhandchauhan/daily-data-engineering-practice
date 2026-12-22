@@ -1,5 +1,4 @@
 -- 1468. Calculate Salaries
--- Description
 -- Table Salaries:
 -- +---------------+---------+
 -- | Column Name   | Type    |

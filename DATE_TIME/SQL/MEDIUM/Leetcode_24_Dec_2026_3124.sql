@@ -1,5 +1,5 @@
 -- 3124. Find Longest Calls 
--- Description
+
 -- Table: Contacts
 -- +-------------+---------+
 -- | Column Name | Type    |
@@ -11,6 +11,7 @@
 -- id is the primary key (column with unique values) of this table.
 -- id is a foreign key (reference column) to Calls table.
 -- Each row of this table contains id, first_name, and last_name.
+
 -- Table: Calls
 -- +-------------+------+
 -- | Column Name | Type |

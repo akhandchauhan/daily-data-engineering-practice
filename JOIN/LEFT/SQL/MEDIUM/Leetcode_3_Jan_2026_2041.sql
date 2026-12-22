@@ -1,5 +1,5 @@
 -- # -- 2041. Accepted Candidates From the Interviews
--- # -- Description
+
 -- # -- Table: Candidates
 -- # -- +--------------+----------+
 -- # -- | Column Name  | Type     |
@@ -12,6 +12,7 @@
 -- # -- candidate_id is the primary key column for this table.
 -- # -- Each row of this table indicates the name of a candidate, their number of years of experience, 
 -- # -- and their interview ID.
+
 -- # -- Table: Rounds
 -- # -- +--------------+------+
 -- # -- | Column Name  | Type |

@@ -1,7 +1,6 @@
 -- 2372. Calculate the Influence of Each Salesperson 🔒
 -- 中文文档
 
--- Description
 -- Table: Salesperson
 
 -- +----------------+---------+
@@ -151,7 +150,6 @@ GROUP BY s.salesperson_id, s.name;
 
 -- 2324. Product Sales Analysis IV 🔒
 -- 中文文档
--- Description
 -- Table: Sales
 -- +-------------+-------+
 -- | Column Name | Type  |
@@ -514,7 +512,6 @@ LEFT JOIN Users u
 ON cte3.user = u.user_id;
 
 -- 1613. Find the Missing IDs 🔒
--- Description
 -- Table: Customers
 -- +---------------+---------+
 -- | Column Name   | Type    |

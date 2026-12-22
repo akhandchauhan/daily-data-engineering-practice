@@ -1,5 +1,5 @@
 -- 1532. The Most Recent Three Orders
--- Description
+
 -- Table: Customers
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -9,6 +9,7 @@
 -- +---------------+---------+
 -- customer_id is the column with unique values for this table.
 -- This table contains information about customers.
+
 -- Table: Orders
 -- +---------------+---------+
 -- | Column Name   | Type    |

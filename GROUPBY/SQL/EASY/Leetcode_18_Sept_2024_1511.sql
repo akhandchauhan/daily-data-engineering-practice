@@ -1,5 +1,5 @@
 -- 1511. Customer Order Frequency
--- Description
+
 -- Table: Customers
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -10,6 +10,7 @@
 -- +---------------+---------+
 -- customer_id is the primary key for this table.
 -- This table contains information about the customers in the company.
+
 -- Table: Product
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -21,6 +22,7 @@
 -- product_id is the primary key for this table.
 -- This table contains information on the products in the company.
 -- price is the product cost.
+
 -- Table: Order
 -- +---------------+---------+
 -- | Column Name   | Type    |

@@ -1,5 +1,6 @@
 -- 1853. Convert Date Format
 -- SQL Schema
+
 -- Table: Days
 -- +-------------+------+
 -- | Column Name | Type |

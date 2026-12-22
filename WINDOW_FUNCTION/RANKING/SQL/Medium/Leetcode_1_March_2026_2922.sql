@@ -1,5 +1,5 @@
 -- 2922. Market Analysis III
--- Description
+
 -- Table: Users
 -- +----------------+---------+
 -- | Column Name    | Type    |
@@ -10,6 +10,7 @@
 -- +----------------+---------+
 -- seller_id is the primary key for this table.
 -- This table contains seller id, join date, and favorite brand of sellers.
+
 -- Table: Items
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -19,6 +20,7 @@
 -- +---------------+---------+
 -- item_id is the primary key for this table.
 -- This table contains item id and item brand.
+
 -- Table: Orders
 -- +---------------+---------+
 -- | Column Name   | Type    |

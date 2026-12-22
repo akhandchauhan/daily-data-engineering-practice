@@ -1,5 +1,5 @@
 -- 2339. All the Matches of the League 
--- Description
+
 -- Table: Teams
 -- +-------------+---------+
 -- | Column Name | Type    |

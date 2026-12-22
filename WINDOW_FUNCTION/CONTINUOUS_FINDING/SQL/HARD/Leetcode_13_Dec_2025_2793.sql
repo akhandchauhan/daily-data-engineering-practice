@@ -1,5 +1,5 @@
 -- 2793. Status of Flight Tickets 
--- Description
+
 -- Table: Flights
 -- +-------------+------+
 -- | Column Name | Type |
@@ -9,6 +9,7 @@
 -- +-------------+------+
 -- flight_id column contains distinct values.
 -- Each row of this table contains flight id and capacity.
+
 -- Table: Passengers
 -- +--------------+----------+
 -- | Column Name  | Type     |

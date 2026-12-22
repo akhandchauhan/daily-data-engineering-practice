@@ -1,5 +1,5 @@
 -- 3150. Invalid Tweets II
--- Description
+
 -- Table: Tweets
 -- +-------------+---------+
 -- | Column Name | Type    |

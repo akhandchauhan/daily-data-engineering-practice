@@ -1,5 +1,5 @@
 -- 512. Game Play Analysis II
--- Description
+
 -- Table: Activity
 -- +--------------+---------+
 -- | Column Name  | Type    |

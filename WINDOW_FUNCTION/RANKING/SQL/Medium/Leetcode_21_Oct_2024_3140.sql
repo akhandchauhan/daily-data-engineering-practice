@@ -1,5 +1,5 @@
 -- 3140. Consecutive Available Seats II 
--- Description
+
 -- Table: Cinema
 -- \| Column Name \| Type \|
 -- \| seat_id     \| int  \|

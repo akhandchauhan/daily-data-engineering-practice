@@ -1,5 +1,5 @@
 -- 1435. Create a Session Bar Chart
--- Description
+
 -- Table: Sessions
 -- +---------------------+---------+
 -- | Column Name         | Type    |

@@ -1,5 +1,6 @@
 -- 1677. Product's Worth Over Invoices
 -- SQL Schema 
+
 -- Table: Product
 -- +-------------+---------+
 -- | Column Name | Type    |
@@ -10,6 +11,7 @@
 -- product_id is the primary key for this table.
 -- This table contains the ID and the name of the product. The name consists of
 -- only lowercase English letters. No two products have the same name.
+
 -- Table: Invoice
 -- +-------------+------+
 -- | Column Name | Type |

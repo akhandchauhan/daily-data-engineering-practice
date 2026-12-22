@@ -1,5 +1,5 @@
 -- 2159. Order Two Columns Independently
--- Description
+
 -- Table: Data
 -- +-------------+------+
 -- | Column Name | Type |

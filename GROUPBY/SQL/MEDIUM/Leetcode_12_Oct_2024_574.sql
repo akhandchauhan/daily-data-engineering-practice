@@ -1,5 +1,5 @@
 -- 574. Winning Candidate
--- Description
+
 -- Table: Candidate
 -- +-------------+----------+
 -- | Column Name | Type     |
@@ -9,6 +9,7 @@
 -- +-------------+----------+
 -- id is the column with unique values for this table.
 -- Each row of this table contains information about the id and the name of a candidate.
+
 -- Table: Vote
 -- +-------------+------+
 -- | Column Name | Type |

@@ -1,5 +1,5 @@
 -- 1083. Sales Analysis II  
--- Description
+
 -- Table: Product
 -- +--------------+---------+
 -- | Column Name  | Type    |
@@ -10,6 +10,7 @@
 -- +--------------+---------+
 -- product_id is the primary key (column with unique values) of this table.
 -- Each row of this table indicates the name and the price of each product.
+
 -- Table: Sales
 -- +-------------+---------+
 -- | Column Name | Type    |

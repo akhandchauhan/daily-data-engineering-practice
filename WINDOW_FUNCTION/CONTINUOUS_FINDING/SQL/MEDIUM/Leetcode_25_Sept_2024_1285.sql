@@ -1,5 +1,5 @@
 -- 1285. Find the Start and End Number of Continuous Ranges
--- Description
+
 -- Table: Logs
 -- +---------------+---------+
 -- | Column Name   | Type    |

@@ -1,4 +1,5 @@
 -- 3384. Team Dominance by Pass Success 
+
 -- Table: Teams
 -- +-------------+---------+
 -- | Column Name | Type    |

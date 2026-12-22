@@ -1,5 +1,5 @@
 -- 2669. Count Artist Occurrences On Spotify Ranking List
--- Description
+
 -- Table: Spotify
 -- +-------------+---------+ 
 -- | Column Name | Type    | 

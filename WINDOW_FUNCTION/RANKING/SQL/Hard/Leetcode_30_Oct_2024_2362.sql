@@ -1,5 +1,5 @@
 -- 2362. Generate the Invoice
--- Description
+
 -- Table: Products
 -- +-------------+------+
 -- | Column Name | Type |
@@ -9,6 +9,7 @@
 -- +-------------+------+
 -- product_id is the primary key for this table.
 -- Each row in this table shows the ID of a product and the price of one unit.
+
 -- Table: Purchases
 -- +-------------+------+
 -- | Column Name | Type |

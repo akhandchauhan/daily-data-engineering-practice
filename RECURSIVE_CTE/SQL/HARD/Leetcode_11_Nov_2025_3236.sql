@@ -1,5 +1,5 @@
 -- 3236. CEO Subordinate Hierarchy
--- Description
+
 -- Table: Employees
 -- +---------------+---------+
 -- | Column Name   | Type    |

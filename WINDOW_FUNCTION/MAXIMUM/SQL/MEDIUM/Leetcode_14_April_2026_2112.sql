@@ -1,5 +1,5 @@
 -- 2112. The Airport With the Most Traffic 
--- Description
+
 -- Table: Flights
 -- +-------------------+------+
 -- | Column Name       | Type |

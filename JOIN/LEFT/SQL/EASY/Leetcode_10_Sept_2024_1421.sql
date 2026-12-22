@@ -1,5 +1,5 @@
 -- 1421. NPV Queries
--- Description
+
 -- Table: NPV
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -10,6 +10,7 @@
 -- +---------------+---------+
 -- (id, year) is the primary key (combination of columns with unique values) of this table.
 -- The table has information about the id and the year of each inventory and the corresponding net present value.
+
 -- Table: Queries
 -- +---------------+---------+
 -- | Column Name   | Type    |

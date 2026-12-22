@@ -1,5 +1,5 @@
 -- 1082. Sales Analysis I
--- Description
+
 -- Table: Product
 -- +--------------+---------+
 -- | Column Name  | Type    |

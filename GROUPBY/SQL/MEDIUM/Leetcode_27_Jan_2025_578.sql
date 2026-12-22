@@ -1,5 +1,5 @@
 -- 578. Get Highest Answer Rate Question
--- Description
+
 -- Table: SurveyLog
 -- +-------------+------+
 -- | Column Name | Type |

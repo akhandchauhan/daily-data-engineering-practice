@@ -1,5 +1,5 @@
 -- 2394. Employees With Deductions
--- Description
+
 -- Table: Employees
 -- +--------------+------+
 -- | Column Name  | Type |
@@ -10,6 +10,7 @@
 -- employee_id is the primary key for this table.
 -- Each row contains the id of an employee and the minimum number of
 -- hours needed for them to work to get their salary.
+
 -- Table: Logs
 -- +-------------+----------+
 -- | Column Name | Type     |

@@ -1,5 +1,5 @@
 -- 2298. Tasks Count in the Weekend
--- Description
+
 -- Table: Tasks
 -- +-------------+------+
 -- | Column Name | Type |

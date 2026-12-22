@@ -1,5 +1,5 @@
 -- 3126. Server Utilization Time 
--- Description
+
 -- Table: Servers
 
 -- +----------------+----------+

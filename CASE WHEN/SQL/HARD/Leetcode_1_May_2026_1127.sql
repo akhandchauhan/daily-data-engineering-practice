@@ -1,4 +1,5 @@
 -- 1127. User Purchase Platform
+
 -- Table: Spending
 
 -- +-------------+---------+

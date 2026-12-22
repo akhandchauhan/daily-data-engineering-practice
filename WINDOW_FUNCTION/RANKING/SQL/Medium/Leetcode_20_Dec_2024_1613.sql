@@ -1,5 +1,5 @@
 -- 1613. Find the Missing IDs 
--- Description
+
 -- Table: Customers
 -- +---------------+---------+
 -- | Column Name   | Type    |

@@ -1,5 +1,5 @@
 -- 3322. Premier League Table Ranking III 
--- Description
+
 -- Table: SeasonStats
 -- +------------------+---------+
 -- | Column Name      | Type    |

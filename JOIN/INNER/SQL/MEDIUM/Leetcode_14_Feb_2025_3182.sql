@@ -1,5 +1,5 @@
 -- 3182. Find Top Scoring Students 
--- Description
+
 -- Table: students
 -- +-------------+----------+
 -- | Column Name | Type     | 

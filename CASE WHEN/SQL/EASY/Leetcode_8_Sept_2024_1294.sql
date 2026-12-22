@@ -1,5 +1,5 @@
 -- 1294. Weather Type in Each Country
--- Description
+
 -- Table: Countries
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -9,6 +9,7 @@
 -- +---------------+---------+
 -- country_id is the primary key (column with unique values) for this table.
 -- Each row of this table contains the ID and the name of one country.
+
 -- Table: Weather
 -- +---------------+------+
 -- | Column Name   | Type |

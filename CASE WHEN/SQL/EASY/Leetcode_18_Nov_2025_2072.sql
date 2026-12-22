@@ -1,5 +1,5 @@
 -- .2072 The Winner University 
--- Description
+
 -- Table: NewYork
 -- +-------------+------+
 -- | Column Name | Type |
@@ -9,6 +9,7 @@
 -- +-------------+------+
 -- student_id is the primary key for this table.
 -- Each row contains information about the score of one student from New York University in an exam.
+
 -- Table: California
 -- +-------------+------+
 -- | Column Name | Type |

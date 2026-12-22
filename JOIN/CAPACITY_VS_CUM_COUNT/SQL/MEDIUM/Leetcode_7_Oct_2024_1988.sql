@@ -1,7 +1,7 @@
 -- 1988. Find Cutoff Score for Each School
 -- Level
 -- Medium
--- Description
+
 -- Table: Schools
 -- +-------------+------+
 -- | Column Name | Type |
@@ -12,6 +12,7 @@
 -- school_id is the primary key for this table.
 -- This table contains information about the capacity of some schools. The capacity is the maximum number 
 --of students the school can accept.
+
 -- Table: Exam
 -- +---------------+------+
 -- | Column Name   | Type |

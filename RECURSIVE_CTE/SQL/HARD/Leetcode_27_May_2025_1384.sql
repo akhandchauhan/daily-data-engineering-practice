@@ -1,5 +1,6 @@
 -- 1384. Total Sales Amount by Year
 -- SQL Schema 
+
 -- Table: Product
 -- +---------------+---------+
 -- | Column Name   | Type    |

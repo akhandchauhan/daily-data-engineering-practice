@@ -1,5 +1,5 @@
 -- 2292. Products With Three or More Orders in Two Consecutive Years
--- Description
+
 -- Table: Orders
 -- +---------------+------+
 -- | Column Name   | Type |

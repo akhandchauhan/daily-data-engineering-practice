@@ -1,5 +1,5 @@
 -- 2504. Concatenate the Name and the Profession
--- Description
+
 -- Table: Person
 -- +-------------+---------+
 -- | Column Name | Type    |

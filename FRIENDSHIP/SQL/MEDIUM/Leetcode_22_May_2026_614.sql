@@ -1,5 +1,5 @@
 -- 614. Second Degree Follower
--- Description
+
 -- Table: Follow
 -- +-------------+---------+
 -- | Column Name | Type    |

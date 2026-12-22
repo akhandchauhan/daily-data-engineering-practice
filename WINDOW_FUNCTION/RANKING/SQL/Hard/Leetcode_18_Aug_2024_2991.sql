@@ -1,5 +1,5 @@
 -- 2991. Top Three Wineries 
--- Description
+
 -- Table: Wineries
 -- +-------------+----------+
 -- | Column Name | Type     |

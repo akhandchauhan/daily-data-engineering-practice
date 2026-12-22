@@ -1,7 +1,7 @@
 -- 1875. Group Employees of the Same Salary
 -- Level
 -- Medium
--- Description
+
 -- Table: Employees
 -- +-------------+---------+
 -- | Column Name | Type    |

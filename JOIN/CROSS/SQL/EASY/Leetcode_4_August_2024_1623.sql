@@ -1,5 +1,6 @@
 -- 1623. All Valid Triplets That Can Represent a Country
 -- SQL Schema 
+
 -- Table: SchoolA
 -- +---------------+---------+
 -- | Column Name   | Type    |

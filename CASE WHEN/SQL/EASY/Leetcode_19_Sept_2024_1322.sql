@@ -1,5 +1,5 @@
 -- 1322. Ads Performance
--- Description
+
 -- Table: Ads
 -- +---------------+---------+
 -- | Column Name   | Type    |

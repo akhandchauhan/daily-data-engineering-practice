@@ -1,4 +1,5 @@
 -- 1107. New Users Daily Count
+
 -- Table: Traffic
 -- +---------------+---------+
 -- | Column Name   | Type    |

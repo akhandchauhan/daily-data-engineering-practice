@@ -1,5 +1,5 @@
 -- 2988. Manager of the Largest Department
--- Description
+
 -- Table: Employees
 -- +-------------+---------+
 -- | Column Name | Type    |

@@ -1,4 +1,5 @@
 -- 615. Average Salary Departments VS Company 
+
 -- Table: Salary
 -- +-------------+------+
 -- | Column Name | Type |

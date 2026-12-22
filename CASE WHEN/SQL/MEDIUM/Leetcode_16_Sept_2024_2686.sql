@@ -1,5 +1,5 @@
 -- 2686. Immediate Food Delivery III
--- Description
+
 -- Table: Delivery
 -- +-----------------------------+---------+
 -- | Column Name                 | Type    |

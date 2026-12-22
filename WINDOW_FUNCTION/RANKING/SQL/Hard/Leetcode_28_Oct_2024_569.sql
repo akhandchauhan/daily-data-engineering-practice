@@ -1,5 +1,5 @@
 -- 569. Median Employee Salary 
--- Description
+
 -- Table: Employee
 
 -- +--------------+---------+

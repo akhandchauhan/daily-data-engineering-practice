@@ -1,5 +1,6 @@
 -- 1811. Find Interview Candidates
 -- SQL Schema
+
 -- Table: Contests
 -- +--------------+------+
 -- | Column Name  | Type |
@@ -14,6 +15,7 @@
 -- silver, and bronze medalists.
 -- It is guaranteed that any consecutive contests have consecutive IDs and 
 -- that no ID is skipped.
+
 -- Table: Users
 -- +-------------+---------+
 -- | Column Name | Type    |

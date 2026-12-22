@@ -1,5 +1,5 @@
 -- 2990. Loan Types
--- Description
+
 -- Table: Loans
 -- +-------------+---------+
 -- | Column Name | Type    |

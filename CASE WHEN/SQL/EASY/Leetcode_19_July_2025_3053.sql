@@ -1,5 +1,5 @@
 -- 3053. Classifying Triangles by Lengths
--- Description
+
 -- Table: Triangles
 -- +-------------+------+ 
 -- \| Column Name \| Type \| 

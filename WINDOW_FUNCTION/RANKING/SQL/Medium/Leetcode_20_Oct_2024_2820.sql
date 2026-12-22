@@ -1,5 +1,5 @@
 -- 2820. Election Results
--- Description
+
 -- Table: Votes
 -- +-------------+---------+ 
 -- | Column Name | Type    | 

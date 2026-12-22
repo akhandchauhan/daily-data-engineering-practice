@@ -1,5 +1,5 @@
 -- 2173. Longest Winning Streak
--- Description
+
 -- Table: Matches
 -- +-------------+------+
 -- | Column Name | Type |

@@ -1,5 +1,5 @@
 -- 2480. Form a Chemical Bond
--- Description
+
 -- Table: Elements
 -- +-------------+---------+
 -- | Column Name | Type    |

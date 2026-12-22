@@ -1,5 +1,5 @@
 -- 3050. Pizza Toppings Cost Analysis
--- Description
+
 -- Table: Toppings
 -- +--------------+---------+
 -- | Column Name  | Type    |

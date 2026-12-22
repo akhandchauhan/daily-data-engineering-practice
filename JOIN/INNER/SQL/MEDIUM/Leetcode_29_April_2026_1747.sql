@@ -1,5 +1,6 @@
 -- 1747. Leetflex Banned Accounts
 -- SQL Schema
+
 -- Table: LogInfo
 -- +-------------+----------+
 -- | Column Name | Type     |

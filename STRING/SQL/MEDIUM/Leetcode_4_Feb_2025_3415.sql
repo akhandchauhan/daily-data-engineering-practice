@@ -1,5 +1,5 @@
 -- 3415. Find Products with Three Consecutive Digits
--- Description
+
 -- Table: Products
 -- +-------------+---------+
 -- | Column Name | Type    |

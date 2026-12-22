@@ -1,6 +1,6 @@
 -- 1917. Leetcodify Friends Recommendations
 -- Hard
--- Description
+
 -- Table: Listens
 -- +-------------+---------+
 -- | Column Name | Type    |
@@ -11,6 +11,7 @@
 -- +-------------+---------+
 -- There is no primary key for this table. It may contain duplicates.
 -- Each row indicates that the user user_id listened to the song song_id on the day day.
+
 -- Table: Friendship
 -- +---------------+---------+
 -- | Column Name   | Type    |

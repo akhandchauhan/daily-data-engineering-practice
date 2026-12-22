@@ -1,5 +1,5 @@
 -- 1076. Project Employees II
--- Description
+
 -- Table: Project
 -- +-------------+---------+
 -- | Column Name | Type    |

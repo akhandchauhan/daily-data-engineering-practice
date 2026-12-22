@@ -1,6 +1,6 @@
 
 -- 2986. Find Third Transaction
--- Description
+
 -- Table: Transactions
 -- +------------------+----------+
 -- | Column Name      | Type     |

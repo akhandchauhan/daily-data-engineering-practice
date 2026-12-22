@@ -1,5 +1,5 @@
 -- 1069. Product Sales Analysis II
--- Description
+
 -- Table: Sales
 -- +-------------+-------+
 -- | Column Name | Type  |
@@ -15,6 +15,7 @@
 -- product_id is a foreign key (reference column) to Product table.
 -- Each row of this table shows a sale on the product product_id in a certain year.
 -- Note that the price is per unit.
+
 -- Table: Product
 -- +--------------+---------+
 -- | Column Name  | Type    |
@@ -54,6 +55,7 @@
 -- | 100          | 22             |
 -- | 200          | 15             |
 -- +--------------+----------------+
+
 drop table Sales;
 drop table Product;
 
@@ -83,10 +85,12 @@ INSERT INTO Sales (sale_id, product_id, year, quantity, price) VALUES
 (7, 200, 2011, 15, 9000);
 
 
-SELECT 
-        product_id,
-        SUM(quantity) AS total_quantity
-FROM Sales
-GROUP BY product_id;
+SELECT
+    product_id,
+    SUM(quantity) AS total_quantity
+FROM 
+    Sales
+GROUP BY
+    product_id ;
 
 

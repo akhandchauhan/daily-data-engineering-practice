@@ -1,4 +1,5 @@
 -- 2020. Number of Accounts That Did Not Stream
+
 -- Table: Subscriptions
 -- +-------------+------+
 -- | Column Name | Type |

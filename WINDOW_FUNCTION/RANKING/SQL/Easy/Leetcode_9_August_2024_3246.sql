@@ -1,5 +1,5 @@
 -- 3246. Premier League Table Ranking 
--- Description
+
 -- Table: TeamStats
 -- +------------------+---------+
 -- | Column Name      | Type    |

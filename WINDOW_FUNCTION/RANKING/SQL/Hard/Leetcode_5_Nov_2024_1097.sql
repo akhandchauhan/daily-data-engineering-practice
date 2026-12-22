@@ -1,5 +1,5 @@
 -- 1097. Game Play Analysis V 
--- Description
+
 -- Table: Activity
 -- +--------------+---------+
 -- | Column Name  | Type    |

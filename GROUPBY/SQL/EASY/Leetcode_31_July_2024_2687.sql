@@ -1,5 +1,5 @@
 -- 2687. Bikes Last Time Used
--- Description
+
 -- Table: Bikes
 -- +-------------+----------+ 
 -- | Column Name | Type     | 

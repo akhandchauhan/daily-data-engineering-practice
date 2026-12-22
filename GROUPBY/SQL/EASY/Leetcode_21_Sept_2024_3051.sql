@@ -1,5 +1,5 @@
 -- 3051. Find Candidates for Data Scientist Position  
--- Description
+
 -- Table: Candidates
 -- +--------------+---------+ 
 -- \| Column Name  \| Type    \| 

@@ -1,5 +1,5 @@
 -- 2346. Compute the Rank as a Percentage 
--- Description
+
 -- Table: Students
 -- +---------------+------+
 -- | Column Name   | Type |

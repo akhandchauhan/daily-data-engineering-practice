@@ -1,5 +1,5 @@
 -- 534. Game Play Analysis III
--- Description
+
 -- Table: Activity
 -- +--------------+---------+
 -- | Column Name  | Type    |

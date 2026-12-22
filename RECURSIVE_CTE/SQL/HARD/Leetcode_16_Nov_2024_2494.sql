@@ -1,5 +1,5 @@
 -- 2494. Merge Overlapping Events in the Same Hall
--- Description
+
 -- Table: HallEvents
 -- +-------------+------+
 -- | Column Name | Type |

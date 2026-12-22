@@ -1,4 +1,5 @@
 -- 571. Find Median Given Frequency of Numbers 🔒
+
 -- Table: Numbers
 -- +-------------+------+
 -- | Column Name | Type |

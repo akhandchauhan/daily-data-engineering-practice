@@ -1,7 +1,6 @@
 1715. Count Apples and Oranges
 -- Level
 -- Medium
--- Description
 -- Table: Boxes
 -- +--------------+------+
 -- | Column Name  | Type |

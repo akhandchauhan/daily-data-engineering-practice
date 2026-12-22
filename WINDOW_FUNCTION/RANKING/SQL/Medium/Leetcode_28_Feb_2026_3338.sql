@@ -1,5 +1,5 @@
 -- 3338. Second Highest Salary II 
--- Description
+
 -- Table: employees
 -- +------------------+---------+
 -- | Column Name      | Type    |

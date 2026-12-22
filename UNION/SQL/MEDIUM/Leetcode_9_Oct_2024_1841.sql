@@ -1,5 +1,5 @@
 -- 1841. League Statistics
--- Description
+
 -- Table: Teams
 -- +----------------+---------+
 -- | Column Name    | Type    |
@@ -9,6 +9,7 @@
 -- +----------------+---------+
 -- team_id is the column with unique values for this table.
 -- Each row contains information about one team in the league.
+
 -- Table: Matches
 -- +-----------------+---------+
 -- | Column Name     | Type    |

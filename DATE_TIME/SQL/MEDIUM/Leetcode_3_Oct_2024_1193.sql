@@ -1,5 +1,5 @@
 -- 1193. Monthly Transactions I
--- Description
+
 -- Table: Transactions
 -- +---------------+---------+
 -- | Column Name   | Type    |

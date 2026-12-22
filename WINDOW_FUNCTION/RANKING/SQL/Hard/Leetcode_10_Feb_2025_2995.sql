@@ -1,5 +1,5 @@
 -- 2995. Viewers Turned Streamers
--- Description
+
 -- Table: Sessions
 -- +---------------+----------+
 -- | Column Name   | Type     |

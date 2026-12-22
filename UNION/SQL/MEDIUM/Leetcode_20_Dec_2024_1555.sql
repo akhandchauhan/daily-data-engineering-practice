@@ -1,5 +1,6 @@
 -- 1555. Bank Account Summary
 -- SQL Schema 
+
 -- Table: Users
 
 -- +--------------+---------+
@@ -11,6 +12,7 @@
 -- +--------------+---------+
 -- user_id is the primary key for this table.
 -- Each row of this table contains the current credit information for each user.
+
 -- Table: Transaction
 
 -- +---------------+---------+

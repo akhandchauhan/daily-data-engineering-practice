@@ -1,6 +1,6 @@
 -- 1990. Count the Number of Experiments
 -- Level
--- Description
+
 -- Table: Experiments
 -- +-----------------+------+
 -- | Column Name     | Type |

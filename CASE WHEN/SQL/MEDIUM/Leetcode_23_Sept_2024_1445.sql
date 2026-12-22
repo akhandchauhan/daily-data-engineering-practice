@@ -1,5 +1,5 @@
 -- 1445. Apples & Oranges
--- Description
+
 -- Table: Sales
 -- +---------------+---------+
 -- | Column Name   | Type    |

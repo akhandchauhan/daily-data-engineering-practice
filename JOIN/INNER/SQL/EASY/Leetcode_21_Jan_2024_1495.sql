@@ -1,6 +1,7 @@
 -- 1495. Friendly Movies Streamed Last Month
 -- Online movie streaming services
 -- SQL Schema 
+
 -- Table: TVProgram
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -12,6 +13,7 @@
 -- (program_date, content_id) is the primary key for this table.
 -- This table contains information of the programs on the TV.
 -- content_id is the id of the program in some channel on the TV.
+
 -- Table: Content
 -- +------------------+---------+
 -- | Column Name      | Type    |

@@ -1,5 +1,5 @@
 -- 1398. Customers Who Bought Products A and B but Not C
--- Description
+
 -- Table: Customers
 -- +---------------------+---------+
 -- | Column Name         | Type    |
@@ -9,6 +9,7 @@
 -- +---------------------+---------+
 -- customer_id is the column with unique values for this table.
 -- customer_name is the name of the customer.
+
 -- Table: Orders
 -- +---------------+---------+
 -- | Column Name   | Type    |

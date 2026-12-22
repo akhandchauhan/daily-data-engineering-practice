@@ -1,5 +1,5 @@
 -- 3358. Books with NULL Ratings 
--- Description
+
 -- Table: books
 -- ++
 -- \| Column Name    \| Type    \|

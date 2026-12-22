@@ -1,5 +1,5 @@
 -- 2474. Customers With Strictly Increasing Purchases
--- Description
+
 -- Table: Orders
 -- +--------------+------+
 -- | Column Name  | Type |

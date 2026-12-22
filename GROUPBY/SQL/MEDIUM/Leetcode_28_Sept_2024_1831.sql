@@ -1,5 +1,6 @@
 -- 1831. Maximum Transaction Each Day
 -- SQL Schema
+
 -- Table: Transactions
 -- +----------------+----------+
 -- | Column Name    | Type     |

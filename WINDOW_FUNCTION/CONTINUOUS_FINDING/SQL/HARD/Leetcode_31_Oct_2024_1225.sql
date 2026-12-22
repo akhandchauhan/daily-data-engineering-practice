@@ -1,4 +1,5 @@
 -- 1225. Report Contiguous Dates
+
 -- Table: Failed
 -- +--------------+---------+
 -- | Column Name  | Type    |
@@ -7,6 +8,7 @@
 -- +--------------+---------+
 -- Primary key for this table is fail_date.
 -- Failed table contains the days of failed tasks.
+
 -- Table: Succeeded
 -- +--------------+---------+
 -- | Column Name  | Type    |

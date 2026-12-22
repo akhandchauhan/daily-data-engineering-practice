@@ -1,5 +1,5 @@
 -- 2142. The Number of Passengers in Each Bus I 
--- Description
+
 -- Table: Buses
 -- +--------------+------+
 -- | Column Name  | Type |
@@ -10,6 +10,7 @@
 -- bus_id is the column with unique values for this table.
 -- Each row of this table contains information about the arrival time of a bus at the LeetCode station.
 -- No two buses will arrive at the same time.
+
 -- Table: Passengers
 -- +--------------+------+
 -- | Column Name  | Type |

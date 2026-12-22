@@ -1,5 +1,5 @@
 -- 2738. Count Occurrences in Text
--- Description
+
 -- Table: Files
 -- +-------------+---------+
 -- | Column Name | Type    |

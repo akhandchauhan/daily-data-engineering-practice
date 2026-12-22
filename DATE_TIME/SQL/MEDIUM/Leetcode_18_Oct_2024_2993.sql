@@ -1,5 +1,5 @@
 -- 2993. Friday Purchases I
--- Description
+
 -- Table: Purchases
 -- +---------------+------+
 -- | Column Name   | Type |

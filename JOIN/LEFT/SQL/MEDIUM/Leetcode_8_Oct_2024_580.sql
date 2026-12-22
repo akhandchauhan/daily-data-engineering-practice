@@ -1,5 +1,5 @@
 -- 580. Count Student Number in Departments
--- Description
+
 -- Table: Student
 -- +--------------+---------+
 -- | Column Name  | Type    |

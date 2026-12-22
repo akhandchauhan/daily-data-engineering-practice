@@ -1,5 +1,5 @@
 -- 3214. Year on Year Growth Rate 
--- Description
+
 -- Table: user_transactions
 
 -- +------------------+----------+

@@ -1,5 +1,5 @@
 -- 612. Shortest Distance in a Plane
--- Description
+
 -- Table: Point2D
 -- +-------------+------+
 -- | Column Name | Type |

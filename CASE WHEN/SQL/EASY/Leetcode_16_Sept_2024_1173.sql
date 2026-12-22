@@ -1,5 +1,5 @@
 -- 1173. Immediate Food Delivery I
--- Description
+
 -- Table: Delivery
 -- +-----------------------------+---------+
 -- | Column Name                 | Type    |

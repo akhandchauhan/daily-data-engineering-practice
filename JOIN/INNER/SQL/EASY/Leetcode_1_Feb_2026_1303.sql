@@ -1,5 +1,5 @@
 -- 1303. Find the Team Size
--- Description
+
 -- Table: Employee
 -- +---------------+---------+
 -- | Column Name   | Type    |

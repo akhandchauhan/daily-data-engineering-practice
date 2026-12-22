@@ -1,5 +1,5 @@
 -- 2668. Find Latest Salaries
--- Description
+
 -- Table: Salary
 -- +---------------+---------+ 
 -- | Column Name   | Type    | 

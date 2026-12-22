@@ -1,5 +1,6 @@
 -- 1607. Sellers With No Sales
 -- SQL Schema 
+
 -- Table: Customer
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -9,6 +10,7 @@
 -- +---------------+---------+
 -- customer_id is the primary key for this table.
 -- Each row of this table contains the information of each customer in the WebStore.
+
 -- Table: Orders
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -23,6 +25,7 @@
 -- Each row of this table contains all orders made in the webstore.
 -- sale_date is the date when the transaction was made between the 
 -- customer (customer_id) and the seller (seller_id).
+
 -- Table: Seller
 -- +---------------+---------+
 -- | Column Name   | Type    |

@@ -1,6 +1,5 @@
 -- 2205. The Number of Users That Are Eligible for Discount
 
--- Description
 -- Table: Purchases
 --
 -- +-------------+----------+

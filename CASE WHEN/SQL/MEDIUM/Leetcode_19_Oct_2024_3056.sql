@@ -1,5 +1,5 @@
 -- 3056. Snaps Analysis
--- Description
+
 -- Table: Activities
 
 -- +---------------+---------+
@@ -13,6 +13,7 @@
 -- activity_id is column of unique values for this table.
 -- activity_type is an ENUM (category) type of ('send', 'open'). 
 -- This table contains activity id, user id, activity type and time spent.
+
 -- Table: Age
 
 -- +-------------+------+

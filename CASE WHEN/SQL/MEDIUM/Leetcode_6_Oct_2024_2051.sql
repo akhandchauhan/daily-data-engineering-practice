@@ -1,5 +1,5 @@
 -- 2051. The Category of Each Member in the Store
--- Description
+
 -- Table: Members
 -- +-------------+---------+
 -- | Column Name | Type    |
@@ -9,6 +9,7 @@
 -- +-------------+---------+
 -- member_id is the primary key column for this table.
 -- Each row of this table indicates the name and the ID of a member.
+
 -- Table: Visits
 -- +-------------+------+
 -- | Column Name | Type |
@@ -21,6 +22,7 @@
 -- member_id is a foreign key to member_id from the Members table.
 -- Each row of this table contains information about the date of a visit to the store
 -- and the member who visited it.
+
 -- Table: Purchases
 -- +----------------+------+
 -- | Column Name    | Type |

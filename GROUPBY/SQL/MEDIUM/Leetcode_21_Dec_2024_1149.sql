@@ -1,4 +1,5 @@
 -- 1149. Article Views II
+
 -- Table: Views
 -- +---------------+---------+
 -- | Column Name   | Type    |

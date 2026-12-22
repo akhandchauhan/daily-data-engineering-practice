@@ -1,5 +1,5 @@
 -- 2688. Find Active Users
--- Description
+
 -- Table: Users
 -- +-------------+----------+
 -- | Column Name | Type     |

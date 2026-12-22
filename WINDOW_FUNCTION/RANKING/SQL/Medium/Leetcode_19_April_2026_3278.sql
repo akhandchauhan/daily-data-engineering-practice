@@ -1,5 +1,5 @@
 -- 3278. Find Candidates for Data Scientist Position II 
--- Description
+
 -- Table: Candidates
 -- +--------------+---------+ 
 -- | Column Name  | Type    | 
@@ -10,6 +10,7 @@
 -- +--------------+---------+
 -- (candidate_id, skill) is the unique key for this table.
 -- Each row includes candidate_id, skill, and proficiency level (1-5).
+
 -- Table: Projects
 
 -- +--------------+---------+ 

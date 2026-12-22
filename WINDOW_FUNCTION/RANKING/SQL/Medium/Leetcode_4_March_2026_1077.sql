@@ -11,6 +11,7 @@
 -- employee_id is a foreign key (reference column) to Employee table.
 -- Each row of this table indicates that the employee with employee_id is working on the project with
 -- project_id.
+
 -- Table: Employee
 -- +------------------+---------+
 -- | Column Name      | Type    |

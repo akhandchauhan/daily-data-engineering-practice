@@ -1,5 +1,5 @@
 -- 1308. Running Total for Different Genders
--- Description
+
 -- Table: Scores
 -- +---------------+---------+
 -- | Column Name   | Type    |

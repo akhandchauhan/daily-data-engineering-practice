@@ -1,5 +1,4 @@
 -- 1501. Countries You Can Safely Invest In
--- Description
 -- Table Person:
 -- +----------------+---------+
 -- | Column Name    | Type    |

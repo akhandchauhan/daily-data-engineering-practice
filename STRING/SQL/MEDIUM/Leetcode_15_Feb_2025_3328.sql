@@ -1,5 +1,5 @@
 -- 3328. Find Cities in Each State II
--- Description
+
 -- Table: cities
 -- +-------------+---------+
 -- | Column Name | Type    |

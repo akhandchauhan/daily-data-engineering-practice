@@ -1,5 +1,5 @@
 -- 2066. Account Balance
--- Description
+
 -- Table: Transactions
 -- +-------------+------+
 -- | Column Name | Type |

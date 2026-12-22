@@ -1,5 +1,5 @@
 -- 1350. Students With Invalid Departments
--- Description
+
 -- Table: Departments
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -9,6 +9,7 @@
 -- +---------------+---------+
 -- In SQL, id is the primary key of this table.
 -- The table has information about the id of each department of a university.
+
 -- Table: Students
 -- +---------------+---------+
 -- | Column Name   | Type    |

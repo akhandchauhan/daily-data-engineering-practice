@@ -1,5 +1,5 @@
 -- 2720. Popularity Percentage
--- Description
+
 -- Table: Friends
 -- +-------------+------+
 -- | Column Name | Type |

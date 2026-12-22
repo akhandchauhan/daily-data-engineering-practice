@@ -1,5 +1,5 @@
 -- 1549. The Most Recent Orders for Each Product
--- Description
+
 -- Table: Customers
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -9,6 +9,7 @@
 -- +---------------+---------+
 -- customer_id is the column with unique values for this table.
 -- This table contains information about the customers.
+
 -- Table: Orders
 -- +---------------+---------+
 -- | Column Name   | Type    |
@@ -21,6 +22,7 @@
 -- order_id is the column with unique values for this table.
 -- This table contains information about the orders made by customer_id.
 -- There will be no product ordered by the same user more than once in one day.
+
 -- Table: Products
 -- +---------------+---------+
 -- | Column Name   | Type    |

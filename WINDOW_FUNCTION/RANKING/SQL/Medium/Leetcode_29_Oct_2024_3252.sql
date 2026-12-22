@@ -1,5 +1,5 @@
 -- 3252. Premier League Table Ranking II 
--- Description
+
 -- Table: TeamStats
 -- +------------------+---------+
 -- | Column Name      | Type    |

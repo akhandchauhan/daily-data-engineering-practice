@@ -1,5 +1,6 @@
 -- 1843. Suspicious Bank Accounts
 -- SQL Schema
+
 -- Table: Accounts
 -- +----------------+------+
 -- | Column Name    | Type |
@@ -9,6 +10,7 @@
 -- +----------------+------+
 -- account_id is the primary key for this table.
 -- Each row contains information about the maximum monthly income for one bank account.
+
 -- Table: Transactions
 -- +----------------+----------+
 -- | Column Name    | Type     |

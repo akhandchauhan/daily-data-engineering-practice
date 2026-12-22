@@ -1,5 +1,5 @@
 -- 1571. Warehouse Manager
--- Description
+
 -- Table: Warehouse
 -- +--------------+---------+
 -- | Column Name  | Type    |
@@ -10,6 +10,7 @@
 -- +--------------+---------+
 -- (name, product_id) is the primary key (combination of columns with unique values) for this table.
 -- Each row of this table contains the information of the products in each warehouse.
+
 -- Table: Products
 -- +---------------+---------+
 -- | Column Name   | Type    |

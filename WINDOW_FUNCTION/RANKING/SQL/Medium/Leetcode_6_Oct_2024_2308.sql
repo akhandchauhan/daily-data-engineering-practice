@@ -1,5 +1,5 @@
 -- 2308. Arrange Table by Gender
--- Description
+
 -- Table: Genders
 -- +-------------+---------+
 -- | Column Name | Type    |

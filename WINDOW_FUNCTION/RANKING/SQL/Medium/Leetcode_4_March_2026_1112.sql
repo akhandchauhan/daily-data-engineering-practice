@@ -1,5 +1,5 @@
 -- 1112. Highest Grade For Each Student
--- Description
+
 -- Table: Enrollments
 -- +---------------+---------+
 -- | Column Name   | Type    |

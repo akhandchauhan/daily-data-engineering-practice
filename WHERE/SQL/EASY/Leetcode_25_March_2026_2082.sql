@@ -1,5 +1,5 @@
 -- 2082. The Number of Rich Customers
--- Description
+
 -- Table: Store
 -- +-------------+------+
 -- | Column Name | Type |

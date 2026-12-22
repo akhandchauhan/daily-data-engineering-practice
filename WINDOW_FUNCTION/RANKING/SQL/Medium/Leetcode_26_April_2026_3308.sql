@@ -1,6 +1,5 @@
 -- 3308. Find Top Performing Driver 
 
--- Description
 -- Table: Drivers
 -- +--------------+---------+
 -- | Column Name  | Type    |

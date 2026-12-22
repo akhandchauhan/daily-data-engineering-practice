@@ -1,5 +1,5 @@
 -- 3057. Employees Project Allocation
--- Description
+
 -- Table: Project
 -- +-------------+---------+
 -- | Column Name | Type    |
@@ -12,6 +12,7 @@
 -- employee_id is a foreign key to Employee table.
 -- Each row indicates that the employee with employee_id is working on project with project_id
 -- with the given workload.
+
 -- Table: Employees
 -- +------------------+---------+
 -- | Column Name      | Type    |

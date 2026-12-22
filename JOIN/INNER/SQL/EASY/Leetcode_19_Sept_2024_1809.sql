@@ -1,5 +1,6 @@
 -- 1809. Ad-Free Sessions
 -- SQL Schema
+
 -- Table: Playback
 -- +-------------+------+
 -- | Column Name | Type |
@@ -13,6 +14,7 @@
 -- customer_id is the ID of the customer watching this session.
 -- The session runs during the inclusive interval between start_time and end_time.
 -- It is guaranteed that start_time <= end_time and that two sessions for the same customer do not intersect.
+
 -- Table: Ads
 -- +-------------+------+
 -- | Column Name | Type |

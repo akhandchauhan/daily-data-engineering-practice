@@ -1,5 +1,5 @@
 -- 1159. Market Analysis II
--- Description
+
 -- Table: Users
 -- +----------------+---------+
 -- | Column Name    | Type    |

@@ -1,6 +1,6 @@
 -- 1777. Product's Price for Each Store
 -- Level: Easy
--- Description
+
 -- Table: Products
 -- +-------------+---------+
 -- | Column Name | Type    |

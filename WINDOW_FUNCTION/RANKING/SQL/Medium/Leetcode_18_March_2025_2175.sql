@@ -1,5 +1,5 @@
 -- 2175. The Change in Global Rankings 
--- Description
+
 -- Table: TeamPoints
 -- +-------------+---------+
 -- | Column Name | Type    |
@@ -12,6 +12,7 @@
 -- Each row of this table contains the ID of a national team, the name of the country it 
 --represents, and the points it has in the global rankings. No two teams will represent the 
 --same country.
+
 -- Table: PointsChange
 -- +---------------+------+
 -- | Column Name   | Type |

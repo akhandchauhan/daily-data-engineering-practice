@@ -1,4 +1,5 @@
 -- 1194. Tournament Winners
+
 -- Table: Players
 -- +-------------+-------+
 -- | Column Name | Type  |
@@ -8,6 +9,7 @@
 -- +-------------+-------+
 -- player_id is the primary key of this table.
 -- Each row of this table indicates the group of each player.
+
 -- Table: Matches
 -- +---------------+---------+
 -- | Column Name   | Type    |

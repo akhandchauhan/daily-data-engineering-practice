@@ -1,5 +1,5 @@
 -- 2324. Product Sales Analysis IV 
--- Description
+
 -- Table: Sales
 -- +-------------+-------+
 -- | Column Name | Type  |
@@ -13,6 +13,7 @@
 -- product_id is a foreign key (reference column) to Product table.
 -- Each row of this table shows the ID of the product and the quantity
 -- purchased by a user.
+
 -- Table: Product
 -- +-------------+------+
 -- | Column Name | Type |

@@ -1,5 +1,5 @@
 -- 3087. Find Trending Hashtags
--- Description
+
 -- Table: Tweets
 -- +-------------+---------+
 -- | Column Name | Type    |

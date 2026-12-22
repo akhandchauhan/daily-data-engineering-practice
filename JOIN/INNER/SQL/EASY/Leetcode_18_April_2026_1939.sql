@@ -1,6 +1,5 @@
 -- 1939. Users That Actively Request Confirmation Messages 
 
--- Description
 -- Table: Signups
 -- +----------------+----------+
 -- | Column Name    | Type     |

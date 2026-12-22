@@ -1,5 +1,5 @@
 -- 3390. Longest Team Pass Streak
--- Description
+
 -- Table: Teams
 -- +-------------+---------+
 -- | Column Name | Type    |

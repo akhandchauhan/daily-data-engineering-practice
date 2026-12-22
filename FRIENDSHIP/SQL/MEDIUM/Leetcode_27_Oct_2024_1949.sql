@@ -1,5 +1,5 @@
 -- 1949. Strong Friendship 
--- Description
+
 -- Table: Friendship
 -- +-------------+------+
 -- | Column Name | Type |

@@ -1,5 +1,5 @@
 -- 059. Find All Unique Email Domains 
--- Description
+
 -- Table: Emails
 -- +-------------+---------+
 -- | Column Name | Type    |

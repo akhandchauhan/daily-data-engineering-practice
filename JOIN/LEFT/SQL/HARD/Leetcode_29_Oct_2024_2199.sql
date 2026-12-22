@@ -1,5 +1,5 @@
 -- 2199. Finding the Topic of Each Post
--- Description
+
 -- Table: Keywords
 -- +-------------+---------+
 -- | Column Name | Type    |
@@ -11,6 +11,7 @@
 -- Each row of this table contains the id of a topic and a word that is used to express this topic.
 -- There may be more than one word to express the same topic and one word may be used to
 -- express multiple topics.
+
 -- Table: Posts
 -- +-------------+---------+
 -- | Column Name | Type    |
