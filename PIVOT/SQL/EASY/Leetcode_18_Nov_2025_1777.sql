@@ -13,9 +13,11 @@
 -- store is an ENUM of type ('store1', 'store2', 'store3') where each represents the store
 -- this product is available at.
 -- price is the price of the product at this store.
+
 -- Write an SQL query to find the price of each product in each store.
 -- Return the result table in any order.
 -- The query result format is in the following example:
+
 -- Products table:
 -- +-------------+--------+-------+
 -- | product_id  | store  | price |

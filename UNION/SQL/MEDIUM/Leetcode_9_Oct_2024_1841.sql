@@ -42,6 +42,7 @@
 -- have the same points, order them by goal_diff in descending order. 
 -- If there is still a tie, order them by team_name in lexicographical order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Teams table:

@@ -13,10 +13,12 @@
 -- session_id is column of unique values for this table.
 -- session_type is an ENUM (category) type of (Viewer, Streamer).
 -- This table contains user id, session start, session end, session id and session type.
+
 -- Write a solution to find the number of streaming sessions for users whose first session
 -- was as a viewer.
 -- Return the result table ordered by count of streaming sessions, user_id in descending
 -- order.
+
 -- Input: 
 -- Sessions table:
 -- +---------+---------------------+---------------------+------------+--------------+

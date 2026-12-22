@@ -9,6 +9,7 @@
 -- | 1            | 3           | 2016-06-08  |
 -- | 2            | 3           | 2016-06-08  |
 -- | 3            | 4           | 2016-06-09  |
+
 -- Write a query to find the people who have the most friends and the most friends number.
 -- For the sample data above, the result is:
 -- | id | num |

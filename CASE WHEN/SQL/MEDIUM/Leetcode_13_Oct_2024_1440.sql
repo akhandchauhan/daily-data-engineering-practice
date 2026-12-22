@@ -21,8 +21,10 @@
 -- This table contains a boolean expression that should be evaluated.
 -- operator is an enum that takes one of the values ('<', '>', '=')
 -- The values of left_operand and right_operand are guaranteed to be in the Variables table.
+
 -- Write an  SQL query to evaluate the boolean expressions in Expressions table.
 -- Return the result table in any order.
+
 -- Variables table:
 -- +------+-------+
 -- | name | value |

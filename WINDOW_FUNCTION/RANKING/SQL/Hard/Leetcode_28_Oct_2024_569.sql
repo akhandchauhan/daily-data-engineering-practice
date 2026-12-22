@@ -17,6 +17,7 @@
 -- break the ties by id.
 
 -- Return the result table in any order.
+
 -- Input: 
 -- Employee table:
 -- +----+---------+--------+

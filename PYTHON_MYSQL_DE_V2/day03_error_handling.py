@@ -1,9 +1,7 @@
-# =============================================================================
 # DAY 3 — MySQL + Python for Data Engineering
 # Topic  : Handling MySQL Errors
 # Goal   : Catch specific MySQL errors, read their attributes, and respond
 #          to each failure mode without crashing your pipeline
-# =============================================================================
 
 import mysql.connector
 from mysql.connector import Error, errorcode
@@ -22,9 +20,7 @@ def get_connection():
     return mysql.connector.connect(**DB_CONFIG)
 
 
-# =============================================================================
 # CONCEPT 1 — from mysql.connector import Error
-# =============================================================================
 # `Error` is the base exception class for every MySQL problem the connector
 # can raise. The full hierarchy looks like this:
 #
@@ -45,12 +41,9 @@ def get_connection():
 #
 # Import specific subclasses when you need them:
 #   from mysql.connector import InterfaceError, ProgrammingError
-# =============================================================================
 
 
-# =============================================================================
 # CONCEPT 2 — except Error as e: reading error attributes
-# =============================================================================
 # When a MySQL error is raised, the exception object `e` carries three fields:
 #
 #   e.errno      → MySQL error number (integer), e.g. 1045 = Access denied
@@ -72,7 +65,6 @@ def get_connection():
 # The `errorcode` module gives you named constants so you can write:
 #   if e.errno == errorcode.ER_ACCESS_DENIED_ERROR:
 # instead of magic numbers.
-# =============================================================================
 
 
 def demo_wrong_password():
@@ -125,9 +117,7 @@ def demo_bad_sql():
             conn.close()
 
 
-# =============================================================================
 # Python tip — except ExceptionType as e
-# =============================================================================
 # The `as e` part gives you a name (variable) that points to the exception
 # object. Without it you can still catch the error but you lose all the info:
 #
@@ -148,7 +138,6 @@ def demo_bad_sql():
 #
 # InterfaceError is a subclass of Error, so it would match BOTH blocks.
 # Python picks the first match — put the more specific class first.
-# =============================================================================
 
 
 def demo_specific_vs_base():
@@ -173,9 +162,7 @@ def demo_specific_vs_base():
             conn.close()
 
 
-# =============================================================================
 # DEMO
-# =============================================================================
 
 def run_demo():
     print("=== demo_wrong_password ===")

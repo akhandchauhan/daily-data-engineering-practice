@@ -28,6 +28,7 @@
 -- Write a solution that reports the total quantity sold for every product id.
 -- Return the resulting table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Sales table:

@@ -23,6 +23,7 @@
 -- The last year to consider for each customer is the year of their last order.
 -- Return the result table in any order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Orders table:

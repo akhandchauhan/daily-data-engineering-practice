@@ -17,6 +17,7 @@
 -- if available, otherwise the rolling average is not defined for it.
 -- Output the user_id, steps_date, and rolling average rounded to two decimal places.
 -- Return the result table ordered by user_id, steps_date in ascending order.
+
 -- Example 1:
 -- Input:
 -- Steps table:

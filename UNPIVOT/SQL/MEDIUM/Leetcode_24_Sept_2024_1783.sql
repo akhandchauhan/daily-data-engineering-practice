@@ -28,6 +28,7 @@
 --Do not include the players who did not win any tournament.
 -- Return the result table in any order.
 -- The query result format is in the following example:
+
 -- Players table:
 -- +-----------+-------------+
 -- | player_id | player_name |

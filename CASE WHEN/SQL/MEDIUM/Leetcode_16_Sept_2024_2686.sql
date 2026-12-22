@@ -14,9 +14,11 @@
 -- some date and specifies a preferred delivery date (on the order date or after it).
 -- If the customer's preferred delivery date is the same as the order date, then the order 
 -- is called immediate, otherwise, it is scheduled.
+
 -- Write an SQL query to find the percentage of immediate orders on each unique 
 -- order_date, rounded to 2 decimal places. 
 -- Return the result table ordered by order_date in ascending order.
+
 -- Input: 
 -- Delivery table:
 -- +-------------+-------------+------------+-----------------------------+

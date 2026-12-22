@@ -11,11 +11,13 @@
 -- gender is ENUM of type 'female', 'male', or 'other'.
 -- Each row in this table contains the ID of a user and their gender.
 -- The table has an equal number of 'female', 'male', and 'other'.
+
 -- Write an SQL query to rearrange the Genders table such that the rows alternate between
 -- 'female', 'other', and 'male' in order. The table should be rearranged such that the IDs
 -- of each gender are sorted in ascending order.
 -- Return the result table in the mentioned order.
 -- The query result format is shown in the following example.
+
 -- Example 1:
 -- Input:
 -- Genders table:

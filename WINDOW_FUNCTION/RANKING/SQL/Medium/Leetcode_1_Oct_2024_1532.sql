@@ -28,6 +28,7 @@
 -- customer_id in ascending order. 
 -- If there is still a tie, order them by order_date in descending order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Customers table:

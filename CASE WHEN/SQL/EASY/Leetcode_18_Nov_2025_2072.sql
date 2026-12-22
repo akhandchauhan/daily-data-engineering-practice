@@ -23,11 +23,13 @@
 -- The university that has more excellent students wins the competition. If the two universities have
 -- the same number of excellent students, the competition ends in a draw.
 -- An excellent student is a student that scored 90% or more in the exam.
+
 -- Write an  SQL query to report:
 -- "New York University" if New York University wins the competition.
 -- "California University" if California University wins the competition.
 -- "No Winner" if the competition ends in a draw.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- NewYork table:

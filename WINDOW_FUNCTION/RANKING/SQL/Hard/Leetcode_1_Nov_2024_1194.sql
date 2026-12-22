@@ -28,7 +28,9 @@
 -- The winner in each group is the player who scored the maximum total points 
 -- within the group.
 -- In the case of a tie, the lowest player_id wins.
+
 -- Write an  SQL query to find the winner in each group.
+
 -- Players table:
 -- +-----------+------------+
 -- | player_id | group_id   |

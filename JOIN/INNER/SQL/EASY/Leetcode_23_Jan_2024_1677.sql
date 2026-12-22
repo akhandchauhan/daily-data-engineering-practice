@@ -32,6 +32,7 @@
 -- total amount due, paid, canceled, and refunded across all invoices.
 -- Return the result table ordered by product_name.
 -- The query result format is in the following example:
+
 -- Product table:
 -- +------------+-------+
 -- | product_id | name  |

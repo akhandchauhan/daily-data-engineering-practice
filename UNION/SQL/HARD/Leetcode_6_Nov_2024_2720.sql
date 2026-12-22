@@ -9,11 +9,13 @@
 -- +-------------+------+
 -- (user1, user2) is the primary key (combination of unique values) of this table.
 -- Each row contains information about friendship where user1 and user2 are friends.
+
 -- Write a solution to find the popularity percentage for each user on Meta/Facebook.
 -- The popularity percentage is defined as the total number of friends the user has
 -- divided by the total number of users on the platform, then converted into a percentage
 -- by multiplying by 100, rounded to 2 decimal places.
 -- Return the result table ordered by user1 in ascending order.
+
 -- Example 1:
 -- Input:
 -- Friends table:

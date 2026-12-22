@@ -20,6 +20,7 @@
 -- which means you should count February as having exactly 4 weeks.
 
 -- Return the result table orderd by user_id in ascending order.
+
 -- Posts table:
 -- count of post in one week 
 -- +---------+---------+------------+

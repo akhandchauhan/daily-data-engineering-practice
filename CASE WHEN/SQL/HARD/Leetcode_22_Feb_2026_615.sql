@@ -25,6 +25,7 @@
 -- Find the comparison result (higher/lower/same) of the average salary of employees 
 -- in a department to the company's average salary.
 -- Return the result table in any order.
+
 -- Example 1:
 
 

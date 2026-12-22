@@ -10,10 +10,12 @@
 -- +-------------+---------+
 -- loan_id is column of unique values for this table.
 -- This table contains loan_id, user_id, and loan_type.
+
 -- Write a solution to find all distinct user_id's that have at least one
 --  Refinance loan type and at least one Mortgage loan type.
 
 -- Return the result table ordered by user_id in ascending order.
+
 -- Input:
 -- Sessions table:
 -- +---------+---------+-----------+

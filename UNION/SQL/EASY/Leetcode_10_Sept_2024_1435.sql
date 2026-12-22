@@ -13,9 +13,11 @@
 -- You want to know how long a user visits your application. 
 -- You decided to create bins of "[0-5>", "[5-10>", "[10-15>", and "15 minutes or more" 
 -- and count the number of sessions on it.
+
 -- Write a solution to report the (bin, total).
 -- Return the result table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Sessions table:

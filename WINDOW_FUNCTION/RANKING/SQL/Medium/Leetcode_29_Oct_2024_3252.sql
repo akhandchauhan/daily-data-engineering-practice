@@ -13,6 +13,7 @@
 -- +------------------+---------+
 -- team_id is the unique key for this table.
 -- This table contains team id, team name, matches_played, wins, draws, and losses.
+
 -- Write a solution to calculate the points, position, and tier for each team in the league. 
 --Points are calculated as follows:
 -- 3 points for a win
@@ -40,6 +41,7 @@
 -- | 9       | Luton Town        | 5              | 4    | 0     | 1      |
 -- | 10      | Everton           | 14             | 2    | 6     | 6      |
 -- +---------+-------------------+----------------+------+-------+--------+
+
 -- Output:
 -- +-------------------+--------+----------+---------+
 -- | team_name         | points | position | tier    |

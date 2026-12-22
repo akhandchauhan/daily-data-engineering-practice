@@ -12,11 +12,13 @@
 -- Each row of this table indicates the ID of an order, the ID of the customer who ordered it,
 -- and the order type.
 -- The orders could be of type 0 or type 1.
+
 -- Write an SQL query to report all the orders based on the following criteria:
 -- If a customer has at least one order of type 0, do not report any order of type 1 from that customer.
 -- Otherwise, report all the orders of the customer.
 -- Return the result table in any order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- Orders table:

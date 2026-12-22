@@ -16,6 +16,7 @@
 
 -- Return the result table in the same order as the input.
 -- The result format is shown in the following example.
+
 -- Example 1:
 -- Input: 
 -- CoffeeShop table:

@@ -11,6 +11,7 @@
 -- +---------------+---------+
 -- In SQL,(company_id, employee_id) is the primary key for this table.
 -- This table contains the company id, the id, the name, and the salary for an employee.
+
 -- Find the salaries of the employees after applying taxes. Round the salary to the
 -- nearest integer.
 -- The tax rate is calculated for each company based on the following criteria:

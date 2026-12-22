@@ -10,10 +10,12 @@
 -- There is no primary key for this table, it may have duplicate rows.
 -- The activity column is an ENUM type of ('login', 'logout', 'jobs', 
 --'groups', 'homepage').
+
 -- Write an SQL query that reports for every date within at most 90 days 
 --from today, the number of users that logged in for the first time on that 
 --date. Assume today is 2019-06-30.
 -- The query result format is in the following example:
+
 -- Traffic table:
 -- +---------+----------+---------------+
 -- | user_id | activity | activity_date |

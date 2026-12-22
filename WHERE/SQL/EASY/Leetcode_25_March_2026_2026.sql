@@ -16,6 +16,7 @@
 -- is strictly less than 60%.
 -- Return the result table ordered by problem_id in ascending order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Problems table:

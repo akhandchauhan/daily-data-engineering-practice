@@ -26,6 +26,7 @@
 -- should be considered as 0. Output the user_id, name and total traveled distance.
 
 -- Return the result table ordered by user_id in ascending order.
+
 -- Input: 
 -- Users table:
 -- +---------+---------+

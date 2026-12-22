@@ -23,6 +23,7 @@
 -- Write a solution to find the npv of each query of the Queries table.
 -- Return the result table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- NPV table:

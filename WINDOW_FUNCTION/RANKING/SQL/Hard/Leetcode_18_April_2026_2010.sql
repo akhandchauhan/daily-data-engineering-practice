@@ -20,6 +20,7 @@
 -- Keep hiring the senior with the smallest salary until you cannot hire any more seniors.
 -- Use the remaining budget to hire the junior with the smallest salary.
 -- Keep hiring the junior with the smallest salary until you cannot hire any more juniors.
+
 -- Write an SQL query to find the ids of seniors and juniors hired under the mentioned 
 -- criteria.
 

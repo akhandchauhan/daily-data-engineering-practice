@@ -10,6 +10,7 @@
 -- +-------------+------+
 -- (A, B, C) is the primary key for this table.
 -- Each row include the lengths of each of a triangle's three sides.
+
 -- Write a query to find the type of triangle. Output one of the following for each row:
 
 -- Equilateral: It's a triangle with 3 sides of equal length.
@@ -19,6 +20,7 @@
 -- Return the result table in any order.
 
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Triangles table:

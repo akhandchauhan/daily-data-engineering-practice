@@ -18,8 +18,10 @@
 -- | action_date   | datetime                     |
 -- +---------------+------------------------------+
 -- text_id is the primary key for this table.
+
 -- Write a solution to find the users who verified their sign-up on the second day.
 -- Return the result ordered by user_id in ascending order.
+
 -- Example:
 -- Input:
 -- emails table:

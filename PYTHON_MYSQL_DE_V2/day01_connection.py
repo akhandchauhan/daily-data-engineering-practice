@@ -1,26 +1,19 @@
-# =============================================================================
 # DAY 1 — MySQL + Python for Data Engineering
 # Topic  : Installing the library + Connection object
 # Goal   : Open a TCP connection from Python to MySQL and confirm it works
-# =============================================================================
 
-# =============================================================================
 # SETUP — Run this once in your terminal before anything else
-# =============================================================================
 #   pip install mysql-connector-python
 #
 # What this installs:
 #   A pure-Python driver that lets Python talk to MySQL over TCP.
 #   Without it, Python has no idea what MySQL is.
-# =============================================================================
 
 
 import mysql.connector
 
 
-# =============================================================================
 # CONCEPT 1 — mysql.connector.connect(**config)
-# =============================================================================
 # This function opens a TCP socket from your Python script to the MySQL server.
 # Think of it like dialling a phone number — until this call succeeds,
 # Python and MySQL cannot communicate at all.
@@ -33,7 +26,6 @@ import mysql.connector
 #   def f(host, port, user): ...
 #   config = {"host": "localhost", "port": 3306, "user": "root"}
 #   f(**config)   ← same as   f(host="localhost", port=3306, user="root")
-# =============================================================================
 
 DB_CONFIG = {
     "host":     "localhost",   # MySQL server address (IP or hostname)
@@ -50,9 +42,7 @@ def get_connection():
     return conn
 
 
-# =============================================================================
 # CONCEPT 2 — conn.is_connected() and conn.server_info
-# =============================================================================
 # After connect(), you can ask the connection object about itself:
 #
 #   conn.is_connected()  → True / False  — is the TCP socket still alive?
@@ -60,7 +50,6 @@ def get_connection():
 #
 # In a DE pipeline you often check is_connected() before sending queries,
 # especially after a long-running transformation that might have timed out.
-# =============================================================================
 
 def run_demo():
     conn = get_connection()
@@ -72,9 +61,7 @@ def run_demo():
     print(f"After close:  {conn.is_connected()}")   # False
 
 
-# =============================================================================
 # EXERCISE — Your task for today
-# =============================================================================
 # 1. Fill in DB_CONFIG above with your MySQL credentials.
 # 2. Run the script.  You should see:
 #      Connected?     True
@@ -82,7 +69,6 @@ def run_demo():
 #      After close:   False
 # 3. Try changing the password to something wrong.
 #    What happens?  (We handle that properly on Day 3.)
-# =============================================================================
 
 if __name__ == "__main__":
     run_demo()

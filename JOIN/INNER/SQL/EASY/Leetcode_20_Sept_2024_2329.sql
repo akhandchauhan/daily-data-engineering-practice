@@ -26,6 +26,7 @@
 -- Write an  SQL query that reports the spending of each user.
 -- Return the resulting table ordered by spending in descending order. In case of a tie,
 -- order them by user_id in ascending order.
+
 -- Input: 
 -- Sales table:
 -- +---------+------------+---------+----------+

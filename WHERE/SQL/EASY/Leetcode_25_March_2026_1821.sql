@@ -11,6 +11,7 @@
 -- (customer_id, year) is the primary key for this table.
 -- This table contains the customer ID and the revenue of customers in different years.
 -- Note that this revenue can be negative.
+
 -- Write an  SQL query to report the customers with postive revenue in the year 2021.
 -- Return the result table in any order.
 -- The query result format is in the following example
@@ -26,6 +27,7 @@
 -- | 3           | 2016 | 50      |
 -- | 4           | 2021 | 20      |
 -- +-------------+------+---------+
+
 -- Result table:
 -- +-------------+
 -- | customer_id |

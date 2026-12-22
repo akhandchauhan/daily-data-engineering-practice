@@ -22,11 +22,13 @@
 -- +-------------+------+
 -- product_id contains unique values.
 -- Each row of this table indicates the price of each product.
+
 -- Write a solution that reports for each user the product id on which the
 -- user spent the most money. In case the same user spent the most money on 
 --two or more products, report all of them.
 -- Return the resulting table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Sales table:

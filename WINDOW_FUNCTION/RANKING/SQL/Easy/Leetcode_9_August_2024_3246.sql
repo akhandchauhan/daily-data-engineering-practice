@@ -13,6 +13,7 @@
 -- +------------------+---------+
 -- team_id is the unique key for this table.
 -- This table contains team id, team name, matches_played, wins, draws, and losses.
+
 -- Write a solution to calculate the points and rank for each team in the league. Points are calculated as follows:
 -- 3 points for a win
 -- 1 point for a draw
@@ -20,6 +21,7 @@
 -- Note: Teams with the same points must be assigned the same rank.
 
 -- Return the result table ordered by points in descending, and then by team_name in ascending order.
+
 -- TeamStats table:
 
 -- +---------+-----------------+----------------+------+-------+--------+

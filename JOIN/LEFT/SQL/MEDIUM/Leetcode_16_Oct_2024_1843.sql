@@ -24,6 +24,7 @@
 -- type is ENUM ('Creditor','Debtor') where 'Creditor' means the user deposited money into their account and 
 -- 'Debtor' means the user withdrew money from their account.
 -- amount is the amount of money depositied/withdrawn during the transaction.
+
 -- Write an  SQL query to report the IDs of all suspicious bank accounts.
 
 -- A bank account is suspicious if the total income exceeds the max_income for this account 

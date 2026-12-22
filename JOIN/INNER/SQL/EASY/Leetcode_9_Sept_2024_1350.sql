@@ -24,6 +24,7 @@
 -- Find the id and the name of all students who are enrolled in departments that no longer exist.
 -- Return the result table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- Departments table:

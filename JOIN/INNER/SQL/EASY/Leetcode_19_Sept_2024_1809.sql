@@ -24,9 +24,11 @@
 -- ad_id is the primary key for this table.
 -- customer_id is the ID of the customer viewing this ad.
 -- timestamp is the moment of time at which the ad was shown.
+
 -- Write an  SQL query to report all the sessions that did not get shown any ads.
 -- Return the result table in any order.
 -- The query result format is in the following example:
+
 -- Playback table:
 -- +------------+-------------+------------+----------+
 -- | session_id | customer_id | start_time | end_time |

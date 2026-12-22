@@ -12,6 +12,7 @@
 -- transaction_id is the column with unique values of this table.
 -- Each row contains information about transactions that includes unique 
 -- (customer_id, transaction_date) along with the corresponding customer_id and amount.   
+
 -- Write a solution to find all customer_id who made the maximum number of 
 -- transactions on consecutive days.
 

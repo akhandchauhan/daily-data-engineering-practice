@@ -13,9 +13,11 @@
 -- A second-degree follower is a user who:
 -- follows at least one user, and
 -- is followed by at least one user.
+
 -- Write a solution to report the second-degree users and the number of their followers.
 -- Return the result table ordered by follower in alphabetical order.
 -- The result format is in the following example.
+
 -- Input: 
 -- Follow table:
 -- +----------+----------+

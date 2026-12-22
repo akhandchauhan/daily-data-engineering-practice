@@ -31,6 +31,7 @@
 -- +---------------+---------+
 -- product_id is the column with unique values for this table.
 -- This table contains information about the Products.
+
 -- Write a solution to find the most recent order(s) of each product.
 
 -- Return the result table ordered by product_name in ascending order and 

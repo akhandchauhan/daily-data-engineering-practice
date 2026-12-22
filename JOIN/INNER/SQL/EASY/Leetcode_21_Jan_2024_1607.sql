@@ -32,6 +32,7 @@
 -- +---------------+---------+
 -- seller_id is the primary key for this table.
 -- Each row of this table contains the information of each seller.
+
 -- Write an  SQL query to report the names of all sellers who did not
 -- make any sales in 2020.
 -- Return the result table ordered by seller_name in ascending order.

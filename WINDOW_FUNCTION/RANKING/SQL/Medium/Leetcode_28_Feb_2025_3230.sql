@@ -37,6 +37,7 @@
 -- Return the result table ordered by loyalty_score in descending order, then by customer_id 
 -- in ascending order.
 -- The query result format is in the following example.
+
 -- Example:
 -- Input:
 -- Transactions table:

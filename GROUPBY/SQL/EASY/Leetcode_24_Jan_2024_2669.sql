@@ -10,6 +10,7 @@
 -- +-------------+---------+
 -- id is the primary Key for this table.
 -- Each row contains an id, track_name, and artist.
+
 -- Write an SQL query to find how many times each artist appeared on the spotify
 --  ranking list.
 -- Return the result table having the artist's name along with the corresponding
@@ -18,6 +19,7 @@
 -- occurrences are equal, 
 --  then it’s ordered by the artist’s name in ascending order.
 -- The query result format is in the following example​​​​​​.
+
 -- Example 1:
 -- Input:
 -- Spotify table: 

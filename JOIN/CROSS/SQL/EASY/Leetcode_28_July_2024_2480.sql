@@ -17,9 +17,11 @@
 --  - If type is Nonmetal, electrons is the number of electrons that one atom
 -- of this element needs.
 -- Two elements can form a bond if one of them is 'Metal' and the other is 'Nonmetal'.
+
 -- Write an SQL query to find all the pairs of elements that can form a bond.
 -- Return the result table in any order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Elements table:

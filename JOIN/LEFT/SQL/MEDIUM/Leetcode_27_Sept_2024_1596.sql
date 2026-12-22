@@ -35,6 +35,7 @@
 -- This table contains information about the products.
 
 -- Write an  SQL query to find the most frequently ordered product(s) for each customer.
+
 -- The result table should have the product_id and product_name for each customer_id who 
 -- ordered at least one order. Return the result table in any order.
 -- The query result format is in the following example:

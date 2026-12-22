@@ -11,10 +11,12 @@
 -- +-------------+---------+
 -- tweet_id is the primary key (column with unique values) for this table.
 -- Each row of this table contains user_id, tweet_id, tweet_date and tweet.
+
 -- Write a solution to find the top 3 trending hashtags in February 2024.
 -- Each tweet only contains one hashtag.
 -- Return the result table ordered by count of hashtag, hashtag in descending order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- Tweets table:

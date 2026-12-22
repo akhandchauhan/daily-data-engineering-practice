@@ -12,6 +12,7 @@
 -- ride_id is the primary key for this table.
 -- Each row contains a ride information that includes ride_id, bike number,
 -- start and end time of the ride.
+
 -- Write an SQL query to find the last time when each  bike was used.
 
 -- Return the result table ordered by the  bikes that were most recently used. 

@@ -23,10 +23,12 @@
 -- placed in Transactions table.
 -- trans_id is a foreign key to the id column of Transactions table.
 -- Each chargeback corresponds to a transaction made previously even if they were not approved.
+
 -- Write an  SQL query to find for each month and country, the number of approved transactions 
 -- and their total amount, the number of chargebacks and their total amount.
 -- Note: In your query, given the month and country, ignore rows with all zeros.
 -- The query result format is in the following example:
+
 -- Transactions table:
 -- +------+---------+----------+--------+------------+
 -- | id   | country | state    | amount | trans_date |

@@ -20,12 +20,14 @@
 -- +-------------+---------+
 -- post_id is the primary key (column with unique values) for this table.
 -- Content will consist only of English letters and spaces.
+
 -- Write a solution to find the topics of each post:
 -- If the post does not have keywords from any topic, its topic should be "Ambiguous!".
 -- If the post has at least one keyword of any topic, its topic should be a string of the IDs
 -- of its topics sorted in ascending order and separated by commas ','.
 -- Return the result table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- Keywords table:

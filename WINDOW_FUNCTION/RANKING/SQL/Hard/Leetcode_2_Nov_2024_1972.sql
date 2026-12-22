@@ -11,9 +11,11 @@
 -- (caller_id, recipient_id, call_time) is the primary key for this table.
 -- Each row contains information about a call the time of a call between caller_id 
 -- and recipient_id.
+
 -- Write an  SQL query to report the IDs of the user who had the first and the last 
 -- call with the same person on any day.
 -- Return the result table in any order.
+
 -- Calls table:
 -- +-----------+--------------+---------------------+
 -- | caller_id | recipient_id | call_time           |

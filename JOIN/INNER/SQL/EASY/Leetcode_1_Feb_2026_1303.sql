@@ -9,9 +9,11 @@
 -- +---------------+---------+
 -- employee_id is the primary key (column with unique values) for this table.
 -- Each row of this table contains the ID of each employee and their respective team.
+
 -- Write a solution to find the team size of each of the employees.
 -- Return the result table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Employee Table:

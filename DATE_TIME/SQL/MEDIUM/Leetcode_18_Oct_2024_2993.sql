@@ -12,9 +12,11 @@
 --for this table.
 -- purchase_date will range from November 1, 2023, to November 30, 2023, inclusive of both dates.
 -- Each row contains user id, purchase date, and amount spend.
+
 -- Write a solution to calculate the total spending by users on each Friday of every week in November 2023.
 -- Output only weeks that include at least one purchase on a Friday.
 -- Return the result table ordered by week of month in ascending order.
+
 -- Input: 
 -- Purchases table:
 -- +---------+---------------+--------------+

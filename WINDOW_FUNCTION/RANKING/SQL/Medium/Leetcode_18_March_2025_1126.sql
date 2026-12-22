@@ -14,6 +14,7 @@
 -- Write an  SQL query to find all active businesses.
 -- An active business is a business that has more than one event type with occurences greater 
 -- than the average occurences of that event type among all businesses.
+
 -- Events table:
 -- +-------------+------------+------------+
 -- | business_id | event_type | occurences |

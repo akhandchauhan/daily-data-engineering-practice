@@ -16,6 +16,7 @@
 --between each pair of distinct persons (person1, person2) where person1 < person2.
 -- Return the result table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Calls table:

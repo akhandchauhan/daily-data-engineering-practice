@@ -22,6 +22,7 @@
 -- p1 in ascending order.
 -- If there is still a tie, order them by p2 in ascending order.
 -- The result format is in the following table.
+
 -- Example 1:
 -- Input: 
 -- Points table:

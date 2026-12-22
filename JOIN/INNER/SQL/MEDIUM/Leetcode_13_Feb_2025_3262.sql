@@ -16,6 +16,7 @@
 -- are considered overlapping if one shift’s end_time is later than another shift’s start_time.
 
 -- Return the result table ordered by employee_id in ascending order.
+
 -- Input:
 -- EmployeeShifts table:
 -- +-------------+------------+----------+

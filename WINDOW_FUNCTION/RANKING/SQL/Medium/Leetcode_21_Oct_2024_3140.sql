@@ -6,6 +6,7 @@
 -- \| free        \| bool \|
 -- seat_id is an auto-increment column for this table.
 -- Each row of this table indicates whether the ith seat is free or not. 1 means free while 0 means occupied.
+
 -- Write a solution to find the length of longest consecutive sequence of available seats in the cinema.
 
 -- Note:
@@ -18,6 +19,7 @@
 -- \| 3       \| 1    \|
 -- \| 4       \| 1    \|
 -- \| 5       \| 1    \|
+
 -- Output:
 -- +-----------------+----------------+-----------------------+
 -- | first_seat_id   | last_seat_id   | consecutive_seats_len |

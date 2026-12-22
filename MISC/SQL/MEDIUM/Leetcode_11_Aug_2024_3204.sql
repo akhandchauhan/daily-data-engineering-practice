@@ -19,6 +19,7 @@
 -- any_perms: The access level granted to any user. This is computed using a bitwise OR 
 -- operation on the permissions column.
 -- Return the result table in any order.
+
 -- Input:
 
 -- user_permissions table:

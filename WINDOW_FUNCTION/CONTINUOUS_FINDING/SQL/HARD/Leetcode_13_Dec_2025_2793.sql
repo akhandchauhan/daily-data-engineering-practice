@@ -24,8 +24,10 @@
 -- flight and there are still empty seats available on the flight, the passenger's ticket 
 -- will be confirmed. However, the passenger will be on a waitlist if the flight is already
 -- at full capacity.
+
 -- Write a solution to determine the current status of flight tickets for each passenger.
 -- Return the result table ordered by passenger_id in ascending order.
+
 -- Input: 
 -- Flights table:
 -- +-----------+----------+

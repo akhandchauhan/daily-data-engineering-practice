@@ -34,12 +34,14 @@
 -- the school can accept everyone.
 -- They also want to maximize the possible number of students that can apply.
 -- They must use a score that is in the Exam table.
+
 -- Write an  SQL query to report the minimum score requirement for each school.
 -- If there are multiple score values 
 -- satisfying the above conditions, choose the smallest one. If the input data is not 
 -- enough to determine the score, report -1.
 -- Return the result table in any order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- Schools table:

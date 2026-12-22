@@ -21,10 +21,12 @@
 -- (user1_id, user2_id) is the primary key for this table.
 -- Each row indicates that the users user1_id and user2_id are friends.
 -- Note that user1_id < user2_id.
+
 -- Write an SQL query to recommend friends to Leetcodify users. We recommend user x to user y if:
 -- Users x and y are not friends, and
 -- Users x and y listened to the same three or more different songs on the same day.
 -- Friend recommendations are unidirectional. The result should not contain duplicates.
+
 -- Listens table:
 -- +---------+---------+------------+
 -- | user_id | song_id | day        |

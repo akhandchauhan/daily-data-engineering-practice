@@ -32,6 +32,7 @@
 -- The user won the gold medal in three or more different contests 
 -- (not necessarily consecutive).
 -- Return the result table in any order.
+
 -- Contests table:
 -- +------------+------------+--------------+--------------+
 -- | contest_id | gold_medal | silver_medal | bronze_medal |

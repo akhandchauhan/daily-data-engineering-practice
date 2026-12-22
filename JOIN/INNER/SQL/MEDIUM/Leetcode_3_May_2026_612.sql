@@ -14,6 +14,7 @@
 
 -- Write a solution to report the shortest distance between any two points from the Point2D table.
 -- Round the distance to two decimal points.
+
 -- Input: 
 -- Point2D table:
 -- +----+----+

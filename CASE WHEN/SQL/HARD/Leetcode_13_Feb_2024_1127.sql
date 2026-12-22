@@ -12,8 +12,10 @@
 -- website which has a desktop and a mobile application.
 -- (user_id, spend_date, platform) is the primary key of this table.
 -- The platform column is an ENUM type of ('desktop', 'mobile').
+
 -- Write an SQL query to find the total number of users and the total amount spent using
 -- mobile only, desktop only and both mobile and desktop together for each date.
+
 -- Spending table:
 -- +---------+------------+----------+--------+
 -- | user_id | spend_date | platform | amount |

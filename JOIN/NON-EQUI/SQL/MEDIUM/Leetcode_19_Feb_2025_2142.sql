@@ -22,8 +22,10 @@
 -- Buses and passengers arrive at the LeetCode station. If a bus arrives at the station at time
 -- tbus and a passenger arrived at time tpassenger where tpassenger <= tbus and the passenger did
 -- not catch any bus, the passenger will use that bus.
+
 -- Write a solution to report the number of users that used each bus.
 -- Return the result table ordered by bus_id in ascending order.
+
 -- Input: 
 -- Buses table:
 -- +--------+--------------+

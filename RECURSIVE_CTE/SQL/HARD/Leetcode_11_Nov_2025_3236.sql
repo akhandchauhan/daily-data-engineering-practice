@@ -11,9 +11,11 @@
 -- +---------------+---------+
 -- employee_id is the unique identifier for this table.
 -- manager_id is the employee_id of the employee's manager. The CEO has a NULL manager_id.
+
 -- Write a solution to find subordinates of the CEO (both direct and indirect), along with their level
 -- in the hierarchy and their salary difference from the CEO.
 -- Return the result ordered by hierarchy_level ascending, then by subordinate_id ascending.
+
 -- Example:
 -- Input:
 -- Employees table:

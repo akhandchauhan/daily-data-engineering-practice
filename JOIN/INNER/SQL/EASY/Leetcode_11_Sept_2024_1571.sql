@@ -23,9 +23,11 @@
 -- product_id is the primary key (column with unique values) for this table.
 -- Each row of this table contains information about the product dimensions
 -- (Width, Lenght, and Height) in feets of each product.
+
 -- Write a solution to report the number of cubic feet of volume the inventory occupies in each warehouse.
 -- Return the result table in any order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- Warehouse table:

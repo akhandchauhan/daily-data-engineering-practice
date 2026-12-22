@@ -1,6 +1,7 @@
 -- 613. Shortest Distance in a Line
 -- Table point holds the x coordinate of some points on x-axis in a plane, 
 --which are all integers.
+
 -- Write a query to find the shortest distance between two points in these points.
 -- | x   |
 -- |-----|

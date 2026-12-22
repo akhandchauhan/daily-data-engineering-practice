@@ -11,6 +11,7 @@
 -- student_id contains unique values.
 -- Each row of this table indicates a student's ID, the ID of the department in
 -- which the student enrolled, and their mark in the exam.
+
 -- Write a solution to report the rank of each student in their department as a percentage,
 -- where the rank as a percentage is computed using the following formula: 
 --(student_rank_in_the_department - 1) * 100 / (the_number_of_students_in_the_department - 1). 

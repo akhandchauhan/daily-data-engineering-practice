@@ -13,6 +13,7 @@
 -- Write a query to find the candidates best suited for a Data Scientist position.
 -- The candidate must be proficient in  Python, Tableau, and  PostgreSQL.
 -- Return the result table ordered by candidate_id in ascending order.
+
 -- Input: 
 -- Candidates table:
 -- +---------------+--------------+

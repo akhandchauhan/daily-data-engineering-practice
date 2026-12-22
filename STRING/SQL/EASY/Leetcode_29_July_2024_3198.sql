@@ -9,10 +9,12 @@
 -- +-------------+---------+
 -- (state, city) is the primary key for this table.
 -- Each row of this table contains the state name and a city within that state.
+
 -- Write a solution to find all the cities in each state and combine them into a
 -- single comma-separated string.
 -- Return the result table ordered by state name in ascending order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- cities table:

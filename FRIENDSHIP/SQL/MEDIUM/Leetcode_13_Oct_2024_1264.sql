@@ -25,6 +25,7 @@
 -- the pages that your friends liked. It should not recommend pages you 
 -- already liked.
 -- Return result table in any order without duplicates.
+
 -- Friendship table:
 -- +----------+----------+
 -- | user1_id | user2_id |

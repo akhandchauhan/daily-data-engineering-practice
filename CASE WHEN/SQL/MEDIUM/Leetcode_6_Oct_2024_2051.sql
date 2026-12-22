@@ -39,9 +39,11 @@
 -- "Bronze": if the member never visited the store.
 -- The conversion rate of a member is 
 --(100 * total number of purchases for the member) / total number of visits for the member.
+
 -- Write an  SQL query to report the id, the name, and the category of each member.
 -- Return the result table in any order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Members table:

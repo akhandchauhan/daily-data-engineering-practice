@@ -15,9 +15,11 @@
 -- The company's criteria for hiring are:
 -- Hiring the largest number of seniors.
 -- After hiring the maximum number of seniors, use the remaining budget to hire the largest number of juniors.
+
 -- Write an SQL query to find the number of seniors and juniors hired under the mentioned criteria.
 -- Return the result table in any order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Candidates table:

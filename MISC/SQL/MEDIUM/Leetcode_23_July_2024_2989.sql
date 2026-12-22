@@ -17,6 +17,7 @@
 -- between the highest score obtained by students and the lowest score obtained by them.
 
 -- Return the result table in any order.
+
 -- Example 1:
 
 -- Input: 

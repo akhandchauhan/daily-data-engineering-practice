@@ -37,9 +37,11 @@
 --The company intends to invest in the countries where the 
 -- average call duration of the calls in this country is strictly 
 --greater than the global average call duration.
+
 -- Write a solution to find the countries where this company can invest.
 -- Return the result table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Person table:

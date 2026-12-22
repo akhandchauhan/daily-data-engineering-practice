@@ -11,10 +11,12 @@
 -- +-------------+---------+
 -- emp_id is column of unique values for this table.
 -- This table contains emp_id, emp_name, dep_id, and position.
+
 -- Write a solution to find the name of the manager from the largest department. There may be 
 -- multiple largest departments when the number of employees in those departments is the same.
 -- Return the result table sorted by dep_id in ascending order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Employees table:

@@ -10,11 +10,13 @@
 -- +----------------+----------+
 -- transaction_id is the primary key for this table.
 -- Each row contains information about one transaction.
+
 -- Write an  SQL query to  report the IDs of the transactions with the maximum 
 -- amount on their respective day. If in one day there are multiple such transactions, 
 -- return all of them.
 -- Return the result table in ascending order by transaction_id.
 -- The query result format is in the following example:
+
 -- Transactions table:
 -- +----------------+--------------------+--------+
 -- | transaction_id | day                | amount |

@@ -24,6 +24,7 @@
 
 -- A "quite" student is the one who took at least one exam and didn't score neither 
 -- the high score nor the low score.
+
 -- Write an SQL query to report the students (student_id, student_name) being "quiet" 
 -- in ALL exams.
 

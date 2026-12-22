@@ -11,11 +11,13 @@
 -- +------------------+----------+
 -- (user_id, transaction_date) is column of unique values for this table.
 -- This table contains user_id, spend, and transaction_date.
+
 -- Write a solution to find the third transaction (if they have at least three transactions) 
 -- of every user, where the spending on the preceding two transactions is lower than the spending
 --  on the third transaction.
 -- Return the result table by user_id in ascending order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Transactions table:

@@ -9,9 +9,11 @@
 -- +-------------+---------+
 -- product_id is the unique key for this table.
 -- Each row of this table contains the ID and name of a product.
+
 -- Write a solution to find all products whose names contain a sequence of exactly three digits in a row.
 -- Return the result table ordered by product_id in ascending order.
 -- The result format is in the following example.
+
 -- Example:
 -- Input:
 -- products table:

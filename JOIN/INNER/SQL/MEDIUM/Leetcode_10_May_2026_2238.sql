@@ -16,6 +16,7 @@
 --  times they were a passenger.
 
 -- Return the result table in any order.
+
 -- Rides table:
 -- +---------+-----------+--------------+
 -- | ride_id | driver_id | passenger_id |

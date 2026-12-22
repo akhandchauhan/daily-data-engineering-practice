@@ -26,6 +26,7 @@
 
 -- Write a solution to report all the projects that have the most employees.
 -- Return the result table in any order.
+
 -- Input: 
 -- Project table:
 -- +-------------+-------------+

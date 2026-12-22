@@ -22,6 +22,7 @@
 -- pass_from is a foreign key to player_id from Teams table.
 -- Each row represents a pass made during a match, time_stamp represents the time in minutes (00:00-90:00) when the pass was made,
 -- pass_to is the player_id of the player receiving the pass.
+
 -- Write a solution to find the longest successful pass streak for each team during the match. The rules are as follows:
 
 -- A successful pass streak is defined as consecutive passes where:

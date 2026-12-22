@@ -14,12 +14,14 @@
 -- experiment_name is an enum with one of the values ('Reading', 'Sports', 'Programming').
 -- This table contains information about the ID of an experiment done with a random person,
 -- the platform used to do the experiment, and the name of the experiment.
+
 -- Write an  SQL query to report the number of experiments done on each of the three
 -- platforms for each of the three given experiments. 
 -- Notice that all the pairs of (platform, experiment) should be included in the output
 -- including the pairs with zero experiments.
 -- Return the result table in any order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- Experiments table:

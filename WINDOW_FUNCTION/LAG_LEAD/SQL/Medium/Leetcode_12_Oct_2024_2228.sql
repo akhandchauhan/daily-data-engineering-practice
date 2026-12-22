@@ -10,8 +10,10 @@
 -- +---------------+------+
 -- purchase_id is the primary key for this table.
 -- This table contains logs of the dates that users purchased from a certain retailer
+
 -- Write an  SQL query to report the IDs of the users that made any two purchases at most 7 days apart.
 -- Return the result table ordered by user_id. 
+
 -- Purchases table:
 -- +-------------+---------+---------------+
 -- | purchase_id | user_id | purchase_date |

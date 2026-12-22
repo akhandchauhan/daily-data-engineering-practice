@@ -14,11 +14,13 @@
 -- 1 vote so if they vote for multiple candidates, their vote gets equally split across them. 
 -- For example, if a person votes for 2 candidates, these candidates receive an equivalent of 0.5 
 -- votes each.
+
 -- Write a solution to find candidate who got the most votes and won the election. Output the name 
 -- of the candidate or If multiple
 -- candidates have an equal number of votes, display the names of all of them.
 -- Return the result table ordered by candidate in ascending order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Votes table:

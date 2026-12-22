@@ -19,6 +19,7 @@
 -- of unique comments per post.
 
 -- The Submissions table may contain duplicate posts. You should treat them as one post.
+
 -- The result table should be ordered by post_id in ascending order.
 -- The result format is in the following example.
 -- Example 1:

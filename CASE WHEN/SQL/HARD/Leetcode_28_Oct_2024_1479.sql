@@ -25,9 +25,11 @@
 -- item_name is the name of the item.
 -- item_category is the category of the item.
 -- You are the business owner and would like to obtain a sales report for category items and day of the week.
+
 -- Write an  SQL query to report how many units in each category have been ordered on each day of the week.
 -- Return the result table ordered by category.
 -- The query result format is in the following example:
+
 -- Orders table:
 -- +------------+--------------+-------------+--------------+-------------+
 -- | order_id   | customer_id  | order_date  | item_id      | quantity    |

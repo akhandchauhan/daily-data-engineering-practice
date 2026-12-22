@@ -15,6 +15,7 @@
 -- and  oranges sold each day.
 -- Return the result table ordered by sale_date.
 -- Inpt: 
+
 -- Sales table:
 -- +------------+------------+-------------+
 -- | sale_date  | fruit      | sold_num    |

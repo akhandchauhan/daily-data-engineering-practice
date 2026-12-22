@@ -19,6 +19,7 @@
 -- +---------------+------+
 -- (country_id, day) is the primary key (combination of columns with unique values) for this table.
 -- Each row of this table indicates the weather state in a country for one day.
+
 -- Write a solution to find the type of weather in each country for November 2019.
 -- The type of weather is:
 -- Cold if the average weather_state is less than or equal 15,
@@ -26,6 +27,7 @@
 -- Warm otherwise.
 -- Return the result table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Countries table:

@@ -47,6 +47,7 @@
 -- If two drivers have the same average rating, the driver with the longer 
 -- total distance traveled should be ranked higher.
 -- If there is still a tie, choose the driver with the fewest accidents.
+
 -- Return the result table ordered by fuel_type in ascending order.
 
 -- Drivers table:

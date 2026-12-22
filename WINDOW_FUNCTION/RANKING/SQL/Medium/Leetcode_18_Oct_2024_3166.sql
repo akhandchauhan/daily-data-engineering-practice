@@ -14,12 +14,14 @@
 -- table.
 -- Each row of this table contains the ID of the parking lot, the ID of the car, the entry and exit times,
 -- and the fee paid for the parking duration.
+
 -- Write a solution to find the total parking fee paid by each car across all parking lots, and the
 -- average hourly fee (rounded to 2 decimal places) paid by each car. Also, find the parking lot where
 -- each car spent the most total time.
 -- Return the result table ordered by car_id in ascending order.
 -- Note: Test cases are generated in such a way that an individual car cannot be in multiple 
 --parking lots at the same time.
+
 -- ParkingTransactions table:
 -- +--------+--------+---------------------+---------------------+----------+
 -- | lot_id | car_id | entry_time          | exit_time           | fee_paid |

@@ -8,11 +8,13 @@
 -- | city        | varchar |
 -- +-------------+---------+
 -- (state, city) is the combination of columns with unique values for this table.
+
 -- Write a solution to find all the cities in each state and analyze them based on:
 -- Combine all cities into a comma-separated string for each state.
 -- Only include states that have at least 3 cities.
 -- Only include states where at least one city starts with the same letter as the state name.
 -- Return the result table ordered by matching_letter_count descending, then state name ascending.
+
 -- Example:
 -- Input:
 -- cities table:

@@ -28,6 +28,7 @@
 -- booked a flight (got a seat) and the number of passengers who are 
 -- on the waitlist for each flight.
 -- Return the result table ordered by flight_id in ascending order.
+
 -- Input:
 -- Flights table:
 -- +-----------+----------+

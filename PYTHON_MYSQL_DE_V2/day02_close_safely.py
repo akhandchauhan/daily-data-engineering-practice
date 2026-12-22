@@ -1,8 +1,6 @@
-# =============================================================================
 # DAY 2 — MySQL + Python for Data Engineering
 # Topic  : Closing Connections Safely
 # Goal   : Guarantee conn.close() always runs, even when the script crashes
-# =============================================================================
 
 import mysql.connector
 from mysql.connector import Error
@@ -20,9 +18,7 @@ def get_connection():
     return mysql.connector.connect(**DB_CONFIG)
 
 
-# =============================================================================
 # CONCEPT 1 — Why unclosed connections are dangerous
-# =============================================================================
 # Every call to mysql.connector.connect() opens a TCP socket on the MySQL server.
 # MySQL has a hard limit on how many connections can be open at once
 # (default: 151 on most installs).
@@ -42,7 +38,6 @@ def get_connection():
 #
 # If do_something_that_might_crash() raises an exception, Python jumps out
 # of the function immediately and conn.close() is SKIPPED.
-# =============================================================================
 
 
 def unsafe_demo():
@@ -54,9 +49,7 @@ def unsafe_demo():
     conn.close()    # ← never reached
 
 
-# =============================================================================
 # CONCEPT 2 — try / finally  (the fix)
-# =============================================================================
 # Python's `finally` block ALWAYS runs — whether the try block succeeded,
 # raised an exception, hit a return, or even called sys.exit().
 #
@@ -81,7 +74,6 @@ def unsafe_demo():
 #   mysql-connector can auto-close under certain errors.
 #   Calling close() on an already-closed connection raises an error.
 #   The check makes the finally block safe in all cases.
-# =============================================================================
 
 
 def safe_demo():
@@ -102,9 +94,7 @@ def safe_demo():
             print("Connection closed in finally block.")
 
 
-# =============================================================================
 # Python tip — finally always runs, even with return
-# =============================================================================
 # This surprises beginners. Even a `return` inside `try` triggers `finally`:
 #
 #   def f():
@@ -116,7 +106,6 @@ def safe_demo():
 #   f()   → prints "finally!" then returns 42
 #
 # This is exactly what makes it safe for cleanup code.
-# =============================================================================
 
 
 def demo_finally_with_return():
@@ -132,9 +121,7 @@ def demo_finally_with_return():
             print(f"finally ran — closed: {not conn.is_connected()}")
 
 
-# =============================================================================
 # DEMO
-# =============================================================================
 
 def run_demo():
     print("=== safe_demo (exception is caught, connection still closes) ===")

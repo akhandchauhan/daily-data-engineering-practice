@@ -17,6 +17,7 @@
 -- (season_id, team_id) is the unique key for this table.
 -- This table contains season id, team id, team name, matches played, wins, draws, losses, goals
 -- scored (goals_for), and goals conceded (goals_against) for each team in each season.
+
 -- Write a solution to calculate the points, goal difference, and position for each team in each 
 -- season. The position ranking should be determined as follows:
 

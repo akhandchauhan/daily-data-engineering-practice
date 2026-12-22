@@ -17,6 +17,7 @@
 
 -- Return the result table sorted in any order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Orders table:

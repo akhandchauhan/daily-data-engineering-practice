@@ -16,9 +16,11 @@
 -- score_point in someday.
 -- Gender is 'F' if the player is in the female team and 'M' if the player is in 
 --the male team.
+
 -- Write a solution to find the total score for each gender on each day.
 -- Return the result table ordered by gender and day in ascending order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Scores table:

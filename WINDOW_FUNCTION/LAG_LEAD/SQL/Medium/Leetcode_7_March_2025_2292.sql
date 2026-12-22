@@ -12,6 +12,7 @@
 -- order_id is the primary key for this table.
 -- Each row in this table contains the ID of an order, the id of the product purchased,
 -- the quantity, and the purchase date.
+
 -- Write an SQL query to report the IDs of all the products that were ordered three 
 --or more times in two consecutive years.
 

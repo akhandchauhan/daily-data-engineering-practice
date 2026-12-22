@@ -22,6 +22,7 @@
 -- in the order) / (number of different products in the order). 
 --The maximum quantity of an order is the highest quantity of
 -- any single product in the order.
+
 -- Write an  SQL query to find the order_id of all imbalanced orders.
 
 -- Return the result table in any order.

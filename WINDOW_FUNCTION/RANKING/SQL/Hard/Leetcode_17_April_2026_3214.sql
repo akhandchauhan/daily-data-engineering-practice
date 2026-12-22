@@ -13,6 +13,7 @@
 -- The transaction_id column uniquely identifies each row in this table.
 -- Each row of this table contains the transaction ID, product ID, the spend amount,
 --  and the transaction date.
+
 -- Write a solution to calculate the year-on-year growth rate for the total spend
 --  for each product.
 

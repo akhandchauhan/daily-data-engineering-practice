@@ -21,10 +21,12 @@
 -- (user1_id, user2_id) is the primary key for this table.
 -- Each row indicates that the users user1_id and user2_id are friends.
 -- Note that user1_id < user2_id.
+
 -- Write an SQL query to report the similar friends of Leetcodify users. A user x and user y are similar friends if:
 -- Users x and y are friends, and
 -- Users x and y listened to the same three or more different songs on the same day.
 -- Return the result table in any order. Return the similar pairs with user1_id < user2_id.
+
 -- Listens table:
 -- +---------+---------+------------+
 -- | user_id | song_id | day        |

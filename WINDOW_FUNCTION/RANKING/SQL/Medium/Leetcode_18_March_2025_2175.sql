@@ -31,9 +31,11 @@
 --points in descending order. If two teams have the same points, we break the tie by sorting
 -- them by their name in lexicographical order.
 -- The points of each national team should be updated based on its corresponding points_change value.
+
 -- Write a solution to calculate the change in the global rankings after updating each team's points.
 -- Return the result table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- TeamPoints table:

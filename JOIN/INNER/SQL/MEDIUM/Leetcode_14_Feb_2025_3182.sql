@@ -41,6 +41,7 @@
 -- achieved a grade of A in all these courses.
 
 -- Return the result table ordered by student_id in ascending order.
+
 -- Input:
 -- students table:
 -- +------------+------------------+------------------+

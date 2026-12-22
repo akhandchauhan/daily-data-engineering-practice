@@ -11,9 +11,11 @@
 -- +-------------+----------+
 -- This table may contain duplicate records.
 -- Each row includes the user ID, the purchased item, the date of purchase, and the purchase amount.
+
 -- Write a solution to identify active users. An active user is a user that has
 -- made a second purchase within 7 days of any other of their purchases.
 -- Return a list of user_id which denotes the list of active users in any order.
+
 -- Input:
 -- Users table:
 -- +---------+-------------------+------------+--------+

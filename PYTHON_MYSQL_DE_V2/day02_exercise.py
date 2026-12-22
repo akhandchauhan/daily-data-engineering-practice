@@ -1,9 +1,7 @@
-# =============================================================================
 # DAY 2 — EXERCISES
 # Topic  : Closing Connections Safely (try / finally)
 # Instructions: Work through each exercise in order.
 #               Do NOT look at day02_close_safely.py while solving — try first.
-# =============================================================================
 
 import mysql.connector
 from mysql.connector import Error
@@ -21,9 +19,7 @@ def get_connection():
     return mysql.connector.connect(**DB_CONFIG)
 
 
-# =============================================================================
 # EXERCISE 1 — Prove that finally always runs
-# =============================================================================
 # Task:
 #   Write a function called prove_finally() that:
 #     a. Opens a connection inside a try block
@@ -56,9 +52,7 @@ def prove_finally():
             conn.close()
             
             
-# =============================================================================
 # EXERCISE 2 — finally runs even with return
-# =============================================================================
 # Task:
 #   Write a function called return_with_finally() that:
 #     a. Opens a connection inside a try block
@@ -74,7 +68,6 @@ def prove_finally():
 #   query done
 #
 # Key observation: finally fires BEFORE the caller receives the return value.
-# =============================================================================
 
 def return_with_finally():
     conn = None
@@ -88,9 +81,7 @@ def return_with_finally():
         
 
 
-# =============================================================================
 # EXERCISE 3 — The conn = None guard
-# =============================================================================
 # Task:
 #   Write a function called safe_bad_password() that:
 #     a. Builds a config dict with a WRONG password (e.g. "wrongpass")
@@ -106,7 +97,6 @@ def return_with_finally():
 #
 # Key observation: without conn = None, the finally block would raise
 # NameError because conn was never assigned.
-# =============================================================================
 
 def safe_bad_password():
     conn = None
@@ -123,9 +113,7 @@ def safe_bad_password():
             print("nothing to close")    
 
 
-# =============================================================================
 # EXERCISE 4 — Wrap an existing function safely
-# =============================================================================
 # Task:
 #   The function below is UNSAFE — it leaks a connection if the query fails.
 #   Rewrite it as safe_fetch() using try / finally so the connection
@@ -133,7 +121,6 @@ def safe_bad_password():
 #   Return the rows on success, return an empty list on error.
 #
 # Do NOT change what the function does — only add the safety pattern.
-# =============================================================================
 
 def unsafe_fetch():
     conn = get_connection()
@@ -162,9 +149,7 @@ def safe_fetch():
             conn.close()
             
 
-# =============================================================================
 # EXERCISE 5 — Multiple operations, one finally
-# =============================================================================
 # Task:
 #   Write a function called multi_op(table) that:
 #     a. Opens a connection
@@ -177,7 +162,6 @@ def safe_fetch():
 #
 # Goal: one try/finally block can safely wrap multiple operations.
 #       You don't need a separate try/finally for every query.
-# =============================================================================
 
 def multi_op(table: str):
     conn = None
@@ -196,9 +180,7 @@ def multi_op(table: str):
             conn.close()
 
 
-# =============================================================================
 # EXERCISE 6 — Confirm close with is_connected()
-# =============================================================================
 # Task:
 #   Write a function called verify_close() that:
 #     a. Opens a connection. Prints is_connected() → True
@@ -211,7 +193,6 @@ def multi_op(table: str):
 # Expected output:
 #   before close: True
 #   after close:  False
-# =============================================================================
 
 def verify_close():
     conn = None
@@ -223,9 +204,7 @@ def verify_close():
             conn.close()
     print(f"Is connected : {conn.is_connected()}")
 
-# =============================================================================
 # RUN ALL
-# =============================================================================
 
 if __name__ == "__main__":
     print("=" * 50)

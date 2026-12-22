@@ -24,9 +24,11 @@
 -- This table can have repeated rows.
 -- product_id is a foreign key (reference column) to the Product table.
 -- Each row of this table contains some information about one sale.
+
 -- Write a solution that reports the best seller by total sales price, If there is a tie, report them all.
 -- Return the result table in any order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Product table:

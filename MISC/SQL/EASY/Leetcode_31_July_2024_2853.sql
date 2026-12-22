@@ -11,6 +11,7 @@
 -- (emp_name, department) is the primary key for this table.
 -- Each row of this table contains emp_name, department and salary. There will be at 
 -- least one entry for the engineering and marketing departments.
+
 -- Write an  SQL query to calculate the difference between the highest salaries 
 -- in the marketing and engineering department. Output the absolute difference in salaries.
 

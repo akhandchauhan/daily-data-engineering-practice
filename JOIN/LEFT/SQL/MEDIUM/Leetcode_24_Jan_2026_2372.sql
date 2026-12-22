@@ -36,6 +36,7 @@
 -- If a salesperson does not have any customers, the total value should be 0.
 
 -- Return the result table in any order.
+
 -- Example 1:
 
 -- Input: 

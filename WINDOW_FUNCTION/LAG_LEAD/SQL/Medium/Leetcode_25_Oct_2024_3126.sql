@@ -13,10 +13,12 @@
 -- unique values) for this table.
 -- session_status is an ENUM (category) type of ('start', 'stop').
 -- Each row of this table contains server_id, status_time, and session_status.
+
 -- Write a solution to find the total time when servers were running. The output should be
 -- rounded down to the nearest number of full days.
 
 -- Return the result table in any order.
+
 -- Example:
 -- Input:
 -- Servers table:

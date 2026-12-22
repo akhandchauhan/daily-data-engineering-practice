@@ -16,6 +16,7 @@
 -- Two events overlap if they have at least one day in common.
 -- Return the result table in any order.
 -- The query result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- HallEvents table:

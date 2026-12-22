@@ -9,6 +9,7 @@
 -- +--------------+---------+
 -- topping_name is the primary key for this table.
 -- Each row of this table contains topping name and the cost of the topping.
+
 -- Write a solution to calculate the total cost of all possible 3-topping pizza combinations from a given list of toppings.
 -- The total cost of toppings must be rounded to 2 decimal places.
 -- Note:
@@ -16,6 +17,7 @@
 -- Toppings must be listed in alphabetical order. For example, 'Chicken, Onions, Sausage'. 'Onion, Sausage, Chicken' is not acceptable.
 -- Return the result table ordered by total cost in descending order and combination of toppings in ascending order.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- Toppings table:

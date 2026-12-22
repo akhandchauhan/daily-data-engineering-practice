@@ -31,6 +31,7 @@
 
 -- Return the result table in any order.
 -- The query result format is in the following example.
+
 -- TVProgram table:
 -- +--------------------+--------------+-------------+
 -- | program_date       | content_id   | channel     |

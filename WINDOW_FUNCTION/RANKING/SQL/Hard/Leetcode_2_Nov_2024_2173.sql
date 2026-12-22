@@ -14,8 +14,10 @@
 -- The result column is an ENUM type of ('Win', 'Draw', 'Lose').
 -- The winning streak of a player is the number of consecutive wins uninterrupted
 --  by draws or losses.
+
 -- Write an  SQL query to count the longest winning streak for each player.
 -- Return the result table in any order.
+
 -- Input: 
 -- Matches table:
 -- +-----------+------------+--------+

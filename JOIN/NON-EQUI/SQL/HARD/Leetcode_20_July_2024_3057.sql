@@ -21,9 +21,11 @@
 -- | team             | varchar |
 -- +------------------+---------+
 -- employee_id is the primary key for this table.
+
 -- Write a solution to find the employees who are allocated to projects with a workload that exceeds
 -- the average workload of all employees for their respective teams.
 -- Return the result table ordered by employee_id, project_id in ascending order.
+
 -- Input:
 -- Project table:
 -- +------------+-------------+----------+

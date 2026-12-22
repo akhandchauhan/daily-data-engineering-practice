@@ -35,9 +35,11 @@
 -- This table contains information on customer orders.
 -- customer_id is the id of the customer who bought "quantity" products with id "product_id".
 -- Order_date is the date in format ('YYYY-MM-DD') when the order was shipped.
+
 -- Write an  SQL query to report the customer_id and customer_name of customers
 -- who have spent at least 100 in each month of June and July 2020.
 -- Return the result table in any order.
+
 -- Input: 
 -- Customers table:
 -- +--------------+-----------+-------------+

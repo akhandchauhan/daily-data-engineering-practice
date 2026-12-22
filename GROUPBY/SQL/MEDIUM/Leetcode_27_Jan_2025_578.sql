@@ -20,8 +20,10 @@
 -- q_num is the numeral order of the question in the current session.
 -- The answer rate for a question is the number of times a user answered the 
 -- question by the number of times a user showed the question.
+
 -- Write a solution to report the question that has the highest answer rate. 
 -- If multiple questions have the same maximum answer rate, report the question with the smallest question_id.
+
 -- Input: 
 -- SurveyLog table:
 -- +----+--------+-------------+-----------+-------+-----------+

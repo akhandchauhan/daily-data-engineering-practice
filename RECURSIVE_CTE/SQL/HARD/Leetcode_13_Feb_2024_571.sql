@@ -9,8 +9,10 @@
 -- num is the primary key (column with unique values) for this table.
 -- Each row of this table shows the frequency of a number in the database.
 -- The median is the value separating the higher half from the lower half of a data sample.
+
 -- Write a solution to report the median of all the numbers in the database after decompressing
 -- the Numbers table. Round the median to one decimal point.
+
 -- Numbers table:
 -- +-----+-----------+
 -- | num | frequency |

@@ -8,9 +8,11 @@
 -- +---------------+---------+
 -- log_id is the column of unique values for this table.
 -- Each row of this table contains the ID in a log Table.
+
 -- Write a solution to find the start and end number of continuous ranges in the table Logs.
 -- Return the result table ordered by start_id.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input: 
 -- Logs table:

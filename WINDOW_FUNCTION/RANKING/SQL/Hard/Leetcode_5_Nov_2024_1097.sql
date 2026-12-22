@@ -20,10 +20,12 @@
 -- We define day one retention of some date x to be the number of players whose 
 -- install date is x and they logged back in on the day right after x, 
 -- divided by the number of players whose install date is x, rounded to 2 decimal places.
+
 -- Write a solution to report for each install date, the number of players that 
 -- installed the game on that day, and the day one retention.
 -- Return the result table in any order.
 -- The resul1511t format is in the following example.
+
 -- Input: 
 -- Activity table:
 -- +-----------+-----------+------------+--------------+

@@ -1,10 +1,8 @@
-# =============================================================================
 # DAY 1 — EXERCISES
 # Topic  : Connection object + mysql.connector.connect()
 # Instructions: Work through each exercise in order.
 #               Each one builds on the last.
 #               Do NOT look at day01_connection.py while solving — try first.
-# =============================================================================
 
 import mysql.connector
 
@@ -17,9 +15,7 @@ DB_CONFIG = {
 }
 
 
-# =============================================================================
 # EXERCISE 1 — Basic connect and confirm
-# =============================================================================
 # Task:
 #   Write a function called connect_and_confirm() that:
 #     a. Opens a connection using DB_CONFIG
@@ -32,7 +28,6 @@ DB_CONFIG = {
 #   Connected: True
 #   MySQL version: 8.x.x
 #   Connected after close: False
-# =============================================================================
 
 def get_connection():
     "It returns a DB connection"
@@ -48,16 +43,13 @@ def connect_and_confirm():
     print(f"Connected : {conn.is_connected()}")
 
 
-# =============================================================================
 # EXERCISE 2 — Connect with individual parameters (no dict)
-# =============================================================================
 # Task:
 #   Rewrite the connection WITHOUT using DB_CONFIG.
 #   Pass host, port, user, password, database directly as keyword arguments.
 #   Print is_connected() and close.
 #
 # Goal: understand what ** actually unpacks — each key becomes a keyword arg.
-# =============================================================================
 
 def connect_without_dict():
     conn = mysql.connector.connect(
@@ -75,9 +67,7 @@ def connect_without_dict():
     print(f"Connected : {conn.is_connected()}")
 
 
-# =============================================================================
 # EXERCISE 3 — Check connection identity
-# =============================================================================
 # Task:
 #   Open TWO separate connections (conn1 and conn2).
 #   Print the connection_id of each using:
@@ -89,7 +79,6 @@ def connect_without_dict():
 #   Close both connections when done.
 #
 # Goal: see that each connect() call = a brand new TCP session on the server.
-# =============================================================================
 
 def two_connections():
     conn1 = get_connection()
@@ -106,9 +95,7 @@ def two_connections():
     conn2.close()
 
 
-# =============================================================================
 # EXERCISE 4 — Reconnect after close
-# =============================================================================
 # Task:
 #   a. Open a connection. Print is_connected() → True.
 #   b. Close it.       Print is_connected() → False.
@@ -118,7 +105,6 @@ def two_connections():
 #
 # Goal: understand that conn.close() doesn't destroy the config —
 #       you can always open a fresh connection.
-# =============================================================================
 
 def reconnect_after_close():
     conn = get_connection()
@@ -131,9 +117,7 @@ def reconnect_after_close():
     conn.close()
 
 
-# =============================================================================
 # EXERCISE 5 — Connect without specifying a database
-# =============================================================================
 # Task:
 #   Create a new config dict WITHOUT the "database" key.
 #   Connect using it.
@@ -144,7 +128,6 @@ def reconnect_after_close():
 #
 # Goal: understand that "database" in the config is optional — it just sets
 #       the default schema for queries, like USE sql_practice; in the shell.
-# =============================================================================
 
 def connect_no_database():
     conn = mysql.connector.connect(
@@ -159,9 +142,7 @@ def connect_no_database():
     conn.close()
 
 
-# =============================================================================
 # EXERCISE 6 — Read server info fields
-# =============================================================================
 # Task:
 #   Open a connection. Explore the connection object's attributes:
 #     - conn.server_info      → version string
@@ -171,7 +152,6 @@ def connect_no_database():
 #   Print all four. Close the connection.
 #
 # Goal: know what metadata is available on the connection object itself.
-# =============================================================================
 
 def print_connection_metadata():
     conn = get_connection()
@@ -182,9 +162,7 @@ def print_connection_metadata():
     conn.close()
 
 
-# =============================================================================
 # RUN ALL
-# =============================================================================
 
 if __name__ == "__main__":
     print("=" * 50)

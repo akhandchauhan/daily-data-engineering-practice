@@ -23,10 +23,12 @@
 -- type is an ENUM (category) type of ('incoming', 'outgoing').
 -- Each row of this table contains information about calls, comprising of contact_id, 
 -- type, and duration in seconds.
+
 -- Write a solution to find the three longest incoming and outgoing calls.
 -- Return the result table ordered by type, duration, and first_name in descending order
 --  and duration must be formatted as HH:MM:SS.
 -- The result format is in the following example.
+
 -- Example 1:
 -- Input:
 -- Contacts table:

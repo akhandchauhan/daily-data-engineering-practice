@@ -30,10 +30,12 @@
 -- in each session is rounded up.
 
 -- For example, if the employee worked for 51 minutes and 2 seconds in a session, we consider it 52 minutes.
+
 -- Write an SQL query to report the IDs of the employees that will be deducted. In other words, report the IDs
 -- of the employees that did not work the needed hours.
 
 -- Return the result table in any order.
+
 -- Example 1:
 
 -- Input: 
