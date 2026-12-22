@@ -50,6 +50,12 @@ For every solution with a bug, fix or nit, write comments directly above it. Com
 - Notebook: `# improve: <one-line finding>` right after the `# mN` first line of the cell (`# mN` stays line 1).
 - One terse finding per line naming the exact construct. Re-running replaces existing `improve:` lines, never duplicates. Nothing to improve = no comment. Apply the "Do not flag" list.
 
+### Auto-push (question already in the repo)
+When the user gives a question that already has a solution file in the repo (the pasted solution is already in it, or they pass its path) and asks for a review:
+- After the review and any `improve:` comments, commit only that file and push to main without asking. Message: `solved leetcode <N> sql|pandas question on <D> <Month>, <YYYY>` (no Co-Authored-By trailer).
+- If no matching file exists, or nothing changed in it, do not create, edit, commit or push anything.
+- KB entries still wait for approval.
+
 ### Knowledge base proposal
 - Max 2 reusable learnings (pattern, trap, concept distinction). Not problem trivia, not the "Do not flag" list.
 - Target at repo root: `knowledge_base_pandas.md` or `knowledge_base_sql.md`. Grep only its `### ` headings (do not read the whole file): skip anything already there, continue numbering from the highest.

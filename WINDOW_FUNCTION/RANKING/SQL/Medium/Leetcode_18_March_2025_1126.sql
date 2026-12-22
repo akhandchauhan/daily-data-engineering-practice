@@ -10,6 +10,7 @@
 -- (business_id, event_type) is the primary key of this table.
 -- Each row in the table logs the info that an event of some type occured at some business for
 -- a number of times.
+
 -- Write an  SQL query to find all active businesses.
 -- An active business is a business that has more than one event type with occurences greater 
 -- than the average occurences of that event type among all businesses.
@@ -34,6 +35,7 @@
 -- Average for 'reviews', 'ads' and 'page views' are (7+3)/2=5, (11+7+6)/3=8, (3+12)/2=7.5 respectively.
 -- Business with id 1 has 7 'reviews' events (more than 5) and 11 'ads' events (more than 8) so it is an 
 -- active business.
+
 DROP TABLE IF EXISTS Events;
 CREATE TABLE Events (
     business_id INT,
@@ -63,8 +65,8 @@ GROUP BY business_id
 HAVING COUNT(DISTINCT event_type) > 1;
 
 
---m2 Wrong 
-
+-- improve: ef.event_type_count counts all event types, not above-average ones, and there is no GROUP BY, so rows repeat (1,1,2 on sample); count e.occurences > avg rows per business with GROUP BY + HAVING COUNT(*) > 1
+--m2 Wrong
 WITH average_occurence_info AS (
     SELECT 
         event_type,
@@ -100,10 +102,7 @@ AND aoi.average_occurences < e.occurences
 AND ef.event_type_count > 1;
 
 
-
-
 --m3
-
 SELECT business_id
 FROM (
     SELECT
@@ -116,3 +115,30 @@ FROM (
 WHERE occurences > avg_occ
 GROUP BY business_id
 HAVING COUNT(*) > 1;
+
+
+-- m4 22 Dec, 2026
+WITH event_info AS (
+    SELECT
+        business_id,
+        event_type,
+        occurences,
+        AVG(occurences) OVER(
+            PARTITION BY event_type
+        ) AS overall_avg_event_type_occ
+    FROM 
+        events 
+)
+SELECT
+    business_id
+FROM 
+    event_info
+GROUP BY 
+    business_id
+HAVING
+    SUM(
+            CASE 
+                WHEN occurences > overall_avg_event_type_occ 
+                THEN 1 ELSE 0 
+            END
+     )>1 ;
