@@ -92,8 +92,6 @@
 -- screen's most recent order is in 2020-08-29, it was ordered only once this day.
 -- The hard disk was never ordered and we do not include it in the result table.
 
-
-
 DROP TABLE IF EXISTS Orders;
 DROP TABLE IF EXISTS Customers;
 DROP TABLE IF EXISTS Products;
@@ -143,37 +141,39 @@ INSERT INTO Orders (order_id, order_date, customer_id, product_id) VALUES
 (9, '2020-08-07', 2, 3),
 (10, '2020-07-15', 1, 2);
 
-
-
-WITH product_order_info AS
-(
-    SELECT 
-            p.product_name,
-            p.product_id,
-            o.order_id,
-            o.order_date,
-            DENSE_RANK() OVER(PARTITION BY p.product_id 
-                              ORDER BY o.order_date DESC
-            ) AS product_order_rank
-    FROM products p 
-    JOIN Orders o 
-    ON p.product_id = o.product_id
+-- m1 23 Dec, 2026
+WITH product_info AS (
+    SELECT
+        p.product_name,
+        p.product_id,
+        o.order_id,
+        o.order_date,
+        DENSE_RANK() OVER(
+            PARTITION BY p.product_id
+            ORDER BY o.order_date DESC
+        ) AS product_ranked
+    FROM 
+        Orders o
+    JOIN 
+        products p
+    ON
+        o.product_id=p.product_id
 )
-SELECT 
-        product_name,
-        product_id,
-        order_id,
-        order_date
-FROM product_order_info
-WHERE product_order_rank = 1
-ORDER BY 
-         product_name,
-         product_id,
-         order_id;
-
+SELECT
+    product_name,
+    product_id,
+    order_id,
+    order_date
+FROM 
+    product_info
+WHERE
+    product_ranked = 1
+ORDER BY
+    product_name,
+    product_id,
+    order_id ;
 
 --m2
-
 WITH latest_orders AS (
     SELECT
         product_id,
