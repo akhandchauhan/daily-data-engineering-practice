@@ -92,50 +92,62 @@ INSERT INTO Sales (seller_id, product_id, buyer_id, sale_date, quantity, price) 
 (2, 2, 3, '2019-06-02', 1, 800),
 (3, 3, 4, '2019-05-13', 2, 2800);
 
--- m1 
-WITH seller_sales_info AS (
-    SELECT 
-            seller_id,
-            SUM(price) AS total_price
-    FROM Sales
-    GROUP BY seller_id
+-- m1 23 Dec, 2026
+WITH seller_info AS (
+    SELECT
+        seller_id,
+        SUM(price) AS total_price
+    FROM
+        sales
+    GROUP BY
+        seller_id
 )
-SELECT seller_id
-FROM seller_sales_info
-WHERE total_price = (
-    SELECT MAX(total_price)
-    FROM seller_sales_info
+SELECT
+    seller_id
+FROM seller_info
+WHERE
+    total_price = (
+        SELECT MAX(total_price)
+        FROM 
+            seller_info
 );
 
 -- m2
 WITH seller_ranked AS (
     SELECT 
-            seller_id,
-            DENSE_RANK() OVER(
-                ORDER BY SUM(price) DESC
-            ) AS total_price_ranked
-    FROM Sales
-    GROUP BY seller_id
+        seller_id,
+        DENSE_RANK() OVER(
+            ORDER BY SUM(price) DESC
+        ) AS total_price_ranked
+    FROM 
+        Sales
+    GROUP BY
+        seller_id
 )
 SELECT 
-        seller_id
-FROM seller_ranked 
-WHERE total_price_ranked = 1 ;
+    seller_id
+FROM 
+    seller_ranked 
+WHERE 
+    total_price_ranked = 1 ;
 
 -- m3
 WITH sales_info AS (
     SELECT 
-            seller_id,
-            SUM(price) AS total_price,
-            MAX(SUM(price)) OVER() AS max_price
-    FROM Sales
-    GROUP BY seller_id
+        seller_id,
+        SUM(price) AS total_price,
+        MAX(SUM(price)) OVER() AS max_price
+    FROM 
+        Sales
+    GROUP BY
+        seller_id
 )
 SELECT 
-        seller_id
-FROM sales_info
-WHERE total_price =  max_price;
-
+    seller_id
+FROM 
+    sales_info
+WHERE 
+    total_price =  max_price;
 
 -- “Price column already represents total sale value (quantity * unit_price), 
 -- so no need to recompute.”
