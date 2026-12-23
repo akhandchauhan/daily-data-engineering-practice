@@ -73,6 +73,7 @@ INSERT INTO Posts (post_id, user_id, post_date) VALUES
 (6, 2, '2024-02-25');
 
 
+-- m1
 SELECT 
     post_id,
     user_id,
@@ -85,3 +86,20 @@ SELECT
 FROM Posts
 WHERE post_date >= '2024-02-01' AND
 post_date < '2024-03-01';
+
+
+-- m2
+WITH user_post_info AS (
+    SELECT
+        user_id,
+        WEEK(post_date) AS post_date,
+        COUNT(*) AS post_count,
+        MAX(COUNT(*)) OVER(PARTITION BY user_id) AS max_7day_posts
+    FROM Posts
+    WHERE 
+        post_date >= '2024-02-01'
+        AND post_date < '2024-03-01'
+    GROUP BY 
+        user_id,
+        WEEK(post_date)
+)

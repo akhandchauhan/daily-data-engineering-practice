@@ -55,6 +55,7 @@ INSERT INTO Follow (followee, follower) VALUES
 ('Bob', 'Donald'),
 ('Donald', 'Edward');
 
+-- m1
 SELECT
     followee AS follower,
     COUNT(follower) AS num
@@ -62,3 +63,11 @@ FROM Follow
 WHERE followee IN (SELECT follower FROM Follow)
 GROUP BY followee
 ORDER BY follower;
+
+
+-- m2
+SELECT f2.followee AS follower, COUNT(*) AS num
+FROM Follow f1
+JOIN Follow f2
+ON f1.follower = f2.followee
+GROUP BY 1;
