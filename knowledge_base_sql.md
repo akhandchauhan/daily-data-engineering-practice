@@ -207,6 +207,22 @@ FROM sales_info
 WHERE total_price = max_price;
 ```
 
+### 22. ROW_NUMBER() is unsigned, so subtracting ranks needs CAST(... AS SIGNED)
+_LeetCode 2175_
+
+`ROW_NUMBER()`, `RANK()` and `DENSE_RANK()` return unsigned numbers, and unsigned minus anything is unsigned. A negative result then fails with error 1690, so cast both sides.
+
+```sql
+-- error 1690: BIGINT UNSIGNED value is out of range
+SELECT ROW_NUMBER() OVER(ORDER BY a) - ROW_NUMBER() OVER(ORDER BY b) FROM t;
+
+-- works
+SELECT
+    CAST(ROW_NUMBER() OVER(ORDER BY a) AS SIGNED) -
+    CAST(ROW_NUMBER() OVER(ORDER BY b) AS SIGNED)
+FROM t;
+```
+
 ## STRING
 
 ### 17. Collation mismatch error: literals use the server default
