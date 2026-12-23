@@ -91,7 +91,6 @@
 -- Croatia gained 13 points but their rank decreased by one.
 -- Algeria gained 399 points and their rank increased by one.
 -- New Zealand did not gain or lose points and their rank did not change.
--- Delete the TeamPoints table
 DROP TABLE IF EXISTS TeamPoints;
 DROP TABLE IF EXISTS PointsChange;
 
@@ -120,21 +119,36 @@ VALUES
 (4, 13),
 (1, -22);
 
--- m1 
-WITH cte as(
-SELECT *, ROW_NUMBER() OVER(ORDER BY points DESC,name) as prev_rnk
-FROM TeamPoints
+-- m1 23 Dec, 2026
+WITH intial_team_info AS (
+    SELECT
+        team_id,
+        name,
+        points,
+        ROW_NUMBER() OVER(
+            ORDER BY points DESC,
+            name
+        ) AS team_rank
+    FROM 
+        TeamPoints
 )
-SELECT c.team_id,c.name as team_name,points+points_change as points,
-CAST(prev_rnk AS signed) - CAST(ROW_NUMBER() OVER(ORDER BY points+points_change DESC,name) AS signed) as curr_rnk
-FROM cte c
-LEFT JOIN PointsChange pc
-ON c.team_id = pc.team_id
-
-
+SELECT
+    iti.team_id,
+    iti.name,
+    CAST(team_rank AS signed) - CAST(
+                ROW_NUMBER() OVER(
+                            ORDER BY (points+points_change) DESC,
+                            name
+                ) AS signed
+    ) AS rank_diff
+FROM
+    intial_team_info iti
+JOIN
+    pointschange pc
+ON
+    pc.team_id=iti.team_id ;
 
 --m2
-
 SELECT 
         t.team_id,
         t.name,
