@@ -188,6 +188,25 @@ _LeetCode 1321_
 SUM(amount) OVER (ORDER BY visited_on RANGE BETWEEN INTERVAL 6 DAY PRECEDING AND CURRENT ROW)
 ```
 
+### 21. MAX(SUM(x)) OVER () puts the top group total on every row
+_LeetCode 1082_
+
+A window function runs after `GROUP BY`, so it can wrap an aggregate. `MAX(SUM(price)) OVER ()` gives the biggest group total on every group row, with no subquery. Compare against it in an outer query, since a window cannot go in `WHERE`.
+
+```sql
+WITH sales_info AS (
+    SELECT
+        seller_id,
+        SUM(price) AS total_price,
+        MAX(SUM(price)) OVER() AS max_price
+    FROM Sales
+    GROUP BY seller_id
+)
+SELECT seller_id
+FROM sales_info
+WHERE total_price = max_price;
+```
+
 ## STRING
 
 ### 17. Collation mismatch error: literals use the server default
