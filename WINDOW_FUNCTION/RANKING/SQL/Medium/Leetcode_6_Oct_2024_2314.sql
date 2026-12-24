@@ -71,31 +71,33 @@ SELECT DISTINCT city_id,
 FROM Weather
 ORDER BY 1;
 
--- m2 - using Row_Number
+-- m2 - using Row_Number 24 Dec, 2026
 WITH city_info AS (
-    SELECT 
+    SELECT
         city_id,
         day,
         degree,
         ROW_NUMBER() OVER(
-                        PARTITION BY city_id 
-                        ORDER BY degree DESC, 
-                        day
-                    ) AS city_degree_rank
-    FROM weather
+            PARTITION BY city_id
+            ORDER BY degree DESC,
+            day
+        ) AS city_temp_rank
+    FROM
+        Weather
 )
-SELECT 
-        city_id,
-        day,
-        degree
-FROM city_info 
-WHERE city_degree_rank = 1
-ORDER BY city_id;
-
+SELECT
+    city_id,
+    day,
+    degree
+FROM
+    city_info
+WHERE
+    city_temp_rank=1
+ORDER BY
+    city_id ;
 
 
 -- m3
-
 WITH max_degree AS (
     SELECT city_id, MAX(degree) AS max_deg
     FROM Weather
