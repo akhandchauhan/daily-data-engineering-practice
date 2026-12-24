@@ -83,8 +83,6 @@
 -- Explanation: 
 -- Winston spent 300 (300 * 1) in June and 100 ( 10 * 1 + 45 * 2) in July 2020.
 -- Jonathan spent 600 (300 * 2) in June and 20 ( 2 * 10) in July 2020.
-
-
 DROP TABLE IF EXISTS Orders;
 DROP TABLE IF EXISTS Product;
 DROP TABLE IF EXISTS Customers;
@@ -132,6 +130,7 @@ VALUES (1, 1, 10, '2020-06-10', 1),
        (7, 3, 30, '2020-06-25', 2),
        (9, 3, 30, '2020-05-08', 3);
 
+-- improve: HAVING SUM(quantity*price) >= 100 adds June and July together (Jonathan 600 + 20 passes); the 100 must hold per month, so group by customer and month or use SUM(CASE WHEN MONTH...)
 -- m1 not working 
 SELECT c.customer_id,c.NAME
 FROM Customers c
@@ -143,6 +142,7 @@ WHERE YEAR(o.order_date) = 2020 AND MONTH(o.order_date) IN (6,7)
 GROUP BY 1,2
 HAVING SUM(quantity*price) >= 100 AND COUNT(DISTINCT MONTH(o.order_date)) =2;
 
+-- improve: YEAR(order_date) = 2020 wraps the column in a function so an index on order_date cannot be used; use order_date >= '2020-06-01' AND order_date < '2020-08-01'
 --method 2
 SELECT customer_id, name
 FROM Orders
@@ -155,6 +155,7 @@ GROUP BY 1
 HAVING SUM(IF(MONTH(order_date) = 6, quantity * price, 0)) >= 100
 AND SUM(IF(MONTH(order_date) = 7, quantity * price, 0)) >= 100;
 
+-- improve: YEAR()/MONTH() in WHERE on order_date is not index-friendly; use order_date >= '2020-06-01' AND order_date < '2020-08-01'
 -- method3
 WITH cte AS (
     SELECT 
@@ -205,3 +206,26 @@ GROUP BY
     c.customer_id,
     c.name
 HAVING COUNT(order_month) = 2;
+
+-- m4 24 Dec, 2026
+SELECT
+    o.customer_id,
+    c.name
+FROM
+    Orders o
+JOIN
+    product p
+ON
+    o.product_id=p.product_id
+JOIN
+    customers c
+ON c.customer_id=o.customer_id
+WHERE
+    order_date>='2020-06-1'
+    AND order_date<'2020-08-01'
+GROUP BY
+    o.customer_id,
+    c.name
+HAVING
+    SUM(CASE WHEN MONTH(o.order_date)=6 THEN o.quantity*p.price ELSE 0 END)>=100
+    AND SUM(CASE WHEN MONTH(o.order_date)=7 THEN o.quantity*p.price ELSE 0 END)>=100 ;
