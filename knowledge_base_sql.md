@@ -24,6 +24,15 @@ _LeetCode 1843_
 AND TIMESTAMPDIFF(MONTH, a.month_start, b.month_start) = 1
 ```
 
+### 25. Filter dates with a range, not YEAR(col) = 2020
+_LeetCode 1511_
+
+A function on the column hides it from the index, so MySQL scans every row. A half-open range gives the same rows and can use the index.
+
+```sql
+WHERE order_date >= '2020-06-01' AND order_date < '2020-08-01'
+```
+
 ## GROUP BY
 
 ### 3. What HAVING can reference
@@ -70,6 +79,16 @@ _LeetCode 1211_
 
 ```sql
 SELECT 5/2, 5 DIV 2;   -- 2.5000, 2
+```
+
+### 24. "At least X in each month" needs one check per month, not one total
+_LeetCode 1511_
+
+`HAVING SUM(spend) >= 100` adds the months together, so 600 plus 20 passes. Put one `SUM(CASE WHEN month ...)` per month in `HAVING`.
+
+```sql
+HAVING SUM(CASE WHEN MONTH(order_date) = 6 THEN quantity * price ELSE 0 END) >= 100
+   AND SUM(CASE WHEN MONTH(order_date) = 7 THEN quantity * price ELSE 0 END) >= 100
 ```
 
 ## JOIN
