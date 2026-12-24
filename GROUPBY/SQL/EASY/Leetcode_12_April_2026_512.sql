@@ -37,7 +37,6 @@
 -- | 2         | 3         |
 -- | 3         | 1         |
 -- +-----------+-----------+
-
 DROP TABLE IF EXISTS Activity;
 
 CREATE TABLE Activity (
@@ -55,23 +54,27 @@ INSERT INTO Activity (player_id, device_id, event_date, games_played) VALUES
 (3, 4, '2018-07-03', 5);
 
 
--- m1 
-WITH first_event_info AS (
-    SELECT 
-            player_id,
-            device_id,
-            event_date,
-            MIN(event_date) OVER(PARTITION BY player_id) AS min_event_date
-    FROM Activity
+-- m1 24 Dec, 2026
+WITH player_info AS (
+    SELECT
+        player_id,
+        device_id,
+        event_date,
+        MIN(event_date) OVER(
+            PARTITION BY player_id
+        ) AS first_event_date
+    FROM 
+        Activity
 )
-SELECT 
+SELECT
     player_id,
     device_id
-FROM first_event_info
-WHERE event_date = min_event_date;
+FROM 
+    player_info
+WHERE
+    event_date=first_event_date ;
 
 -- m2
-
 WITH first_event_info AS (
     SELECT 
             player_id,
@@ -88,7 +91,6 @@ ON a.player_id = fei.player_id
 AND a.event_date = fei.min_event_date;
 
 -- m3
-
 WITH first_event_info AS (
     SELECT 
             player_id,
