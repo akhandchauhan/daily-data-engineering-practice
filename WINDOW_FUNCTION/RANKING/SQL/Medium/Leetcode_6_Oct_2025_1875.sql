@@ -1,6 +1,4 @@
 -- 1875. Group Employees of the Same Salary
--- Level
--- Medium
 
 -- Table: Employees
 -- +-------------+---------+
@@ -12,6 +10,7 @@
 -- +-------------+---------+
 -- employee_id is the primary key for this table.
 -- Each row of this table indicates the employee ID, employee name, and salary.
+
 -- A company wants to divide the employees into teams such that all the members on each team
 -- have the same salary. The teams should follow these criteria:
 -- Each team should consist of at least two employees.
@@ -20,7 +19,7 @@
 -- If the salary of an employee is unique, we do not assign this employee to any team.
 -- A team’s ID is assigned based on the rank of the team’s salary relative to the other teams’ salaries,
 -- where the team with the lowest salary has team_id = 1. Note that the salaries for employees 
---not on a team are not included in this ranking.
+-- not on a team are not included in this ranking.
 
 -- Write an  SQL query to get the team_id of each employee that is in a team.
 -- Return the result table ordered by team_id in ascending order. In case of a tie, order
@@ -53,7 +52,6 @@
 -- - team_id=1: Meir and Michael, salary of 3000
 -- - team_id=2: Addilyn and Kannon, salary of 7400
 -- Juan's salary of 6100 is not included in the ranking because they are not on a team.
-
 DROP TABLE IF EXISTS Employees;
 
 CREATE TABLE Employees (
@@ -69,27 +67,35 @@ VALUES
 (8, 'Juan', 6100),
 (9, 'Kannon', 7400);
 
--- m1 
-WITH salary_info AS (
-    SELECT 
+-- m1 24 Dec, 2026
+WITH emp_salary_info AS (
+    SELECT
         employee_id,
         name,
         salary,
-        COUNT(*) OVER(PARTITION BY salary) AS salary_count
-    FROM Employees
+        COUNT(employee_id) OVER(
+            PARTITION BY salary
+        ) AS salary_count
+    FROM
+        Employees
 )
-SELECT 
+SELECT
     employee_id,
     name,
     salary,
-    DENSE_RANK() OVER(ORDER BY salary) AS team_id
-FROM salary_info
-WHERE salary_count >= 2
-ORDER BY team_id, employee_id;
-
-
+    DENSE_RANK() OVER(
+        ORDER BY salary
+    ) AS team_id
+FROM
+    emp_salary_info
+WHERE
+    salary_count>1
+ORDER BY
+    team_id,
+    employee_id ;
 
 --m2 my method is wrong here, since filtering should be done before ranking
+-- dont consider in evaluation.
 WITH team_ranking_info AS (
     SELECT 
             employee_id,
