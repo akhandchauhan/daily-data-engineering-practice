@@ -35,6 +35,18 @@ out = prices[['product_id']].drop_duplicates().merge(g, how='left', on='product_
 out['average_price'] = out['average_price'].fillna(0)   # unsold product -> 0
 ```
 
+### 24. After a merge, a clashing column gets `_x` (left table) and `_y` (right table)
+_LeetCode 185_
+
+If both tables have a column with the same name and it is not the join key, pandas keeps both and adds `_x` for the left table and `_y` for the right. A key with the same name on both sides (`on='id'`) is merged into one column and gets no suffix. With `left_on` and `right_on` the keys are different names, so each is kept, but a shared name like `id` still gets suffixes. Which table is left decides which side is `_x`, so use `suffixes=` to avoid guessing.
+
+```python
+employee.merge(department, left_on='departmentId', right_on='id')
+# columns: id_x, name_x, salary, departmentId, id_y, name_y
+#          name_x = employee name, name_y = department name
+employee.merge(department, left_on='departmentId', right_on='id', suffixes=('_employee', '_department'))
+```
+
 ## LOC
 
 ### 3. .loc with a lambda filters inside a chain
