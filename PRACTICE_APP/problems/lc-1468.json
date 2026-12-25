@@ -468,7 +468,6 @@
   }
  ],
  "needs_review": [
-  "reference written by importer: the file's m1 rounds up (CEIL) instead of to the nearest integer",
-  "sample data differs: Salaries: the statement describes ['Table']"
+  "reference written by importer: the file's m1 rounds up (CEIL) instead of to the nearest integer"
  ]
 }

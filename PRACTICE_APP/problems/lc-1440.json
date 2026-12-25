@@ -340,8 +340,5 @@
    }
   }
  ],
- "needs_review": [
-  "sample data differs: Variables: the statement describes ['Table']",
-  "sample data differs: Expressions: the statement describes ['Table']"
- ]
+ "needs_review": []
 }

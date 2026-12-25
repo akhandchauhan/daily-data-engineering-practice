@@ -392,8 +392,6 @@
   }
  ],
  "needs_review": [
-  "reference written by importer: the file's methods have no ORDER BY, which the statement requires",
-  "sample data differs: Accounts: the statement describes ['Table']",
-  "sample data differs: Logins: the statement describes ['Table']"
+  "reference written by importer: the file's methods have no ORDER BY, which the statement requires"
  ]
 }

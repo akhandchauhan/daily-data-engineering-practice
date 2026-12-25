@@ -254,8 +254,6 @@
   }
  ],
  "needs_review": [
-  "SQL file reloads the tables with a second example; only the first one was imported",
-  "notebook setup cell failed: TimeoutExpired(['C:\\\\Users\\\\swyam\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python311\\\\python.exe', '-I', '-X', 'utf8', '-c', '",
-  "no notebook DataFrame with the columns of Candidates; py_name is candidates"
+  "SQL file reloads the tables with a second example; only the first one was imported"
  ]
 }

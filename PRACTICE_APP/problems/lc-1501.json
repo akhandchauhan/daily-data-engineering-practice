@@ -442,9 +442,6 @@
   }
  ],
  "needs_review": [
-  "reference written by importer: the file's query compares with twice the global average",
-  "sample data differs: Person: the statement describes ['Table']",
-  "sample data differs: Country: the statement describes ['Table']",
-  "sample data differs: Calls: the statement describes ['Table']"
+  "reference written by importer: the file's query compares with twice the global average"
  ]
 }

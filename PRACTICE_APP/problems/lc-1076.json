@@ -27,11 +27,32 @@
      "type": "INT"
     }
    ]
+  },
+  {
+   "sql_name": "Employee",
+   "py_name": "employee",
+   "primary_key": [
+    "employee_id"
+   ],
+   "columns": [
+    {
+     "name": "employee_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "experience_years",
+     "type": "INT"
+    }
+   ]
   }
  ],
  "ordered": false,
  "starter_sql": "-- Write your MySQL query below\n",
- "starter_pandas": "import pandas as pd\n\n# input DataFrames: project\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: project, employee\n# assign the answer DataFrame to `result`\nresult = ...\n",
  "solutions": {
   "sql": [
    {
@@ -88,6 +109,28 @@
      [
       2,
       4
+     ]
+    ],
+    "Employee": [
+     [
+      1,
+      "Khaled",
+      3
+     ],
+     [
+      2,
+      "Ali",
+      2
+     ],
+     [
+      3,
+      "John",
+      1
+     ],
+     [
+      4,
+      "Doe",
+      2
      ]
     ]
    },
@@ -307,5 +350,7 @@
    }
   }
  ],
- "needs_review": []
+ "needs_review": [
+  "no notebook DataFrame with the columns of Employee; py_name is employee"
+ ]
 }
