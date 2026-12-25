@@ -54,7 +54,7 @@ VALUES
 ('Alice', 'Travel', '2020-02-24', '2020-02-28'),
 ('Bob', 'Travel', '2020-02-11', '2020-02-18');
 
--- m1
+-- m1 25 Dec, 2026
 WITH user_info AS (
     SELECT
         username,
