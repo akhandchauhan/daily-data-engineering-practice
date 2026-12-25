@@ -175,9 +175,6 @@ body.resizing { user-select: none; }
 #solved-flag { display: flex; align-items: center; gap: 4px; color: var(--dim); font-size: 13px; height: 28px; }
 .meta { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
 .meta .icon-btn + .icon-btn { margin-left: -10px; }
-.note { background: var(--warn-bg); border-radius: 6px; padding: 7px 12px; margin-bottom: 14px; font-size: 13px; }
-.note summary { cursor: pointer; }
-.note ul { padding-left: 18px; margin-top: 4px; overflow-wrap: anywhere; }
 .md { max-width: 80ch; overflow-wrap: break-word; }
 .md h2, .md h3, .md h4 { font-size: 16px; margin: 20px 0 6px; }
 .md h3, .md h4 { font-size: 14px; }

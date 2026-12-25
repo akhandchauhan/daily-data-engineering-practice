@@ -891,6 +891,15 @@ def reload(tables, data):
 
 
 # ---------------------------------------------------------------- one problem
+def fix_md(md, ov):
+    """md_sub: [pattern, replacement, count?] applied to the finished statement."""
+    for old, new, *n in ov.get("md_sub", []):
+        md, done = re.subn(old, new, md, count=n[0] if n else 0)
+        if not done:
+            raise ValueError(f"md_sub no longer matches: {old[:60]}")
+    return md
+
+
 def build(num, files, log):
     ov = OVERRIDES.get(num, {})
     warn, review = [], []
@@ -922,6 +931,7 @@ def build(num, files, log):
         if {target(strip_comments(s)).lower() for s in creates} == {n.lower() for n in inputs}:     # keep the file's types and keys
             built = creates + [s for s in built if s.startswith("INSERT")]
         setup = built
+    setup = setup + ov.get("setup_extra", [])
     tables, data = load_tables(setup, schema, inputs, warn)
     for t in tables:                                    # a key the statement rules out would forbid valid test data
         about = re.search(rf"(?is)table\s*:\s*`?{t['sql_name']}\b(.*?)(?=\btable\s*:|\bwrite\b|\Z)", md)
@@ -1025,7 +1035,7 @@ def build(num, files, log):
     frames = ", ".join(names)
     prob = {
         "id": pid, "number": int(num.lstrip("A")), "title": title, "topic": topic, "difficulty": diff,
-        "statement_md": md,
+        "statement_md": fix_md(md + ov.get("statement_append", ""), ov),
         "source_files": {k: v[0][0] for k, v in (("sql", sqls), ("pandas", nbs)) if v},
         "languages": ["sql", "pandas"], "tables": tables, "ordered": ordered,
         "starter_sql": "-- Write your MySQL query below\n",

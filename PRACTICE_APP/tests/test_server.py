@@ -80,6 +80,8 @@ class Api(NoLeftovers, unittest.TestCase):
         js = {"Content-Type": "application/json"}
         for body in ("{", "[]", "", "[" * 100000):
             self.assertEqual(self.raw("POST", "/api/run", body, js)[0], 400)
+        for body in ('{"name": "\\ud800"}', '{"\\udfff": 1}'):   # lone surrogates
+            self.assertEqual(self.raw("POST", "/api/lists", body, js)[0], 400, body)
         self.assertEqual(self.raw("POST", "/api/run", None, {**js, "Content-Length": "99999999"})[0], 413)
         self.assertEqual(self.raw("OPTIONS", "/api/run")[0], 501)
         self.assertEqual(self.raw("DELETE", "/api/run")[0], 405)

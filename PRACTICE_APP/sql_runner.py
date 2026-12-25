@@ -239,7 +239,7 @@ class SqlRunner:
 
         ms = round(elapsed * 1000)
         # SLEEP() returns normally when interrupted, so the clock decides as well.
-        if timed_out.is_set() or elapsed >= TIME_LIMIT_S or errno == ER_QUERY_TIMEOUT:
+        if timed_out.is_set() or elapsed >= TIME_LIMIT_S - 0.05 or errno == ER_QUERY_TIMEOUT:
             return _result(TLE, f"Stopped after {TIME_LIMIT_S:g} s", ms)
         if message is not None:
             return _result(RUNTIME_ERROR, message, ms, line=line)

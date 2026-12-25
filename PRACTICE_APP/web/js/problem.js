@@ -36,6 +36,7 @@ async function openProblem(id) {
   renderDescription();
   showLeft('description');
   showConsole('testcase');
+  $('panel-testcase').scrollTop = 0;
   renderPosition();
   const langs = p.languages || [], wanted = store.get('lang') || 'sql';
   setLang(langs.includes(wanted) ? wanted : langs[0] || 'sql', false);
@@ -112,15 +113,11 @@ async function fillPanel(name, load, draw) {
 }
 
 function renderDescription() {
-  const p = work.problem, info = listed(), body = $('panel-description'), review = p.needs_review || [];
+  const p = work.problem, info = listed(), body = $('panel-description');
   const tools = info && [starButton(info, () => {}), listsButton(info)];
   body.replaceChildren(
     el('div', { class: 'title-row' }, el('h1', null, problemLabel(p)), el('span', { id: 'solved-flag' })),
     el('div', { class: 'meta' }, difficultyTag(p.difficulty), el('span', { class: 'dim' }, pretty(p.topic)), el('span', { class: 'grow' }), tools));
-  if (review.length) {
-    body.append(el('details', { class: 'note' }, el('summary', null, 'The importer left open points, so the tests may be unreliable'),
-      el('ul', null, review.map(r => el('li', null, String(r))))));
-  }
   body.append(renderMarkdown(p.statement_md));
   body.scrollTop = 0;
   renderStatus();

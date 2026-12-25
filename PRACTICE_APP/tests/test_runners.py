@@ -11,6 +11,7 @@ from helpers import APP, FIXTURES, NoLeftovers, fixture, judge_code, scratch_sch
 import mysql.connector
 import sql_runner
 from judge import ACCEPTED, RUNTIME_ERROR, TLE, WRONG
+from pandas_runner import run_pandas
 from sql_runner import SqlRunner
 
 IDS = ("lc-9001", "lc-9002", "lc-9003", "lc-9004")
@@ -167,6 +168,13 @@ class Pandas(unittest.TestCase):
         self.assertIn("'int64', 'datetime64", r["results"][0]["stdout"])
         r = self.run_one("print(employee.dtypes.astype(str).tolist())\nresult = employee")
         self.assertIn("['int64', 'object', 'float64']", r["stdout"])
+
+    def test_empty_and_null_dates_have_the_same_dtype_as_filled_ones(self):
+        tables = [{"sql_name": n, "py_name": n, "columns": [{"name": "d", "type": "DATE"}]}
+                  for n in ("full", "empty", "nulls")]
+        r = run_pandas(tables, {"full": [["2020-01-01"]], "nulls": [[None]]},
+                       "result = pd.DataFrame({'t': [str(x.d.dtype) for x in (full, empty, nulls)]})")
+        self.assertEqual(r["actual"]["rows"], [["datetime64[us]"]] * 3, r)
 
     def test_wrong_answer_and_stdout(self):
         r = self.run_one("print('hello')\nresult = employee[['name', 'bonus']]")

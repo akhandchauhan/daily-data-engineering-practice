@@ -51,7 +51,8 @@ def build_frame(table, rows):
         elif kind == "float":
             cols[i] = pd.Series([np.nan if v is None else float(v) for v in vals], dtype="float64")
         elif kind in ("date", "datetime"):
-            cols[i] = pd.to_datetime(pd.Series(vals, dtype=object), format="ISO8601")
+            dates = pd.to_datetime(pd.Series(vals, dtype=object), format="ISO8601")
+            cols[i] = dates.astype("datetime64[us]")  # empty or all-NULL would be [s]
         else:
             cols[i] = pd.Series(vals, dtype=object)
     df = pd.DataFrame(cols)

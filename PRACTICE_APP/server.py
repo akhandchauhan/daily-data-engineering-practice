@@ -225,6 +225,8 @@ class Handler(BaseHTTPRequestHandler):
     def _parse(raw):
         try:
             body = json.loads(raw)
+            # A lone surrogate parses but cannot be stored or sent back.
+            json.dumps(body, ensure_ascii=False).encode()
         except (ValueError, RecursionError):
             raise ApiError(400, "Body is not valid JSON") from None
         if not isinstance(body, dict):

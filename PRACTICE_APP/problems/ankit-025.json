@@ -4,7 +4,7 @@
  "title": "Same marks physics chemistry",
  "topic": "GROUPBY",
  "difficulty": "Easy",
- "statement_md": "Find students with same marks in Physics and Chemistry\n\nTable: exams\n```\n+------------+-----------+-------+\n| student_id | subject   | marks |\n+------------+-----------+-------+\n| INT        | VARCHAR   | INT   |\n+------------+-----------+-------+\n```\n\nWrite a query to return all student_ids who scored the same marks\nin both Physics and Chemistry.",
+ "statement_md": "Find students with same marks in Physics and Chemistry\n\nTable: exams\n```\n+------------+-----------+-------+\n| student_id | subject   | marks |\n+------------+-----------+-------+\n| INT        | VARCHAR   | INT   |\n+------------+-----------+-------+\n```\n\nWrite a query to return all student_ids who scored the same marks\nin both Physics and Chemistry.\n\nExample input, exams table:\n```\n+------------+-----------+-------+\n| student_id | subject   | marks |\n+------------+-----------+-------+\n| 1          | Chemistry | 91    |\n| 1          | Physics   | 91    |\n| 2          | Chemistry | 80    |\n| 2          | Physics   | 90    |\n| 3          | Chemistry | 80    |\n| 3          | Physics   | 80    |\n| 4          | Chemistry | 71    |\n| 4          | Physics   | 54    |\n+------------+-----------+-------+\n```\n\nOutput:\n```\n+------------+\n| student_id |\n+------------+\n| 1          |\n| 3          |\n+------------+\n```",
  "source_files": {
   "sql": "GROUPBY/SQL/EASY/Ankit_13_June_2026_025_same_marks_physics_chemistry.sql"
  },

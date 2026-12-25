@@ -241,7 +241,7 @@ function testView(t, input, overall) {
   const ok = t.verdict === 'Accepted', parts = [];
   if (t.verdict !== overall) parts.push(el('p', { class: ok ? 'good' : 'bad' }, t.verdict));
   if (t.message) {
-    parts.push(el('pre', { class: 'message' + (ok ? '' : ' fail') }, t.line ? el('strong', null, 'Line ' + t.line + '\n') : null, String(t.message)));
+    parts.push(el('pre', { class: 'message' + (ok ? '' : ' fail') }, t.line && !String(t.message).startsWith('Line ' + t.line + '\n') ? el('strong', null, 'Line ' + t.line + '\n') : null, String(t.message)));
   }
   const a = t.actual, e = t.expected;
   if (t.stdout) parts.push(el('div', { class: 'block' }, el('h3', null, 'Stdout'), el('pre', { tabindex: '0' }, t.stdout)));

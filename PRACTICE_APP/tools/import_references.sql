@@ -639,3 +639,95 @@ FROM (
 GROUP BY city
 HAVING COUNT(*) > 1
    AND SUM(rn > 1 AND COALESCE(cases <= prev_cases, 1)) = 0;
+-- @1364 kept from a hand fix in the app
+SELECT
+    i.invoice_id,
+    c.customer_name,
+    i.price,
+    COUNT(co.user_id) AS contacts_cnt,
+    COUNT(CASE WHEN co.contact_email IN (SELECT email FROM customers) THEN 1 END) AS trusted_contacts_cnt
+FROM Invoices i
+LEFT JOIN Customers c
+ON i.user_id = c.customer_id
+LEFT JOIN Contacts co
+ON c.customer_id = co.user_id
+GROUP BY
+    i.invoice_id,
+    c.customer_name,
+    i.price
+ORDER BY
+    i.invoice_id;
+-- @1555 kept from a hand fix in the app
+SELECT  u.user_id, u.user_name,
+    u.credit + COALESCE(SUM(IF(t.paid_to = u.user_id, t.amount, 0) - IF(t.paid_by = u.user_id, t.amount, 0)), 0) AS credit,
+    IF(u.credit + COALESCE(SUM(IF(t.paid_to = u.user_id, t.amount, 0) - IF(t.paid_by = u.user_id, t.amount, 0)), 0) < 0, 'Yes', 'No') AS credit_limit_breached
+FROM Users u
+LEFT JOIN Transaction t
+ON u.user_id = t.paid_by OR u.user_id = t.paid_to
+GROUP BY u.user_id, u.user_name, u.credit;
+-- @2159 ordered by the source row order of the first column
+WITH cte1 AS (
+    SELECT
+        first_col,
+        ROW_NUMBER() OVER (ORDER BY first_col) AS rnk1
+    FROM Data
+),
+cte2 AS (
+    SELECT
+        second_col,
+        ROW_NUMBER() OVER (ORDER BY second_col DESC) AS rnk2
+    FROM Data
+)
+SELECT
+    cte1.first_col,
+    cte2.second_col
+FROM cte1
+JOIN cte2
+ON cte1.rnk1 = cte2.rnk2
+ORDER BY cte1.rnk1;
+-- @2298 kept from a hand fix in the app
+WITH cte as (
+    SELECT DAYOFWEEK(submit_date) as dayname
+    FROM Tasks
+)
+SELECT COALESCE(SUM(CASE WHEN dayname IN (1,7) THEN 1 ELSE 0 END), 0) AS weekend_cnt,
+       COALESCE(SUM(CASE WHEN dayname NOT IN (1,7) THEN 1 ELSE 0 END), 0) AS working_cnt
+FROM cte;
+-- @2988 kept from a hand fix in the app
+WITH cte as(
+    SELECT dep_id, COUNT(*) as cnt
+    FROM Employees
+    GROUP BY dep_id
+)
+SELECT e.emp_name as manager_name, e.dep_id
+FROM cte as c
+JOIN Employees as e
+ON c.dep_id = e.dep_id
+AND position = 'Manager' and cnt = (SELECT MAX(cnt) FROM cte)
+ORDER BY e.dep_id;
+-- @3188 kept from a hand fix in the app
+WITH T AS (
+    SELECT student_id
+    FROM enrollments
+    GROUP BY 1
+    HAVING AVG(GPA) >= 2.5
+)
+SELECT student_id
+FROM T
+    JOIN students USING (student_id)
+    JOIN courses USING (major)
+    LEFT JOIN enrollments USING (student_id, course_id)
+GROUP BY 1
+HAVING
+    SUM(mandatory = 'yes' AND grade = 'A') = SUM(mandatory = 'yes')
+    AND SUM(mandatory = 'no' AND grade IS NOT NULL) = SUM(mandatory = 'no' AND grade IN ('A', 'B'))
+    AND COUNT(DISTINCT IF(mandatory = 'no' AND grade IS NOT NULL, course_id, NULL)) >= 2
+ORDER BY 1;
+-- @A025 a NULL mark must not count as 'same marks'
+SELECT student_id
+FROM exams
+WHERE subject IN ('Chemistry', 'Physics')
+GROUP BY student_id
+HAVING COUNT(DISTINCT subject) = 2
+   AND COUNT(DISTINCT marks) = 1
+   AND COUNT(marks) = COUNT(*);

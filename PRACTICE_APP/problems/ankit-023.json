@@ -4,7 +4,7 @@
  "title": "Covid Cases",
  "topic": "WINDOW_FUNCTION/CONTINUOUS_FINDING",
  "difficulty": "Medium",
- "statement_md": "find cities where covid cases are increasing continuosly",
+ "statement_md": "find cities where covid cases are increasing continuosly\n\nTable: covid\n```\n+-------------+-------------+\n| Column Name | Type        |\n+-------------+-------------+\n| city        | varchar(50) |\n| days        | date        |\n| cases       | int         |\n+-------------+-------------+\n```\n\nExample input, covid table:\n```\n+-----------+------------+-------+\n| city      | days       | cases |\n+-----------+------------+-------+\n| DELHI     | 2022-01-01 | 100   |\n| DELHI     | 2022-01-02 | 200   |\n| DELHI     | 2022-01-03 | 300   |\n| MUMBAI    | 2022-01-01 | 100   |\n| MUMBAI    | 2022-01-02 | 100   |\n| MUMBAI    | 2022-01-03 | 300   |\n| CHENNAI   | 2022-01-01 | 100   |\n| CHENNAI   | 2022-01-02 | 200   |\n| CHENNAI   | 2022-01-03 | 150   |\n| BANGALORE | 2022-01-01 | 100   |\n| BANGALORE | 2022-01-02 | 300   |\n| BANGALORE | 2022-01-03 | 200   |\n| BANGALORE | 2022-01-04 | 400   |\n+-----------+------------+-------+\n```\n\nOutput:\n```\n+-------+\n| city  |\n+-------+\n| DELHI |\n+-------+\n```",
  "source_files": {
   "sql": "WINDOW_FUNCTION/CONTINUOUS_FINDING/SQL/MEDIUM/Ankit_13_June_2026_023_Covid_Cases.sql"
  },
