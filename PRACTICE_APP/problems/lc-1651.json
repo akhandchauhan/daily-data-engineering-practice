@@ -1,0 +1,645 @@
+{
+ "id": "lc-1651",
+ "number": 1651,
+ "title": "Hopper Company Queries III",
+ "topic": "RECURSIVE_CTE",
+ "difficulty": "Hard",
+ "statement_md": "Table: Drivers\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| driver_id   | int     |\n| join_date   | date    |\n+-------------+---------+\n```\ndriver_id is the column with unique values for this table.\nEach row of this table contains the driver's ID and the date they joined the Hopper company.\n\nTable: Rides\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| ride_id      | int     |\n| user_id      | int     |\n| requested_at | date    |\n+--------------+---------+\n```\nride_id is the column with unique values for this table.\nEach row of this table contains the ID of a ride, the user's ID that requested it, and\nthe day they requested it.\nThere may be some ride requests in this table that were not accepted.\n\nTable: AcceptedRides\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| ride_id       | int     |\n| driver_id     | int     |\n| ride_distance | int     |\n| ride_duration | int     |\n+---------------+---------+\n```\nride_id is the column with unique values for this table.\nEach row of this table contains some information about an accepted ride.\nIt is guaranteed that each accepted ride exists in the Rides table.\n\nWrite a solution to compute the average_ride_distance and average_ride_duration of\nevery 3-month window starting from January - March 2020 to October - December 2020.\nRound average_ride_distance and average_ride_duration to the nearest two decimal places.\n\nThe average_ride_distance is calculated by summing up the total ride_distance values\nfrom the three months and dividing it by 3. The average_ride_duration is calculated\nin a similar way.\n\nReturn the result table ordered by month in ascending order, where month is the\nstarting month's number (January is 1, February is 2, etc.).\n\nDrivers table:\n```\n+-----------+------------+\n| driver_id | join_date  |\n+-----------+------------+\n| 10        | 2019-12-10 |\n| 8         | 2020-1-13  |\n| 5         | 2020-2-16  |\n| 7         | 2020-3-8   |\n| 4         | 2020-5-17  |\n| 1         | 2020-10-24 |\n| 6         | 2021-1-5   |\n+-----------+------------+\n```\nRides table:\n```\n+---------+---------+--------------+\n| ride_id | user_id | requested_at |\n+---------+---------+--------------+\n| 6       | 75      | 2019-12-9    |\n| 1       | 54      | 2020-2-9     |\n| 10      | 63      | 2020-3-4     |\n| 19      | 39      | 2020-4-6     |\n| 3       | 41      | 2020-6-3     |\n| 13      | 52      | 2020-6-22    |\n| 7       | 69      | 2020-7-16    |\n| 17      | 70      | 2020-8-25    |\n| 20      | 81      | 2020-11-2    |\n| 5       | 57      | 2020-11-9    |\n| 2       | 42      | 2020-12-9    |\n| 11      | 68      | 2021-1-11    |\n| 15      | 32      | 2021-1-17    |\n| 12      | 11      | 2021-1-19    |\n| 14      | 18      | 2021-1-27    |\n+---------+---------+--------------+\n```\nAcceptedRides table:\n```\n+---------+-----------+---------------+---------------+\n| ride_id | driver_id | ride_distance | ride_duration |\n+---------+-----------+---------------+---------------+\n| 10      | 10        | 63            | 38            |\n| 13      | 10        | 73            | 96            |\n| 7       | 8         | 100           | 28            |\n| 17      | 7         | 119           | 68            |\n| 20      | 1         | 121           | 92            |\n| 5       | 7         | 42            | 101           |\n| 2       | 4         | 6             | 38            |\n| 11      | 8         | 37            | 43            |\n| 15      | 8         | 108           | 82            |\n| 12      | 8         | 38            | 34            |\n| 14      | 1         | 90            | 74            |\n+---------+-----------+---------------+---------------+\n```\nOutput:\n```\n+-------+-----------------------+-----------------------+\n| month | average_ride_distance | average_ride_duration |\n+-------+-----------------------+-----------------------+\n| 1     | 21.00                 | 12.67                 |\n| 2     | 21.00                 | 12.67                 |\n| 3     | 21.00                 | 12.67                 |\n| 4     | 24.33                 | 32.00                 |\n| 5     | 57.67                 | 41.33                 |\n| 6     | 97.33                 | 64.00                 |\n| 7     | 73.00                 | 32.00                 |\n| 8     | 39.67                 | 22.67                 |\n| 9     | 54.33                 | 64.33                 |\n| 10    | 56.33                 | 77.00                 |\n+-------+-----------------------+-----------------------+\n```\nExplanation:\nBy the end of January --> average_ride_distance = (0+0+63)/3=21, average_ride_duration = (0+0+38)/3=12.67\nBy the end of February --> average_ride_distance = (0+63+0)/3=21, average_ride_duration = (0+38+0)/3=12.67\nBy the end of March --> average_ride_distance = (63+0+0)/3=21, average_ride_duration = (38+0+0)/3=12.67\nBy the end of April --> average_ride_distance = (0+0+73)/3=24.33, average_ride_duration = (0+0+96)/3=32.00\nBy the end of May --> average_ride_distance = (0+73+100)/3=57.67, average_ride_duration = (0+96+28)/3=41.33\nBy the end of June --> average_ride_distance = (73+100+119)/3=97.33, average_ride_duration = (96+28+68)/3=64.00\nBy the end of July --> average_ride_distance = (100+119+0)/3=73.00, average_ride_duration = (28+68+0)/3=32.00\nBy the end of August --> average_ride_distance = (119+0+0)/3=39.67, average_ride_duration = (68+0+0)/3=22.67\nBy the end of Septemeber --> average_ride_distance = (0+0+163)/3=54.33, average_ride_duration = (0+0+193)/3=64.33\nBy the end of October --> average_ride_distance = (0+163+6)/3=56.33, average_ride_duration = (0+193+38)/3=77.00",
+ "source_files": {
+  "sql": "RECURSIVE_CTE/SQL/HARD/Leetcode_22_May_2026_1651.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Drivers",
+   "py_name": "drivers",
+   "columns": [
+    {
+     "name": "driver_id",
+     "type": "INT"
+    },
+    {
+     "name": "join_date",
+     "type": "DATE"
+    }
+   ]
+  },
+  {
+   "sql_name": "Rides",
+   "py_name": "rides",
+   "columns": [
+    {
+     "name": "ride_id",
+     "type": "INT"
+    },
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "requested_at",
+     "type": "DATE"
+    }
+   ]
+  },
+  {
+   "sql_name": "AcceptedRides",
+   "py_name": "accepted_rides",
+   "columns": [
+    {
+     "name": "ride_id",
+     "type": "INT"
+    },
+    {
+     "name": "driver_id",
+     "type": "INT"
+    },
+    {
+     "name": "ride_distance",
+     "type": "INT"
+    },
+    {
+     "name": "ride_duration",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: drivers, rides, accepted_rides\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH RECURSIVE month_info AS (\n    SELECT 1 AS month\n    UNION ALL\n    SELECT month+1\n    FROM month_info\n    WHERE month < 12\n),\nagg_ride_info AS (\n    SELECT \n            MONTH(r.requested_at) AS month,\n            SUM(a.ride_distance) AS total_ride_distance,\n            SUM(a.ride_duration) AS total_ride_duration\n    FROM rides r \n    JOIN AcceptedRides a\n    ON r.ride_id = a.ride_id\n    WHERE r.requested_at >= '2020-01-01' \n    AND r.requested_at < '2021-01-01'\n    GROUP BY \n            MONTH(r.requested_at)\n),\nfinal AS (\n    SELECT\n            mi.month,\n            ROUND(AVG(COALESCE(total_ride_distance,0)) OVER(\n                ORDER BY mi.month\n                ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING\n            ), 2) AS average_ride_distance,\n            ROUND(AVG(COALESCE(total_ride_duration, 0)) OVER(\n                ORDER BY mi.month\n                ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING\n            ),2) AS average_ride_duration\n    FROM month_info mi \n    LEFT JOIN agg_ride_info ari\n    ON mi.month = ari.month\n)\nSELECT \n    month,\n    average_ride_distance,\n    average_ride_duration\nFROM final \nWHERE month <= 10\nORDER BY month ;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH RECURSIVE month_info AS (\n    SELECT 1 AS month\n    UNION ALL\n    SELECT month+1\n    FROM month_info\n    WHERE month < 12\n),\nagg_ride_info AS (\n    SELECT\n            MONTH(r.requested_at) AS month,\n            SUM(a.ride_distance) AS total_ride_distance,\n            SUM(a.ride_duration) AS total_ride_duration\n    FROM rides r\n    JOIN AcceptedRides a\n    ON r.ride_id = a.ride_id\n    WHERE r.requested_at >= '2020-01-01'\n    AND r.requested_at < '2021-01-01'\n    GROUP BY\n            MONTH(r.requested_at)\n),\nfinal AS (\n    SELECT\n            mi.month,\n            ROUND(AVG(COALESCE(total_ride_distance,0)) OVER(\n                ORDER BY mi.month\n                ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING\n            ), 2) AS average_ride_distance,\n            ROUND(AVG(COALESCE(total_ride_duration, 0)) OVER(\n                ORDER BY mi.month\n                ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING\n            ),2) AS average_ride_duration\n    FROM month_info mi\n    LEFT JOIN agg_ride_info ari\n    ON mi.month = ari.month\n)\nSELECT\n    month,\n    average_ride_distance,\n    average_ride_duration\nFROM final\nWHERE month <= 10\nORDER BY month",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Drivers": [
+     [
+      10,
+      "2019-12-10"
+     ],
+     [
+      8,
+      "2020-01-13"
+     ],
+     [
+      5,
+      "2020-02-16"
+     ],
+     [
+      7,
+      "2020-03-08"
+     ],
+     [
+      4,
+      "2020-05-17"
+     ],
+     [
+      1,
+      "2020-10-24"
+     ],
+     [
+      6,
+      "2021-01-05"
+     ]
+    ],
+    "Rides": [
+     [
+      6,
+      75,
+      "2019-12-09"
+     ],
+     [
+      1,
+      54,
+      "2020-02-09"
+     ],
+     [
+      10,
+      63,
+      "2020-03-04"
+     ],
+     [
+      19,
+      39,
+      "2020-04-06"
+     ],
+     [
+      3,
+      41,
+      "2020-06-03"
+     ],
+     [
+      13,
+      52,
+      "2020-06-22"
+     ],
+     [
+      7,
+      69,
+      "2020-07-16"
+     ],
+     [
+      17,
+      70,
+      "2020-08-25"
+     ],
+     [
+      20,
+      81,
+      "2020-11-02"
+     ],
+     [
+      5,
+      57,
+      "2020-11-09"
+     ],
+     [
+      2,
+      42,
+      "2020-12-09"
+     ],
+     [
+      11,
+      68,
+      "2021-01-11"
+     ],
+     [
+      15,
+      32,
+      "2021-01-17"
+     ],
+     [
+      12,
+      11,
+      "2021-01-19"
+     ],
+     [
+      14,
+      18,
+      "2021-01-27"
+     ]
+    ],
+    "AcceptedRides": [
+     [
+      10,
+      10,
+      63,
+      38
+     ],
+     [
+      13,
+      10,
+      73,
+      96
+     ],
+     [
+      7,
+      8,
+      100,
+      28
+     ],
+     [
+      17,
+      7,
+      119,
+      68
+     ],
+     [
+      20,
+      1,
+      121,
+      92
+     ],
+     [
+      5,
+      7,
+      42,
+      101
+     ],
+     [
+      2,
+      4,
+      6,
+      38
+     ],
+     [
+      11,
+      8,
+      37,
+      43
+     ],
+     [
+      15,
+      8,
+      108,
+      82
+     ],
+     [
+      12,
+      8,
+      38,
+      34
+     ],
+     [
+      14,
+      1,
+      90,
+      74
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "average_ride_distance",
+     "average_ride_duration"
+    ],
+    "rows": [
+     [
+      1,
+      21,
+      12.67
+     ],
+     [
+      2,
+      21,
+      12.67
+     ],
+     [
+      3,
+      21,
+      12.67
+     ],
+     [
+      4,
+      24.33,
+      32
+     ],
+     [
+      5,
+      57.67,
+      41.33
+     ],
+     [
+      6,
+      97.33,
+      64
+     ],
+     [
+      7,
+      73,
+      32
+     ],
+     [
+      8,
+      39.67,
+      22.67
+     ],
+     [
+      9,
+      54.33,
+      64.33
+     ],
+     [
+      10,
+      56.33,
+      77
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no rides at all",
+   "kind": "edge",
+   "data": {
+    "Drivers": [
+     [
+      1,
+      "2020-01-01"
+     ]
+    ],
+    "Rides": [],
+    "AcceptedRides": []
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "average_ride_distance",
+     "average_ride_duration"
+    ],
+    "rows": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      2,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      8,
+      0,
+      0
+     ],
+     [
+      9,
+      0,
+      0
+     ],
+     [
+      10,
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rides outside 2020 and unaccepted rides ignored",
+   "kind": "edge",
+   "data": {
+    "Drivers": [
+     [
+      1,
+      "2019-01-01"
+     ]
+    ],
+    "Rides": [
+     [
+      1,
+      1,
+      "2019-12-31"
+     ],
+     [
+      2,
+      1,
+      "2021-01-01"
+     ],
+     [
+      3,
+      1,
+      "2020-01-01"
+     ],
+     [
+      4,
+      1,
+      "2020-12-31"
+     ],
+     [
+      5,
+      1,
+      "2020-05-05"
+     ],
+     [
+      6,
+      1,
+      "2021-03-01"
+     ]
+    ],
+    "AcceptedRides": [
+     [
+      1,
+      1,
+      900,
+      900
+     ],
+     [
+      2,
+      1,
+      900,
+      900
+     ],
+     [
+      3,
+      1,
+      30,
+      60
+     ],
+     [
+      4,
+      1,
+      90,
+      30
+     ],
+     [
+      6,
+      1,
+      900,
+      900
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "average_ride_distance",
+     "average_ride_duration"
+    ],
+    "rows": [
+     [
+      1,
+      10,
+      20
+     ],
+     [
+      2,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      8,
+      0,
+      0
+     ],
+     [
+      9,
+      0,
+      0
+     ],
+     [
+      10,
+      30,
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "name": "several rides in one month are summed then divided by three",
+   "kind": "edge",
+   "data": {
+    "Drivers": [
+     [
+      1,
+      "2019-01-01"
+     ]
+    ],
+    "Rides": [
+     [
+      1,
+      1,
+      "2020-03-01"
+     ],
+     [
+      2,
+      2,
+      "2020-03-15"
+     ],
+     [
+      3,
+      3,
+      "2020-03-31"
+     ]
+    ],
+    "AcceptedRides": [
+     [
+      1,
+      1,
+      10,
+      5
+     ],
+     [
+      2,
+      1,
+      20,
+      5
+     ],
+     [
+      3,
+      1,
+      40,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "average_ride_distance",
+     "average_ride_duration"
+    ],
+    "rows": [
+     [
+      1,
+      23.33,
+      6.67
+     ],
+     [
+      2,
+      23.33,
+      6.67
+     ],
+     [
+      3,
+      23.33,
+      6.67
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      8,
+      0,
+      0
+     ],
+     [
+      9,
+      0,
+      0
+     ],
+     [
+      10,
+      0,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "no CREATE/INSERT in the SQL file; tables built from the statement example"
+ ]
+}

@@ -1,0 +1,401 @@
+{
+ "id": "lc-1194",
+ "number": 1194,
+ "title": "Tournament Winners",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Players\n```\n+-------------+-------+\n| Column Name | Type  |\n+-------------+-------+\n| player_id   | int   |\n| group_id    | int   |\n+-------------+-------+\n```\nplayer_id is the primary key of this table.\nEach row of this table indicates the group of each player.\n\nTable: Matches\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| match_id      | int     |\n| first_player  | int     |\n| second_player | int     |\n| first_score   | int     |\n| second_score  | int     |\n+---------------+---------+\n```\nmatch_id is the primary key of this table.\nEach row is a record of a match, first_player and second_player contain the\nplayer_id of each match.\nfirst_score and second_score contain the number of points of the first_player\nand second_player respectively.\nYou may assume that, in each match, players belongs to the same group.\n\nThe winner in each group is the player who scored the maximum total points\nwithin the group.\nIn the case of a tie, the lowest player_id wins.\n\nWrite an  SQL query to find the winner in each group.\n\nPlayers table:\n```\n+-----------+------------+\n| player_id | group_id   |\n+-----------+------------+\n| 15        | 1          |\n| 25        | 1          |\n| 30        | 1          |\n| 45        | 1          |\n| 10        | 2          |\n| 35        | 2          |\n| 50        | 2          |\n| 20        | 3          |\n| 40        | 3          |\n+-----------+------------+\n```\nMatches table:\n```\n+------------+--------------+---------------+-------------+--------------+\n| match_id   | first_player | second_player | first_score | second_score |\n+------------+--------------+---------------+-------------+--------------+\n| 1          | 15           | 45            | 3           | 0            |\n| 2          | 30           | 25            | 1           | 2            |\n| 3          | 30           | 15            | 2           | 0            |\n| 4          | 40           | 20            | 5           | 2            |\n| 5          | 35           | 50            | 1           | 1            |\n+------------+--------------+---------------+-------------+--------------+\n```\nResult table:\n```\n+-----------+------------+\n| group_id  | player_id  |\n+-----------+------------+\n| 1         | 15         |\n| 2         | 35         |\n| 3         | 40         |\n+-----------+------------+\n```",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_1_Nov_2024_1194.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_4_April_2026_1194.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Players",
+   "py_name": "players_df",
+   "columns": [
+    {
+     "name": "player_id",
+     "type": "INT"
+    },
+    {
+     "name": "group_id",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Matches",
+   "py_name": "matches_df",
+   "columns": [
+    {
+     "name": "match_id",
+     "type": "INT"
+    },
+    {
+     "name": "first_player",
+     "type": "INT"
+    },
+    {
+     "name": "second_player",
+     "type": "INT"
+    },
+    {
+     "name": "first_score",
+     "type": "INT"
+    },
+    {
+     "name": "second_score",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: players_df, matches_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT p.group_id, p.player_id, \n    SUM(IF(p.player_id = m.first_player,m.first_score, IF(p.player_id = m.second_player,m.second_score,NULL))) AS total_score\n    FROM  Matches m\n    LEFT JOIN Players p\n    ON p.player_id = m.first_player \n    or p.player_id = m.second_player\n    GROUP BY 1, 2\n), ranked_cte AS (\n    SELECT *, ROW_NUMBER() OVER(\n            PARTITION BY group_id \n            ORDER BY total_score DESC,\n            player_id \n        ) as rnk\n    FROM cte\n)\nSELECT group_id,\n       player_id\nFROM ranked_cte\nWHERE rnk = 1;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte as(\n    SELECT first_player as player_id, first_score as score\nFROM matches \nUNION ALL\nSELECT second_player, second_score \nFROM matches\n),cte2 as(\nSELECT p.player_id,group_id,SUM(score) OVER(PARTITION BY player_id )as sum_score\nFROM players p \nLEFT JOIN cte c \nON p.player_id = c.player_id\n),cte3 as(\nSELECT group_id,player_id,row_number() over(PARTITION BY group_id ORDER BY sum_score desc, player_id) as rnk\nFROM cte2\n)\nSELECT group_id, player_id\nFROM cte3\nWHERE rnk = 1;"
+   },
+   {
+    "label": "m3",
+    "code": "-- Every player in the Players table must be considered; if they didn’t play any match,\n--  their total score is 0, not “excluded.”\n\n-- Group 1:\n-- Player 1 → 0 matches → score = 0\n-- Player 2 → 1 match → score = 0\n\n-- 👉 Tie → smallest player_id wins\n-- 👉 Winner = Player 1 (who played ZERO matches)\nWITH match_info AS (\n    SELECT match_id,\n        first_player AS player_id,\n        first_score AS score\n    FROM Matches \n    UNION ALL\n    SELECT match_id,\n        second_player AS player_id,\n        second_score AS score\n    FROM Matches\n),\nplayer_ranked AS (\nSELECT \n        p.group_id,\n        p.player_id,\n        ROW_NUMBER() OVER(\n            PARTITION BY p.group_id \n            ORDER BY COALESCE(SUM(mi.score),0) DESC,\n                    p.player_id) AS player_rank\nFROM Players p \nLEFT JOIN match_info mi \nON p.player_id = mi.player_id \nGROUP BY \n    p.group_id,\n    p.player_id\n)\nSELECT \n    group_id,\n    player_id\nFROM player_ranked\nWHERE player_rank = 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "first_player_df =(\n    matches_df[['match_id','first_player','first_score']]\n    .rename(columns = {'first_player':'player_id',\n                        'first_score':'score'})\n)\nsecond_player_df = (\n    matches_df[['match_id','second_player','second_score']]\n    .rename(columns = {'second_player':'player_id',\n                        'second_score':'score'})\n)\n\nmerge_matches_df = pd.concat([first_player_df, second_player_df])\n\ndf = (\n    players_df\n    .merge(merge_matches_df, how ='left', on ='player_id')\n    .groupby(['group_id', 'player_id'], as_index = False)['score']\n    .sum()\n    .sort_values(by = ['group_id','score','player_id'],\n                 ascending= [True, False, True]\n    )\n    .assign(\n        player_rank = (\n            lambda d : d.groupby(['group_id']).cumcount() + 1\n        )\n    )\n    .loc[lambda d: d['player_rank'] == 1]\n    [['group_id','player_id']]\n    \n)\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "import pandas as pd\n\n# Normalize (UNION ALL equivalent)\nscores_df = pd.concat([\n    matches_df[['first_player', 'first_score']]\n        .rename(columns={'first_player': 'player_id', 'first_score': 'score'}),\n    matches_df[['second_player', 'second_score']]\n        .rename(columns={'second_player': 'player_id', 'second_score': 'score'})\n])\n\n# Compute total score per player (including players with no matches)\ndf = (\n    players_df\n    .merge(scores_df, how='left', on='player_id')\n    .assign(score=lambda d: d['score'].fillna(0))  # 🔥 explicit handling\n    .groupby(['group_id', 'player_id'], as_index=False)['score']\n    .sum()\n)\n\n# Rank within each group (tie → smaller player_id wins)\nresult = (\n    df.sort_values(['group_id', 'score', 'player_id'], ascending=[True, False, True])\n      .assign(rnk=lambda d: d.groupby('group_id').cumcount() + 1)\n      .query(\"rnk == 1\")[['group_id', 'player_id']]\n)\n\nprint(result)"
+   },
+   {
+    "label": "m3",
+    "code": "scores_df = pd.concat([\n    matches_df[['first_player', 'first_score']]\n        .rename(columns={'first_player': 'player_id', 'first_score': 'score'}),\n    matches_df[['second_player', 'second_score']]\n        .rename(columns={'second_player': 'player_id', 'second_score': 'score'})\n])\n\ndf = (\n    players_df\n    .merge(scores_df, how='left', on='player_id')\n    .assign(score=lambda d: d['score'].fillna(0))\n    .groupby(['group_id', 'player_id'], as_index=False)['score']\n    .sum()\n)\n\ndf = df.sort_values(['group_id','score','player_id'], ascending=[True, False, True])\n\ndf['max_score'] = df.groupby('group_id')['score'].transform('max')\n\nresult = (\n    df[df['score'] == df['max_score']]\n    .sort_values(['group_id','player_id'])\n    .drop_duplicates('group_id')[['group_id','player_id']]\n)"
+   }
+  ]
+ },
+ "reference_sql": "WITH scores AS (\n    SELECT first_player AS player_id, first_score AS score FROM Matches\n    UNION ALL\n    SELECT second_player, second_score FROM Matches\n),\nranked AS (\n    SELECT p.group_id, p.player_id,\n           ROW_NUMBER() OVER (PARTITION BY p.group_id\n                              ORDER BY COALESCE(SUM(s.score), 0) DESC, p.player_id) AS rn\n    FROM Players p\n    LEFT JOIN scores s ON s.player_id = p.player_id\n    GROUP BY p.group_id, p.player_id\n)\nSELECT group_id, player_id\nFROM ranked\nWHERE rn = 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Players": [
+     [
+      15,
+      1
+     ],
+     [
+      25,
+      1
+     ],
+     [
+      30,
+      1
+     ],
+     [
+      45,
+      1
+     ],
+     [
+      10,
+      2
+     ],
+     [
+      35,
+      2
+     ],
+     [
+      50,
+      2
+     ],
+     [
+      20,
+      3
+     ],
+     [
+      40,
+      3
+     ]
+    ],
+    "Matches": [
+     [
+      1,
+      15,
+      45,
+      3,
+      0
+     ],
+     [
+      2,
+      30,
+      25,
+      1,
+      2
+     ],
+     [
+      3,
+      30,
+      15,
+      2,
+      0
+     ],
+     [
+      4,
+      40,
+      20,
+      5,
+      2
+     ],
+     [
+      5,
+      35,
+      50,
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "group_id",
+     "player_id"
+    ],
+    "rows": [
+     [
+      1,
+      15
+     ],
+     [
+      2,
+      35
+     ],
+     [
+      3,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "name": "players with no matches - lowest id wins with zero points",
+   "kind": "edge",
+   "data": {
+    "Players": [
+     [
+      5,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      9,
+      2
+     ]
+    ],
+    "Matches": []
+   },
+   "expected": {
+    "columns": [
+     "group_id",
+     "player_id"
+    ],
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "name": "points summed across both sides of matches",
+   "kind": "edge",
+   "data": {
+    "Players": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ]
+    ],
+    "Matches": [
+     [
+      1,
+      1,
+      2,
+      3,
+      0
+     ],
+     [
+      2,
+      3,
+      2,
+      0,
+      2
+     ],
+     [
+      3,
+      3,
+      1,
+      4,
+      1
+     ],
+     [
+      4,
+      2,
+      3,
+      3,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "group_id",
+     "player_id"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "tie on total points picks lowest player id",
+   "kind": "edge",
+   "data": {
+    "Players": [
+     [
+      20,
+      1
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      30,
+      1
+     ]
+    ],
+    "Matches": [
+     [
+      1,
+      20,
+      10,
+      2,
+      2
+     ],
+     [
+      2,
+      30,
+      20,
+      1,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "group_id",
+     "player_id"
+    ],
+    "rows": [
+     [
+      1,
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all scores zero in a group",
+   "kind": "edge",
+   "data": {
+    "Players": [
+     [
+      8,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "Matches": [
+     [
+      1,
+      8,
+      4,
+      0,
+      0
+     ],
+     [
+      2,
+      2,
+      1,
+      5,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "group_id",
+     "player_id"
+    ],
+    "rows": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's m1 drops players without a match, who have 0 points"
+ ]
+}

@@ -1,0 +1,366 @@
+{
+ "id": "lc-2292",
+ "number": 2292,
+ "title": "Products With Three or More Orders in Two Consecutive Years",
+ "topic": "WINDOW_FUNCTION/LAG_LEAD",
+ "difficulty": "Medium",
+ "statement_md": "Table: Orders\n```\n+---------------+------+\n| Column Name   | Type |\n+---------------+------+\n| order_id      | int  |\n| product_id    | int  |\n| quantity      | int  |\n| purchase_date | date |\n+---------------+------+\n```\norder_id is the primary key for this table.\nEach row in this table contains the ID of an order, the id of the product purchased,\nthe quantity, and the purchase date.\n\nWrite an SQL query to report the IDs of all the products that were ordered three\nor more times in two consecutive years.\n\nInput:\nOrders table:\n```\n+----------+------------+----------+---------------+\n| order_id | product_id | quantity | purchase_date |\n+----------+------------+----------+---------------+\n| 1        | 1          | 7        | 2020-03-16    |\n| 2        | 1          | 4        | 2020-12-02    |\n| 3        | 1          | 7        | 2020-05-10    |\n| 4        | 1          | 6        | 2021-12-23    |\n| 5        | 1          | 5        | 2021-05-21    |\n| 6        | 1          | 6        | 2021-10-11    |\n| 7        | 2          | 6        | 2022-10-11    |\n+----------+------------+----------+---------------+\n```\nOutput:\n```\n+------------+\n| product_id |\n+------------+\n| 1          |\n+------------+\n```\nExplanation:\nProduct 1 was ordered in 2020 three times and in 2021 three times. Since it was ordered\nthree times in two consecutive years, we include it in the answer.\nProduct 2 was ordered one time in 2022. We do not include it in the answer.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/LAG_LEAD/SQL/Medium/Leetcode_7_March_2025_2292.sql",
+  "pandas": "WINDOW_FUNCTION/LAG_LEAD/PANDAS/Medium/Leetcode_7_March_2025_2292.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Orders",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "quantity",
+     "type": "INT"
+    },
+    {
+     "name": "purchase_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT product_id,YEAR(purchase_date) as purchase_yr, COUNT(*)\n    FROM Orders\n    GROUP BY 1,2\n    HAVING COUNT(*) >= 3\n),\ncte2 as(\n    SELECT product_id,purchase_yr,\n    LEAD(purchase_yr) OVER(PARTITION BY product_id ORDER BY purchase_yr) as nxt_yr\n    FROM cte\n)\nSELECT DISTINCT product_id\nFROM cte2\nWHERE nxt_yr - purchase_yr = 1;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH product_order_info AS (\n    SELECT YEAR(purchase_date) as year_purchase_date,\n        product_id,\n        COUNT(order_id) AS order_count\n    FROM Orders\n    GROUP BY 1,2\n    HAVING order_count >= 3\n),\norder_year_info AS (\n    SELECT product_id,\n        year_purchase_date,\n        LEAD(year_purchase_date) OVER(PARTITION BY product_id ORDER BY year_purchase_date) AS next_purchase_date\n    FROM product_order_info\n)\nSELECT DISTINCT product_id AS product_id\nFROM order_year_info \nWHERE next_purchase_date - year_purchase_date = 1;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH yearly_orders AS (\n    SELECT\n        product_id,\n        YEAR(purchase_date) AS yr,\n        COUNT(*) AS order_cnt\n    FROM Orders\n    GROUP BY product_id, YEAR(purchase_date)\n    HAVING COUNT(*) >= 3\n)\nSELECT DISTINCT a.product_id\nFROM yearly_orders a\nJOIN yearly_orders b\n  ON a.product_id = b.product_id\n AND b.yr = a.yr + 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m2",
+    "code": "df['year'] = df['purchase_date'].dt.year\ndf = df.groupby(['product_id','year'], as_index = False)['order_id'].count()\ndf = df.query(\"order_id >= 3\") \ndf = df.merge(df,how = 'cross').query('year_x + 1 == year_y')[['product_id_x']].drop_duplicates().rename(columns = {'product_id_x':'product_id'})\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\n    SELECT product_id,YEAR(purchase_date) as purchase_yr, COUNT(*)\n    FROM Orders\n    GROUP BY 1,2\n    HAVING COUNT(*) >= 3\n),\ncte2 as(\n    SELECT product_id,purchase_yr,\n    LEAD(purchase_yr) OVER(PARTITION BY product_id ORDER BY purchase_yr) as nxt_yr\n    FROM cte\n)\nSELECT DISTINCT product_id\nFROM cte2\nWHERE nxt_yr - purchase_yr = 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      7,
+      "2020-03-16"
+     ],
+     [
+      2,
+      1,
+      4,
+      "2020-12-02"
+     ],
+     [
+      3,
+      1,
+      7,
+      "2020-05-10"
+     ],
+     [
+      4,
+      1,
+      6,
+      "2021-12-23"
+     ],
+     [
+      5,
+      1,
+      5,
+      "2021-05-21"
+     ],
+     [
+      6,
+      1,
+      6,
+      "2021-10-11"
+     ],
+     [
+      7,
+      2,
+      6,
+      "2022-10-11"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "qualifying years not consecutive",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      1,
+      "2019-01-01"
+     ],
+     [
+      2,
+      1,
+      1,
+      "2019-06-15"
+     ],
+     [
+      3,
+      1,
+      1,
+      "2019-12-31"
+     ],
+     [
+      4,
+      1,
+      1,
+      "2021-01-01"
+     ],
+     [
+      5,
+      1,
+      1,
+      "2021-06-15"
+     ],
+     [
+      6,
+      1,
+      1,
+      "2021-12-31"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "second year has only two orders",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      1,
+      "2020-01-01"
+     ],
+     [
+      2,
+      1,
+      1,
+      "2020-06-15"
+     ],
+     [
+      3,
+      1,
+      1,
+      "2020-12-31"
+     ],
+     [
+      4,
+      1,
+      1,
+      "2020-03-03"
+     ],
+     [
+      5,
+      1,
+      1,
+      "2021-01-01"
+     ],
+     [
+      6,
+      1,
+      1,
+      "2021-06-15"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "three qualifying years reported once",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      2,
+      1,
+      "2019-01-01"
+     ],
+     [
+      2,
+      2,
+      1,
+      "2019-06-15"
+     ],
+     [
+      3,
+      2,
+      1,
+      "2019-12-31"
+     ],
+     [
+      4,
+      2,
+      1,
+      "2020-01-01"
+     ],
+     [
+      5,
+      2,
+      1,
+      "2020-06-15"
+     ],
+     [
+      6,
+      2,
+      1,
+      "2020-12-31"
+     ],
+     [
+      7,
+      2,
+      1,
+      "2021-01-01"
+     ],
+     [
+      8,
+      2,
+      1,
+      "2021-06-15"
+     ],
+     [
+      9,
+      2,
+      1,
+      "2021-12-31"
+     ],
+     [
+      10,
+      1,
+      1,
+      "2020-01-01"
+     ],
+     [
+      11,
+      1,
+      1,
+      "2020-06-15"
+     ],
+     [
+      12,
+      1,
+      1,
+      "2020-12-31"
+     ],
+     [
+      13,
+      1,
+      1,
+      "2021-01-01"
+     ],
+     [
+      14,
+      1,
+      1,
+      "2021-06-15"
+     ],
+     [
+      15,
+      1,
+      1,
+      "2021-12-31"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "large quantity is not order count",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      50,
+      "2020-01-01"
+     ],
+     [
+      2,
+      1,
+      50,
+      "2021-01-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

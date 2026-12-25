@@ -1,0 +1,211 @@
+{
+ "id": "lc-3204",
+ "number": 3204,
+ "title": "Bitwise User Permissions Analysis",
+ "topic": "MISC",
+ "difficulty": "Medium",
+ "statement_md": "Table: user_permissions\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| user_id     | int     |\n| permissions | int     |\n+-------------+---------+\n```\nuser_id is the primary key.\nEach row of this table contains the user ID and their permissions encoded as an integer.\nConsider that each bit in the permissions integer represents a different access level or\nfeature that a user has.\n\nWrite a solution to calculate the following:\n\ncommon_perms: The access level granted to all users. This is computed using a bitwise\nAND operation on the permissions column.\nany_perms: The access level granted to any user. This is computed using a bitwise OR\noperation on the permissions column.\nReturn the result table in any order.\n\nInput:\n\nuser_permissions table:\n\n```\n+---------+-------------+\n| user_id | permissions |\n+---------+-------------+\n| 1       | 5           |\n| 2       | 12          |\n| 3       | 7           |\n| 4       | 3           |\n+---------+-------------+\n```\n\nOutput:\n\n```\n+-------------+--------------+\n| common_perms | any_perms   |\n+--------------+-------------+\n| 0            | 15          |\n+--------------+-------------+\n```\n\nExplanation:\n\ncommon_perms: Represents the bitwise AND result of all permissions:\n<ul>\n\t<li>For user 1 (5): 5 (binary 0101)</li>\n\t<li>For user 2 (12): 12 (binary 1100)</li>\n\t<li>For user 3 (7): 7 (binary 0111)</li>\n\t<li>For user 4 (3): 3 (binary 0011)</li>\n\t<li>Bitwise AND: 5 &amp; 12 &amp; 7 &amp; 3 = 0 (binary 0000)</li>\n</ul>\n</li>\n<li><strong>any_perms:</strong> Represents the bitwise OR result of all permissions:\n<ul>\n\t<li>Bitwise OR: 5 | 12 | 7 | 3 = 15 (binary 1111)</li>\n</ul>\n</li>",
+ "source_files": {
+  "sql": "MISC/SQL/MEDIUM/Leetcode_11_Aug_2024_3204.sql",
+  "pandas": "MISC/PANDAS/MEDIUM/Leetcode_9_April_2025_3204.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "user_permissions",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "permissions",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT bit_and(permissions) as common_perm,bit_or(permissions) as any_perm\nFROM user_permissions;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH RECURSIVE perms AS (\n    SELECT \n        user_id,\n        permissions,\n        ROW_NUMBER() OVER (ORDER BY user_id) AS rn\n    FROM user_permissions\n),\ncte AS (\n    SELECT\n        rn,\n        permissions AS common_perms,\n        permissions AS any_perms\n    FROM perms\n    WHERE rn = 1\n\n    UNION ALL\n\n    SELECT\n        p.rn,\n        c.common_perms & p.permissions,\n        c.any_perms | p.permissions\n    FROM cte c\n    JOIN perms p\n    ON p.rn = c.rn + 1\n)\nSELECT\n    common_perms,\n    any_perms\nFROM cte\nORDER BY rn DESC\nLIMIT 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "common_perms = df['permissions'].iloc[0]\nany_perms = df['permissions'].iloc[0]\n\n\nfor val in df['permissions'].iloc[1:]:\n    common_perms = common_perms & val\n    any_perms = any_perms | val\n\nresult = pd.DataFrame({\n    'common_perms': [common_perms],\n    'any_perms': [any_perms]\n})\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT BIT_AND(permissions) AS common_perms, BIT_OR(permissions) AS any_perms\nFROM user_permissions",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "user_permissions": [
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      12
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      4,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "common_perms",
+     "any_perms"
+    ],
+    "rows": [
+     [
+      0,
+      15
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single user",
+   "kind": "edge",
+   "data": {
+    "user_permissions": [
+     [
+      1,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "common_perms",
+     "any_perms"
+    ],
+    "rows": [
+     [
+      10,
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "name": "common bit shared by everyone",
+   "kind": "edge",
+   "data": {
+    "user_permissions": [
+     [
+      1,
+      7
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      3,
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "common_perms",
+     "any_perms"
+    ],
+    "rows": [
+     [
+      5,
+      15
+     ]
+    ]
+   }
+  },
+  {
+   "name": "zero permissions user clears common",
+   "kind": "edge",
+   "data": {
+    "user_permissions": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      31
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "common_perms",
+     "any_perms"
+    ],
+    "rows": [
+     [
+      0,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "name": "identical permissions and high bits",
+   "kind": "edge",
+   "data": {
+    "user_permissions": [
+     [
+      1,
+      1073741824
+     ],
+     [
+      2,
+      1073741824
+     ],
+     [
+      3,
+      1073741824
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "common_perms",
+     "any_perms"
+    ],
+    "rows": [
+     [
+      1073741824,
+      1073741824
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: plain aggregates instead of the file's recursive m2"
+ ]
+}

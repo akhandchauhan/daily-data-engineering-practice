@@ -1,0 +1,285 @@
+{
+ "id": "lc-1445",
+ "number": 1445,
+ "title": "Apples & Oranges",
+ "topic": "CASE WHEN",
+ "difficulty": "Medium",
+ "statement_md": "Table: Sales\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| sale_date     | date    |\n| fruit         | enum    |\n| sold_num      | int     |\n+---------------+---------+\n```\n(sale_date, fruit) is the primary key (combination of columns with unique values)\nof this table.This table contains the sales of \"apples\" and \"oranges\" sold each day.\n\nWrite a solution to report the difference between the number of  apples\nand  oranges sold each day.\nReturn the result table ordered by sale_date.\nInpt:\n\nSales table:\n```\n+------------+------------+-------------+\n| sale_date  | fruit      | sold_num    |\n+------------+------------+-------------+\n| 2020-05-01 | apples     | 10          |\n| 2020-05-01 | oranges    | 8           |\n| 2020-05-02 | apples     | 15          |\n| 2020-05-02 | oranges    | 15          |\n| 2020-05-03 | apples     | 20          |\n| 2020-05-03 | oranges    | 0           |\n| 2020-05-04 | apples     | 15          |\n| 2020-05-04 | oranges    | 16          |\n+------------+------------+-------------+\n```\nOutput:\n```\n+------------+--------------+\n| sale_date  | diff         |\n+------------+--------------+\n| 2020-05-01 | 2            |\n| 2020-05-02 | 0            |\n| 2020-05-03 | 20           |\n| 2020-05-04 | -1           |\n+------------+--------------+\n```\nExplanation:\nDay 2020-05-01, 10 apples and 8 oranges were sold (Difference  10 - 8 = 2).\nDay 2020-05-02, 15 apples and 15 oranges were sold (Difference 15 - 15 = 0).\nDay 2020-05-03, 20 apples and 0 oranges were sold (Difference 20 - 0 = 20).\nDay 2020-05-04, 15 apples and 16 oranges were sold (Difference 15 - 16 = -1).",
+ "source_files": {
+  "sql": "CASE WHEN/SQL/MEDIUM/Leetcode_23_Sept_2024_1445.sql",
+  "pandas": "CASE WHEN/PANDAS/MEDIUM/Leetcode_1_March_2025_1445.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Sales",
+   "py_name": "df",
+   "primary_key": [
+    "sale_date",
+    "fruit"
+   ],
+   "columns": [
+    {
+     "name": "sale_date",
+     "type": "DATE"
+    },
+    {
+     "name": "fruit",
+     "type": "ENUM('apples','oranges')"
+    },
+    {
+     "name": "sold_num",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\nSELECT *, LEAD(sold_num) OVER(PARTITION BY sale_date ORDER BY fruit) as nxt_num\nFROM Sales\n)\nSELECT sale_date, sold_num-nxt_num as diff\nFROM cte\nWHERE fruit = 'apples'\nORDER BY 1;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT \n    sale_date,\n    SUM(CASE WHEN fruit = 'apples' THEN sold_num ELSE -sold_num END) AS diff\nFROM Sales\nGROUP BY sale_date\nORDER BY sale_date;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH cte as(\nSELECT sale_date,SUM(CASE WHEN fruit = 'apples' THEN sold_num ELSE 0 end)  as apple_cnt,\nSUM(CASE WHEN fruit = 'oranges' THEN sold_num ELSE 0 end)  as orange_cnt\nFROM Sales\nGROUP BY sale_date\n)\nSELECT sale_date, apple_cnt - orange_cnt as diff\nFROM cte\nORDER BY sale_date;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH fruit_info as (\n    SELECT sale_date,\n        fruit,\n        sold_num,\n        LEAD(fruit) OVER(PARTITION BY sale_date ORDER BY fruit) as nxt_fruit,\n        LEAD(sold_num) OVER(PARTITION BY sale_date ORDER BY fruit) as nxt_sold_num\n    FROM Sales\n)\nSELECT sale_date,nxt_sold_num - sold_num as diff\nFROM fruit_info \nWHERE fruit = 'apples' and nxt_fruit = 'oranges'\nORDER BY sale_date"
+   },
+   {
+    "label": "m5",
+    "code": "SELECT a.sale_date, b.sold_num - a.sold_num as diff\nFROM (SELECT *\nFROM Sales\nWHERE fruit = 'apples'\n) a\nJOIN (SELECT *\n    FROM Sales \n    WHERE fruit = 'oranges'\n) b\nON a.sale_date = b.sale_date\nORDER BY a.sale_date"
+   },
+   {
+    "label": "m6",
+    "code": "SELECT \n    sale_date,\n    sold_num - next_sold_num AS diff\nFROM (\n    SELECT \n        sale_date,\n        sold_num,\n        LEAD(sold_num) OVER(\n            PARTITION BY sale_date\n            ORDER BY fruit\n        ) AS next_sold_num\n    FROM Sales\n ) t\n WHERE next_sold_num IS NOT NULL\n ORDER BY sale_date;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df_pivot = df.pivot(index = 'sale_date', columns = 'fruit',values = 'sold_num').reset_index()\ndf_pivot['diff'] = df_pivot['apples'] - df_pivot['oranges']\n#print(df_pivot[['sale_date','diff']])"
+   },
+   {
+    "label": "m2",
+    "code": "final_df = (\n    df.assign(\n        sold_quantity = lambda d: np.where(d['fruit'] == 'apples',d['sold_num'], -d['sold_num'])\n    )\n    .groupby('sale_date', as_index = False)['sold_quantity']\n    .sum()\n    .rename(columns = {'sold_quantity':'diff'})\n    .sort_values('sale_date')\n)\n# print(final_df)"
+   },
+   {
+    "label": "m3",
+    "code": "final_df = df.copy()\n\nfinal_df = (\n    final_df.sort_values(['sale_date','fruit'])\n    .assign(\n        next_quantity = lambda d: d.groupby('sale_date')['sold_num'].shift(-1)\n    )\n    .loc[lambda d: d['fruit']  == 'apples']\n    .assign(\n        diff = lambda d: d['sold_num'] - d['next_quantity']\n    )\n    .sort_values('sale_date')\n    [['sale_date','diff']]\n)\n\nprint(final_df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT sale_date,\n       SUM(CASE fruit WHEN 'apples' THEN sold_num WHEN 'oranges' THEN -sold_num END) AS diff\nFROM Sales\nGROUP BY sale_date\nORDER BY sale_date",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Sales": [
+     [
+      "2020-05-01",
+      "apples",
+      10
+     ],
+     [
+      "2020-05-01",
+      "oranges",
+      8
+     ],
+     [
+      "2020-05-02",
+      "apples",
+      15
+     ],
+     [
+      "2020-05-02",
+      "oranges",
+      15
+     ],
+     [
+      "2020-05-03",
+      "apples",
+      20
+     ],
+     [
+      "2020-05-03",
+      "oranges",
+      0
+     ],
+     [
+      "2020-05-04",
+      "apples",
+      15
+     ],
+     [
+      "2020-05-04",
+      "oranges",
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "sale_date",
+     "diff"
+    ],
+    "rows": [
+     [
+      "2020-05-01",
+      2
+     ],
+     [
+      "2020-05-02",
+      0
+     ],
+     [
+      "2020-05-03",
+      20
+     ],
+     [
+      "2020-05-04",
+      -1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "oranges outsell apples every day",
+   "kind": "edge",
+   "data": {
+    "Sales": [
+     [
+      "2020-05-02",
+      "oranges",
+      9
+     ],
+     [
+      "2020-05-02",
+      "apples",
+      1
+     ],
+     [
+      "2020-05-01",
+      "oranges",
+      5
+     ],
+     [
+      "2020-05-01",
+      "apples",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "sale_date",
+     "diff"
+    ],
+    "rows": [
+     [
+      "2020-05-01",
+      -5
+     ],
+     [
+      "2020-05-02",
+      -8
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only one fruit sold on a day",
+   "kind": "edge",
+   "data": {
+    "Sales": [
+     [
+      "2020-05-01",
+      "apples",
+      7
+     ],
+     [
+      "2020-05-02",
+      "oranges",
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "sale_date",
+     "diff"
+    ],
+    "rows": [
+     [
+      "2020-05-01",
+      7
+     ],
+     [
+      "2020-05-02",
+      -4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "dates across year boundary",
+   "kind": "edge",
+   "data": {
+    "Sales": [
+     [
+      "2021-01-01",
+      "apples",
+      3
+     ],
+     [
+      "2021-01-01",
+      "oranges",
+      3
+     ],
+     [
+      "2020-12-31",
+      "oranges",
+      1
+     ],
+     [
+      "2020-12-31",
+      "apples",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "sale_date",
+     "diff"
+    ],
+    "rows": [
+     [
+      "2020-12-31",
+      9
+     ],
+     [
+      "2021-01-01",
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's m1 returns NULL or no row when one fruit is missing on a day"
+ ]
+}

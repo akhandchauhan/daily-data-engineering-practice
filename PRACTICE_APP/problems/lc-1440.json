@@ -1,0 +1,347 @@
+{
+ "id": "lc-1440",
+ "number": 1440,
+ "title": "Evaluate Boolean Expression",
+ "topic": "CASE WHEN",
+ "difficulty": "Medium",
+ "statement_md": "Table Variables:\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| name          | varchar |\n| value         | int     |\n+---------------+---------+\n```\nname is the primary key for this table.\nThis table contains the stored variables and their values.\nTable Expressions:\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| left_operand  | varchar |\n| operator      | enum    |\n| right_operand | varchar |\n+---------------+---------+\n```\n(left_operand, operator, right_operand) is the primary key for this table.\nThis table contains a boolean expression that should be evaluated.\noperator is an enum that takes one of the values ('<', '>', '=')\nThe values of left_operand and right_operand are guaranteed to be in the Variables table.\n\nWrite an  SQL query to evaluate the boolean expressions in Expressions table.\nReturn the result table in any order.\n\nVariables table:\n```\n+------+-------+\n| name | value |\n+------+-------+\n| x    | 66    |\n| y    | 77    |\n+------+-------+\n```\nExpressions table:\n```\n+--------------+----------+---------------+\n| left_operand | operator | right_operand |\n+--------------+----------+---------------+\n| x            | >        | y             |\n| x            | <        | y             |\n| x            | =        | y             |\n| y            | >        | x             |\n| y            | <        | x             |\n| x            | =        | x             |\n+--------------+----------+---------------+\n```\nResult table:\n```\n+--------------+----------+---------------+-------+\n| left_operand | operator | right_operand | value |\n+--------------+----------+---------------+-------+\n| x            | >        | y             | false |\n| x            | <        | y             | true  |\n| x            | =        | y             | false |\n| y            | >        | x             | true  |\n| y            | <        | x             | false |\n| x            | =        | x             | true  |\n+--------------+----------+---------------+-------+\n```\nAs shown, you need find the value of each boolean exprssion in the table using the variables table.",
+ "source_files": {
+  "sql": "CASE WHEN/SQL/MEDIUM/Leetcode_13_Oct_2024_1440.sql",
+  "pandas": "CASE WHEN/PANDAS/MEDIUM/Leetcode_27_March_2025_1440.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Variables",
+   "py_name": "variables_df",
+   "primary_key": [
+    "name"
+   ],
+   "columns": [
+    {
+     "name": "name",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "value",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Expressions",
+   "py_name": "expressions_df",
+   "primary_key": [
+    "left_operand",
+    "operator",
+    "right_operand"
+   ],
+   "columns": [
+    {
+     "name": "left_operand",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "operator",
+     "type": "ENUM('<','>','=')"
+    },
+    {
+     "name": "right_operand",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: variables_df, expressions_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "   \n-- my method not working\nWITH cte as(\n    SELECT left_operand,operator,right_operand,v1.value as value1,v2.value as value2\n    FROM Expressions as e\n    LEFT JOIN Variables as v1\n    ON e.left_operand = v1.name \n    LEFT JOIN Variables as v2\n    ON e.right_operand = v2.name\n)\nSELECT left_operand,operator,right_operand,CASE\n        WHEN operator = '<' AND value1 < value2 THEN 'true'\n        WHEN operator = '>' AND value1 > value2 THEN 'true'\n        WHEN operator = '=' AND value1 = value2 THEN 'true'\n        ELSE 'false'\n    END AS value\nFROM cte;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT\n    left_operand,operator,right_operand,\n    CASE WHEN (\n            (operator = '=' AND v1.value = v2.value)\n            OR (operator = '>' AND v1.value > v2.value)\n            OR (operator = '<' AND v1.value < v2.value)\n        ) THEN 'true'\n        ELSE 'false'\n    END AS value\nFROM\n    Expressions AS e\n    JOIN Variables AS v1 ON e.left_operand = v1.name\n    JOIN Variables AS v2 ON e.right_operand = v2.name;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT e.left_operand,\n       e.operator,\n       e.right_operand,\n       CASE WHEN e.operator = '=' AND vl.value = rl.value THEN 'true'\n       WHEN e.operator = '>' AND vl.value > rl.value THEN 'true'\n       WHEN e.operator = '<' AND vl.value < rl.value THEN 'true' \n       ELSE 'false' END AS value\nFROM Expressions e\nJOIN Variables vl\nON vl.name = e.left_operand \nJOIN Variables rl\nON rl.name = e.right_operand ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    variables_df.merge(expressions_df, left_on = 'name', right_on='left_operand')\n    .merge(variables_df,right_on = 'name', left_on='right_operand' )\n)\n\nconditions = [\n        (df['operator'] == '>') & (df['value_x'] > df['value_y']),\n        (df['operator'] == '<') & (df['value_x'] < df['value_y']),\n        (df['operator'] == '=') & (df['value_x'] == df['value_y'])\n]\n\nvalues = ['true','true','true']\n\ndf['value'] = np.select(conditions, values, default = 'false')\n\ndf = df[['left_operand','operator','right_operand','value']]\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n    variables_df.merge(expressions_df, left_on = 'name', right_on='left_operand')\n    .merge(variables_df,right_on = 'name', left_on='right_operand' )\n)\ndf['value'] = np.where(\n    (\n        ((df['operator'] == '>') & (df['value_x'] > df['value_y'])) |\n        ((df['operator'] == '<') & (df['value_x'] < df['value_y'])) |\n        ((df['operator'] == '=') & (df['value_x'] == df['value_y']))\n    ),\n    'true',\n    'false'\n)\ndf = df[['left_operand','operator','right_operand','value']]\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    left_operand,operator,right_operand,\n    CASE WHEN (\n            (operator = '=' AND v1.value = v2.value)\n            OR (operator = '>' AND v1.value > v2.value)\n            OR (operator = '<' AND v1.value < v2.value)\n        ) THEN 'true'\n        ELSE 'false'\n    END AS value\nFROM\n    Expressions AS e\n    JOIN Variables AS v1 ON e.left_operand = v1.name\n    JOIN Variables AS v2 ON e.right_operand = v2.name",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Variables": [
+     [
+      "x",
+      66
+     ],
+     [
+      "y",
+      77
+     ]
+    ],
+    "Expressions": [
+     [
+      "x",
+      ">",
+      "y"
+     ],
+     [
+      "x",
+      "<",
+      "y"
+     ],
+     [
+      "x",
+      "=",
+      "y"
+     ],
+     [
+      "y",
+      ">",
+      "x"
+     ],
+     [
+      "y",
+      "<",
+      "x"
+     ],
+     [
+      "x",
+      "=",
+      "x"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "left_operand",
+     "operator",
+     "right_operand",
+     "value"
+    ],
+    "rows": [
+     [
+      "x",
+      "<",
+      "y",
+      "true"
+     ],
+     [
+      "x",
+      ">",
+      "y",
+      "false"
+     ],
+     [
+      "x",
+      "=",
+      "x",
+      "true"
+     ],
+     [
+      "x",
+      "=",
+      "y",
+      "false"
+     ],
+     [
+      "y",
+      "<",
+      "x",
+      "false"
+     ],
+     [
+      "y",
+      ">",
+      "x",
+      "true"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal values with different names",
+   "kind": "edge",
+   "data": {
+    "Variables": [
+     [
+      "a",
+      5
+     ],
+     [
+      "b",
+      5
+     ]
+    ],
+    "Expressions": [
+     [
+      "a",
+      "=",
+      "b"
+     ],
+     [
+      "a",
+      "<",
+      "b"
+     ],
+     [
+      "a",
+      ">",
+      "b"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "left_operand",
+     "operator",
+     "right_operand",
+     "value"
+    ],
+    "rows": [
+     [
+      "a",
+      "<",
+      "b",
+      "false"
+     ],
+     [
+      "a",
+      ">",
+      "b",
+      "false"
+     ],
+     [
+      "a",
+      "=",
+      "b",
+      "true"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "negative and zero values",
+   "kind": "edge",
+   "data": {
+    "Variables": [
+     [
+      "n",
+      -10
+     ],
+     [
+      "z",
+      0
+     ],
+     [
+      "m",
+      -2
+     ]
+    ],
+    "Expressions": [
+     [
+      "n",
+      "<",
+      "m"
+     ],
+     [
+      "m",
+      "<",
+      "z"
+     ],
+     [
+      "n",
+      ">",
+      "z"
+     ],
+     [
+      "z",
+      ">",
+      "m"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "left_operand",
+     "operator",
+     "right_operand",
+     "value"
+    ],
+    "rows": [
+     [
+      "m",
+      "<",
+      "z",
+      "true"
+     ],
+     [
+      "n",
+      "<",
+      "m",
+      "true"
+     ],
+     [
+      "n",
+      ">",
+      "z",
+      "false"
+     ],
+     [
+      "z",
+      ">",
+      "m",
+      "true"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no expressions",
+   "kind": "edge",
+   "data": {
+    "Variables": [
+     [
+      "x",
+      1
+     ]
+    ],
+    "Expressions": []
+   },
+   "expected": {
+    "columns": [
+     "left_operand",
+     "operator",
+     "right_operand",
+     "value"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Variables: the statement describes ['Table']",
+  "sample data differs: Expressions: the statement describes ['Table']"
+ ]
+}

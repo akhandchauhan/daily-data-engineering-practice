@@ -1,0 +1,293 @@
+{
+ "id": "lc-1783",
+ "number": 1783,
+ "title": "Grand Slam Titles",
+ "topic": "UNPIVOT",
+ "difficulty": "Medium",
+ "statement_md": "Table: Players\n```\n+----------------+---------+\n| Column Name    | Type    |\n+----------------+---------+\n| player_id      | int     |\n| player_name    | varchar |\n+----------------+---------+\n```\nplayer_id is the primary key for this table.\nEach row in this table contains the name and the ID of a tennis player.\n\nTable: Championships\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| year          | int     |\n| Wimbledon     | int     |\n| Fr_open       | int     |\n| US_open       | int     |\n| Au_open       | int     |\n+---------------+---------+\n```\nyear is the primary key for this table.\nEach row of this table containts the IDs of the players who won one each tennis tournament\nof the grand slam.\n\nWrite an  SQL query to report the number of grand slam tournaments won by each player.\nDo not include the players who did not win any tournament.\nReturn the result table in any order.\nThe query result format is in the following example:\n\nPlayers table:\n```\n+-----------+-------------+\n| player_id | player_name |\n+-----------+-------------+\n| 1         | Nadal       |\n| 2         | Federer     |\n| 3         | Novak       |\n+-----------+-------------+\n```\nChampionships table:\n```\n+------+-----------+---------+---------+---------+\n| year | Wimbledon | Fr_open | US_open | Au_open |\n+------+-----------+---------+---------+---------+\n| 2018 | 1         | 1       | 1       | 1       |\n| 2019 | 1         | 1       | 2       | 2       |\n| 2020 | 2         | 1       | 2       | 2       |\n+------+-----------+---------+---------+---------+\n```\n\nResult table:\n```\n+-----------+-------------+-------------------+\n| player_id | player_name | grand_slams_count |\n+-----------+-------------+-------------------+\n| 2         | Federer     | 5                 |\n| 1         | Nadal       | 7                 |\n+-----------+-------------+-------------------+\n```\nPlayer 1 (Nadal) won 7 titles: Wimbledon (2018, 2019), Fr_open (2018, 2019, 2020),\nUS_open (2018), and Au_open (2018).\nPlayer 2 (Federer) won 5 titles: Wimbledon (2020), US_open (2019, 2020), and Au_open (2019, 2020).\nPlayer 3 (Novak) did not win anything, we did not include them in the result table.",
+ "source_files": {
+  "sql": "UNPIVOT/SQL/MEDIUM/Leetcode_24_Sept_2024_1783.sql",
+  "pandas": "UNPIVOT/PANDAS/MEDIUM/Leetcode_4_March_2025_1783.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Players",
+   "py_name": "players_df",
+   "primary_key": [
+    "player_id"
+   ],
+   "columns": [
+    {
+     "name": "player_id",
+     "type": "INT"
+    },
+    {
+     "name": "player_name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Championships",
+   "py_name": "championships_df",
+   "primary_key": [
+    "year"
+   ],
+   "columns": [
+    {
+     "name": "year",
+     "type": "INT"
+    },
+    {
+     "name": "Wimbledon",
+     "type": "INT"
+    },
+    {
+     "name": "Fr_open",
+     "type": "INT"
+    },
+    {
+     "name": "US_open",
+     "type": "INT"
+    },
+    {
+     "name": "Au_open",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: players_df, championships_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\nSELECT year,'Wimbledon' AS Championship,Wimbledon as player_id\nFROM Championships\nUNION \nSELECT year,'Fr_open' AS Championship,Fr_open as player_id\nFROM Championships\nUNION \nSELECT year,'US_open' AS Championship,US_open as player_id\nFROM Championships\nUNION \nSELECT year,'Au_open' AS Championship,Au_open as player_id\nFROM Championships\n),\ncte2 as(\nSELECT player_id,COUNT(player_id)  as grand_slams_count\nFROM cte\nGROUP BY 1)\nSELECT c.player_id,p.player_name,grand_slams_count\nFROM cte2 c\nJOIN Players p\nUSING (player_id)"
+   },
+   {
+    "label": "m2",
+    "code": "-- m2 during practice\nWITH mathces_won as(\nSELECT year,'Wimbledon',CASE WHEN `Wimbledon` IS NOT NULL THEN Wimbledon  end as won\nFROM championships\nUNION ALL\nSELECT year,'Fr_open', CASE WHEN `Fr_open` IS NOT NULL THEN Fr_open end\nFROM championships\nUNION ALL\nSELECT year,'US_open',CASE WHEN `US_open` IS NOT NULL THEN US_open end\nFROM championships\nUNION ALL\nSELECT year,'Au_open', CASE WHEN `Au_open` IS NOT NULL THEN Au_open end\nFROM championships\n)\nSELECT player_id, player_name, COUNT(won) as grand_slams_count\nFROM mathces_won c \nJOIN players p \nON c.won = p.player_id\nGROUP BY 1,2;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH win_info AS (  \n    SELECT Wimbledon AS player_id\n    FROM championships\n    UNION ALL\n    SELECT Fr_open\n    FROM championships\n    UNION ALL\n    SELECT US_open\n    FROM championships\n    UNION ALL\n    SELECT Au_open\n    FROM championships\n),\nplayer_win_info AS (\nSELECT\n     player_id,\n     COUNT(*) AS  grand_slams_count\nFROM win_info\nGROUP BY player_id\n)\nSELECT \n    pwi.player_id,\n    p.player_name,\n    pwi.grand_slams_count\nFROM player_win_info pwi \nJOIN Players p \nON p.player_id = pwi.player_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "unpivoted_df = pd.melt(\n    championships_df,\n    id_vars=['year'],\n    value_vars=['Wimbledon', 'Fr_open', 'US_open', 'Au_open'],\n    var_name='tournament',\n    value_name='player_id'\n)\ndf = pd.merge(unpivoted_df,players_df,on ='player_id')\n\ndf_refined = df.groupby(['player_id', 'player_name']).size().reset_index()\ndf_refined = df_refined.rename(columns={0: 'grand_slam_count'})\n\nprint(df_refined[['player_id', 'player_name', 'grand_slam_count']])"
+   },
+   {
+    "label": "m2",
+    "code": "all_player_info_df = pd.DataFrame({\n    'player_id': pd.concat([\n        championships_df['Wimbledon'],\n        championships_df['Fr_open'],\n        championships_df['US_open'],\n        championships_df['Au_open']\n    ], ignore_index=True)\n})\n\ndf = (\n    all_player_info_df.groupby('player_id', as_index=False)\n    .size()\n    .merge(players_df,on ='player_id')\n    .rename(columns = {'size':'grand_slam_count'})\n    [['player_id','player_name',\"grand_slam_count\"]]\n    \n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\nSELECT year,'Wimbledon' AS Championship,Wimbledon as player_id\nFROM Championships\nUNION\nSELECT year,'Fr_open' AS Championship,Fr_open as player_id\nFROM Championships\nUNION\nSELECT year,'US_open' AS Championship,US_open as player_id\nFROM Championships\nUNION\nSELECT year,'Au_open' AS Championship,Au_open as player_id\nFROM Championships\n),\ncte2 as(\nSELECT player_id,COUNT(player_id)  as grand_slams_count\nFROM cte\nGROUP BY 1)\nSELECT c.player_id,p.player_name,grand_slams_count\nFROM cte2 c\nJOIN Players p\nUSING (player_id)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Players": [
+     [
+      1,
+      "Nadal"
+     ],
+     [
+      2,
+      "Federer"
+     ],
+     [
+      3,
+      "Novak"
+     ]
+    ],
+    "Championships": [
+     [
+      2018,
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      2019,
+      1,
+      1,
+      2,
+      2
+     ],
+     [
+      2020,
+      2,
+      1,
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "player_name",
+     "grand_slams_count"
+    ],
+    "rows": [
+     [
+      1,
+      "Nadal",
+      7
+     ],
+     [
+      2,
+      "Federer",
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "one player wins all four in one year",
+   "kind": "edge",
+   "data": {
+    "Players": [
+     [
+      1,
+      "N"
+     ],
+     [
+      2,
+      "F"
+     ],
+     [
+      3,
+      "D"
+     ]
+    ],
+    "Championships": [
+     [
+      2020,
+      3,
+      3,
+      3,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "player_name",
+     "grand_slams_count"
+    ],
+    "rows": [
+     [
+      3,
+      "D",
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "four different winners",
+   "kind": "edge",
+   "data": {
+    "Players": [
+     [
+      1,
+      "N"
+     ],
+     [
+      2,
+      "F"
+     ],
+     [
+      3,
+      "D"
+     ],
+     [
+      4,
+      "M"
+     ]
+    ],
+    "Championships": [
+     [
+      2020,
+      1,
+      2,
+      3,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "player_name",
+     "grand_slams_count"
+    ],
+    "rows": [
+     [
+      1,
+      "N",
+      1
+     ],
+     [
+      2,
+      "F",
+      1
+     ],
+     [
+      3,
+      "D",
+      1
+     ],
+     [
+      4,
+      "M",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no championships",
+   "kind": "edge",
+   "data": {
+    "Players": [
+     [
+      1,
+      "N"
+     ],
+     [
+      2,
+      "F"
+     ],
+     [
+      3,
+      "D"
+     ]
+    ],
+    "Championships": []
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "player_name",
+     "grand_slams_count"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

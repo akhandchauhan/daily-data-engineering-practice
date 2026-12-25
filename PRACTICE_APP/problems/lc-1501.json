@@ -1,0 +1,450 @@
+{
+ "id": "lc-1501",
+ "number": 1501,
+ "title": "Countries You Can Safely Invest In",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Medium",
+ "statement_md": "Table Person:\n```\n+----------------+---------+\n| Column Name    | Type    |\n+----------------+---------+\n| id             | int     |\n| name           | varchar |\n| phone_number   | varchar |\n+----------------+---------+\n```\nid is the column of unique values for this table.\nEach row of this table contains the name of a person and their phone number.\nPhone number will be in the form 'xxx-yyyyyyy' where xxx is the country code (3 characters)\nand yyyyyyy is the phone number (7 characters) where x and y are digits. Both can contain leading zeros.\nTable Country:\n```\n+----------------+---------+\n| Column Name    | Type    |\n+----------------+---------+\n| name           | varchar |\n| country_code   | varchar |\n+----------------+---------+\n```\ncountry_code is the column of unique values for this table.\nEach row of this table contains the country name and its code.\ncountry_code will be in the form 'xxx' where x is digits.\nTable Calls:\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| caller_id   | int  |\n| callee_id   | int  |\n| duration    | int  |\n+-------------+------+\n```\nThis table may contain duplicate rows.\nEach row of this table contains the caller id, callee id and the\nduration of the call in minutes. caller_id != callee_id\nA telecommunications company wants to invest in new countries.\nThe company intends to invest in the countries where the\naverage call duration of the calls in this country is strictly\ngreater than the global average call duration.\n\nWrite a solution to find the countries where this company can invest.\nReturn the result table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nPerson table:\n```\n+----+----------+--------------+\n| id | name     | phone_number |\n+----+----------+--------------+\n| 3  | Jonathan | 051-1234567  |\n| 12 | Elvis    | 051-7654321  |\n| 1  | Moncef   | 212-1234567  |\n| 2  | Maroua   | 212-6523651  |\n| 7  | Meir     | 972-1234567  |\n| 9  | Rachel   | 972-0011100  |\n+----+----------+--------------+\n```\nCountry table:\n```\n+----------+--------------+\n| name     | country_code |\n+----------+--------------+\n| Peru     | 051          |\n| Israel   | 972          |\n| Morocco  | 212          |\n| Germany  | 049          |\n| Ethiopia | 251          |\n+----------+--------------+\n```\nCalls table:\n```\n+-----------+-----------+----------+\n| caller_id | callee_id | duration |\n+-----------+-----------+----------+\n| 1         | 9         | 33       |\n| 2         | 9         | 4        |\n| 1         | 2         | 59       |\n| 3         | 12        | 102      |\n| 3         | 12        | 330      |\n| 12        | 3         | 5        |\n| 7         | 9         | 13       |\n| 7         | 1         | 3        |\n| 9         | 7         | 1        |\n| 1         | 7         | 7        |\n+-----------+-----------+----------+\n```\nOutput:\n```\n+----------+\n| country  |\n+----------+\n| Peru     |\n+----------+\n```\nExplanation:\nThe average call duration for Peru is (102 + 102 + 330 + 330 + 5 + 5) / 6 = 145.666667\nThe average call duration for Israel is (33 + 4 + 13 + 13 + 3 + 1 + 1 + 7) / 8 = 9.37500\nThe average call duration for Morocco is (33 + 4 + 59 + 59 + 3 + 7) / 6 = 27.5000\nGlobal call duration average = (2 * (33 + 4 + 59 + 102 + 330 + 5 + 13 + 3 + 1 + 7)) / 20 = 55.70000\nSince Peru is the only country where the average call duration is greater than the global average, it is the only",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/MEDIUM/Leetcode_7_Oct_2024_1501.sql",
+  "pandas": "JOIN/LEFT/PANDAS/MEDIUM/Leetcode_21_March_2025_1501.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Person",
+   "py_name": "person",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "phone_number",
+     "type": "VARCHAR(11)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Country",
+   "py_name": "country",
+   "primary_key": [
+    "country_code"
+   ],
+   "columns": [
+    {
+     "name": "name",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "country_code",
+     "type": "VARCHAR(3)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Calls",
+   "py_name": "calls",
+   "columns": [
+    {
+     "name": "caller_id",
+     "type": "INT"
+    },
+    {
+     "name": "callee_id",
+     "type": "INT"
+    },
+    {
+     "name": "duration",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: person, country, calls\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT c.name AS country\nFROM Country c\nJOIN Person p \nON SUBSTRING(p.phone_number, 1, 3) COLLATE utf8mb4_general_ci = CAST(c.country_code AS CHAR) COLLATE utf8mb4_general_ci\nLEFT JOIN Calls ca \nON p.id = ca.caller_id OR p.id = ca.callee_id\nGROUP BY c.name\nHAVING AVG(duration) > (SELECT 2 * AVG(duration) FROM Calls);"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "person[\"country_code\"] = person[\"phone_number\"].str[:3]\n\nperson_country = (\n    person\n    .merge(country, on=\"country_code\", how=\"left\")\n    [[\"id\", \"name_y\"]]\n    .rename(columns={\"name_y\": \"country\"})\n)\n\ncaller_calls = calls[[\"caller_id\", \"duration\"]].rename(columns={\"caller_id\": \"id\"})\ncallee_calls = calls[[\"callee_id\", \"duration\"]].rename(columns={\"callee_id\": \"id\"})\n\nall_calls = pd.concat([caller_calls, callee_calls], ignore_index=True)\n\ncalls_with_country = all_calls.merge(person_country, on=\"id\", how=\"left\")\n\ncountry_avg = (\n    calls_with_country\n    .groupby(\"country\", as_index=False)[\"duration\"]\n    .mean()\n)\n\nglobal_avg = calls_with_country[\"duration\"].mean()\n\nresult = country_avg[country_avg[\"duration\"] > global_avg][[\"country\"]]\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT c.name AS country\nFROM Country c\nJOIN Person p ON LEFT(p.phone_number, 3) = c.country_code\nJOIN Calls ca ON p.id IN (ca.caller_id, ca.callee_id)\nGROUP BY c.country_code, c.name\nHAVING AVG(ca.duration) > (SELECT AVG(duration) FROM Calls)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Person": [
+     [
+      3,
+      "Jonathan",
+      "051-1234567"
+     ],
+     [
+      12,
+      "Elvis",
+      "051-7654321"
+     ],
+     [
+      1,
+      "Moncef",
+      "212-1234567"
+     ],
+     [
+      2,
+      "Maroua",
+      "212-6523651"
+     ],
+     [
+      7,
+      "Meir",
+      "972-1234567"
+     ],
+     [
+      9,
+      "Rachel",
+      "972-0011100"
+     ]
+    ],
+    "Country": [
+     [
+      "Peru",
+      "051"
+     ],
+     [
+      "Israel",
+      "972"
+     ],
+     [
+      "Morocco",
+      "212"
+     ],
+     [
+      "Germany",
+      "049"
+     ],
+     [
+      "Ethiopia",
+      "251"
+     ]
+    ],
+    "Calls": [
+     [
+      1,
+      9,
+      33
+     ],
+     [
+      2,
+      9,
+      4
+     ],
+     [
+      1,
+      2,
+      59
+     ],
+     [
+      3,
+      12,
+      102
+     ],
+     [
+      3,
+      12,
+      330
+     ],
+     [
+      12,
+      3,
+      5
+     ],
+     [
+      7,
+      9,
+      13
+     ],
+     [
+      7,
+      1,
+      3
+     ],
+     [
+      9,
+      7,
+      1
+     ],
+     [
+      1,
+      7,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country"
+    ],
+    "rows": [
+     [
+      "Peru"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all averages equal the global average",
+   "kind": "edge",
+   "data": {
+    "Person": [
+     [
+      1,
+      "a",
+      "051-0000001"
+     ],
+     [
+      2,
+      "b",
+      "051-0000002"
+     ],
+     [
+      3,
+      "c",
+      "972-0000003"
+     ],
+     [
+      4,
+      "d",
+      "972-0000004"
+     ],
+     [
+      5,
+      "e",
+      "212-0000005"
+     ]
+    ],
+    "Country": [
+     [
+      "Peru",
+      "051"
+     ],
+     [
+      "Israel",
+      "972"
+     ],
+     [
+      "Morocco",
+      "212"
+     ]
+    ],
+    "Calls": [
+     [
+      1,
+      2,
+      10
+     ],
+     [
+      3,
+      4,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "call within one country counts for both ends",
+   "kind": "edge",
+   "data": {
+    "Person": [
+     [
+      1,
+      "a",
+      "051-0000001"
+     ],
+     [
+      2,
+      "b",
+      "051-0000002"
+     ],
+     [
+      3,
+      "c",
+      "972-0000003"
+     ],
+     [
+      4,
+      "d",
+      "972-0000004"
+     ],
+     [
+      5,
+      "e",
+      "212-0000005"
+     ]
+    ],
+    "Country": [
+     [
+      "Peru",
+      "051"
+     ],
+     [
+      "Israel",
+      "972"
+     ],
+     [
+      "Morocco",
+      "212"
+     ]
+    ],
+    "Calls": [
+     [
+      1,
+      2,
+      20
+     ],
+     [
+      3,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      2
+     ],
+     [
+      4,
+      5,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country"
+    ],
+    "rows": [
+     [
+      "Peru"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "duplicate call rows are all counted",
+   "kind": "edge",
+   "data": {
+    "Person": [
+     [
+      1,
+      "a",
+      "051-0000001"
+     ],
+     [
+      2,
+      "b",
+      "051-0000002"
+     ],
+     [
+      3,
+      "c",
+      "972-0000003"
+     ],
+     [
+      4,
+      "d",
+      "972-0000004"
+     ],
+     [
+      5,
+      "e",
+      "212-0000005"
+     ]
+    ],
+    "Country": [
+     [
+      "Peru",
+      "051"
+     ],
+     [
+      "Israel",
+      "972"
+     ],
+     [
+      "Morocco",
+      "212"
+     ]
+    ],
+    "Calls": [
+     [
+      1,
+      3,
+      30
+     ],
+     [
+      2,
+      5,
+      1
+     ],
+     [
+      2,
+      5,
+      1
+     ],
+     [
+      2,
+      5,
+      1
+     ],
+     [
+      3,
+      4,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country"
+    ],
+    "rows": [
+     [
+      "Israel"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's query compares with twice the global average",
+  "sample data differs: Person: the statement describes ['Table']",
+  "sample data differs: Country: the statement describes ['Table']",
+  "sample data differs: Calls: the statement describes ['Table']"
+ ]
+}

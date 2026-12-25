@@ -1,0 +1,322 @@
+{
+ "id": "lc-3126",
+ "number": 3126,
+ "title": "Server Utilization Time",
+ "topic": "WINDOW_FUNCTION/LAG_LEAD",
+ "difficulty": "Medium",
+ "statement_md": "Table: Servers\n\n```\n+----------------+----------+\n| Column Name    | Type     |\n+----------------+----------+\n| server_id      | int      |\n| status_time    | datetime |\n| session_status | enum     |\n+----------------+----------+\n```\n(server_id, status_time, session_status) is the primary key (combination of columns with\nunique values) for this table.\nsession_status is an ENUM (category) type of ('start', 'stop').\nEach row of this table contains server_id, status_time, and session_status.\n\nWrite a solution to find the total time when servers were running. The output should be\nrounded down to the nearest number of full days.\n\nReturn the result table in any order.\n\nExample:\nInput:\nServers table:\n\n```\n+-----------+---------------------+----------------+\n| server_id | status_time         | session_status |\n+-----------+---------------------+----------------+\n| 3         | 2023-11-04 16:29:47 | start          |\n| 3         | 2023-11-05 01:49:47 | stop           |\n| 3         | 2023-11-25 01:37:08 | start          |\n| 3         | 2023-11-25 03:50:08 | stop           |\n| 1         | 2023-11-13 03:05:31 | start          |\n| 1         | 2023-11-13 11:10:31 | stop           |\n| 4         | 2023-11-29 15:11:17 | start          |\n| 4         | 2023-11-29 15:42:17 | stop           |\n| 4         | 2023-11-20 00:31:44 | start          |\n| 4         | 2023-11-20 07:03:44 | stop           |\n| 1         | 2023-11-20 00:27:11 | start          |\n| 1         | 2023-11-20 01:41:11 | stop           |\n| 3         | 2023-11-04 23:16:48 | start          |\n| 3         | 2023-11-05 01:15:48 | stop           |\n| 4         | 2023-11-30 15:09:18 | start          |\n| 4         | 2023-11-30 20:48:18 | stop           |\n| 4         | 2023-11-25 21:09:06 | start          |\n| 4         | 2023-11-26 04:58:06 | stop           |\n| 5         | 2023-11-16 19:42:22 | start          |\n| 5         | 2023-11-16 21:08:22 | stop           |\n+-----------+---------------------+----------------+\n```\nOutput:\n\n```\n+-------------------+\n| total_uptime_days |\n+-------------------+\n| 1                 |\n+-------------------+\n```\nExplanation:\n\nFor server ID 3:\nFrom 2023-11-04 16:29:47 to 2023-11-05 01:49:47: ~9.3 hours\nFrom 2023-11-25 01:37:08 to 2023-11-25 03:50:08: ~2.2 hours\nFrom 2023-11-04 23:16:48 to 2023-11-05 01:15:48: ~1.98 hours\nTotal for server 3: ~13.48 hours\nFor server ID 1:\nFrom 2023-11-13 03:05:31 to 2023-11-13 11:10:31: ~8 hours\nFrom 2023-11-20 00:27:11 to 2023-11-20 01:41:11: ~1.23 hours\nTotal for server 1: ~9.23 hours\nFor server ID 4:\nFrom 2023-11-29 15:11:17 to 2023-11-29 15:42:17: ~0.52 hours\nFrom 2023-11-20 00:31:44 to 2023-11-20 07:03:44: ~6.53 hours\nFrom 2023-11-30 15:09:18 to 2023-11-30 20:48:18: ~5.65 hours\nFrom 2023-11-25 21:09:06 to 2023-11-26 04:58:06: ~7.82 hours\nTotal for server 4: ~20.52 hours\nFor server ID 5:\nFrom 2023-11-16 19:42:22 to 2023-11-16 21:08:22: ~1.43 hours\nTotal for server 5: ~1.43 hours\nThe accumulated runtime for all servers totals approximately 44.46 hours,\nequivalent to one full day plus some additional hours. However, since we\nconsider only full days, the final output is rounded to 1 full day.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/LAG_LEAD/SQL/Medium/Leetcode_25_Oct_2024_3126.sql",
+  "pandas": "WINDOW_FUNCTION/LAG_LEAD/PANDAS/Medium/Leetcode_9_April_2025_3126.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Servers",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "server_id",
+     "type": "INT"
+    },
+    {
+     "name": "status_time",
+     "type": "TIMESTAMP"
+    },
+    {
+     "name": "session_status",
+     "type": "ENUM('start','stop')"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH T AS (\n        SELECT session_status,status_time,\n            LEAD(status_time) OVER (PARTITION BY server_id ORDER BY status_time) AS next_status_time\n        FROM Servers\n    )\nSELECT FLOOR(SUM(TIMESTAMPDIFF(SECOND, status_time, next_status_time)) / 86400) AS total_uptime_days\nFROM T\nWHERE session_status = 'start';"
+   },
+   {
+    "label": "m2",
+    "code": "WITH server_run_info AS (\n    SELECT server_id,\n            status_time,\n            session_status,\n            LEAD(status_time) OVER(PARTITION BY server_id ORDER BY status_time) AS next_status_time\n    FROM Servers\n)\nSELECT FLOOR(SUM(TIMESTAMPDIFF(SECOND, status_time, next_status_time))/(3600 * 24)) AS total_uptime_days\nFROM server_run_info\nWHERE session_status ='start';"
+   },
+   {
+    "label": "m3",
+    "code": "-- m3 row_number and join\n\nWITH server_info as (\n    SELECT \n        server_id,\n        status_time,\n        session_status,\n        ROW_NUMBER() OVER(PARTITION BY server_id ORDER BY status_time) AS time_rank\n    FROM Servers \n)\nSELECT \n    FLOOR(SUM(TIMESTAMPDIFF(SECOND, s1.status_time, s2.status_time))/(3600 * 24)) AS total_uptime_days\nFROM server_info s1 \nJOIN server_info s2 \nON s1.server_id = s2.server_id\nAND s1.time_rank = s2.time_rank - 1\nAND s1.session_status = 'start';"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = df.sort_values(['server_id', 'status_time'])\n\n# Keep only start rows and pair them with the next row (which should be a stop)\n# df['next_time'] = df['status_time'].shift(-1)\n# df['next_status'] = df['session_status'].shift(-1)\n\n# # Filter only valid start-stop pairs\n# paired = df[(df['session_status'] == 'start') & (df['next_status'] == 'stop')].copy()\n\n# # Compute duration in seconds\n# paired['duration'] = (paired['next_time'] - paired['status_time']).dt.total_seconds()\n\n# # Sum and convert to full days\n# total_seconds = paired['duration'].sum()\n# total_days = int(total_seconds // (24 * 3600))\n\n# result = pd.DataFrame({'total_uptime_days': [total_days]})\n# print(result)"
+   },
+   {
+    "label": "m2",
+    "code": "# Sort by server and time\ndf = df.sort_values(['server_id', 'status_time'])\n\n# ROW_NUMBER per server\ndf['rn'] = df.groupby('server_id').cumcount() + 1\n\n# Self join: current row with next row\npaired = df.merge(\n    df,\n    left_on=['server_id', 'rn'],\n    right_on=['server_id', 'rn'],\n    how='inner',\n    suffixes=('_start', '_stop')\n)\n\n# Shift logic using rn\npaired = paired[paired['rn_stop'] == paired['rn_start'] + 1]\n\n# Keep valid start → stop pairs\npaired = paired[\n    (paired['session_status_start'] == 'start') &\n    (paired['session_status_stop'] == 'stop')\n]\n\n# Compute duration\npaired['duration'] = (\n    paired['status_time_stop'] - paired['status_time_start']\n).dt.total_seconds()\n\n# Sum and convert to full days\ntotal_days = int(paired['duration'].sum() // (24 * 3600))\n\nresult = pd.DataFrame({'total_uptime_days': [total_days]})\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT FLOOR(SUM(IF(session_status = 'stop', 1, -1) * TIMESTAMPDIFF(SECOND, '2000-01-01', status_time)) / 86400)\n       AS total_uptime_days\nFROM Servers",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Servers": [
+     [
+      3,
+      "2023-11-04 16:29:47",
+      "start"
+     ],
+     [
+      3,
+      "2023-11-05 01:49:47",
+      "stop"
+     ],
+     [
+      3,
+      "2023-11-25 01:37:08",
+      "start"
+     ],
+     [
+      3,
+      "2023-11-25 03:50:08",
+      "stop"
+     ],
+     [
+      1,
+      "2023-11-13 03:05:31",
+      "start"
+     ],
+     [
+      1,
+      "2023-11-13 11:10:31",
+      "stop"
+     ],
+     [
+      4,
+      "2023-11-29 15:11:17",
+      "start"
+     ],
+     [
+      4,
+      "2023-11-29 15:42:17",
+      "stop"
+     ],
+     [
+      4,
+      "2023-11-20 00:31:44",
+      "start"
+     ],
+     [
+      4,
+      "2023-11-20 07:03:44",
+      "stop"
+     ],
+     [
+      1,
+      "2023-11-20 00:27:11",
+      "start"
+     ],
+     [
+      1,
+      "2023-11-20 01:41:11",
+      "stop"
+     ],
+     [
+      3,
+      "2023-11-04 23:16:48",
+      "start"
+     ],
+     [
+      3,
+      "2023-11-05 01:15:48",
+      "stop"
+     ],
+     [
+      4,
+      "2023-11-30 15:09:18",
+      "start"
+     ],
+     [
+      4,
+      "2023-11-30 20:48:18",
+      "stop"
+     ],
+     [
+      4,
+      "2023-11-25 21:09:06",
+      "start"
+     ],
+     [
+      4,
+      "2023-11-26 04:58:06",
+      "stop"
+     ],
+     [
+      5,
+      "2023-11-16 19:42:22",
+      "start"
+     ],
+     [
+      5,
+      "2023-11-16 21:08:22",
+      "stop"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "total_uptime_days"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "exactly two full days",
+   "kind": "edge",
+   "data": {
+    "Servers": [
+     [
+      1,
+      "2023-11-01 00:00:00",
+      "start"
+     ],
+     [
+      1,
+      "2023-11-02 00:00:00",
+      "stop"
+     ],
+     [
+      2,
+      "2023-11-05 12:00:00",
+      "start"
+     ],
+     [
+      2,
+      "2023-11-06 12:00:00",
+      "stop"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "total_uptime_days"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "one second short of a day",
+   "kind": "edge",
+   "data": {
+    "Servers": [
+     [
+      1,
+      "2023-11-01 00:00:00",
+      "start"
+     ],
+     [
+      1,
+      "2023-11-01 23:59:59",
+      "stop"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "total_uptime_days"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "fractions from several servers add up before flooring",
+   "kind": "edge",
+   "data": {
+    "Servers": [
+     [
+      1,
+      "2023-11-01 00:00:00",
+      "start"
+     ],
+     [
+      1,
+      "2023-11-01 13:00:00",
+      "stop"
+     ],
+     [
+      2,
+      "2023-11-01 00:00:00",
+      "start"
+     ],
+     [
+      2,
+      "2023-11-01 13:00:00",
+      "stop"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "total_uptime_days"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "session spanning month boundary",
+   "kind": "edge",
+   "data": {
+    "Servers": [
+     [
+      1,
+      "2023-10-30 06:00:00",
+      "start"
+     ],
+     [
+      1,
+      "2023-11-02 05:00:00",
+      "stop"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "total_uptime_days"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data taken from the statement; the SQL file holds a longer list (116 rows)",
+  "reference written by importer: the file's LEAD pairs a start with the next event, which is wrong for sessions that overlap (as in the example)"
+ ]
+}

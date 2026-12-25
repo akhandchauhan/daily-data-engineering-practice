@@ -1,0 +1,238 @@
+{
+ "id": "lc-2990",
+ "number": 2990,
+ "title": "Loan Types",
+ "topic": "GROUPBY",
+ "difficulty": "Easy",
+ "statement_md": "Table: Loans\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| loan_id     | int     |\n| user_id     | int     |\n| loan_type   | varchar |\n+-------------+---------+\n```\nloan_id is column of unique values for this table.\nThis table contains loan_id, user_id, and loan_type.\n\nWrite a solution to find all distinct user_id's that have at least one\n Refinance loan type and at least one Mortgage loan type.\n\nReturn the result table ordered by user_id in ascending order.\n\nInput:\nSessions table:\n```\n+---------+---------+-----------+\n| loan_id | user_id | loan_type |\n+---------+---------+-----------+\n| 683     | 101     | Mortgage  |\n| 218     | 101     | AutoLoan  |\n| 802     | 101     | Inschool  |\n| 593     | 102     | Mortgage  |\n| 138     | 102     | Refinance |\n| 294     | 102     | Inschool  |\n| 308     | 103     | Refinance |\n| 389     | 104     | Mortgage  |\n+---------+---------+-----------+\n```\nOutput\n```\n+---------+\n| user_id |\n+---------+\n| 102     |\n+---------+\n```\nExplanation\n- User_id 101 has three loan types, one of which is a Mortgage. However, this\nuser does not have any loan type categorized as Refinance, so user_id 101\nwon't be considered.\n- User_id 102 possesses three loan types: one for Mortgage and one for Refinance.\n Hence, user_id 102 will be included in the result.\n- User_id 103 has a loan type of Refinance but lacks a Mortgage loan type,\nso user_id 103 won't be considered.\n- User_id 104 has a Mortgage loan type but doesn't have a Refinance loan\ntype, thus, user_id 104 won't be considered.\nOutput table is ordered by user_id in ascending order.",
+ "source_files": {
+  "sql": "GROUPBY/SQL/EASY/Leetcode_16_April_2026_2990.sql",
+  "pandas": "GROUPBY/PANDAS/EASY/Leetcode_16_April_2026_2990.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Sessions",
+   "py_name": "sessions",
+   "columns": [
+    {
+     "name": "loan_id",
+     "type": "INT"
+    },
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "loan_type",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: sessions\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n        user_id\nFROM Sessions \nGROUP BY user_id\nHAVING \n        SUM(CASE WHEN loan_type = 'Mortgage' THEN 1 ELSE 0 END) >= 1 AND\n        SUM(CASE WHEN loan_type = 'Refinance' THEN 1 ELSE 0 END) >= 1 \nORDER BY user_id;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH user_info AS (\n    SELECT \n            user_id,\n            MAX(\n                CASE \n                    WHEN loan_type = 'Mortgage' \n                    THEN 1 \n                    ELSE 0 \n                END) AS mortage_flag,\n            MAX(CASE \n                    WHEN loan_type = 'Refinance' \n                    THEN 1 \n                    ELSE 0 \n                END) AS refinance_flag\n    FROM Sessions \n    GROUP BY user_id\n)\nSELECT user_id\nFROM user_info\nWHERE mortage_flag = 1 \nAND refinance_flag = 1\nORDER BY user_id;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT user_id\nFROM Sessions\nWHERE loan_type IN ('Mortgage','Refinance')\nGROUP BY user_id\nHAVING COUNT(DISTINCT loan_type) = 2\nORDER BY user_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    sessions[sessions['loan_type'].isin(['Mortgage','Refinance'])]\n    .groupby('user_id', as_index = False)['loan_type']\n    .nunique()\n    .loc[lambda d: d['loan_type'] == 2]\n    .reset_index(drop = True)\n    .sort_values('user_id')\n    [['user_id']]\n)\n\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n        sessions.assign(\n        mortgage_flag = (sessions['loan_type'] == 'Mortgage').astype(int),\n        refinance_flag = (sessions['loan_type'] == 'Refinance').astype(int)\n        )\n        .groupby('user_id', as_index= False)\n        .agg(\n            mortgage_total = ('mortgage_flag','max'),\n            refinance_total  = ('refinance_flag','max')\n        )\n        .loc[lambda d: (d['mortgage_total'] == 1) & (d['refinance_total'] == 1)]\n        .reset_index(drop = True)\n        .sort_values('user_id')\n        [['user_id']]\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n        user_id\nFROM Sessions\nGROUP BY user_id\nHAVING\n        SUM(CASE WHEN loan_type = 'Mortgage' THEN 1 ELSE 0 END) >= 1 AND\n        SUM(CASE WHEN loan_type = 'Refinance' THEN 1 ELSE 0 END) >= 1\nORDER BY user_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Sessions": [
+     [
+      683,
+      101,
+      "Mortgage"
+     ],
+     [
+      218,
+      101,
+      "AutoLoan"
+     ],
+     [
+      802,
+      101,
+      "Inschool"
+     ],
+     [
+      593,
+      102,
+      "Mortgage"
+     ],
+     [
+      138,
+      102,
+      "Refinance"
+     ],
+     [
+      294,
+      102,
+      "Inschool"
+     ],
+     [
+      308,
+      103,
+      "Refinance"
+     ],
+     [
+      389,
+      104,
+      "Mortgage"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      102
+     ]
+    ]
+   }
+  },
+  {
+   "name": "repeated loan of one type is not enough",
+   "kind": "edge",
+   "data": {
+    "Sessions": [
+     [
+      1,
+      1,
+      "Mortgage"
+     ],
+     [
+      2,
+      1,
+      "Mortgage"
+     ],
+     [
+      3,
+      2,
+      "Refinance"
+     ],
+     [
+      4,
+      2,
+      "Refinance"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "several of each type listed once, sorted",
+   "kind": "edge",
+   "data": {
+    "Sessions": [
+     [
+      1,
+      9,
+      "Mortgage"
+     ],
+     [
+      2,
+      9,
+      "Refinance"
+     ],
+     [
+      3,
+      9,
+      "Refinance"
+     ],
+     [
+      4,
+      3,
+      "Refinance"
+     ],
+     [
+      5,
+      3,
+      "Mortgage"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      3
+     ],
+     [
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "name": "other loan types only",
+   "kind": "edge",
+   "data": {
+    "Sessions": [
+     [
+      1,
+      1,
+      "AutoLoan"
+     ],
+     [
+      2,
+      1,
+      "Mortgage"
+     ],
+     [
+      3,
+      1,
+      "Inschool"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Sessions: the statement describes ['Loans']"
+ ]
+}

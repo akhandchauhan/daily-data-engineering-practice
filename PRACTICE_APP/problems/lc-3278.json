@@ -1,0 +1,418 @@
+{
+ "id": "lc-3278",
+ "number": 3278,
+ "title": "Find Candidates for Data Scientist Position II",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Candidates\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| candidate_id | int     |\n| skill        | varchar |\n| proficiency  | int     |\n+--------------+---------+\n```\n(candidate_id, skill) is the unique key for this table.\nEach row includes candidate_id, skill, and proficiency level (1-5).\n\nTable: Projects\n\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| project_id   | int     |\n| skill        | varchar |\n| importance   | int     |\n+--------------+---------+\n```\n(project_id, skill) is the primary key for this table.\nEach row includes project_id, required skill, and its importance (1-5) for\n the project.\n\nLeetcode is staffing for multiple data science projects. Write a\nsolution to find the best candidate for each project based on the following criteria:\n\nCandidates must have all the skills required for a project.\nCalculate a score for each candidate-project pair as follows:\nStart with 100 points\nAdd 10 points for each skill where proficiency > importance\nSubtract 5 points for each skill where proficiency < importance\nIf the candidate's skill proficiency equal to the project's skill\nimportance, the score remains unchanged\nInclude only the top candidate (highest score) for each project.\nIf there’s a tie, choose the candidate with the lower candidate_id.\nIf there is no suitable candidate for a project, do not return that project.\n\nReturn a result table ordered by project_id in ascending order.\n\nCandidates table:\n```\n+--------------+-----------+-------------+\n| candidate_id | skill     | proficiency |\n+--------------+-----------+-------------+\n| 101          | Python    | 5           |\n| 101          | Tableau   | 3           |\n| 101          | PostgreSQL| 4           |\n| 101          | TensorFlow| 2           |\n| 102          | Python    | 4           |\n| 102          | Tableau   | 5           |\n| 102          | PostgreSQL| 4           |\n| 102          | R         | 4           |\n| 103          | Python    | 3           |\n| 103          | Tableau   | 5           |\n| 103          | PostgreSQL| 5           |\n| 103          | Spark     | 4           |\n+--------------+-----------+-------------+\n```\nProjects table:\n\n```\n+-------------+-----------+------------+\n| project_id  | skill     | importance |\n+-------------+-----------+------------+\n| 501         | Python    | 4          |\n| 501         | Tableau   | 3          |\n| 501         | PostgreSQL| 5          |\n| 502         | Python    | 3          |\n| 502         | Tableau   | 4          |\n| 502         | R         | 2          |\n+-------------+-----------+------------+\n```\nOutput:\n\n```\n+-------------+--------------+-------+\n| project_id  | candidate_id | score |\n+-------------+--------------+-------+\n| 501         | 101          | 105   |\n| 502         | 102          | 130   |\n+-------------+--------------+-------+\n```\nExplanation:\n\nFor Project 501, Candidate 101 has the highest score of 105.\n All other candidates have the same score but Candidate 101 has\nthe lowest candidate_id among them.\nFor Project 502, Candidate 102 has the highest score of 130.\nThe output table is ordered by project_id in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_19_April_2026_3278.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_19_April_2026_3278.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Candidates",
+   "py_name": "candidates",
+   "columns": [
+    {
+     "name": "candidate_id",
+     "type": "INT"
+    },
+    {
+     "name": "skill",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "proficiency",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Projects",
+   "py_name": "projects",
+   "columns": [
+    {
+     "name": "project_id",
+     "type": "INT"
+    },
+    {
+     "name": "skill",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "importance",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: candidates, projects\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "-- m1 wrong method\nWITH skill_info AS (\n    SELECT \n            p.project_id,\n            c.candidate_id,\n            CASE \n                WHEN c.skill IS NULL THEN 1 \n                ELSE 0 \n            END AS null_skill,\n            CASE \n                WHEN c.proficiency > p.importance THEN 10\n                WHEN c.proficiency < p.importance THEN -5\n                ELSE 0 \n                END \n            AS score\n    FROM Projects p \n    LEFT JOIN Candidates c \n    ON p.skill = c.skill\n),\nscore_info AS (\n    SELECT \n        project_id,\n        candidate_id,\n        100 + SUM(score) AS score\n    FROM skill_info\n    GROUP BY project_id,\n            candidate_id\n    HAVING SUM(null_skill) = 0\n),\nranked_info AS (\n    SELECT \n            project_id,\n            candidate_id,\n            score,\n            ROW_NUMBER() OVER(\n                PARTITION BY project_id\n                ORDER BY score DESC,\n                        candidate_id\n            ) AS candidate_ranked\n    FROM score_info\n)\nSELECT \n        project_id,\n        candidate_id,\n        score\nFROM ranked_info\nWHERE candidate_ranked = 1\nORDER BY project_id;\n\n-- Project 501 requires:\n\n-- Python\n-- Tableau\n-- PostgreSQL\n\n-- Candidate 102 has:\n\n-- Python\n-- Tableau\n-- ❌ missing PostgreSQL\n-- What your join produces:\n-- project_id\tskill\tcandidate_id\n-- 501\tPython\t102\n-- 501\tTableau\t102\n-- 501\tPostgreSQL\tNULL ❌\n\n-- Now here’s the key:\n-- That NULL row:\n-- candidate_id = NULL\n\n-- 👉 It does NOT belong to candidate 102’s group\n\n-- 💥 What happens during GROUP BY\n\n-- Your grouping:\n-- GROUP BY project_id, candidate_id"
+   },
+   {
+    "label": "m2",
+    "code": "-- Produces:\n-- For candidate 102:\n-- project_id\tcandidate_id\trows\n-- 501\t102\tPython, Tableau\nWITH matched AS (\n    SELECT \n        p.project_id,\n        c.candidate_id,\n        COUNT(*) AS matched_skills,\n        100 + SUM(\n            CASE \n                WHEN c.proficiency > p.importance THEN 10\n                WHEN c.proficiency < p.importance THEN -5\n                ELSE 0\n            END\n        ) AS score\n    FROM Projects p\n    JOIN Candidates c\n        ON p.skill = c.skill\n    GROUP BY p.project_id, c.candidate_id\n),\nvalid AS (\n    SELECT m.*\n    FROM matched m\n    JOIN (\n        SELECT project_id, COUNT(*) AS required_skills\n        FROM Projects\n        GROUP BY project_id\n    ) req\n    ON m.project_id = req.project_id\n    WHERE m.matched_skills = req.required_skills\n),\nranked AS (\n    SELECT *,\n           ROW_NUMBER() OVER (\n               PARTITION BY project_id\n               ORDER BY score DESC, candidate_id\n           ) AS rn\n    FROM valid\n)\nSELECT project_id, candidate_id, score\nFROM ranked\nWHERE rn = 1\nORDER BY project_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "# m1 slightly wrong ordering of ranking in sequence\ndf = (\n    projects.merge(candidates, on = 'skill')\n    .assign(\n        score = lambda d: \n            np.where(d['importance'] < d['proficiency'],10,\n                np.where(d['importance'] > d['proficiency'],-5,0))\n    )\n    .groupby(['project_id','candidate_id'])\n    .agg(\n        score = ('score','sum'),\n        skill_count = ('project_id','count')\n    )\n    .reset_index()\n    .assign(score = lambda d: d['score'] +100 )\n    .sort_values(['project_id','score','candidate_id'], ascending= [True,False,True])\n    .assign(\n        candidate_ranked = lambda d: d.groupby('project_id')['score'].cumcount()+1\n    )\n    .loc[lambda d: d.candidate_ranked == 1]\n    [['project_id','skill_count','candidate_id','score']]\n)\n\nproject_df = (\n    projects.groupby('project_id', as_index = False)['skill']\n    .count()\n    .rename(columns = {'skill':'actual_skill_count'})\n)\nfinal_df = (\n    df.merge(project_df, left_on = ['project_id','skill_count'], right_on = ['project_id','actual_skill_count'])\n    [['project_id','candidate_id','score']]\n    .sort_values('project_id')\n)\n\nprint(final_df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n    projects.merge(candidates, on='skill')\n    .assign(\n        score=lambda d: np.where(\n            d['proficiency'] > d['importance'], 10,\n            np.where(d['proficiency'] < d['importance'], -5, 0)\n        )\n    )\n    .groupby(['project_id','candidate_id'], as_index=False)\n    .agg(\n        score=('score','sum'),\n        skill_count=('skill','count')\n    )\n    .assign(score=lambda d: d['score'] + 100)\n)\n\n# ✅ required skills\nrequired = (\n    projects.groupby('project_id', as_index=False)\n    .agg(required_skills=('skill','count'))\n)\n\n# ✅ filter FIRST (fix)\nvalid = df.merge(required, on='project_id') \\\n          .query(\"skill_count == required_skills\")\n\n# ✅ rank AFTER filtering (fix)\nresult = (\n    valid.sort_values(['project_id','score','candidate_id'],\n                      ascending=[True,False,True])\n    .groupby('project_id', as_index=False)\n    .first()[['project_id','candidate_id','score']]\n)\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "WITH matched AS (\n    SELECT\n        p.project_id,\n        c.candidate_id,\n        COUNT(*) AS matched_skills,\n        100 + SUM(\n            CASE\n                WHEN c.proficiency > p.importance THEN 10\n                WHEN c.proficiency < p.importance THEN -5\n                ELSE 0\n            END\n        ) AS score\n    FROM Projects p\n    JOIN Candidates c\n        ON p.skill = c.skill\n    GROUP BY p.project_id, c.candidate_id\n),\nvalid AS (\n    SELECT m.*\n    FROM matched m\n    JOIN (\n        SELECT project_id, COUNT(*) AS required_skills\n        FROM Projects\n        GROUP BY project_id\n    ) req\n    ON m.project_id = req.project_id\n    WHERE m.matched_skills = req.required_skills\n),\nranked AS (\n    SELECT *,\n           ROW_NUMBER() OVER (\n               PARTITION BY project_id\n               ORDER BY score DESC, candidate_id\n           ) AS rn\n    FROM valid\n)\nSELECT project_id, candidate_id, score\nFROM ranked\nWHERE rn = 1\nORDER BY project_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Candidates": [
+     [
+      101,
+      "Python",
+      5
+     ],
+     [
+      101,
+      "Tableau",
+      3
+     ],
+     [
+      101,
+      "PostgreSQL",
+      4
+     ],
+     [
+      101,
+      "TensorFlow",
+      2
+     ],
+     [
+      102,
+      "Python",
+      4
+     ],
+     [
+      102,
+      "Tableau",
+      5
+     ],
+     [
+      102,
+      "PostgreSQL",
+      4
+     ],
+     [
+      102,
+      "R",
+      4
+     ],
+     [
+      103,
+      "Python",
+      3
+     ],
+     [
+      103,
+      "Tableau",
+      5
+     ],
+     [
+      103,
+      "PostgreSQL",
+      5
+     ],
+     [
+      103,
+      "Spark",
+      4
+     ]
+    ],
+    "Projects": [
+     [
+      501,
+      "Python",
+      4
+     ],
+     [
+      501,
+      "Tableau",
+      3
+     ],
+     [
+      501,
+      "PostgreSQL",
+      5
+     ],
+     [
+      502,
+      "Python",
+      3
+     ],
+     [
+      502,
+      "Tableau",
+      4
+     ],
+     [
+      502,
+      "R",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "project_id",
+     "candidate_id",
+     "score"
+    ],
+    "rows": [
+     [
+      501,
+      101,
+      105
+     ],
+     [
+      502,
+      102,
+      130
+     ]
+    ]
+   }
+  },
+  {
+   "name": "candidate missing a required skill is excluded",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "py",
+      5
+     ],
+     [
+      2,
+      "py",
+      1
+     ],
+     [
+      2,
+      "sql",
+      1
+     ]
+    ],
+    "Projects": [
+     [
+      1,
+      "py",
+      3
+     ],
+     [
+      1,
+      "sql",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "project_id",
+     "candidate_id",
+     "score"
+    ],
+    "rows": [
+     [
+      1,
+      2,
+      90
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no suitable candidate for a project",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "py",
+      5
+     ]
+    ],
+    "Projects": [
+     [
+      1,
+      "py",
+      3
+     ],
+     [
+      2,
+      "r",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "project_id",
+     "candidate_id",
+     "score"
+    ],
+    "rows": [
+     [
+      1,
+      1,
+      110
+     ]
+    ]
+   }
+  },
+  {
+   "name": "tie goes to lower candidate id and extra skills ignored",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      9,
+      "py",
+      4
+     ],
+     [
+      3,
+      "py",
+      4
+     ],
+     [
+      3,
+      "go",
+      5
+     ],
+     [
+      3,
+      "r",
+      5
+     ]
+    ],
+    "Projects": [
+     [
+      7,
+      "py",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "project_id",
+     "candidate_id",
+     "score"
+    ],
+    "rows": [
+     [
+      7,
+      3,
+      110
+     ]
+    ]
+   }
+  },
+  {
+   "name": "penalty applied below importance",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "a",
+      1
+     ],
+     [
+      1,
+      "b",
+      1
+     ],
+     [
+      1,
+      "c",
+      1
+     ],
+     [
+      2,
+      "a",
+      3
+     ],
+     [
+      2,
+      "b",
+      3
+     ],
+     [
+      2,
+      "c",
+      2
+     ]
+    ],
+    "Projects": [
+     [
+      2,
+      "a",
+      3
+     ],
+     [
+      2,
+      "b",
+      3
+     ],
+     [
+      2,
+      "c",
+      3
+     ],
+     [
+      1,
+      "a",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "project_id",
+     "candidate_id",
+     "score"
+    ],
+    "rows": [
+     [
+      1,
+      2,
+      110
+     ],
+     [
+      2,
+      2,
+      95
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

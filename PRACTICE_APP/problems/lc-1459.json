@@ -1,0 +1,221 @@
+{
+ "id": "lc-1459",
+ "number": 1459,
+ "title": "Rectangles Area",
+ "topic": "JOIN/INNER",
+ "difficulty": "Medium",
+ "statement_md": "Table: Points\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| id            | int     |\n| x_value       | int     |\n| y_value       | int     |\n+---------------+---------+\n```\nid is the column with unique values for this table.\nEach point is represented as a 2D coordinate (x_value, y_value).\n\nWrite a solution to report all possible axis-aligned rectangles with a non-zero area\nthat can be formed by any two points from the Points table.\n\nEach row in the result should contain three columns (p1, p2, area) where:\np1 and p2 are the id's of the two points that determine the opposite corners of a rectangle.\narea is the area of the rectangle and must be non-zero.\n\nReturn the result table ordered by area in descending order. If there is a tie, order them by\np1 in ascending order.\nIf there is still a tie, order them by p2 in ascending order.\nThe result format is in the following table.\n\nExample 1:\nInput:\nPoints table:\n```\n+----------+-------------+-------------+\n| id       | x_value     | y_value     |\n+----------+-------------+-------------+\n| 1        | 2           | 7           |\n| 2        | 4           | 8           |\n| 3        | 2           | 10          |\n+----------+-------------+-------------+\n```\nOutput:\n```\n+----------+-------------+-------------+\n| p1       | p2          | area        |\n+----------+-------------+-------------+\n| 2        | 3           | 4           |\n| 1        | 2           | 2           |\n+----------+-------------+-------------+\n```\nExplanation:\nThe rectangle formed by p1 = 2 and p2 = 3 has an area equal to |4-2| * |8-10| = 4.\nThe rectangle formed by p1 = 1 and p2 = 2 has an area equal to |2-4| * |7-8| = 2.\nNote that the rectangle formed by p1 = 1 and p2 = 3 is invalid because the area is 0.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/MEDIUM/Leetcode_3_May_2026_1459.sql",
+  "pandas": "JOIN/INNER/PANDAS/MEDIUM/Leetcode_19_March_2025_1459.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Points",
+   "py_name": "points_df",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "x_value",
+     "type": "INT"
+    },
+    {
+     "name": "y_value",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: points_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n    p1.id AS p1,\n    p2.id AS p2,\n    ABS(p1.x_value - p2.x_value) * ABS(p1.y_value - p2.y_value) AS area\nFROM Points p1\nJOIN Points p2\nON p1.id < p2.id\nWHERE ABS(p1.x_value - p2.x_value) * ABS(p1.y_value - p2.y_value) != 0 \nORDER BY \n        area DESC,\n        p1,\n        p2;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    points_df.merge(points_df, how ='cross')\n    .loc[lambda d: d['id_x'] < d['id_y']]\n    .assign(\n        area = lambda d: (d['x_value_x'] - d['x_value_y']).abs() * (d['y_value_x'] - d['y_value_y']).abs()\n    )\n    .loc[lambda d: d['area'] != 0]\n    [['id_x','id_y','area']]\n    .rename(columns = {'id_x':'p1', 'id_y':'p2'})\n    .sort_values(by = ['area','p1','p2'], ascending = [False, True,True])\n)\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n    points_df.merge(points_df, how='cross')\n    .loc[lambda d: d['id_x'] < d['id_y']]\n    .loc[lambda d: (d['x_value_x'] != d['x_value_y']) &\n                   (d['y_value_x'] != d['y_value_y'])]\n    .assign(\n        area=lambda d: (d['x_value_x'] - d['x_value_y']).abs() *\n                       (d['y_value_x'] - d['y_value_y']).abs()\n    )\n    [['id_x','id_y','area']]\n)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    p1.id AS p1,\n    p2.id AS p2,\n    ABS(p1.x_value - p2.x_value) * ABS(p1.y_value - p2.y_value) AS area\nFROM Points p1\nJOIN Points p2\nON p1.id < p2.id\nWHERE ABS(p1.x_value - p2.x_value) * ABS(p1.y_value - p2.y_value) != 0\nORDER BY\n        area DESC,\n        p1,\n        p2",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Points": [
+     [
+      1,
+      2,
+      7
+     ],
+     [
+      2,
+      4,
+      8
+     ],
+     [
+      3,
+      2,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "p1",
+     "p2",
+     "area"
+    ],
+    "rows": [
+     [
+      2,
+      3,
+      4
+     ],
+     [
+      1,
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "points on one line give no rectangle",
+   "kind": "edge",
+   "data": {
+    "Points": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      2,
+      0,
+      5
+     ],
+     [
+      3,
+      0,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "p1",
+     "p2",
+     "area"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "equal areas ordered by p1 then p2",
+   "kind": "edge",
+   "data": {
+    "Points": [
+     [
+      4,
+      1,
+      1
+     ],
+     [
+      2,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "p1",
+     "p2",
+     "area"
+    ],
+    "rows": [
+     [
+      1,
+      3,
+      1
+     ],
+     [
+      2,
+      4,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "negative coordinates",
+   "kind": "edge",
+   "data": {
+    "Points": [
+     [
+      1,
+      -3,
+      -2
+     ],
+     [
+      2,
+      2,
+      4
+     ],
+     [
+      3,
+      -3,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "p1",
+     "p2",
+     "area"
+    ],
+    "rows": [
+     [
+      1,
+      2,
+      30
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

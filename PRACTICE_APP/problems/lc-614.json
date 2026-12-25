@@ -1,0 +1,236 @@
+{
+ "id": "lc-614",
+ "number": 614,
+ "title": "Second Degree Follower",
+ "topic": "FRIENDSHIP",
+ "difficulty": "Medium",
+ "statement_md": "Table: Follow\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| followee    | varchar |\n| follower    | varchar |\n+-------------+---------+\n```\n(followee, follower) is the primary key (combination of columns with unique values) for this table.\nEach row of this table indicates that the user follower follows the user followee on a social network.\nThere will not be a user following themself.\nA second-degree follower is a user who:\nfollows at least one user, and\nis followed by at least one user.\n\nWrite a solution to report the second-degree users and the number of their followers.\nReturn the result table ordered by follower in alphabetical order.\nThe result format is in the following example.\n\nInput:\nFollow table:\n```\n+----------+----------+\n| followee | follower |\n+----------+----------+\n| Alice    | Bob      |\n| Bob      | Cena     |\n| Bob      | Donald   |\n| Donald   | Edward   |\n+----------+----------+\n```\nOutput:\n```\n+----------+-----+\n| follower | num |\n+----------+-----+\n| Bob      | 2   |\n| Donald   | 1   |\n+----------+-----+\n```\nExplanation:\nUser Bob has 2 followers. Bob is a second-degree follower because he follows Alice, so we include him\nin the result table.\nUser Donald has 1 follower. Donald is a second-degree follower because he follows Bob, so we include him\n in the result table.\nUser Alice has 1 follower. Alice is not a second-degree follower because she does not follow anyone, s",
+ "source_files": {
+  "sql": "FRIENDSHIP/SQL/MEDIUM/Leetcode_22_May_2026_614.sql",
+  "pandas": "FRIENDSHIP/PANDAS/MEDIUM/Leetcode_22_May_2026_614.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Follow",
+   "py_name": "follow_df",
+   "primary_key": [
+    "followee",
+    "follower"
+   ],
+   "columns": [
+    {
+     "name": "followee",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "follower",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: follow_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n    followee AS follower,\n    COUNT(follower) AS num\nFROM Follow\nWHERE followee IN (SELECT follower FROM Follow)\nGROUP BY followee\nORDER BY follower;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT f2.followee AS follower, COUNT(*) AS num\nFROM Follow f1\nJOIN Follow f2\nON f1.follower = f2.followee\nGROUP BY 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    follow_df.groupby('followee', as_index = False)['follower']\n    .count()\n    .rename(columns = {'follower' : 'num', 'followee':'follower'})\n    .loc[lambda d: d['followee'].isin(follow_df['follower'])]\n    .sort_values('followee')\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    followee AS follower,\n    COUNT(follower) AS num\nFROM Follow\nWHERE followee IN (SELECT follower FROM Follow)\nGROUP BY followee\nORDER BY follower",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Follow": [
+     [
+      "Alice",
+      "Bob"
+     ],
+     [
+      "Bob",
+      "Cena"
+     ],
+     [
+      "Bob",
+      "Donald"
+     ],
+     [
+      "Donald",
+      "Edward"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "follower",
+     "num"
+    ],
+    "rows": [
+     [
+      "Bob",
+      2
+     ],
+     [
+      "Donald",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no second degree users",
+   "kind": "edge",
+   "data": {
+    "Follow": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "A",
+      "C"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "follower",
+     "num"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "mutual follow",
+   "kind": "edge",
+   "data": {
+    "Follow": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "A"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "follower",
+     "num"
+    ],
+    "rows": [
+     [
+      "A",
+      1
+     ],
+     [
+      "B",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "follows many but counts only own followers",
+   "kind": "edge",
+   "data": {
+    "Follow": [
+     [
+      "A",
+      "Z"
+     ],
+     [
+      "B",
+      "Z"
+     ],
+     [
+      "Z",
+      "M"
+     ],
+     [
+      "C",
+      "Z"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "follower",
+     "num"
+    ],
+    "rows": [
+     [
+      "Z",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ordered alphabetically",
+   "kind": "edge",
+   "data": {
+    "Follow": [
+     [
+      "Zed",
+      "q"
+     ],
+     [
+      "Amy",
+      "r"
+     ],
+     [
+      "top",
+      "Zed"
+     ],
+     [
+      "top",
+      "Amy"
+     ],
+     [
+      "Amy",
+      "s"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "follower",
+     "num"
+    ],
+    "rows": [
+     [
+      "Amy",
+      2
+     ],
+     [
+      "Zed",
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

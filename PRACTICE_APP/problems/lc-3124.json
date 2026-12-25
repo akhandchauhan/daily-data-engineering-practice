@@ -1,0 +1,433 @@
+{
+ "id": "lc-3124",
+ "number": 3124,
+ "title": "Find Longest Calls",
+ "topic": "DATE_TIME",
+ "difficulty": "Medium",
+ "statement_md": "Table: Contacts\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| id          | int     |\n| first_name  | varchar |\n| last_name   | varchar |\n+-------------+---------+\n```\nid is the primary key (column with unique values) of this table.\nid is a foreign key (reference column) to Calls table.\nEach row of this table contains id, first_name, and last_name.\n\nTable: Calls\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| contact_id  | int  |\n| type        | enum |\n| duration    | int  |\n+-------------+------+\n```\n(contact_id, type, duration) is the primary key (column with unique values) of this table.\ntype is an ENUM (category) type of ('incoming', 'outgoing').\nEach row of this table contains information about calls, comprising of contact_id,\ntype, and duration in seconds.\n\nWrite a solution to find the three longest incoming and outgoing calls.\nReturn the result table ordered by type, duration, and first_name in descending order\n and duration must be formatted as HH:MM:SS.\nThe result format is in the following example.\n\nExample 1:\nInput:\nContacts table:\n```\n+----+------------+-----------+\n| id | first_name | last_name |\n+----+------------+-----------+\n| 1  | John       | Doe       |\n| 2  | Jane       | Smith     |\n| 3  | Alice      | Johnson   |\n| 4  | Michael    | Brown     |\n| 5  | Emily      | Davis     |\n+----+------------+-----------+\n```\nCalls table:\n```\n+------------+----------+----------+\n| contact_id | type     | duration |\n+------------+----------+----------+\n| 1          | incoming | 120      |\n| 1          | outgoing | 180      |\n| 2          | incoming | 300      |\n| 2          | outgoing | 240      |\n| 3          | incoming | 150      |\n| 3          | outgoing | 360      |\n| 4          | incoming | 420      |\n| 4          | outgoing | 200      |\n| 5          | incoming | 180      |\n| 5          | outgoing | 280      |\n+------------+----------+----------+\n```\nOutput:\n```\n+-----------+----------+-------------------+\n| first_name| type     | duration_formatted|\n+-----------+----------+-------------------+\n| Alice     | outgoing | 00:06:00          |\n| Emily     | outgoing | 00:04:40          |\n| Jane      | outgoing | 00:04:00          |\n| Michael   | incoming | 00:07:00          |\n| Jane      | incoming | 00:05:00          |\n| Emily     | incoming | 00:03:00          |\n+-----------+----------+-------------------+\n```\nExplanation:\nAlice had an outgoing call lasting 6 minutes.\nEmily had an outgoing call lasting 4 minutes and 40 seconds.\nJane had an outgoing call lasting 4 minutes.\nMichael had an incoming call lasting 7 minutes.\nJane had an incoming call lasting 5 minutes.\nEmily had an incoming call lasting 3 minutes.\nNote: Output table is sorted by type, duration, and first_name in descending order.",
+ "source_files": {
+  "sql": "DATE_TIME/SQL/MEDIUM/Leetcode_24_Dec_2026_3124.sql",
+  "pandas": "DATE_TIME/PANDAS/MEDIUM/Leetcode_24_Dec_2024_3124.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Contacts",
+   "py_name": "contacts_df",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "first_name",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "name": "last_name",
+     "type": "VARCHAR(20)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Calls",
+   "py_name": "calls_df",
+   "columns": [
+    {
+     "name": "contact_id",
+     "type": "INT"
+    },
+    {
+     "name": "type",
+     "type": "ENUM('incoming','outgoing')"
+    },
+    {
+     "name": "duration",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: contacts_df, calls_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH call_info AS (\n    SELECT \n        co.first_name,\n        c.type,\n        c.duration,\n        DENSE_RANK() OVER(\n            PARTITION BY c.type \n            ORDER BY duration DESC\n        ) AS call_rank\n    FROM Calls c \n    LEFT JOIN Contacts co \n    ON c.contact_id = co.id\n)\nSELECT\n    first_name,\n    type,\n    DATE_FORMAT(SEC_TO_TIME(duration), \"%H:%i:%s\") AS duration_formatted\nFROM call_info\nWHERE call_rank < 4\nORDER BY \n    type DESC,\n    duration DESC,\n    first_name DESC;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = calls_df.merge(\n    contacts_df,\n    left_on='contact_id',\n    right_on='id',\n    how='left'\n)\n\ndf['call_rank'] = df.groupby('type')['duration']\\\n                    .rank(method='first', ascending=False)\n\ndf = df[df['call_rank'] <= 3]\n\ndf = df.sort_values(\n    ['type','duration','first_name'],\n    ascending=[False, False, False]\n)\n\ndf['duration_formatted'] = pd.to_timedelta(df['duration'], unit='s')\\\n                                .astype(str).str[-8:]\n\ndf = df[['first_name','type','duration_formatted']]\n\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT c.first_name, r.type, TIME_FORMAT(SEC_TO_TIME(r.duration), '%H:%i:%s') AS duration_formatted\nFROM (\n    SELECT contact_id, type, duration, RANK() OVER (PARTITION BY type ORDER BY duration DESC) AS rk\n    FROM Calls\n) r\nJOIN Contacts c ON c.id = r.contact_id\nWHERE rk <= 3\nORDER BY r.type DESC, r.duration DESC, c.first_name DESC",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Contacts": [
+     [
+      1,
+      "John",
+      "Doe"
+     ],
+     [
+      2,
+      "Jane",
+      "Smith"
+     ],
+     [
+      3,
+      "Alice",
+      "Johnson"
+     ],
+     [
+      4,
+      "Michael",
+      "Brown"
+     ],
+     [
+      5,
+      "Emily",
+      "Davis"
+     ]
+    ],
+    "Calls": [
+     [
+      1,
+      "incoming",
+      120
+     ],
+     [
+      1,
+      "outgoing",
+      180
+     ],
+     [
+      2,
+      "incoming",
+      300
+     ],
+     [
+      2,
+      "outgoing",
+      240
+     ],
+     [
+      3,
+      "incoming",
+      150
+     ],
+     [
+      3,
+      "outgoing",
+      360
+     ],
+     [
+      4,
+      "incoming",
+      420
+     ],
+     [
+      4,
+      "outgoing",
+      200
+     ],
+     [
+      5,
+      "incoming",
+      180
+     ],
+     [
+      5,
+      "outgoing",
+      280
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "first_name",
+     "type",
+     "duration_formatted"
+    ],
+    "rows": [
+     [
+      "Alice",
+      "outgoing",
+      "00:06:00"
+     ],
+     [
+      "Emily",
+      "outgoing",
+      "00:04:40"
+     ],
+     [
+      "Jane",
+      "outgoing",
+      "00:04:00"
+     ],
+     [
+      "Michael",
+      "incoming",
+      "00:07:00"
+     ],
+     [
+      "Jane",
+      "incoming",
+      "00:05:00"
+     ],
+     [
+      "Emily",
+      "incoming",
+      "00:03:00"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "fewer than three calls per type",
+   "kind": "edge",
+   "data": {
+    "Contacts": [
+     [
+      1,
+      "Ann",
+      "X"
+     ],
+     [
+      2,
+      "Bob",
+      "X"
+     ],
+     [
+      3,
+      "Cat",
+      "X"
+     ],
+     [
+      4,
+      "Dan",
+      "X"
+     ],
+     [
+      5,
+      "Eve",
+      "X"
+     ]
+    ],
+    "Calls": [
+     [
+      1,
+      "incoming",
+      5
+     ],
+     [
+      2,
+      "outgoing",
+      3661
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "first_name",
+     "type",
+     "duration_formatted"
+    ],
+    "rows": [
+     [
+      "Bob",
+      "outgoing",
+      "01:01:01"
+     ],
+     [
+      "Ann",
+      "incoming",
+      "00:00:05"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal durations ordered by first name descending",
+   "kind": "edge",
+   "data": {
+    "Contacts": [
+     [
+      1,
+      "Ann",
+      "X"
+     ],
+     [
+      2,
+      "Bob",
+      "X"
+     ],
+     [
+      3,
+      "Cat",
+      "X"
+     ],
+     [
+      4,
+      "Dan",
+      "X"
+     ],
+     [
+      5,
+      "Eve",
+      "X"
+     ]
+    ],
+    "Calls": [
+     [
+      1,
+      "incoming",
+      60
+     ],
+     [
+      2,
+      "incoming",
+      60
+     ],
+     [
+      3,
+      "incoming",
+      60
+     ],
+     [
+      4,
+      "incoming",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "first_name",
+     "type",
+     "duration_formatted"
+    ],
+    "rows": [
+     [
+      "Cat",
+      "incoming",
+      "00:01:00"
+     ],
+     [
+      "Bob",
+      "incoming",
+      "00:01:00"
+     ],
+     [
+      "Ann",
+      "incoming",
+      "00:01:00"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "durations over an hour and fourth call dropped",
+   "kind": "edge",
+   "data": {
+    "Contacts": [
+     [
+      1,
+      "Ann",
+      "X"
+     ],
+     [
+      2,
+      "Bob",
+      "X"
+     ],
+     [
+      3,
+      "Cat",
+      "X"
+     ],
+     [
+      4,
+      "Dan",
+      "X"
+     ],
+     [
+      5,
+      "Eve",
+      "X"
+     ]
+    ],
+    "Calls": [
+     [
+      1,
+      "outgoing",
+      36000
+     ],
+     [
+      2,
+      "outgoing",
+      7322
+     ],
+     [
+      3,
+      "outgoing",
+      59
+     ],
+     [
+      4,
+      "outgoing",
+      58
+     ],
+     [
+      5,
+      "incoming",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "first_name",
+     "type",
+     "duration_formatted"
+    ],
+    "rows": [
+     [
+      "Ann",
+      "outgoing",
+      "10:00:00"
+     ],
+     [
+      "Bob",
+      "outgoing",
+      "02:02:02"
+     ],
+     [
+      "Cat",
+      "outgoing",
+      "00:00:59"
+     ],
+     [
+      "Eve",
+      "incoming",
+      "00:00:00"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's DENSE_RANK returns more than three calls when durations tie above the third"
+ ]
+}

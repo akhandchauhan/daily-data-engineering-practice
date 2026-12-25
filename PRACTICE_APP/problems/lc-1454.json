@@ -1,0 +1,399 @@
+{
+ "id": "lc-1454",
+ "number": 1454,
+ "title": "Active Users",
+ "topic": "WINDOW_FUNCTION/CONTINUOUS_FINDING",
+ "difficulty": "Medium",
+ "statement_md": "Table Accounts:\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| id            | int     |\n| name          | varchar |\n+---------------+---------+\n```\nthe id is the primary key for this table.\nThis table contains the account id and the user name of each account.\n\nTable Logins:\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| id            | int     |\n| login_date    | date    |\n+---------------+---------+\n```\nThere is no primary key for this table, it may contain duplicates.\nThis table contains the account id of the user who logged in and the login date.\nA user may log in multiple times in the day.\n\nWrite an SQL query to find the id and the name of active users.\nActive users are those who logged in to their accounts for 5 or more consecutive days.\nReturn the result table ordered by the id.\n\nAccounts table:\n```\n+----+----------+\n| id | name     |\n+----+----------+\n| 1  | Winston  |\n| 7  | Jonathan |\n+----+----------+\n```\nLogins table:\n```\n+----+------------+\n| id | login_date |\n+----+------------+\n| 7  | 2020-05-30 |\n| 1  | 2020-05-30 |\n| 7  | 2020-05-31 |\n| 7  | 2020-06-01 |\n| 7  | 2020-06-02 |\n| 7  | 2020-06-02 |\n| 7  | 2020-06-03 |\n| 1  | 2020-06-07 |\n| 7  | 2020-06-10 |\n+----+------------+\n```\nResult table:\n```\n+----+----------+\n| id | name     |\n+----+----------+\n| 7  | Jonathan |\n+----+----------+\n```\nUser Winston with id = 1 logged in 2 times only in 2 different days,\nso, Winston is not an active user.\nUser Jonathan with id = 7 logged in 7 times in 6 different days,\nfive of them were consecutive days, so, Jonathan is an active user.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/CONTINUOUS_FINDING/SQL/MEDIUM/Leetcode_23_Oct_2024_1454.sql",
+  "pandas": "WINDOW_FUNCTION/CONTINUOUS_FINDING/PANDAS/MEDIUM/Leetcode_27_May_2026_1454.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Accounts",
+   "py_name": "accounts",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(10)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Logins",
+   "py_name": "logins",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "login_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: accounts, logins\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as (\n    SELECT DISTINCT l.*, a.name\n    FROM Logins as l\n    LEFT JOIN Accounts as a\n    USING (id)\n),\ncte2 as (\n    SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY login_date) AS rnk\n    FROM cte\n)\nSELECT DISTINCT id, name\nFROM cte2\nGROUP BY id, name, DATE_SUB(login_date, INTERVAL rnk DAY)\nHAVING COUNT(*) >= 5;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH login_info AS (\n    SELECT\n        DISTINCT id, login_date\n    FROM Logins\n),\nconsecutive_rank_info AS (\n    SELECT \n        id,\n        login_date,\n        DATE_SUB(login_date, INTERVAL ROW_NUMBER() OVER(\n                PARTITION BY id\n                ORDER BY login_date\n        ) DAY) AS id_group\n    FROM login_info\n),\nconsecutive_id AS (\n    SELECT\n        id\n    FROM consecutive_rank_info\n    GROUP BY id,id_group\n    HAVING COUNT(*) >= 5\n)\nSELECT \n    DISTINCT a.id,\n    a.name\nFROM consecutive_id ci \nJOIN Accounts a\nON ci.id = a.id\nORDER BY a.id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "logins = logins.drop_duplicates()\n\nlogins_df = (\n    logins.sort_values(['id','login_date'])\n    .assign(\n        login_rnk = lambda d: d.groupby('id')['login_date'].cumcount()+1,\n        streak_group = lambda d: d['login_date'] - pd.to_timedelta(d['login_rnk'], unit= 'D')\n    )\n    .groupby(['id','streak_group'], as_index = False)['streak_group'].count()\n    .loc[lambda d: d['streak_group'] >= 5]\n    [['id']]\n    .drop_duplicates()\n)\nmerged_df = (\n    logins_df.merge(accounts, on ='id')\n    .sort_values('id')\n)\nprint(merged_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH days AS (\n    SELECT DISTINCT id, login_date FROM Logins\n),\ngrp AS (\n    SELECT id, DATE_SUB(login_date, INTERVAL ROW_NUMBER() OVER (PARTITION BY id ORDER BY login_date) DAY) AS g\n    FROM days\n)\nSELECT DISTINCT a.id, a.name\nFROM grp\nJOIN Accounts a ON a.id = grp.id\nGROUP BY a.id, a.name, grp.g\nHAVING COUNT(*) >= 5\nORDER BY a.id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Accounts": [
+     [
+      1,
+      "Winston"
+     ],
+     [
+      7,
+      "Jonathan"
+     ]
+    ],
+    "Logins": [
+     [
+      7,
+      "2020-05-30"
+     ],
+     [
+      1,
+      "2020-05-30"
+     ],
+     [
+      7,
+      "2020-05-31"
+     ],
+     [
+      7,
+      "2020-06-01"
+     ],
+     [
+      7,
+      "2020-06-02"
+     ],
+     [
+      7,
+      "2020-06-02"
+     ],
+     [
+      7,
+      "2020-06-03"
+     ],
+     [
+      1,
+      "2020-06-07"
+     ],
+     [
+      7,
+      "2020-06-10"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      7,
+      "Jonathan"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "duplicate logins do not extend a streak",
+   "kind": "edge",
+   "data": {
+    "Accounts": [
+     [
+      1,
+      "Ann"
+     ],
+     [
+      2,
+      "Bob"
+     ],
+     [
+      3,
+      "Cat"
+     ]
+    ],
+    "Logins": [
+     [
+      1,
+      "2020-01-01"
+     ],
+     [
+      1,
+      "2020-01-02"
+     ],
+     [
+      1,
+      "2020-01-02"
+     ],
+     [
+      1,
+      "2020-01-03"
+     ],
+     [
+      1,
+      "2020-01-04"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "name"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "five days across month and year end",
+   "kind": "edge",
+   "data": {
+    "Accounts": [
+     [
+      1,
+      "Ann"
+     ],
+     [
+      2,
+      "Bob"
+     ],
+     [
+      3,
+      "Cat"
+     ]
+    ],
+    "Logins": [
+     [
+      2,
+      "2019-12-29"
+     ],
+     [
+      2,
+      "2019-12-30"
+     ],
+     [
+      2,
+      "2019-12-31"
+     ],
+     [
+      2,
+      "2020-01-01"
+     ],
+     [
+      2,
+      "2020-01-02"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      2,
+      "Bob"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "five days with a gap is not active",
+   "kind": "edge",
+   "data": {
+    "Accounts": [
+     [
+      1,
+      "Ann"
+     ],
+     [
+      2,
+      "Bob"
+     ],
+     [
+      3,
+      "Cat"
+     ]
+    ],
+    "Logins": [
+     [
+      1,
+      "2020-01-01"
+     ],
+     [
+      1,
+      "2020-01-02"
+     ],
+     [
+      1,
+      "2020-01-03"
+     ],
+     [
+      1,
+      "2020-01-05"
+     ],
+     [
+      1,
+      "2020-01-06"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "name"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "two streaks reported once and ordered by id",
+   "kind": "edge",
+   "data": {
+    "Accounts": [
+     [
+      1,
+      "Ann"
+     ],
+     [
+      2,
+      "Bob"
+     ],
+     [
+      3,
+      "Cat"
+     ]
+    ],
+    "Logins": [
+     [
+      3,
+      "2020-01-01"
+     ],
+     [
+      3,
+      "2020-01-02"
+     ],
+     [
+      3,
+      "2020-01-03"
+     ],
+     [
+      3,
+      "2020-01-04"
+     ],
+     [
+      3,
+      "2020-01-05"
+     ],
+     [
+      3,
+      "2020-02-01"
+     ],
+     [
+      3,
+      "2020-02-02"
+     ],
+     [
+      3,
+      "2020-02-03"
+     ],
+     [
+      3,
+      "2020-02-04"
+     ],
+     [
+      3,
+      "2020-02-05"
+     ],
+     [
+      1,
+      "2020-03-01"
+     ],
+     [
+      1,
+      "2020-03-02"
+     ],
+     [
+      1,
+      "2020-03-03"
+     ],
+     [
+      1,
+      "2020-03-04"
+     ],
+     [
+      1,
+      "2020-03-05"
+     ],
+     [
+      1,
+      "2020-03-06"
+     ],
+     [
+      1,
+      "2020-03-07"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      1,
+      "Ann"
+     ],
+     [
+      3,
+      "Cat"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's methods have no ORDER BY, which the statement requires",
+  "sample data differs: Accounts: the statement describes ['Table']",
+  "sample data differs: Logins: the statement describes ['Table']"
+ ]
+}

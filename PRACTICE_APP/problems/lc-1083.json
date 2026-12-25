@@ -1,0 +1,354 @@
+{
+ "id": "lc-1083",
+ "number": 1083,
+ "title": "Sales Analysis II",
+ "topic": "JOIN/INNER",
+ "difficulty": "Easy",
+ "statement_md": "Table: Product\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| product_id   | int     |\n| product_name | varchar |\n| unit_price   | int     |\n+--------------+---------+\n```\nproduct_id is the primary key (column with unique values) of this table.\nEach row of this table indicates the name and the price of each product.\n\nTable: Sales\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| seller_id   | int     |\n| product_id  | int     |\n| buyer_id    | int     |\n| sale_date   | date    |\n| quantity    | int     |\n| price       | int     |\n+-------------+---------+\n```\nThis table might have repeated rows.\nproduct_id is a foreign key (reference column) to the Product table.\nbuyer_id is never NULL.\nsale_date is never NULL.\nEach row of this table contains some information about one sale.\n\nWrite a solution to report the buyers who have bought S8 but not iPhone.\nNote that S8 and iPhone are products presented in the Product table.\nReturn the result table in any order.\n\nProduct table:\n```\n+------------+--------------+------------+\n| product_id | product_name | unit_price |\n+------------+--------------+------------+\n| 1          | S8           | 1000       |\n| 2          | G4           | 800        |\n| 3          | iPhone       | 1400       |\n+------------+--------------+------------+\n```\nSales table:\n```\n+-----------+------------+----------+------------+----------+-------+\n| seller_id | product_id | buyer_id | sale_date  | quantity | price |\n+-----------+------------+----------+------------+----------+-------+\n| 1         | 1          | 1        | 2019-01-21 | 2        | 2000  |\n| 1         | 2          | 2        | 2019-02-17 | 1        | 800   |\n| 2         | 1          | 3        | 2019-06-02 | 1        | 800   |\n| 3         | 3          | 3        | 2019-05-13 | 2        | 2800  |\n+-----------+------------+----------+------------+----------+-------+\n```\nOutput:\n```\n+-------------+\n| buyer_id    |\n+-------------+\n| 1           |\n+-------------+\n```\nExplanation: The buyer with id 1 bought an S8 but did not buy an iPhone.\nThe buyer with id 3 bought both.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/EASY/Leetcode_21_Sept_2024_1083.sql",
+  "pandas": "JOIN/INNER/PANDAS/EASY/Leetcode_19_April_2026_1083.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Product",
+   "py_name": "product_df",
+   "primary_key": [
+    "product_id"
+   ],
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "unit_price",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Sales",
+   "py_name": "sales_df",
+   "columns": [
+    {
+     "name": "seller_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "buyer_id",
+     "type": "INT"
+    },
+    {
+     "name": "sale_date",
+     "type": "DATE"
+    },
+    {
+     "name": "quantity",
+     "type": "INT"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: product_df, sales_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT buyer_id\nFROM Sales\nJOIN Product USING (product_id)\nGROUP BY 1\nHAVING SUM(product_name = 'S8') > 0 AND SUM(product_name = 'iPhone') = 0;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte AS\n(\n    SELECT s.*, p.product_name\n    FROM Sales s\n    JOIN Product p\n    ON s.product_id = p.product_id\n)\nSELECT DISTINCT buyer_id\nFROM cte\nWHERE product_name = 'S8'\nAND buyer_id NOT IN (SELECT DISTINCT buyer_id\nFROM cte WHERE product_name = 'iPhone');"
+   },
+   {
+    "label": "m3",
+    "code": "WITH buyer_info AS (\nSELECT  \n        s.buyer_id,\n        COUNT(\n            CASE \n                WHEN p.product_name = 'S8' \n                THEN 1 \n            END) AS s8_count,\n        COUNT(\n                CASE \n                    WHEN p.product_name = 'iPhone' \n                    THEN 1 \n            END) AS iphone_count\nFROM Sales s \nJOIN Product p\nON s.product_id = p.product_id\nGROUP BY s.buyer_id\n) \nSELECT buyer_id\nFROM buyer_info\nWHERE  s8_count > 0  AND\n       iphone_count = 0 ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    sales_df.merge(product_df, on = 'product_id')\n    .groupby('buyer_id', as_index= False)\n    .agg(\n        iphone_count = ('product_name',lambda s : (s=='iPhone').sum()),\n        s8_count = ('product_name',lambda s : (s=='S8').sum())\n    )\n    .loc[lambda d: (d['iphone_count'] == 0) & (d['s8_count'] >0 ) ]\n)   [['buyer_id']]\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n    sales_df.merge(product_df, on = 'product_id')\n)\niphone_buyer = df[df['product_name'] == 'iPhone'][['buyer_id']].drop_duplicates()\nsamsung_buyer = df[df['product_name'] == 'S8'][['buyer_id']].drop_duplicates()\n\ndf2 = df[(df['buyer_id'].isin(samsung_buyer['buyer_id'])) & \n         (~df['buyer_id'].isin(iphone_buyer['buyer_id']))][['buyer_id']].drop_duplicates()\nprint(df2)"
+   },
+   {
+    "label": "m3",
+    "code": "df = sales_df.merge(product_df, on='product_id')\n\niphone = set(df.loc[df['product_name'] == 'iPhone', 'buyer_id'])\ns8 = set(df.loc[df['product_name'] == 'S8', 'buyer_id'])\n\nresult = pd.DataFrame({\n    'buyer_id': list(s8 - iphone)\n})\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT buyer_id\nFROM Sales\nJOIN Product USING (product_id)\nGROUP BY 1\nHAVING SUM(product_name = 'S8') > 0 AND SUM(product_name = 'iPhone') = 0",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Product": [
+     [
+      1,
+      "S8",
+      1000
+     ],
+     [
+      2,
+      "G4",
+      800
+     ],
+     [
+      3,
+      "iPhone",
+      1400
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      1,
+      1,
+      "2019-01-21",
+      2,
+      2000
+     ],
+     [
+      1,
+      2,
+      2,
+      "2019-02-17",
+      1,
+      800
+     ],
+     [
+      2,
+      1,
+      3,
+      "2019-06-02",
+      1,
+      800
+     ],
+     [
+      3,
+      3,
+      3,
+      "2019-05-13",
+      2,
+      2800
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "buyer_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "repeated S8 rows listed once",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "S8",
+      1000
+     ],
+     [
+      2,
+      "G4",
+      800
+     ],
+     [
+      3,
+      "iPhone",
+      1400
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      1,
+      1,
+      "2019-01-01",
+      1,
+      100
+     ],
+     [
+      1,
+      1,
+      1,
+      "2019-01-01",
+      1,
+      100
+     ],
+     [
+      2,
+      1,
+      1,
+      "2019-01-01",
+      1,
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "buyer_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "iPhone bought from another seller disqualifies",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "S8",
+      1000
+     ],
+     [
+      2,
+      "G4",
+      800
+     ],
+     [
+      3,
+      "iPhone",
+      1400
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      1,
+      5,
+      "2019-01-01",
+      1,
+      100
+     ],
+     [
+      2,
+      3,
+      5,
+      "2019-01-01",
+      1,
+      100
+     ],
+     [
+      1,
+      1,
+      6,
+      "2019-01-01",
+      1,
+      100
+     ],
+     [
+      1,
+      2,
+      6,
+      "2019-01-01",
+      1,
+      100
+     ],
+     [
+      3,
+      2,
+      7,
+      "2019-01-01",
+      1,
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "buyer_id"
+    ],
+    "rows": [
+     [
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no S8 sales gives empty result",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "S8",
+      1000
+     ],
+     [
+      2,
+      "G4",
+      800
+     ],
+     [
+      3,
+      "iPhone",
+      1400
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      2,
+      1,
+      "2019-01-01",
+      1,
+      100
+     ],
+     [
+      1,
+      3,
+      2,
+      "2019-01-01",
+      1,
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "buyer_id"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

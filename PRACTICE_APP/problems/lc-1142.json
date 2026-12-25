@@ -1,0 +1,295 @@
+{
+ "id": "lc-1142",
+ "number": 1142,
+ "title": "User Activity for the Past 30 Days II",
+ "topic": "DATE_TIME",
+ "difficulty": "Easy",
+ "statement_md": "Table: Activity\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| user_id       | int     |\n| session_id    | int     |\n| activity_date | date    |\n| activity_type | enum    |\n+---------------+---------+\n```\nThis table may have duplicate rows.\nThe activity_type column is an ENUM (category) of type ('open_session',\n'end_session', 'scroll_down', 'send_message').\nThe table shows the user activities for a social media website.\nNote that each session belongs to exactly one user.\n\nWrite a solution to find the average number of sessions per\nuser for a period of 30 days ending 2019-07-27 inclusively,\nrounded to 2 decimal places. The sessions we want to count for\na user are those with at least one activity in that time period.\n\nThe result format is in the following example.\n\nActivity table:\n```\n+---------+------------+---------------+---------------+\n| user_id | session_id | activity_date | activity_type |\n+---------+------------+---------------+---------------+\n| 1       | 1          | 2019-07-20    | open_session  |\n| 1       | 1          | 2019-07-20    | scroll_down   |\n| 1       | 1          | 2019-07-20    | end_session   |\n| 2       | 4          | 2019-07-20    | open_session  |\n| 2       | 4          | 2019-07-21    | send_message  |\n| 2       | 4          | 2019-07-21    | end_session   |\n| 3       | 2          | 2019-07-21    | open_session  |\n| 3       | 2          | 2019-07-21    | send_message  |\n| 3       | 2          | 2019-07-21    | end_session   |\n| 3       | 5          | 2019-07-21    | open_session  |\n| 3       | 5          | 2019-07-21    | scroll_down   |\n| 3       | 5          | 2019-07-21    | end_session   |\n| 4       | 3          | 2019-06-25    | open_session  |\n| 4       | 3          | 2019-06-25    | end_session   |\n+---------+------------+---------------+---------------+\n```\nOutput:\n```\n+---------------------------+\n| average_sessions_per_user |\n+---------------------------+\n| 1.33                      |\n+---------------------------+\n```\nExplanation: User 1 and 2 each had 1 session in the past 30\ndays while user 3 had 2 sessions so the average is (1 + 1 + 2) / 3 = 1.33.",
+ "source_files": {
+  "sql": "DATE_TIME/SQL/EASY/Leetcode_3_June_2026_1142.sql",
+  "pandas": "DATE_TIME/PANDAS/EASY/Leetcode_3_June_2026_1142.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Activity",
+   "py_name": "activity",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "session_id",
+     "type": "INT"
+    },
+    {
+     "name": "activity_date",
+     "type": "DATE"
+    },
+    {
+     "name": "activity_type",
+     "type": "ENUM('open_session','end_session','scroll_down','send_message')"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: activity\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT IFNULL(ROUND(\n            AVG(unique_session_cnt), 2), 0) AS average_sessions_per_user\nFROM (\n    SELECT\n            user_id,\n            COUNT(DISTINCT session_id) AS unique_session_cnt\n    FROM Activity\n    WHERE\n        DATEDIFF('2019-07-27',activity_date) between 0 and 29\n    GROUP BY\n            user_id\n) A ;\n\n-- DATEDIFF = 0 → 2019-07-27 (included)\n-- DATEDIFF = 29 → 2019-06-28 (included, the 30th day back)"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "avg_duration = (\n    activity.loc[lambda d :\n                    (pd.to_datetime('2019-07-27') - d['activity_date']).dt.days.between(0,29)]\n    .groupby('user_id', as_index = False)['session_id'].nunique()\n    ['session_id']\n    .mean()\n)\navg_duration = pd.Series([avg_duration]).fillna(0).round(2).iloc[0]\nresult = pd.DataFrame({'average_sessions_per_user':[avg_duration]})\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT IFNULL(ROUND(\n            AVG(unique_session_cnt), 2), 0) AS average_sessions_per_user\nFROM (\n    SELECT\n            user_id,\n            COUNT(DISTINCT session_id) AS unique_session_cnt\n    FROM Activity\n    WHERE\n        DATEDIFF('2019-07-27',activity_date) between 0 and 29\n    GROUP BY\n            user_id\n) A",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2019-07-20",
+      "open_session"
+     ],
+     [
+      1,
+      1,
+      "2019-07-20",
+      "scroll_down"
+     ],
+     [
+      1,
+      1,
+      "2019-07-20",
+      "end_session"
+     ],
+     [
+      2,
+      4,
+      "2019-07-20",
+      "open_session"
+     ],
+     [
+      2,
+      4,
+      "2019-07-21",
+      "send_message"
+     ],
+     [
+      2,
+      4,
+      "2019-07-21",
+      "end_session"
+     ],
+     [
+      3,
+      2,
+      "2019-07-21",
+      "open_session"
+     ],
+     [
+      3,
+      2,
+      "2019-07-21",
+      "send_message"
+     ],
+     [
+      3,
+      2,
+      "2019-07-21",
+      "end_session"
+     ],
+     [
+      3,
+      5,
+      "2019-07-21",
+      "open_session"
+     ],
+     [
+      3,
+      5,
+      "2019-07-21",
+      "scroll_down"
+     ],
+     [
+      3,
+      5,
+      "2019-07-21",
+      "end_session"
+     ],
+     [
+      4,
+      3,
+      "2019-06-25",
+      "open_session"
+     ],
+     [
+      4,
+      3,
+      "2019-06-25",
+      "end_session"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_sessions_per_user"
+    ],
+    "rows": [
+     [
+      1.33
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no activity in window",
+   "kind": "edge",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2019-06-27",
+      "open_session"
+     ],
+     [
+      2,
+      2,
+      "2019-07-28",
+      "open_session"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_sessions_per_user"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "window boundaries",
+   "kind": "edge",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2019-06-28",
+      "open_session"
+     ],
+     [
+      2,
+      2,
+      "2019-07-27",
+      "open_session"
+     ],
+     [
+      2,
+      3,
+      "2019-07-27",
+      "open_session"
+     ],
+     [
+      3,
+      4,
+      "2019-06-27",
+      "open_session"
+     ],
+     [
+      3,
+      5,
+      "2019-07-28",
+      "open_session"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_sessions_per_user"
+    ],
+    "rows": [
+     [
+      1.5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "duplicate rows and multi day session",
+   "kind": "edge",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2019-07-01",
+      "scroll_down"
+     ],
+     [
+      1,
+      1,
+      "2019-07-01",
+      "scroll_down"
+     ],
+     [
+      1,
+      1,
+      "2019-07-02",
+      "end_session"
+     ],
+     [
+      2,
+      2,
+      "2019-07-03",
+      "open_session"
+     ],
+     [
+      2,
+      3,
+      "2019-07-03",
+      "open_session"
+     ],
+     [
+      3,
+      4,
+      "2019-07-04",
+      "open_session"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_sessions_per_user"
+    ],
+    "rows": [
+     [
+      1.33
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

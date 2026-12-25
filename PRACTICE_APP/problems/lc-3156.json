@@ -1,0 +1,256 @@
+{
+ "id": "lc-3156",
+ "number": 3156,
+ "title": "Employee Task Duration and Concurrent Tasks",
+ "topic": "DATE_TIME",
+ "difficulty": "Hard",
+ "statement_md": "Table: Tasks\n```\n+---------------+----------+\n| Column Name   | Type     |\n+---------------+----------+\n| task_id       | int      |\n| employee_id   | int      |\n| start_time    | datetime |\n| end_time      | datetime |\n+---------------+----------+\n```\n(task_id, employee_id) is the primary key for this table.\nEach row in this table contains the task identifier, the employee identifier,\nand the start and end times of each task.\n\nWrite a solution to find the total duration of tasks for each employee\nand the maximum number of concurrent tasks an employee handled at any point in time.\nThe total duration should be rounded down to the nearest number of full hours.\n\nReturn the result table ordered by employee_id ascending order.\n\nTasks table:\n```\n+---------+-------------+---------------------+---------------------+\n| task_id | employee_id | start_time          | end_time            |\n+---------+-------------+---------------------+---------------------+\n| 1       | 1001        | 2023-05-01 08:00:00 | 2023-05-01 09:00:00 |\n| 2       | 1001        | 2023-05-01 08:30:00 | 2023-05-01 10:30:00 |\n| 3       | 1001        | 2023-05-01 11:00:00 | 2023-05-01 12:00:00 |\n| 7       | 1001        | 2023-05-01 13:00:00 | 2023-05-01 15:30:00 |\n| 4       | 1002        | 2023-05-01 09:00:00 | 2023-05-01 10:00:00 |\n| 5       | 1002        | 2023-05-01 09:30:00 | 2023-05-01 11:30:00 |\n| 6       | 1003        | 2023-05-01 14:00:00 | 2023-05-01 16:00:00 |\n+---------+-------------+---------------------+---------------------+\n```\n\nOutput:\n```\n+-------------+------------------+----------------------+\n| employee_id | total_task_hours | max_concurrent_tasks |\n+-------------+------------------+----------------------+\n| 1001        | 6                | 2                    |\n| 1002        | 2                | 2                    |\n| 1003        | 2                | 1                    |\n+-------------+------------------+----------------------+\n```\nExplanation:\n\nFor employee ID 1001:\nTask 1 and Task 2 overlap from 08:30 to 09:00 (30 minutes).\nTask 7 has a duration of 150 minutes (2 hours and 30 minutes).\nTotal task time: 60 (Task 1) + 120 (Task 2) + 60 (Task 3) + 150 (Task 7) - 30 (overlap) = 360\nminutes = 6 hours.\nMaximum concurrent tasks: 2 (during the overlap period).\nFor employee ID 1002:\nTask 4 and Task 5 overlap from 09:30 to 10:00 (30 minutes).\nTotal task time: 60 (Task 4) + 120 (Task 5) - 30 (overlap) = 150 minutes = 2 hours and 30 minutes.\nTotal task hours (rounded down): 2 hours.\nMaximum concurrent tasks: 2 (during the overlap period).\nFor employee ID 1003:\nNo overlapping tasks.\nTotal task time: 120 minutes = 2 hours.\nMaximum concurrent tasks: 1.\nNote: Output table is ordered by employee_id in ascending order.",
+ "source_files": {
+  "sql": "DATE_TIME/SQL/HARD/Leetcode_21_May_2026_3156.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Tasks",
+   "py_name": "tasks",
+   "columns": [
+    {
+     "name": "task_id",
+     "type": "INT"
+    },
+    {
+     "name": "employee_id",
+     "type": "INT"
+    },
+    {
+     "name": "start_time",
+     "type": "DATETIME"
+    },
+    {
+     "name": "end_time",
+     "type": "DATETIME"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: tasks\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH tasks_ranked AS (\n    SELECT \n        task_id,\n        employee_id,\n        start_time,\n        end_time,\n        ROW_NUMBER() OVER(\n            PARTITION BY employee_id\n            ORDER BY start_time  -- ❌ no tie-break column; ranks are non-deterministic when two tasks share the same start_time\n        ) AS task_rank\n    FROM Tasks\n)\n,overlapping_tasks_info AS(\n    SELECT \n            t1.employee_id,\n            t1.start_time,  -- ❌ grouping on start_time merges two distinct tasks that start at the same time into one row\n            SUM(\n                TIMESTAMPDIFF(second,t2.start_time,t1.end_time) -- ❌ overcounts when t1 fully contains t2; correct formula: TIMESTAMPDIFF(second, t2.start_time, LEAST(t1.end_time, t2.end_time))\n            ) AS total_task_seconds,\n            COUNT(*) AS task_count  -- ❌ counts later-ranked overlapping tasks only; misses pairs where a later task contains an earlier one across rank gap\n    FROM tasks_ranked t1\n    JOIN tasks_ranked t2  -- ❌ entire pairwise subtraction strategy breaks for 3+ simultaneously overlapping tasks (inclusion-exclusion problem)\n    ON t1.employee_id = t2.employee_id\n    AND t1.task_id <> t2.task_id\n    AND t1.task_rank < t2.task_rank\n    WHERE \n        t2.start_time <= t1.end_time\n        AND t1.start_time <= t2.end_time \n    GROUP BY \n            t1.employee_id,\n            t1.start_time\n),\nconcurrent_info AS (\n    SELECT \n        employee_id,\n        SUM(total_task_seconds) AS total_task_seconds,\n        MAX(task_count) + 1 AS max_task_count  -- ❌ wrong: if task A overlaps B and C but B and C don't overlap each other, this returns 3 instead of 2\n    FROM overlapping_tasks_info\n    GROUP BY employee_id\n),\nall_task_info AS (\n    SELECT \n        employee_id,\n        SUM(\n                TIMESTAMPDIFF(second,start_time,end_time)\n            ) AS total_task_seconds  -- ✓ correct raw sum of all individual task durations before deducting overlaps\n    FROM tasks t\n    GROUP BY \n            employee_id\n)\nSELECT\n    ati.employee_id,\n    FLOOR(\n        (ati.total_task_seconds - COALESCE(ci.total_task_seconds,0))/3600  -- ❌ pairwise overlap subtraction is mathematically incorrect for 3+ overlapping tasks; need merge-intervals approach\n    ) AS total_task_hours,\n    COALESCE(ci.max_task_count, 1) AS max_concurrent_tasks  -- ✓ correct fallback to 1 for employees with no overlapping tasks\nFROM all_task_info ati\nLEFT JOIN concurrent_info ci\nON ati.employee_id = ci.employee_id\n-- ❌ missing ORDER BY employee_id ASC — required by the problem statement"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH ev AS (\n    SELECT employee_id, start_time AS t, 1 AS d FROM Tasks\n    UNION ALL\n    SELECT employee_id, end_time, -1 FROM Tasks\n),\nrun AS (\n    SELECT employee_id, t,\n           SUM(d) OVER (PARTITION BY employee_id ORDER BY t, d\n                        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS open_tasks,\n           LEAD(t) OVER (PARTITION BY employee_id ORDER BY t, d) AS next_t\n    FROM ev\n)\nSELECT employee_id,\n       FLOOR(SUM(IF(open_tasks > 0, TIMESTAMPDIFF(SECOND, t, next_t), 0)) / 3600) AS total_task_hours,\n       MAX(open_tasks) AS max_concurrent_tasks\nFROM run\nGROUP BY employee_id\nORDER BY employee_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Tasks": [
+     [
+      1,
+      1001,
+      "2023-05-01 08:00:00",
+      "2023-05-01 09:00:00"
+     ],
+     [
+      2,
+      1001,
+      "2023-05-01 08:30:00",
+      "2023-05-01 10:30:00"
+     ],
+     [
+      3,
+      1001,
+      "2023-05-01 11:00:00",
+      "2023-05-01 12:00:00"
+     ],
+     [
+      7,
+      1001,
+      "2023-05-01 13:00:00",
+      "2023-05-01 15:30:00"
+     ],
+     [
+      4,
+      1002,
+      "2023-05-01 09:00:00",
+      "2023-05-01 10:00:00"
+     ],
+     [
+      5,
+      1002,
+      "2023-05-01 09:30:00",
+      "2023-05-01 11:30:00"
+     ],
+     [
+      6,
+      1003,
+      "2023-05-01 14:00:00",
+      "2023-05-01 16:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id",
+     "total_task_hours",
+     "max_concurrent_tasks"
+    ],
+    "rows": [
+     [
+      1001,
+      6,
+      2
+     ],
+     [
+      1002,
+      2,
+      2
+     ],
+     [
+      1003,
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "three tasks overlap at once",
+   "kind": "edge",
+   "data": {
+    "Tasks": [
+     [
+      1,
+      1,
+      "2023-05-01 08:00:00",
+      "2023-05-01 12:00:00"
+     ],
+     [
+      2,
+      1,
+      "2023-05-01 09:00:00",
+      "2023-05-01 11:00:00"
+     ],
+     [
+      3,
+      1,
+      "2023-05-01 10:00:00",
+      "2023-05-01 10:30:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id",
+     "total_task_hours",
+     "max_concurrent_tasks"
+    ],
+    "rows": [
+     [
+      1,
+      4,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "back to back tasks are not concurrent",
+   "kind": "edge",
+   "data": {
+    "Tasks": [
+     [
+      1,
+      1,
+      "2023-05-01 08:00:00",
+      "2023-05-01 09:00:00"
+     ],
+     [
+      2,
+      1,
+      "2023-05-01 09:00:00",
+      "2023-05-01 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id",
+     "total_task_hours",
+     "max_concurrent_tasks"
+    ],
+    "rows": [
+     [
+      1,
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "chain overlaps two at a time across midnight",
+   "kind": "edge",
+   "data": {
+    "Tasks": [
+     [
+      1,
+      2,
+      "2023-05-01 22:00:00",
+      "2023-05-02 00:00:00"
+     ],
+     [
+      2,
+      2,
+      "2023-05-01 23:00:00",
+      "2023-05-02 02:00:00"
+     ],
+     [
+      3,
+      2,
+      "2023-05-02 01:00:00",
+      "2023-05-02 03:59:00"
+     ],
+     [
+      1,
+      1,
+      "2023-05-01 08:00:00",
+      "2023-05-01 08:30:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id",
+     "total_task_hours",
+     "max_concurrent_tasks"
+    ],
+    "rows": [
+     [
+      1,
+      0,
+      1
+     ],
+     [
+      2,
+      5,
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's query counts overlaps pairwise (wrong for three or more tasks) and has no ORDER BY"
+ ]
+}

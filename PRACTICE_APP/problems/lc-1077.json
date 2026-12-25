@@ -1,0 +1,335 @@
+{
+ "id": "lc-1077",
+ "number": 1077,
+ "title": "Project Employees III",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Project\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| project_id  | int     |\n| employee_id | int     |\n+-------------+---------+\n```\n(project_id, employee_id) is the primary key (combination of columns with unique values) of this table.\nemployee_id is a foreign key (reference column) to Employee table.\nEach row of this table indicates that the employee with employee_id is working on the project with\nproject_id.\n\nTable: Employee\n```\n+------------------+---------+\n| Column Name      | Type    |\n+------------------+---------+\n| employee_id      | int     |\n| name             | varchar |\n| experience_years | int     |\n+------------------+---------+\n```\nemployee_id is the primary key (column with unique values) of this table.\nEach row of this table contains information about one employee.\n\nWrite a solution to report the most experienced employees in each project. In case of a tie,\nreport all employees with the maximum number of experience years.\nReturn the result table in any order.\nThe result format is in the following example.\n\nExample 1:\n\nInput:\nProject table:\n```\n+-------------+-------------+\n| project_id  | employee_id |\n+-------------+-------------+\n| 1           | 1           |\n| 1           | 2           |\n| 1           | 3           |\n| 2           | 1           |\n| 2           | 4           |\n+-------------+-------------+\n```\nEmployee table:\n```\n+-------------+--------+------------------+\n| employee_id | name   | experience_years |\n+-------------+--------+------------------+\n| 1           | Khaled | 3                |\n| 2           | Ali    | 2                |\n| 3           | John   | 3                |\n| 4           | Doe    | 2                |\n+-------------+--------+------------------+\n```\nOutput:\n```\n+-------------+---------------+\n| project_id  | employee_id   |\n+-------------+---------------+\n| 1           | 1             |\n| 1           | 3             |\n| 2           | 1             |\n+-------------+---------------+\n```\nExplanation: Both employees with id 1 and 3 have the most experience among the employees of the first",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_4_March_2026_1077.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_11_March_2025_1077.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Employee",
+   "py_name": "employee_df",
+   "primary_key": [
+    "employee_id"
+   ],
+   "columns": [
+    {
+     "name": "employee_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "experience_years",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Project",
+   "py_name": "project_df",
+   "primary_key": [
+    "project_id",
+    "employee_id"
+   ],
+   "columns": [
+    {
+     "name": "project_id",
+     "type": "INT"
+    },
+    {
+     "name": "employee_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: employee_df, project_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- improve: DENSE_RANK() = 1 returns employees whose experience_years is NULL when a whole project has NULLs (m2/m3 return none) -> add WHERE e.experience_years IS NOT NULL if that matters\n-- m1 17Dec, 2026\nWITH emp_info AS (\n    SELECT\n        p.project_id,\n        e.employee_id,\n        DENSE_RANK() OVER(\n            PARTITION BY p.project_id\n            ORDER BY e.experience_years DESC\n        ) AS project_emp_rank\n    FROM \n        Project p\n    JOIN \n        Employee e\n    ON \n        p.employee_id=e.employee_id\n)\nSELECT\n    project_id,\n    employee_id\nFROM \n    emp_info\nWHERE \n    project_emp_rank=1 ;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH max_exp AS (\n    SELECT \n        p.project_id,\n        MAX(e.experience_years) AS max_exp\n    FROM Project p\n    JOIN Employee e\n        ON p.employee_id = e.employee_id\n    GROUP BY p.project_id\n)\nSELECT \n    p.project_id,\n    p.employee_id\nFROM Project p\nJOIN Employee e\n    ON p.employee_id = e.employee_id\nJOIN max_exp m\n    ON p.project_id = m.project_id\n   AND e.experience_years = m.max_exp;"
+   },
+   {
+    "label": "m3",
+    "code": "-- improve: LEFT JOIN -> INNER JOIN, the FK guarantees a match and a NULL experience_years row is dropped by the WHERE anyway\n-- m3 using max window function\nWITH cte AS (\n    SELECT \n        p.project_id,\n        p.employee_id,\n        e.experience_years,\n        MAX(e.experience_years) OVER (PARTITION BY p.project_id) AS max_exp\n    FROM Project p\n    LEFT JOIN Employee e\n        ON p.employee_id = e.employee_id\n)\nSELECT \n    project_id,\n    employee_id\nFROM cte\nWHERE experience_years = max_exp;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# m1 using max\nmerged_df = project_df.merge(employee_df, on = 'employee_id')\n\nmax_experience_df = ( merged_df\n                     .groupby('project_id', as_index = False )['experience_years']\n                     .max()\n                     .rename(columns = {'experience_years':'max_experience_years'})\n)\n\nfinal_df = ( merged_df.merge(max_experience_df, on = ['project_id'])\n            .query(\"experience_years == max_experience_years\")\n            [['project_id','employee_id']]\n)\nprint(final_df)"
+   },
+   {
+    "label": "m2",
+    "code": "#m2 using dense rank = 17 Dec, 2026\nmerged_df = (\n    project_df.merge(employee_df, how='inner', on='employee_id')\n    .loc[lambda d: ~d['experience_years'].isna()]\n    .assign(\n        emp_project_rank=lambda d: d.groupby(\"project_id\")['experience_years'].rank(method='dense', ascending=False)\n    )\n    .loc[lambda d: d['emp_project_rank']==1]\n    [['project_id', 'employee_id']].reset_index(drop=True)\n)\nprint(merged_df)"
+   },
+   {
+    "label": "m3",
+    "code": "# m3 max using transform\nmerged = project_df.merge(employee_df, on='employee_id')\nmax_exp = merged.groupby('project_id')['experience_years'].transform('max')\n\nresult = merged[merged['experience_years'] == max_exp][['project_id','employee_id']]\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "WITH emp_info AS (\n    SELECT\n        p.project_id,\n        e.employee_id,\n        DENSE_RANK() OVER(\n            PARTITION BY p.project_id\n            ORDER BY e.experience_years DESC\n        ) AS project_emp_rank\n    FROM\n        Project p\n    JOIN\n        Employee e\n    ON\n        p.employee_id=e.employee_id\n)\nSELECT\n    project_id,\n    employee_id\nFROM\n    emp_info\nWHERE\n    project_emp_rank=1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "Khaled",
+      3
+     ],
+     [
+      2,
+      "Ali",
+      2
+     ],
+     [
+      3,
+      "John",
+      3
+     ],
+     [
+      4,
+      "Doe",
+      2
+     ]
+    ],
+    "Project": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "project_id",
+     "employee_id"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all employees of a project tie on experience",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "A",
+      4
+     ],
+     [
+      2,
+      "B",
+      4
+     ],
+     [
+      3,
+      "C",
+      4
+     ]
+    ],
+    "Project": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "project_id",
+     "employee_id"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "project maximum is not the company maximum",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "A",
+      10
+     ],
+     [
+      2,
+      "B",
+      2
+     ],
+     [
+      3,
+      "C",
+      1
+     ]
+    ],
+    "Project": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "project_id",
+     "employee_id"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "zero experience and a shared employee",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "A",
+      0
+     ],
+     [
+      2,
+      "B",
+      0
+     ],
+     [
+      3,
+      "C",
+      5
+     ]
+    ],
+    "Project": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "project_id",
+     "employee_id"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

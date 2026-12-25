@@ -1,0 +1,321 @@
+{
+ "id": "lc-1809",
+ "number": 1809,
+ "title": "Ad-Free Sessions",
+ "topic": "JOIN/INNER",
+ "difficulty": "Easy",
+ "statement_md": "Table: Playback\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| session_id  | int  |\n| customer_id | int  |\n| start_time  | int  |\n| end_time    | int  |\n+-------------+------+\n```\nsession_id is the primary key for this table.\ncustomer_id is the ID of the customer watching this session.\nThe session runs during the inclusive interval between start_time and end_time.\nIt is guaranteed that start_time <= end_time and that two sessions for the same customer do not intersect.\n\nTable: Ads\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| ad_id       | int  |\n| customer_id | int  |\n| timestamp   | int  |\n+-------------+------+\n```\nad_id is the primary key for this table.\ncustomer_id is the ID of the customer viewing this ad.\ntimestamp is the moment of time at which the ad was shown.\n\nWrite an  SQL query to report all the sessions that did not get shown any ads.\nReturn the result table in any order.\nThe query result format is in the following example:\n\nPlayback table:\n```\n+------------+-------------+------------+----------+\n| session_id | customer_id | start_time | end_time |\n+------------+-------------+------------+----------+\n| 1          | 1           | 1          | 5        |\n| 2          | 1           | 15         | 23       |\n| 3          | 2           | 10         | 12       |\n| 4          | 2           | 17         | 28       |\n| 5          | 2           | 2          | 8        |\n+------------+-------------+------------+----------+\n```\nAds table:\n```\n+-------+-------------+-----------+\n| ad_id | customer_id | timestamp |\n+-------+-------------+-----------+\n| 1     | 1           | 5         |\n| 2     | 2           | 15        |\n| 3     | 2           | 20        |\n+-------+-------------+-----------+\n```\n\nResult table:\n```\n+------------+\n| session_id |\n+------------+\n| 2          |\n| 3          |\n| 5          |\n+------------+\n```\nThe ad with ID 1 was shown to user 1 at time 5 while they were in session 1.\nThe ad with ID 2 was shown to user 2 at time 15 while they were in session 4.\nThe ad with ID 3 was shown to user 2 at time 20 while they were in session 4.\nWe can see that sessions 1 and 4 had at least one ad. Sessions 2, 3,\nand 5 did not have any ads, so we return them.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/EASY/Leetcode_19_Sept_2024_1809.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Playback",
+   "py_name": "playback",
+   "primary_key": [
+    "session_id"
+   ],
+   "columns": [
+    {
+     "name": "session_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "start_time",
+     "type": "INT"
+    },
+    {
+     "name": "end_time",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Ads",
+   "py_name": "ads",
+   "primary_key": [
+    "ad_id"
+   ],
+   "columns": [
+    {
+     "name": "ad_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "timestamp",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: playback, ads\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT DISTINCT session_id\nFROM Playback p \nLEFT JOIN Ads a \nON p.customer_id = a.customer_id\nWHERE a.timestamp IS NULL OR  a.timestamp  BETWEEN start_time and end_time\n)\nSELECT session_id\nFROM Playback\nWHERE session_id NOT IN (select session_id FROM cte);"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT session_id\nFROM Playback p\nLEFT JOIN Ads a\nON p.customer_id = a.customer_id\nAND a.timestamp BETWEEN p.start_time AND p.end_time\nWHERE a.customer_id IS NULL;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH user_ads AS (\n    SELECT  p.session_id\n    FROM Playback p   \n    JOIN ads a   \n    ON p.customer_id = a.customer_id\n    AND a.timestamp between p.start_time and p.end_time\n)\nSELECT p.session_id\nFROM Playback p\nLEFT JOIN user_ads ua \nON p.session_id = ua.session_id \nWHERE ua.session_id IS NULL;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT p.session_id\nFROM Playback p\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM Ads a\n    WHERE a.customer_id = p.customer_id\n      AND a.timestamp BETWEEN p.start_time AND p.end_time\n)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Playback": [
+     [
+      1,
+      1,
+      1,
+      5
+     ],
+     [
+      2,
+      1,
+      15,
+      23
+     ],
+     [
+      3,
+      2,
+      10,
+      12
+     ],
+     [
+      4,
+      2,
+      17,
+      28
+     ],
+     [
+      5,
+      2,
+      2,
+      8
+     ]
+    ],
+    "Ads": [
+     [
+      1,
+      1,
+      5
+     ],
+     [
+      2,
+      2,
+      15
+     ],
+     [
+      3,
+      2,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "session_id"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ad at start or end counts as shown",
+   "kind": "edge",
+   "data": {
+    "Playback": [
+     [
+      1,
+      1,
+      5,
+      10
+     ],
+     [
+      2,
+      1,
+      20,
+      30
+     ],
+     [
+      3,
+      1,
+      40,
+      50
+     ]
+    ],
+    "Ads": [
+     [
+      1,
+      1,
+      5
+     ],
+     [
+      2,
+      1,
+      30
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "session_id"
+    ],
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ad of another customer at same time",
+   "kind": "edge",
+   "data": {
+    "Playback": [
+     [
+      1,
+      1,
+      1,
+      10
+     ],
+     [
+      2,
+      2,
+      1,
+      10
+     ]
+    ],
+    "Ads": [
+     [
+      1,
+      2,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "session_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no ads at all",
+   "kind": "edge",
+   "data": {
+    "Playback": [
+     [
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      2,
+      3,
+      9
+     ]
+    ],
+    "Ads": []
+   },
+   "expected": {
+    "columns": [
+     "session_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "customer with several ads in one session",
+   "kind": "edge",
+   "data": {
+    "Playback": [
+     [
+      1,
+      1,
+      1,
+      10
+     ],
+     [
+      2,
+      1,
+      11,
+      20
+     ]
+    ],
+    "Ads": [
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      2,
+      1,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "session_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's m1 leaves out sessions of customers who saw no ads at all"
+ ]
+}

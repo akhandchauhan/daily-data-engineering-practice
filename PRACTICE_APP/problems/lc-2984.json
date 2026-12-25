@@ -1,0 +1,301 @@
+{
+ "id": "lc-2984",
+ "number": 2984,
+ "title": "Find Peak Calling Hours for Each City",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Calls\n```\n+--------------+----------+\n| Column Name  | Type     |\n+--------------+----------+\n| caller_id    | int      |\n| recipient_id | int      |\n| call_time    | datetime |\n| city         | varchar  |\n+--------------+----------+\n```\n(caller_id, recipient_id, call_time) is the primary key (combination of columns with unique values)\nfor this table.\nEach row contains caller id, recipient id, call time, and city.\n\nWrite a solution to find the peak calling hour for each city.\nIf multiple hours have the same number of  calls, all of those hours will\nbe recognized as peak hours for that specific city.\nReturn the result table ordered by peak calling hour and city in descending order.\n\nInput:\nCalls table:\n```\n+-----------+--------------+---------------------+----------+\n| caller_id | recipient_id | call_time           | city     |\n+-----------+--------------+---------------------+----------+\n| 8         | 4            | 2021-08-24 22:46:07 | Houston  |\n| 4         | 8            | 2021-08-24 22:57:13 | Houston  |\n| 5         | 1            | 2021-08-11 21:28:44 | Houston  |\n| 8         | 3            | 2021-08-17 22:04:15 | Houston  |\n| 11        | 3            | 2021-08-17 13:07:00 | New York |\n| 8         | 11           | 2021-08-17 14:22:22 | New York |\n+-----------+--------------+---------------------+----------+\n```\nOutput:\n```\n+----------+-------------------+-----------------+\n| city     | peak_calling_hour | number_of_calls |\n+----------+-------------------+-----------------+\n| Houston  | 22                | 3               |\n| New York | 14                | 1               |\n| New York | 13                | 1               |\n+----------+-------------------+-----------------+\n```\nExplanation:\nFor Houston:\n  - The peak time is 22:00, with a total of 3 calls recorded.\nFor New York:\n  - Both 13:00 and 14:00 hours have equal call counts of 1, so both times are considered peak hours.\nOutput table is ordered by peak_calling_hour and city in descending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_26_Oct_2024_2984.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_13_April_2025_2984.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Calls",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "caller_id",
+     "type": "INT"
+    },
+    {
+     "name": "recipient_id",
+     "type": "INT"
+    },
+    {
+     "name": "call_time",
+     "type": "DATETIME"
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR(40)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT city, HOUR(call_time) as peak_calling_hour, COUNT(*) AS cnt\n    FROM Calls\n    GROUP BY 1,2\n),\ncte2 as(\n    SELECT city, peak_calling_hour, cnt, \n    DENSE_RANK() OVER(PARTITION BY city ORDER BY cnt desc) as rnk\n    FROM cte\n)\nSELECT city, peak_calling_hour, cnt as number_of_calls\nFROM cte2\nWHERE rnk = 1\nORDER BY peak_calling_hour DESC, city DESC;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH call_city_info AS (\n    SELECT \n        city,\n        HOUR(call_time) AS call_hour,\n        COUNT(caller_id) AS number_of_calls,\n        DENSE_RANK() OVER(\n                    PARTITION BY city \n                    ORDER BY COUNT(caller_id) DESC\n                ) AS call_city_rank\n    FROM Calls\n    GROUP BY city,\n            HOUR(call_time)\n)\nSELECT \n        city,\n        call_hour AS peak_calling_hour,\n        number_of_calls\nFROM call_city_info\nWHERE call_city_rank = 1\nORDER BY \n    peak_calling_hour DESC,\n    city DESC\n;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH call_city_info AS (\n    SELECT \n        city,\n        HOUR(call_time) AS call_hour,\n        COUNT(caller_id) AS number_of_calls,\n        MAX(COUNT(HOUR(call_time))) OVER(\n                    PARTITION BY city \n                ) AS max_call_city_hour\n    FROM Calls\n    GROUP BY city,\n            HOUR(call_time)\n)\nSELECT \n        city,\n        call_hour AS peak_calling_hour,\n        number_of_calls\nFROM call_city_info\nWHERE max_call_city_hour = number_of_calls\nORDER BY \n    peak_calling_hour DESC,\n    city DESC\n;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df['hr'] = df['call_time'].dt.hour\ndf['cnt'] = df.groupby(['city', 'hr'])['caller_id'].transform('count')\ndf = df[df['cnt'] == df.groupby('city')['cnt'].transform('max')]\ndf = df.rename(columns={'hr': 'peak_calling_hour', 'cnt': 'number_of_calls'})\n\ndf = df[['city', 'peak_calling_hour', 'number_of_calls']]\ndf = df.sort_values(by=['peak_calling_hour', 'city'], ascending=[False, False]).reset_index(drop=True)\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df['call_hour'] = df['call_time'].dt.hour\n\ndf= (\n    df.groupby(['city','call_hour'])['caller_id']\n    .count()\n    .reset_index()\n    .rename(columns = {'caller_id' : 'number_of_calls'})\n    .assign(\n        call_rank = lambda d : d.groupby('city')['number_of_calls']\n        .rank(method = 'dense',ascending= False)\n    )\n    .query(\"call_rank == 1\")\n    .rename(columns = {'call_hour':'peak_calling_hour'})\n    [['city','peak_calling_hour','number_of_calls']]\n    .sort_values(by = ['peak_calling_hour','city'], ascending= [False, False])\n)\n\nprint(df)"
+   },
+   {
+    "label": "m3",
+    "code": "# taken from other cells of the notebook\ndf['call_hour'] = df['call_time'].dt.hour\n\ndf= (\n    df.groupby(['city','call_hour'])['caller_id']\n    .count()\n    .reset_index()\n    .rename(columns = {'caller_id' : 'number_of_calls'})\n    .assign(\n        max_call = lambda d : d.groupby('city')['number_of_calls']\n        .transform('max')\n    )\n    .loc[lambda d: d['max_call'] == d['number_of_calls']]\n    .rename(columns = {'call_hour':'peak_calling_hour'})\n    [['city','peak_calling_hour','number_of_calls']]\n    .sort_values(by = ['peak_calling_hour','city'], ascending= [False, False])\n)\n\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\n    SELECT city, HOUR(call_time) as peak_calling_hour, COUNT(*) AS cnt\n    FROM Calls\n    GROUP BY 1,2\n),\ncte2 as(\n    SELECT city, peak_calling_hour, cnt,\n    DENSE_RANK() OVER(PARTITION BY city ORDER BY cnt desc) as rnk\n    FROM cte\n)\nSELECT city, peak_calling_hour, cnt as number_of_calls\nFROM cte2\nWHERE rnk = 1\nORDER BY peak_calling_hour DESC, city DESC",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Calls": [
+     [
+      8,
+      4,
+      "2021-08-24 22:46:07",
+      "Houston"
+     ],
+     [
+      4,
+      8,
+      "2021-08-24 22:57:13",
+      "Houston"
+     ],
+     [
+      5,
+      1,
+      "2021-08-11 21:28:44",
+      "Houston"
+     ],
+     [
+      8,
+      3,
+      "2021-08-17 22:04:15",
+      "Houston"
+     ],
+     [
+      11,
+      3,
+      "2021-08-17 13:07:00",
+      "New York"
+     ],
+     [
+      8,
+      11,
+      "2021-08-17 14:22:22",
+      "New York"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city",
+     "peak_calling_hour",
+     "number_of_calls"
+    ],
+    "rows": [
+     [
+      "Houston",
+      22,
+      3
+     ],
+     [
+      "New York",
+      14,
+      1
+     ],
+     [
+      "New York",
+      13,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same hour on different days adds up",
+   "kind": "edge",
+   "data": {
+    "Calls": [
+     [
+      1,
+      100,
+      "2021-01-01 09:10:00",
+      "A"
+     ],
+     [
+      2,
+      100,
+      "2021-01-02 09:50:00",
+      "A"
+     ],
+     [
+      3,
+      100,
+      "2021-01-01 10:00:00",
+      "A"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city",
+     "peak_calling_hour",
+     "number_of_calls"
+    ],
+    "rows": [
+     [
+      "A",
+      9,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ties ordered by hour then city descending",
+   "kind": "edge",
+   "data": {
+    "Calls": [
+     [
+      1,
+      100,
+      "2021-01-01 05:00:00",
+      "A"
+     ],
+     [
+      2,
+      100,
+      "2021-01-01 23:00:00",
+      "A"
+     ],
+     [
+      9,
+      8,
+      "2021-01-01 05:30:00",
+      "B"
+     ],
+     [
+      9,
+      8,
+      "2021-01-01 23:30:00",
+      "B"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city",
+     "peak_calling_hour",
+     "number_of_calls"
+    ],
+    "rows": [
+     [
+      "B",
+      23,
+      1
+     ],
+     [
+      "A",
+      23,
+      1
+     ],
+     [
+      "B",
+      5,
+      1
+     ],
+     [
+      "A",
+      5,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "midnight and hour boundary",
+   "kind": "edge",
+   "data": {
+    "Calls": [
+     [
+      1,
+      100,
+      "2021-01-01 00:00:00",
+      "A"
+     ],
+     [
+      2,
+      100,
+      "2021-01-01 00:59:59",
+      "A"
+     ],
+     [
+      3,
+      100,
+      "2021-01-01 01:00:00",
+      "A"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city",
+     "peak_calling_hour",
+     "number_of_calls"
+    ],
+    "rows": [
+     [
+      "A",
+      0,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no calls",
+   "kind": "edge",
+   "data": {
+    "Calls": []
+   },
+   "expected": {
+    "columns": [
+     "city",
+     "peak_calling_hour",
+     "number_of_calls"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

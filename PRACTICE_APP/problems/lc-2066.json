@@ -1,0 +1,314 @@
+{
+ "id": "lc-2066",
+ "number": 2066,
+ "title": "Account Balance",
+ "topic": "WINDOW_FUNCTION/SUM",
+ "difficulty": "Medium",
+ "statement_md": "Table: Transactions\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| account_id  | int  |\n| day         | date |\n| type        | ENUM |\n| amount      | int  |\n+-------------+------+\n```\n(account_id, day) is the primary key for this table.\nEach row contains information about one transaction, including the transaction type, the day\nit occurred on, and the amount.\ntype is an ENUM of the type ('Deposit','Withdraw')\n\nWrite an  SQL query to report the balance of each user after each transaction.\nYou may assume that the balance of each account before any transaction is 0 and that\nthe balance will never be below 0 at any moment.\nReturn the result table in ascending order by account_id, then by day in case of a tie.\nThe query result format is in the following example.\n\nExample 1:\nInput:\nTransactions table:\n```\n+------------+------------+----------+--------+\n| account_id | day        | type     | amount |\n+------------+------------+----------+--------+\n| 1          | 2021-11-07 | Deposit  | 2000   |\n| 1          | 2021-11-09 | Withdraw | 1000   |\n| 1          | 2021-11-11 | Deposit  | 3000   |\n| 2          | 2021-12-07 | Deposit  | 7000   |\n| 2          | 2021-12-12 | Withdraw | 7000   |\n+------------+------------+----------+--------+\n```\n\nOutput:\n```\n+------------+------------+---------+\n| account_id | day        | balance |\n+------------+------------+---------+\n| 1          | 2021-11-07 | 2000    |\n| 1          | 2021-11-09 | 1000    |\n| 1          | 2021-11-11 | 4000    |\n| 2          | 2021-12-07 | 7000    |\n| 2          | 2021-12-12 | 0       |\n+------------+------------+---------+\n```\nExplanation:\nAccount 1:\n- Initial balance is 0.\n- 2021-11-07 --> deposit 2000. Balance is 0 + 2000 = 2000.\n- 2021-11-09 --> withdraw 1000. Balance is 2000 - 1000 = 1000.\n- 2021-11-11 --> deposit 3000. Balance is 1000 + 3000 = 4000.\nAccount 2:\n- Initial balance is 0.\n- 2021-12-07 --> deposit 7000. Balance is 0 + 7000 = 7000.\n- 2021-12-12 --> withdraw 7000. Balance is 7000 - 7000 = 0.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/SUM/SQL/MEDIUM/Leetcode_27_Sept_2024_2066.sql",
+  "pandas": "WINDOW_FUNCTION/SUM/PANDAS/MEDIUM/Leetcode_6_March_2025_2066.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Transactions",
+   "py_name": "transactions_df",
+   "primary_key": [
+    "account_id",
+    "day"
+   ],
+   "columns": [
+    {
+     "name": "account_id",
+     "type": "INT"
+    },
+    {
+     "name": "day",
+     "type": "DATE"
+    },
+    {
+     "name": "type",
+     "type": "ENUM('Deposit','Withdraw')"
+    },
+    {
+     "name": "amount",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: transactions_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT account_id,day,IF(type='Withdraw',-amount,amount) as amount\n    FROM Transactions\n)\nSELECT account_id,day,\n          SUM(amount) OVER (PARTITION BY account_id ORDER BY day) as balance\nFROM cte\nORDER BY 1,2;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT t1.account_id, t1.day, \n       SUM(IF(t2.type='Deposit', t2.amount, -t2.amount)) AS balance\nFROM Transactions t1\nJOIN Transactions t2 \nON t1.account_id = t2.account_id \nAND t2.day <= t1.day\nGROUP BY t1.account_id, t1.day\nORDER BY t1.account_id, t1.day;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT account_id,\n       day,\n       SUM(CASE WHEN type = 'Deposit' THEN amount ELSE -amount END)\n       OVER(PARTITION BY account_id ORDER BY day) AS balance\nFROM Transactions \nGROUP BY account_id,day\nORDER BY 1,2;"
+   },
+   {
+    "label": "m4",
+    "code": "SELECT account_id,\n       day,\n       SUM(CASE WHEN type = 'Deposit' THEN amount ELSE -amount END) OVER(\n           PARTITION BY account_id \n           ORDER BY day\n           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS balance\nFROM Transactions \nORDER BY account_id,\n         day;"
+   },
+   {
+    "label": "m5",
+    "code": "SELECT t1.account_id,\n        t1.day,\n        SUM(CASE WHEN t2.type = 'Deposit' THEN t2.amount ELSE -t2.amount END) AS balance\nFROM Transactions t1 \nJOIN Transactions t2 \nON t1.account_id = t2.account_id\nAND t1.day >= t2.day\nGROUP BY 1,2\nORDER BY 1,2;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m3",
+    "code": "import numpy as np\n\n# ensure correct ordering\ntransactions_df = transactions_df.sort_values(['account_id', 'day'])\n\n# convert transaction type to signed amount\ntransactions_df['signed_amount'] = np.where(\n    transactions_df['type'] == 'Deposit',\n    transactions_df['amount'],\n    -transactions_df['amount']\n)\n\n# running balance per account\ntransactions_df['balance'] = (\n    transactions_df\n        .groupby('account_id')['signed_amount']\n        .cumsum()\n)\n\n# final result\nresult = transactions_df[['account_id', 'day', 'balance']]\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\n    SELECT account_id,day,IF(type='Withdraw',-amount,amount) as amount\n    FROM Transactions\n)\nSELECT account_id,day,\n          SUM(amount) OVER (PARTITION BY account_id ORDER BY day) as balance\nFROM cte\nORDER BY 1,2",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      "2021-11-07",
+      "Deposit",
+      2000
+     ],
+     [
+      1,
+      "2021-11-09",
+      "Withdraw",
+      1000
+     ],
+     [
+      1,
+      "2021-11-11",
+      "Deposit",
+      3000
+     ],
+     [
+      2,
+      "2021-12-07",
+      "Deposit",
+      7000
+     ],
+     [
+      2,
+      "2021-12-12",
+      "Withdraw",
+      7000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "account_id",
+     "day",
+     "balance"
+    ],
+    "rows": [
+     [
+      1,
+      "2021-11-07",
+      2000
+     ],
+     [
+      1,
+      "2021-11-09",
+      1000
+     ],
+     [
+      1,
+      "2021-11-11",
+      4000
+     ],
+     [
+      2,
+      "2021-12-07",
+      7000
+     ],
+     [
+      2,
+      "2021-12-12",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rows stored out of date order",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      "2022-01-03",
+      "Withdraw",
+      30
+     ],
+     [
+      1,
+      "2022-01-01",
+      "Deposit",
+      100
+     ],
+     [
+      1,
+      "2022-01-02",
+      "Deposit",
+      50
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "account_id",
+     "day",
+     "balance"
+    ],
+    "rows": [
+     [
+      1,
+      "2022-01-01",
+      100
+     ],
+     [
+      1,
+      "2022-01-02",
+      150
+     ],
+     [
+      1,
+      "2022-01-03",
+      120
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same day for two accounts",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      2,
+      "2022-01-01",
+      "Deposit",
+      5
+     ],
+     [
+      1,
+      "2022-01-01",
+      "Deposit",
+      10
+     ],
+     [
+      2,
+      "2022-01-02",
+      "Withdraw",
+      5
+     ],
+     [
+      1,
+      "2022-01-02",
+      "Deposit",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "account_id",
+     "day",
+     "balance"
+    ],
+    "rows": [
+     [
+      1,
+      "2022-01-01",
+      10
+     ],
+     [
+      1,
+      "2022-01-02",
+      20
+     ],
+     [
+      2,
+      "2022-01-01",
+      5
+     ],
+     [
+      2,
+      "2022-01-02",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "balance across a year boundary",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      10,
+      "2022-01-01",
+      "Withdraw",
+      100
+     ],
+     [
+      10,
+      "2021-12-31",
+      "Deposit",
+      100
+     ],
+     [
+      3,
+      "2022-05-05",
+      "Deposit",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "account_id",
+     "day",
+     "balance"
+    ],
+    "rows": [
+     [
+      3,
+      "2022-05-05",
+      1
+     ],
+     [
+      10,
+      "2021-12-31",
+      100
+     ],
+     [
+      10,
+      "2022-01-01",
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,229 @@
+{
+ "id": "lc-2072",
+ "number": 2072,
+ "title": "The Winner University",
+ "topic": "CASE WHEN",
+ "difficulty": "Easy",
+ "statement_md": "Table: NewYork\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| student_id  | int  |\n| score       | int  |\n+-------------+------+\n```\nstudent_id is the primary key for this table.\nEach row contains information about the score of one student from New York University in an exam.\n\nTable: California\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| student_id  | int  |\n| score       | int  |\n+-------------+------+\n```\nstudent_id is the primary key for this table.\nEach row contains information about the score of one student from California University in an exam.\nThere is a competition between New York University and California University.\nThe competition is held between the same number of students from both universities.\nThe university that has more excellent students wins the competition. If the two universities have\nthe same number of excellent students, the competition ends in a draw.\nAn excellent student is a student that scored 90% or more in the exam.\n\nWrite an  SQL query to report:\n\"New York University\" if New York University wins the competition.\n\"California University\" if California University wins the competition.\n\"No Winner\" if the competition ends in a draw.\nThe query result format is in the following example.\n\nExample 1:\nInput:\nNewYork table:\n```\n+------------+-------+\n| student_id | score |\n+------------+-------+\n| 1          | 90    |\n| 2          | 87    |\n+------------+-------+\n```\nCalifornia table:\n```\n+------------+-------+\n| student_id | score |\n+------------+-------+\n| 2          | 89    |\n| 3          | 88    |\n+------------+-------+\n```\nOutput:\n```\n+---------------------+\n| winner              |\n+---------------------+\n| New York University |\n+---------------------+\n```\nExplanation:\nNew York University has 1 excellent student, and California University has 0 excellent students.",
+ "source_files": {
+  "sql": "CASE WHEN/SQL/EASY/Leetcode_18_Nov_2025_2072.sql",
+  "pandas": "CASE WHEN/PANDAS/EASY/Leetcode_7_Feb_2026_2072.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "NewYork",
+   "py_name": "newyork",
+   "primary_key": [
+    "student_id"
+   ],
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "score",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "California",
+   "py_name": "california",
+   "primary_key": [
+    "student_id"
+   ],
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "score",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: newyork, california\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "with cte1 as ( \nselect sum(case when score >= 90 then 1 else 0 end) as ny_score from NewYork ) ,\ncte2 as (\nselect sum(case when score >= 90 then 1 else 0 end) as cf_score from California) \nSELECT\n    CASE\n        WHEN ny_score > cf_score THEN 'New York University'\n        WHEN ny_score < cf_score THEN 'California University'\n        ELSE 'No Winner'\n    END AS winner\nFROM\n    cte1, cte2;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte as(\n    SELECT COUNT(student_id) as cnt1\n    FROM Newyork\n    WHERE score >=90\n),cte2 as(\n    SELECT COUNT(student_id) as cnt2\n    FROM California\n    WHERE score >=90\n)\nSELECT case when cnt1>cnt2 THEN 'New york University' \n        WHEN cnt2>cnt1 THEN 'California University'\n        ELSE 'Draw' end as winner\nFROM cte,cte2;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH student_info AS (\n    SELECT student_id, score, 'New York University' AS university\n    FROM NewYork \n    UNION \n    SELECT student_id, score, 'California University' AS university\n    FROM California\n),\nuni_cnt AS (\n    SELECT university, COUNT(student_id) AS stud_cnt\n    FROM student_info\n    WHERE score >= 90\n    GROUP BY university\n)\nSELECT \n    CASE \n        WHEN COUNT(DISTINCT university) = 1 THEN MAX(university)\n        WHEN MAX(stud_cnt) = MIN(stud_cnt) THEN 'No Winner'\n        WHEN MAX(CASE WHEN university = 'New York University' THEN stud_cnt ELSE 0 END) > \n             MAX(CASE WHEN university = 'California University' THEN stud_cnt ELSE 0 END) \n             THEN 'New York University'\n        ELSE 'California University'\n    END AS winner\nFROM uni_cnt;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH university_info AS (\n    SELECT 'newyork' AS city,\n          COUNT(student_id) as excellent_student_count\n    FROM newyork\n     WHERE score >= 90\n    UNION \n    SELECT 'california',\n            COUNT(student_id) as excellent_student_count\n    FROM california\n    WHERE score >= 90\n)\nSELECT \n    CASE \n    WHEN MAX(CASE WHEN city = 'california' THEN excellent_student_count END) >  \n       MAX(CASE WHEN city = 'newyork' THEN excellent_student_count END) THEN 'California University'\n    WHEN MAX(CASE WHEN city = 'california' THEN excellent_student_count END) <\n       MAX(CASE WHEN city = 'newyork' THEN excellent_student_count END) THEN 'New York University'\n    ELSE 'No Winner'\n    END AS winner\n\nFROM university_info;\n\n\n\n;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m2",
+    "code": "ny_count = (newyork[\"score\"] >= 90).sum()\nca_count = (california[\"score\"] >= 90).sum()\n\nif ny_count > ca_count:\n    winner = \"New York University\"\nelif ny_count < ca_count:\n    winner = \"California University\"\nelse:\n    winner = \"No Winner\"\n\nprint(winner)"
+   }
+  ]
+ },
+ "reference_sql": "with cte1 as (\nselect sum(case when score >= 90 then 1 else 0 end) as ny_score from NewYork ) ,\ncte2 as (\nselect sum(case when score >= 90 then 1 else 0 end) as cf_score from California)\nSELECT\n    CASE\n        WHEN ny_score > cf_score THEN 'New York University'\n        WHEN ny_score < cf_score THEN 'California University'\n        ELSE 'No Winner'\n    END AS winner\nFROM\n    cte1, cte2",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "NewYork": [
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      87
+     ]
+    ],
+    "California": [
+     [
+      2,
+      89
+     ],
+     [
+      3,
+      88
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "winner"
+    ],
+    "rows": [
+     [
+      "New York University"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "draw with equal excellent counts",
+   "kind": "edge",
+   "data": {
+    "NewYork": [
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      10
+     ]
+    ],
+    "California": [
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      89
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "winner"
+    ],
+    "rows": [
+     [
+      "No Winner"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no excellent students",
+   "kind": "edge",
+   "data": {
+    "NewYork": [
+     [
+      1,
+      89
+     ]
+    ],
+    "California": [
+     [
+      1,
+      80
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "winner"
+    ],
+    "rows": [
+     [
+      "No Winner"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "california wins although lower total",
+   "kind": "edge",
+   "data": {
+    "NewYork": [
+     [
+      1,
+      89
+     ],
+     [
+      2,
+      89
+     ],
+     [
+      3,
+      100
+     ]
+    ],
+    "California": [
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      90
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "winner"
+    ],
+    "rows": [
+     [
+      "California University"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

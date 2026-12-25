@@ -1,0 +1,211 @@
+{
+ "id": "lc-612",
+ "number": 612,
+ "title": "Shortest Distance in a Plane",
+ "topic": "JOIN/INNER",
+ "difficulty": "Medium",
+ "statement_md": "Table: Point2D\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| x           | int  |\n| y           | int  |\n+-------------+------+\n```\n(x, y) is the primary key column (combination of columns with unique values) for this table.\nEach row of this table indicates the position of a point on the X-Y plane.\n\nThe distance between two points p1(x1, y1) and p2(x2, y2) is sqrt((x2 - x1)2 + (y2 - y1)2).\n\nWrite a solution to report the shortest distance between any two points from the Point2D table.\nRound the distance to two decimal points.\n\nInput:\nPoint2D table:\n```\n+----+----+\n| x  | y  |\n+----+----+\n| -1 | -1 |\n| 0  | 0  |\n| -1 | -2 |\n+----+----+\n```\nOutput:\n```\n+----------+\n| shortest |\n+----------+\n| 1.00     |\n+----------+\n```\nExplanation: The shortest distance is 1.00 from point (-1, -1) to (-1, 2).",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/MEDIUM/Leetcode_3_May_2026_612.sql",
+  "pandas": "JOIN/INNER/PANDAS/MEDIUM/Leetcode_27_March_2025_612.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Point2D",
+   "py_name": "df",
+   "primary_key": [
+    "x",
+    "y"
+   ],
+   "columns": [
+    {
+     "name": "x",
+     "type": "INT"
+    },
+    {
+     "name": "y",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n    ROUND(\n        MIN(\n            SQRT(\n                POWER(p2.x - p1.x, 2) + \n                POWER(p2.y - p1.y, 2)\n            )\n        ),\n    2) AS shortest\nFROM Point2D p1\nJOIN Point2D p2\nON p1.x < p2.x OR (p1.x = p2.x AND p1.y < p2.y);"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte AS (\n    SELECT *, ROW_NUMBER() OVER() AS rnk\n    FROM Point2D\n)\nSELECT \n    ROUND(\n        MIN(\n            SQRT(POWER(c1.x - c2.x, 2) + POWER(c1.y - c2.y, 2))\n        ),\n    2) AS shortest\nFROM cte c1\nJOIN cte c2\nON c1.rnk < c2.rnk;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = pd.merge(df, df, how='cross')\ndf = df.query('x_x != x_y or y_x != y_y')\ndf['dist'] = np.sqrt(np.power(df['x_x'] - df['x_y'], 2) + np.power(df['y_x'] - df['y_y'], 2))\n\nshortest_distance = df['dist'].min()\nprint(f\"Shortest distance: {shortest_distance:.2f}\")"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    ROUND(\n        MIN(\n            SQRT(\n                POWER(p2.x - p1.x, 2) +\n                POWER(p2.y - p1.y, 2)\n            )\n        ),\n    2) AS shortest\nFROM Point2D p1\nJOIN Point2D p2\nON p1.x < p2.x OR (p1.x = p2.x AND p1.y < p2.y)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Point2D": [
+     [
+      -1,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      -1,
+      -2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "shortest"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "points sharing the same x",
+   "kind": "edge",
+   "data": {
+    "Point2D": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      10,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "shortest"
+    ],
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "diagonal closest pair rounds",
+   "kind": "edge",
+   "data": {
+    "Point2D": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      5,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "shortest"
+    ],
+    "rows": [
+     [
+      1.41
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only two points far apart",
+   "kind": "edge",
+   "data": {
+    "Point2D": [
+     [
+      -10000,
+      -10000
+     ],
+     [
+      10000,
+      10000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "shortest"
+    ],
+    "rows": [
+     [
+      28284.27
+     ]
+    ]
+   }
+  },
+  {
+   "name": "closest pair with larger x having smaller y",
+   "kind": "edge",
+   "data": {
+    "Point2D": [
+     [
+      0,
+      10
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      20,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "shortest"
+    ],
+    "rows": [
+     [
+      1.41
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

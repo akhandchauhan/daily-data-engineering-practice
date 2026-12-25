@@ -1,0 +1,249 @@
+{
+ "id": "lc-1270",
+ "number": 1270,
+ "title": "All People Report to the Given Manager",
+ "topic": "JOIN/INNER",
+ "difficulty": "Medium",
+ "statement_md": "Table: Employees\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| employee_id   | int     |\n| employee_name | varchar |\n| manager_id    | int     |\n+---------------+---------+\n```\nemployee_id is the column of unique values for this table.\nEach row of this table indicates that the employee with ID employee_id and\nname employee_name reports his work to his/her direct manager with manager_id\nThe head of the company is the employee with employee_id = 1.\n\nWrite a solution to find employee_id of all employees that directly or\nindirectly report their work to the head of the company.\nThe indirect relation between managers will not exceed three managers as\nthe company is small.\nReturn the result table in any order.\n\nInput:\nEmployees table:\n```\n+-------------+---------------+------------+\n| employee_id | employee_name | manager_id |\n+-------------+---------------+------------+\n| 1           | Boss          | 1          |\n| 3           | Alice         | 3          |\n| 2           | Bob           | 1          |\n| 4           | Daniel        | 2          |\n| 7           | Luis          | 4          |\n| 8           | Jhon          | 3          |\n| 9           | Angela        | 8          |\n| 77          | Robert        | 1          |\n+-------------+---------------+------------+\n```\nOutput:\n```\n+-------------+\n| employee_id |\n+-------------+\n| 2           |\n| 77          |\n| 4           |\n| 7           |\n+-------------+\n```\nExplanation:\nThe head of the company is the employee with employee_id 1.\nThe employees with employee_id 2 and 77 report their work directly to the\n head of the company.\nThe employee with employee_id 4 reports their work indirectly to the head\nof the company 4 --> 2 --> 1.\nThe employee with employee_id 7 reports their work indirectly to the head\nof the company 7 --> 4 --> 2 --> 1.\nThe employees with employee_id 3, 8, and 9 do not report their work to the\n head of the company directly or indirectly.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/MEDIUM/Leetcode_26_Sept_2024_1270.sql",
+  "pandas": "JOIN/INNER/PANDAS/MEDIUM/Leetcode_21_April_2026_1270.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Employees",
+   "py_name": "employees",
+   "primary_key": [
+    "employee_id"
+   ],
+   "columns": [
+    {
+     "name": "employee_id",
+     "type": "INT"
+    },
+    {
+     "name": "employee_name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "manager_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: employees\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n        e1.employee_id\nFROM Employees e1 \nJOIN Employees e2\nON e1.manager_id = e2.employee_id\nJOIN Employees e3\nON e2.manager_id = e3.employee_id\nAND e3.manager_id = 1 AND e1.employee_id <> 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    employees.merge(employees, left_on ='manager_id',right_on ='employee_id')\n    .merge(employees,left_on ='manager_id_y',right_on ='employee_id')\n    .loc[lambda d: (d['employee_id_x'] != 1) & (d['manager_id'] == 1)]\n    [['employee_id_x']]\n    .rename(columns = {'employee_id_x':'employee_id'})\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n        e1.employee_id\nFROM Employees e1\nJOIN Employees e2\nON e1.manager_id = e2.employee_id\nJOIN Employees e3\nON e2.manager_id = e3.employee_id\nAND e3.manager_id = 1 AND e1.employee_id <> 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Employees": [
+     [
+      1,
+      "Boss",
+      1
+     ],
+     [
+      3,
+      "Alice",
+      3
+     ],
+     [
+      2,
+      "Bob",
+      1
+     ],
+     [
+      4,
+      "Daniel",
+      2
+     ],
+     [
+      7,
+      "Luis",
+      4
+     ],
+     [
+      8,
+      "Jhon",
+      3
+     ],
+     [
+      9,
+      "Angela",
+      8
+     ],
+     [
+      77,
+      "Robert",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      4
+     ],
+     [
+      7
+     ],
+     [
+      77
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only the head exists",
+   "kind": "edge",
+   "data": {
+    "Employees": [
+     [
+      1,
+      "Boss",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "full chain of three managers",
+   "kind": "edge",
+   "data": {
+    "Employees": [
+     [
+      1,
+      "Boss",
+      1
+     ],
+     [
+      10,
+      "A",
+      1
+     ],
+     [
+      20,
+      "B",
+      10
+     ],
+     [
+      30,
+      "C",
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id"
+    ],
+    "rows": [
+     [
+      10
+     ],
+     [
+      20
+     ],
+     [
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "name": "head left out of result and separate tree excluded",
+   "kind": "edge",
+   "data": {
+    "Employees": [
+     [
+      1,
+      "Boss",
+      1
+     ],
+     [
+      2,
+      "A",
+      1
+     ],
+     [
+      3,
+      "B",
+      3
+     ],
+     [
+      4,
+      "C",
+      3
+     ],
+     [
+      5,
+      "D",
+      4
+     ],
+     [
+      6,
+      "E",
+      2
+     ],
+     [
+      7,
+      "F",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,295 @@
+{
+ "id": "lc-1715",
+ "number": 1715,
+ "title": "Count Apples and Oranges",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Medium",
+ "statement_md": "Table: Boxes\n```\n+--------------+------+\n| Column Name  | Type |\n+--------------+------+\n| box_id       | int  |\n| chest_id     | int  |\n| apple_count  | int  |\n| orange_count | int  |\n+--------------+------+\n```\nbox_id is the primary key for this table.\nchest_id is a foreign key of the chests table.\nThis table contains information about the boxes and the number of oranges and apples they contain.\nEach box may contain a chest, which also can contain oranges and apples.\nTable: Chests\n```\n+--------------+------+\n| Column Name  | Type |\n+--------------+------+\n| chest_id     | int  |\n| apple_count  | int  |\n| orange_count | int  |\n+--------------+------+\n```\nchest_id is the primary key for this table.\nThis table contains information about the chests we have, and the corresponding number if oranges and apples they contain.\nWrite an  SQL query to count the number of  apples and oranges in all the boxes.\nIf a box contains a chest, you should also include the number of apples and oranges it has.\nReturn the result table in any order.\nThe query result format is in the following example:\nBoxes table:\n```\n+--------+----------+-------------+--------------+\n| box_id | chest_id | apple_count | orange_count |\n+--------+----------+-------------+--------------+\n| 2      | null     | 6           | 15           |\n| 18     | 14       | 4           | 15           |\n| 19     | 3        | 8           | 4            |\n| 12     | 2        | 19          | 20           |\n| 20     | 6        | 12          | 9            |\n| 8      | 6        | 9           | 9            |\n| 3      | 14       | 16          | 7            |\n+--------+----------+-------------+--------------+\n```\nChests table:\n```\n+----------+-------------+--------------+\n| chest_id | apple_count | orange_count |\n+----------+-------------+--------------+\n| 6        | 5           | 6            |\n| 14       | 20          | 10           |\n| 2        | 8           | 8            |\n| 3        | 19          | 4            |\n| 16       | 19          | 19           |\n+----------+-------------+--------------+\n```\nResult table:\n```\n+-------------+--------------+\n| apple_count | orange_count |\n+-------------+--------------+\n| 151         | 123          |\n+-------------+--------------+\n```",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/MEDIUM/Leetcode_30_Dec_2025_1715.sql",
+  "pandas": "JOIN/LEFT/PANDAS/MEDIUM/Leetcode_9_March_2025_1715.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Chests",
+   "py_name": "chests_df",
+   "primary_key": [
+    "chest_id"
+   ],
+   "columns": [
+    {
+     "name": "chest_id",
+     "type": "INT"
+    },
+    {
+     "name": "apple_count",
+     "type": "INT"
+    },
+    {
+     "name": "orange_count",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Boxes",
+   "py_name": "boxes_df",
+   "primary_key": [
+    "box_id"
+   ],
+   "columns": [
+    {
+     "name": "box_id",
+     "type": "INT"
+    },
+    {
+     "name": "chest_id",
+     "type": "INT"
+    },
+    {
+     "name": "apple_count",
+     "type": "INT"
+    },
+    {
+     "name": "orange_count",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: chests_df, boxes_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT SUM(b.apple_count + IFNULL(c.apple_count, 0)) as apple_count,\n       SUM(b.orange_count + IFNULL(c.orange_count,0)) as orange_count\nFROM Boxes b \nLEFT JOIN Chests c     \nON b.chest_id = c.chest_id\n;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT\n    SUM(apple_count) AS apple_count,\n    SUM(orange_count) AS orange_count\nFROM (\n    -- Fruits directly in boxes\n    SELECT\n        apple_count,\n        orange_count\n    FROM Boxes\n\n    UNION ALL\n    -- Fruits in chests that are placed inside boxes\n    SELECT\n        c.apple_count,\n        c.orange_count\n    FROM Boxes b\n    JOIN Chests c\n        ON b.chest_id = c.chest_id\n) t;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT SUM(b.apple_count + IFNULL(c.apple_count, 0)) as apple_count,\n       SUM(b.orange_count + IFNULL(c.orange_count,0)) as orange_count\nFROM Boxes b\nLEFT JOIN Chests c\nON b.chest_id = c.chest_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Chests": [
+     [
+      6,
+      5,
+      6
+     ],
+     [
+      14,
+      20,
+      10
+     ],
+     [
+      2,
+      8,
+      8
+     ],
+     [
+      3,
+      19,
+      4
+     ],
+     [
+      16,
+      19,
+      19
+     ]
+    ],
+    "Boxes": [
+     [
+      2,
+      null,
+      6,
+      15
+     ],
+     [
+      18,
+      14,
+      4,
+      15
+     ],
+     [
+      19,
+      3,
+      8,
+      4
+     ],
+     [
+      12,
+      2,
+      19,
+      20
+     ],
+     [
+      20,
+      6,
+      12,
+      9
+     ],
+     [
+      8,
+      6,
+      9,
+      9
+     ],
+     [
+      3,
+      14,
+      16,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "apple_count",
+     "orange_count"
+    ],
+    "rows": [
+     [
+      151,
+      123
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no box has a chest",
+   "kind": "edge",
+   "data": {
+    "Chests": [
+     [
+      1,
+      100,
+      100
+     ]
+    ],
+    "Boxes": [
+     [
+      1,
+      null,
+      2,
+      3
+     ],
+     [
+      2,
+      null,
+      4,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "apple_count",
+     "orange_count"
+    ],
+    "rows": [
+     [
+      6,
+      8
+     ]
+    ]
+   }
+  },
+  {
+   "name": "one chest shared by two boxes is counted twice",
+   "kind": "edge",
+   "data": {
+    "Chests": [
+     [
+      1,
+      10,
+      20
+     ]
+    ],
+    "Boxes": [
+     [
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      1,
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "apple_count",
+     "orange_count"
+    ],
+    "rows": [
+     [
+      23,
+      43
+     ]
+    ]
+   }
+  },
+  {
+   "name": "unused chest is not counted",
+   "kind": "edge",
+   "data": {
+    "Chests": [
+     [
+      1,
+      7,
+      8
+     ],
+     [
+      2,
+      500,
+      500
+     ]
+    ],
+    "Boxes": [
+     [
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      2,
+      null,
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "apple_count",
+     "orange_count"
+    ],
+    "rows": [
+     [
+      7,
+      9
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,412 @@
+{
+ "id": "lc-1082",
+ "number": 1082,
+ "title": "Sales Analysis I",
+ "topic": "GROUPBY",
+ "difficulty": "Easy",
+ "statement_md": "Table: Product\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| product_id   | int     |\n| product_name | varchar |\n| unit_price   | int     |\n+--------------+---------+\n```\nproduct_id is the primary key (column with unique values) of this table.\nEach row of this table indicates the name and the price of each product.\n\nTable: Sales\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| seller_id   | int     |\n| product_id  | int     |\n| buyer_id    | int     |\n| sale_date   | date    |\n| quantity    | int     |\n| price       | int     |\n+-------------+---------+\n```\nThis table can have repeated rows.\nproduct_id is a foreign key (reference column) to the Product table.\nEach row of this table contains some information about one sale.\n\nWrite a solution that reports the best seller by total sales price,\nIf there is a tie, report them all.\n\nReturn the result table in any order.\n\nThe result format is in the following example.\n\nExample 1:\n\nInput:\nProduct table:\n```\n+------------+--------------+------------+\n| product_id | product_name | unit_price |\n+------------+--------------+------------+\n| 1          | S8           | 1000       |\n| 2          | G4           | 800        |\n| 3          | iPhone       | 1400       |\n+------------+--------------+------------+\n```\nSales table:\n```\n+-----------+------------+----------+------------+----------+-------+\n| seller_id | product_id | buyer_id | sale_date  | quantity | price |\n+-----------+------------+----------+------------+----------+-------+\n| 1         | 1          | 1        | 2019-01-21 | 2        | 2000  |\n| 1         | 2          | 2        | 2019-02-17 | 1        | 800   |\n| 2         | 2          | 3        | 2019-06-02 | 1        | 800   |\n| 3         | 3          | 4        | 2019-05-13 | 2        | 2800  |\n+-----------+------------+----------+------------+----------+-------+\n```\nOutput:\n```\n+-------------+\n| seller_id   |\n+-------------+\n| 1           |\n| 3           |\n+-------------+\n```\nExplanation: Both sellers with id 1 and 3 sold products with the most\ntotal price of 2800.",
+ "source_files": {
+  "sql": "GROUPBY/SQL/EASY/Leetcode_9_April_2026_1082.sql",
+  "pandas": "GROUPBY/PANDAS/EASY/Leetcode_9_April_2026_1082.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Product",
+   "py_name": "product",
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "unit_price",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Sales",
+   "py_name": "sales_df",
+   "columns": [
+    {
+     "name": "seller_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "buyer_id",
+     "type": "INT"
+    },
+    {
+     "name": "sale_date",
+     "type": "DATE"
+    },
+    {
+     "name": "quantity",
+     "type": "INT"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: product, sales_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- m1 23 Dec, 2026\nWITH seller_info AS (\n    SELECT\n        seller_id,\n        SUM(price) AS total_price\n    FROM\n        sales\n    GROUP BY\n        seller_id\n)\nSELECT\n    seller_id\nFROM seller_info\nWHERE\n    total_price = (\n        SELECT MAX(total_price)\n        FROM \n            seller_info\n);"
+   },
+   {
+    "label": "m2",
+    "code": "WITH seller_ranked AS (\n    SELECT \n        seller_id,\n        DENSE_RANK() OVER(\n            ORDER BY SUM(price) DESC\n        ) AS total_price_ranked\n    FROM \n        Sales\n    GROUP BY\n        seller_id\n)\nSELECT \n    seller_id\nFROM \n    seller_ranked \nWHERE \n    total_price_ranked = 1 ;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH sales_info AS (\n    SELECT \n        seller_id,\n        SUM(price) AS total_price,\n        MAX(SUM(price)) OVER() AS max_price\n    FROM \n        Sales\n    GROUP BY\n        seller_id\n)\nSELECT \n    seller_id\nFROM \n    sales_info\nWHERE \n    total_price =  max_price;\n\n-- “Price column already represents total sale value (quantity * unit_price), \n-- so no need to recompute.”"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "seller_price_df = (\n    sales_df.groupby('seller_id')['price']\n    .sum()\n    .reset_index()\n)\n\nmax_price = seller_price_df['price'].max()\n\ndf = (\n    seller_price_df[seller_price_df['price'] == max_price]\n    [['seller_id']]\n    .reset_index(drop = True)\n)\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "seller_price_df = (\n    sales_df.groupby('seller_id')['price']\n    .sum()\n    .reset_index()\n    .assign(\n        seller_rank = (\n            lambda d : d['price'].rank(method = 'dense',ascending= False)\n        )\n    )\n    .loc[lambda d: d['seller_rank'] == 1]\n    [['seller_id']]\n    .reset_index(drop = True)\n)\n\nprint(seller_price_df)"
+   },
+   {
+    "label": "m3",
+    "code": "# m3 23 Dec, 2026\n\ndf = (\n    sales_df.groupby('seller_id', as_index=False)['price']\n    .sum()\n    .rename(columns={'price':'total_price'})\n    .loc[lambda d: d['total_price']== d['total_price'].max()]\n    [['seller_id']]\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH seller_info AS (\n    SELECT\n        seller_id,\n        SUM(price) AS total_price\n    FROM\n        sales\n    GROUP BY\n        seller_id\n)\nSELECT\n    seller_id\nFROM seller_info\nWHERE\n    total_price = (\n        SELECT MAX(total_price)\n        FROM\n            seller_info\n)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Product": [
+     [
+      1,
+      "S8",
+      1000
+     ],
+     [
+      2,
+      "G4",
+      800
+     ],
+     [
+      3,
+      "iPhone",
+      1400
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      1,
+      1,
+      "2019-01-21",
+      2,
+      2000
+     ],
+     [
+      1,
+      2,
+      2,
+      "2019-02-17",
+      1,
+      800
+     ],
+     [
+      2,
+      2,
+      3,
+      "2019-06-02",
+      1,
+      800
+     ],
+     [
+      3,
+      3,
+      4,
+      "2019-05-13",
+      2,
+      2800
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "duplicate sales rows both count",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "A",
+      10
+     ],
+     [
+      2,
+      "B",
+      20
+     ],
+     [
+      3,
+      "C",
+      30
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      1,
+      1,
+      "2019-03-01",
+      1,
+      500
+     ],
+     [
+      1,
+      1,
+      1,
+      "2019-03-01",
+      1,
+      500
+     ],
+     [
+      2,
+      2,
+      1,
+      "2019-03-01",
+      1,
+      900
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "total price not unit price times quantity",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "A",
+      10
+     ],
+     [
+      2,
+      "B",
+      20
+     ],
+     [
+      3,
+      "C",
+      30
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      1,
+      1,
+      "2019-03-01",
+      50,
+      100
+     ],
+     [
+      2,
+      3,
+      1,
+      "2019-03-01",
+      1,
+      600
+     ],
+     [
+      2,
+      3,
+      1,
+      "2019-03-01",
+      1,
+      100
+     ],
+     [
+      3,
+      2,
+      1,
+      "2019-03-01",
+      1,
+      650
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "three way tie across different products",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "A",
+      10
+     ],
+     [
+      2,
+      "B",
+      20
+     ],
+     [
+      3,
+      "C",
+      30
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      1,
+      1,
+      "2019-03-01",
+      1,
+      300
+     ],
+     [
+      2,
+      2,
+      1,
+      "2019-03-01",
+      1,
+      100
+     ],
+     [
+      2,
+      3,
+      1,
+      "2019-03-01",
+      1,
+      200
+     ],
+     [
+      3,
+      3,
+      1,
+      "2019-03-01",
+      1,
+      300
+     ],
+     [
+      4,
+      1,
+      1,
+      "2019-03-01",
+      1,
+      299
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no sales at all",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "A",
+      10
+     ],
+     [
+      2,
+      "B",
+      20
+     ],
+     [
+      3,
+      "C",
+      30
+     ]
+    ],
+    "Sales": []
+   },
+   "expected": {
+    "columns": [
+     "seller_id"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": [
+  "no notebook DataFrame with the columns of Product; py_name is product"
+ ]
+}

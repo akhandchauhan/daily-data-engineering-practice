@@ -1,0 +1,507 @@
+{
+ "id": "lc-1532",
+ "number": 1532,
+ "title": "The Most Recent Three Orders",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Customers\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| customer_id   | int     |\n| name          | varchar |\n+---------------+---------+\n```\ncustomer_id is the column with unique values for this table.\nThis table contains information about customers.\n\nTable: Orders\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| order_id      | int     |\n| order_date    | date    |\n| customer_id   | int     |\n| cost          | int     |\n+---------------+---------+\n```\norder_id is the column with unique values for this table.\nThis table contains information about the orders made by customer_id.\nEach customer has one order per day.\n\nWrite a solution to find the most recent three orders of each user. If a user ordered less than\nthree orders, return all of their orders.\nReturn the result table ordered by customer_name in ascending order and in case of a tie by the\ncustomer_id in ascending order.\nIf there is still a tie, order them by order_date in descending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nCustomers table:\n```\n+-------------+-----------+\n| customer_id | name      |\n+-------------+-----------+\n| 1           | Winston   |\n| 2           | Jonathan  |\n| 3           | Annabelle |\n| 4           | Marwan    |\n| 5           | Khaled    |\n+-------------+-----------+\n```\nOrders table:\n```\n+----------+------------+-------------+------+\n| order_id | order_date | customer_id | cost |\n+----------+------------+-------------+------+\n| 1        | 2020-07-31 | 1           | 30   |\n| 2        | 2020-07-30 | 2           | 40   |\n| 3        | 2020-07-31 | 3           | 70   |\n| 4        | 2020-07-29 | 4           | 100  |\n| 5        | 2020-06-10 | 1           | 1010 |\n| 6        | 2020-08-01 | 2           | 102  |\n| 7        | 2020-08-01 | 3           | 111  |\n| 8        | 2020-08-03 | 1           | 99   |\n| 9        | 2020-08-07 | 2           | 32   |\n| 10       | 2020-07-15 | 1           | 2    |\n+----------+------------+-------------+------+\n```\nOutput:\n```\n+---------------+-------------+----------+------------+\n| customer_name | customer_id | order_id | order_date |\n+---------------+-------------+----------+------------+\n| Annabelle     | 3           | 7        | 2020-08-01 |\n| Annabelle     | 3           | 3        | 2020-07-31 |\n| Jonathan      | 2           | 9        | 2020-08-07 |\n| Jonathan      | 2           | 6        | 2020-08-01 |\n| Jonathan      | 2           | 2        | 2020-07-30 |\n| Marwan        | 4           | 4        | 2020-07-29 |\n| Winston       | 1           | 8        | 2020-08-03 |\n| Winston       | 1           | 1        | 2020-07-31 |\n| Winston       | 1           | 10       | 2020-07-15 |\n+---------------+-------------+----------+------------+\n```\nExplanation:\nWinston has 4 orders, we discard the order of \"2020-06-10\" because it is the oldest order.\nAnnabelle has only 2 orders, we return them.\nJonathan has exactly 3 orders.\nMarwan ordered only one time.\nWe sort the result table by customer_name in ascending order, by customer_id in ascending order,\nand by order_date in descending order in case of a tie.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_1_Oct_2024_1532.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_6_March_2026_1532.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Customers",
+   "py_name": "customers",
+   "primary_key": [
+    "customer_id"
+   ],
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Orders",
+   "py_name": "orders",
+   "primary_key": [
+    "order_id"
+   ],
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "order_date",
+     "type": "DATE"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "cost",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: customers, orders\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- m1 19 Dec, 2026\nWITH customer_info AS (\n    SELECT \n        c.name AS customer_name,\n        c.customer_id,\n        o.order_id,\n        o.order_date,\n        ROW_NUMBER() OVER(\n            PARTITION BY c.customer_id\n            ORDER BY o.order_date DESC\n        ) AS customer_order_rank\n    FROM \n        customers c\n    JOIN \n        orders o\n    ON \n        c.customer_id=o.customer_id\n)\nSELECT\n    customer_name,\n    customer_id,\n    order_id,\n    order_date\nFROM \n    customer_info\nWHERE\n    customer_order_rank <= 3\nORDER BY \n    customer_name,\n    customer_id,\n    order_date DESC ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# m1 19 Dec, 2026\nmerged_df = (\n    orders.merge(customers, how='left', on='customer_id')\n    .sort_values(\n        by=['customer_id', 'order_date', 'order_id'],\n        ascending=[True, False, False]\n    )\n    .assign(\n        customer_order_rank=lambda d:d.groupby('customer_id').cumcount()+1\n    )\n    .loc[lambda d:d['customer_order_rank']<=3]\n    .rename(columns={'name':'customer_name'})\n    [['customer_name','customer_id', 'order_id', 'order_date']]\n    .sort_values(\n        by=['customer_name', 'customer_id', 'order_date'],\n        ascending=[True, True, False]\n    )\n)\nprint(merged_df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n    orders\n    .sort_values(['customer_id','order_date'], ascending=[True, False])\n    .groupby('customer_id')\n    .head(3)\n    .merge(customers, on='customer_id')\n    .rename(columns={'name':'customer_name'})\n    .sort_values(['customer_name','customer_id','order_date'],\n                 ascending=[True, True, False])\n    [['customer_name','customer_id','order_id','order_date']]\n)"
+   }
+  ]
+ },
+ "reference_sql": "WITH customer_info AS (\n    SELECT\n        c.name AS customer_name,\n        c.customer_id,\n        o.order_id,\n        o.order_date,\n        ROW_NUMBER() OVER(\n            PARTITION BY c.customer_id\n            ORDER BY o.order_date DESC\n        ) AS customer_order_rank\n    FROM\n        customers c\n    JOIN\n        orders o\n    ON\n        c.customer_id=o.customer_id\n)\nSELECT\n    customer_name,\n    customer_id,\n    order_id,\n    order_date\nFROM\n    customer_info\nWHERE\n    customer_order_rank <= 3\nORDER BY\n    customer_name,\n    customer_id,\n    order_date DESC",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "Winston"
+     ],
+     [
+      2,
+      "Jonathan"
+     ],
+     [
+      3,
+      "Annabelle"
+     ],
+     [
+      4,
+      "Marwan"
+     ],
+     [
+      5,
+      "Khaled"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-07-31",
+      1,
+      30
+     ],
+     [
+      2,
+      "2020-07-30",
+      2,
+      40
+     ],
+     [
+      3,
+      "2020-07-31",
+      3,
+      70
+     ],
+     [
+      4,
+      "2020-07-29",
+      4,
+      100
+     ],
+     [
+      5,
+      "2020-06-10",
+      1,
+      1010
+     ],
+     [
+      6,
+      "2020-08-01",
+      2,
+      102
+     ],
+     [
+      7,
+      "2020-08-01",
+      3,
+      111
+     ],
+     [
+      8,
+      "2020-08-03",
+      1,
+      99
+     ],
+     [
+      9,
+      "2020-08-07",
+      2,
+      32
+     ],
+     [
+      10,
+      "2020-07-15",
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_name",
+     "customer_id",
+     "order_id",
+     "order_date"
+    ],
+    "rows": [
+     [
+      "Annabelle",
+      3,
+      7,
+      "2020-08-01"
+     ],
+     [
+      "Annabelle",
+      3,
+      3,
+      "2020-07-31"
+     ],
+     [
+      "Jonathan",
+      2,
+      9,
+      "2020-08-07"
+     ],
+     [
+      "Jonathan",
+      2,
+      6,
+      "2020-08-01"
+     ],
+     [
+      "Jonathan",
+      2,
+      2,
+      "2020-07-30"
+     ],
+     [
+      "Marwan",
+      4,
+      4,
+      "2020-07-29"
+     ],
+     [
+      "Winston",
+      1,
+      8,
+      "2020-08-03"
+     ],
+     [
+      "Winston",
+      1,
+      1,
+      "2020-07-31"
+     ],
+     [
+      "Winston",
+      1,
+      10,
+      "2020-07-15"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same name ordered by customer id",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "Sam"
+     ],
+     [
+      2,
+      "Sam"
+     ],
+     [
+      3,
+      "Amy"
+     ],
+     [
+      4,
+      "Zed"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-01-01",
+      2,
+      5
+     ],
+     [
+      2,
+      "2020-01-02",
+      1,
+      5
+     ],
+     [
+      3,
+      "2020-01-03",
+      2,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_name",
+     "customer_id",
+     "order_id",
+     "order_date"
+    ],
+    "rows": [
+     [
+      "Sam",
+      1,
+      2,
+      "2020-01-02"
+     ],
+     [
+      "Sam",
+      2,
+      3,
+      "2020-01-03"
+     ],
+     [
+      "Sam",
+      2,
+      1,
+      "2020-01-01"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "fourth order is dropped",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "Sam"
+     ],
+     [
+      2,
+      "Sam"
+     ],
+     [
+      3,
+      "Amy"
+     ],
+     [
+      4,
+      "Zed"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-01-01",
+      3,
+      1
+     ],
+     [
+      2,
+      "2020-01-02",
+      3,
+      2
+     ],
+     [
+      3,
+      "2020-01-03",
+      3,
+      3
+     ],
+     [
+      4,
+      "2020-01-04",
+      3,
+      4
+     ],
+     [
+      5,
+      "2020-01-05",
+      3,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_name",
+     "customer_id",
+     "order_id",
+     "order_date"
+    ],
+    "rows": [
+     [
+      "Amy",
+      3,
+      5,
+      "2020-01-05"
+     ],
+     [
+      "Amy",
+      3,
+      4,
+      "2020-01-04"
+     ],
+     [
+      "Amy",
+      3,
+      3,
+      "2020-01-03"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "latest by date not by order id",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "Sam"
+     ],
+     [
+      2,
+      "Sam"
+     ],
+     [
+      3,
+      "Amy"
+     ],
+     [
+      4,
+      "Zed"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-05-04",
+      1,
+      1
+     ],
+     [
+      2,
+      "2020-05-03",
+      1,
+      1
+     ],
+     [
+      3,
+      "2020-05-02",
+      1,
+      1
+     ],
+     [
+      4,
+      "2020-05-01",
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_name",
+     "customer_id",
+     "order_id",
+     "order_date"
+    ],
+    "rows": [
+     [
+      "Sam",
+      1,
+      1,
+      "2020-05-04"
+     ],
+     [
+      "Sam",
+      1,
+      2,
+      "2020-05-03"
+     ],
+     [
+      "Sam",
+      1,
+      3,
+      "2020-05-02"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no orders",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "Sam"
+     ],
+     [
+      2,
+      "Sam"
+     ],
+     [
+      3,
+      "Amy"
+     ],
+     [
+      4,
+      "Zed"
+     ]
+    ],
+    "Orders": []
+   },
+   "expected": {
+    "columns": [
+     "customer_name",
+     "customer_id",
+     "order_id",
+     "order_date"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,350 @@
+{
+ "id": "lc-569",
+ "number": 569,
+ "title": "Median Employee Salary",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Employee\n\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| id           | int     |\n| company      | varchar |\n| salary       | int     |\n+--------------+---------+\n```\nid is the primary key (column with unique values) for this table.\nEach row of this table indicates the company and the salary of one employee.\n\nWrite a solution to find the rows that contain the median salary of each company.\nWhile calculating the median, when you sort the salaries of the company,\nbreak the ties by id.\n\nReturn the result table in any order.\n\nInput:\nEmployee table:\n```\n+----+---------+--------+\n| id | company | salary |\n+----+---------+--------+\n| 1  | A       | 2341   |\n| 2  | A       | 341    |\n| 3  | A       | 15     |\n| 4  | A       | 15314  |\n| 5  | A       | 451    |\n| 6  | A       | 513    |\n| 7  | B       | 15     |\n| 8  | B       | 13     |\n| 9  | B       | 1154   |\n| 10 | B       | 1345   |\n| 11 | B       | 1221   |\n| 12 | B       | 234    |\n| 13 | C       | 2345   |\n| 14 | C       | 2645   |\n| 15 | C       | 2645   |\n| 16 | C       | 2652   |\n| 17 | C       | 65     |\n+----+---------+--------+\n```\nOutput:\n```\n+----+---------+--------+\n| id | company | salary |\n+----+---------+--------+\n| 5  | A       | 451    |\n| 6  | A       | 513    |\n| 12 | B       | 234    |\n| 9  | B       | 1154   |\n| 14 | C       | 2645   |\n+----+---------+--------+\n```\nExplanation:\nFor company A, the rows sorted are as follows:\n```\n+----+---------+--------+\n| id | company | salary |\n+----+---------+--------+\n| 3  | A       | 15     |\n| 2  | A       | 341    |\n| 5  | A       | 451    |\n| 6  | A       | 513    |\n| 1  | A       | 2341   |\n| 4  | A       | 15314  |\n+----+---------+--------+\n```\nFor company B, the rows sorted are as follows:\n```\n+----+---------+--------+\n| id | company | salary |\n+----+---------+--------+\n| 8  | B       | 13     |\n| 7  | B       | 15     |\n| 12 | B       | 234    |\n| 11 | B       | 1221   |\n| 9  | B       | 1154   |\n| 10 | B       | 1345   |\n+----+---------+--------+\n```\nFor company C, the rows sorted are as follows:\n```\n+----+---------+--------+\n| id | company | salary |\n+----+---------+--------+\n| 17 | C       | 65     |\n| 13 | C       | 2345   |\n| 14 | C       | 2645   |\n| 15 | C       | 2645   |\n| 16 | C       | 2652   |\n+----+---------+--------+\n```\n\nFollow up: Could you solve it without using any built-in or window functions?",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_28_Oct_2024_569.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_3_April_2026_569.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Employee",
+   "py_name": "df",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "company",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "salary",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte AS (\n    SELECT Id, Company, Salary, \n        ROW_NUMBER() OVER (PARTITION BY Company ORDER BY Salary, id) AS rnk,\n        COUNT(*) OVER (PARTITION BY Company) AS ṇ\n    FROM Employee\n)\nSELECT  Id, Company, Salary\nFROM cte\nWHERE(n % 2 = 1 AND rnk = (n + 1) / 2)\nOR (n % 2 = 0 AND (rnk = n / 2 OR rnk = n / 2 + 1));"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte AS (\n    SELECT Id, Company, Salary, \n        ROW_NUMBER() OVER (PARTITION BY Company ORDER BY Salary, id) AS rnk,\n        COUNT(*) OVER (PARTITION BY Company) AS n\n    FROM Employee\n)\nSELECT  Id, Company, Salary\nFROM cte\nWHERE rnk BETWEEN n/2 and (n/2)+1;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH cte as(\nSELECT *,ROW_NUMBER() OVER(PARTITION BY company ORDER BY salary, id) as rnk,\nCOUNT(company) OVER(PARTITION BY company) as cnt\nFROM employee\n)\nSELECT *\nFROM cte \nWHERE rnk IN (\n    IF(cnt%2=0, cnt/2, (cnt+1)/2),\n    IF(cnt%2=0, cnt/2 + 1, (cnt+1)/2)\n)\nORDER BY company,rnk;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH employee_info AS (\n    SELECT \n            id,\n            company,\n            salary,\n            ROW_NUMBER() OVER(PARTITION BY company ORDER BY salary, id) AS employee_rank,\n            COUNT(company) OVER(PARTITION BY company) AS employee_count\n    FROM employee\n)\nSELECT * \nFROM employee_info\nWHERE \n    (employee_count%2 =1 and employee_rank = CEIL(employee_count/2))\n    OR (employee_count%2 =0 and \n    (employee_rank =(employee_count/2) or employee_rank = ((employee_count/2)+1))\n    \n);"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    df.sort_values(\n        by=['company','salary', 'id']\n    )\n    .assign(\n        company_rank=lambda d: d.groupby('company').cumcount() + 1,\n        company_count=lambda d: d.groupby('company')['id'].transform('count'),\n    )\n    .loc[\n        lambda d: (\n            (d['company_count'] % 2 == 1) & \n            (d['company_rank'] == np.ceil(d['company_count'] / 2))\n        ) |\n        (\n            (d['company_count'] % 2 == 0) &\n            (\n                (d['company_rank'] == d['company_count'] / 2) |\n                (d['company_rank'] == d['company_count'] / 2 + 1)\n            )\n        )\n    ]\n    [['id','company','salary']]\n)\n\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte AS (\n    SELECT Id, Company, Salary,\n        ROW_NUMBER() OVER (PARTITION BY Company ORDER BY Salary, id) AS rnk,\n        COUNT(*) OVER (PARTITION BY Company) AS n\n    FROM Employee\n)\nSELECT  Id, Company, Salary\nFROM cte\nWHERE rnk BETWEEN n/2 and (n/2)+1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "A",
+      2341
+     ],
+     [
+      2,
+      "A",
+      341
+     ],
+     [
+      3,
+      "A",
+      15
+     ],
+     [
+      4,
+      "A",
+      15314
+     ],
+     [
+      5,
+      "A",
+      451
+     ],
+     [
+      6,
+      "A",
+      513
+     ],
+     [
+      7,
+      "B",
+      15
+     ],
+     [
+      8,
+      "B",
+      13
+     ],
+     [
+      9,
+      "B",
+      1154
+     ],
+     [
+      10,
+      "B",
+      1345
+     ],
+     [
+      11,
+      "B",
+      1221
+     ],
+     [
+      12,
+      "B",
+      234
+     ],
+     [
+      13,
+      "C",
+      2345
+     ],
+     [
+      14,
+      "C",
+      2645
+     ],
+     [
+      15,
+      "C",
+      2645
+     ],
+     [
+      16,
+      "C",
+      2652
+     ],
+     [
+      17,
+      "C",
+      65
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "Id",
+     "Company",
+     "Salary"
+    ],
+    "rows": [
+     [
+      5,
+      "A",
+      451
+     ],
+     [
+      6,
+      "A",
+      513
+     ],
+     [
+      12,
+      "B",
+      234
+     ],
+     [
+      9,
+      "B",
+      1154
+     ],
+     [
+      14,
+      "C",
+      2645
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single employee company",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "A",
+      100
+     ],
+     [
+      2,
+      "B",
+      5
+     ],
+     [
+      3,
+      "B",
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "Id",
+     "Company",
+     "Salary"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      100
+     ],
+     [
+      2,
+      "B",
+      5
+     ],
+     [
+      3,
+      "B",
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all salaries tied broken by id",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      4,
+      "A",
+      50
+     ],
+     [
+      2,
+      "A",
+      50
+     ],
+     [
+      3,
+      "A",
+      50
+     ],
+     [
+      1,
+      "A",
+      50
+     ],
+     [
+      5,
+      "A",
+      50
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "Id",
+     "Company",
+     "Salary"
+    ],
+    "rows": [
+     [
+      3,
+      "A",
+      50
+     ]
+    ]
+   }
+  },
+  {
+   "name": "even count with tie across the middle",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      6,
+      "A",
+      10
+     ],
+     [
+      5,
+      "A",
+      20
+     ],
+     [
+      2,
+      "A",
+      20
+     ],
+     [
+      9,
+      "A",
+      20
+     ],
+     [
+      1,
+      "A",
+      30
+     ],
+     [
+      3,
+      "A",
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "Id",
+     "Company",
+     "Salary"
+    ],
+    "rows": [
+     [
+      2,
+      "A",
+      20
+     ],
+     [
+      5,
+      "A",
+      20
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,494 @@
+{
+ "id": "lc-1613",
+ "number": 1613,
+ "title": "Find the Missing IDs",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Customers\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| customer_id   | int     |\n| customer_name | varchar |\n+---------------+---------+\n```\ncustomer_id is the column with unique values for this table.\nEach row of this table contains the name and the id customer.\n\nWrite a solution to find the missing customer IDs. The missing IDs are ones that are not in the Customers table but\nare in the range between 1 and the maximum customer_id present in the table.\nNotice that the maximum customer_id will not exceed 100.\nReturn the result table ordered by ids in ascending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nCustomers table:\n```\n+-------------+---------------+\n| customer_id | customer_name |\n+-------------+---------------+\n| 1           | Alice         |\n| 4           | Bob           |\n| 5           | Charlie       |\n+-------------+---------------+\n```\nOutput:\n```\n+-----+\n| ids |\n+-----+\n| 2   |\n| 3   |\n+-----+\n```\nExplanation:\nThe maximum customer_id present\n in the table is 5, so in the range [1,5], IDs 2 and 3 are missing from the table.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_20_Dec_2024_1613.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_17_March_2026_1613.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Customers",
+   "py_name": "customers_df",
+   "primary_key": [
+    "customer_id"
+   ],
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_name",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: customers_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH RECURSIVE NumberSeries AS (\n    SELECT 1 AS ids\n    UNION ALL\n    SELECT ids + 1\n    FROM NumberSeries\n    WHERE ids < (SELECT MAX(customer_id) FROM Customers)\n)\nSELECT ids\nFROM NumberSeries\nWHERE ids NOT IN (SELECT customer_id FROM Customers)\nORDER BY ids;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH recursive customer_info AS (\n    SELECT \n        1 as id\n    UNION ALL\n    SELECT id+1 AS id\n    FROM customer_info\n    WHERE id < (SELECT MAX(customer_id) FROM Customers)\n)\nSELECT ci.id \nFROM customer_info ci \nLEFT JOIN customers c \nON c.customer_id = ci.id\nWHERE c.customer_id IS NULL\nORDER BY ci.id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "id_range_df = pd.DataFrame(range(1,customers_df['customer_id'].max()+1)).rename(columns ={0:'customer_id'})\n\ndf = (\n    id_range_df.merge(customers_df, on ='customer_id',how ='left')\n)\ndf = df[df['customer_name'].isna()][['customer_id']].rename(columns = {'customer_id':'id'}).reset_index(drop=True)\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "id_range_df = pd.DataFrame(range(1,customers_df['customer_id'].max()+1)).rename(columns ={0:'customer_id'})\n\ndf = (\n    id_range_df\n    .merge(customers_df, on='customer_id', how='left')\n    .loc[lambda x: x['customer_name'].isna(), ['customer_id']]\n    .rename(columns={'customer_id': 'id'})\n    .reset_index(drop=True)\n)"
+   },
+   {
+    "label": "m3",
+    "code": "df = (\n    pd.DataFrame({'customer_id': range(1, customers_df['customer_id'].max()+1)})\n    .merge(customers_df[['customer_id']], on='customer_id', how='left', indicator=True)\n    .loc[lambda x: x['_merge'] == 'left_only', ['customer_id']]\n    .rename(columns={'customer_id': 'id'})\n    .reset_index(drop=True)\n)"
+   }
+  ]
+ },
+ "reference_sql": "WITH RECURSIVE nums AS (\n    SELECT 1 AS ids\n    UNION ALL\n    SELECT ids + 1 FROM nums WHERE ids < (SELECT MAX(customer_id) FROM Customers)\n)\nSELECT ids\nFROM nums\nWHERE ids <= (SELECT MAX(customer_id) FROM Customers)\n  AND ids NOT IN (SELECT customer_id FROM Customers)\nORDER BY ids",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "Alice"
+     ],
+     [
+      4,
+      "Bob"
+     ],
+     [
+      5,
+      "Charlie"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "ids"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "empty table has no missing ids",
+   "kind": "edge",
+   "data": {
+    "Customers": []
+   },
+   "expected": {
+    "columns": [
+     "ids"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "no gaps",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "a"
+     ],
+     [
+      2,
+      "b"
+     ],
+     [
+      3,
+      "c"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "ids"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "single id far from one",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      6,
+      "a"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "ids"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "maximum id of one hundred",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "a"
+     ],
+     [
+      98,
+      "b"
+     ],
+     [
+      100,
+      "c"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "ids"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ],
+     [
+      8
+     ],
+     [
+      9
+     ],
+     [
+      10
+     ],
+     [
+      11
+     ],
+     [
+      12
+     ],
+     [
+      13
+     ],
+     [
+      14
+     ],
+     [
+      15
+     ],
+     [
+      16
+     ],
+     [
+      17
+     ],
+     [
+      18
+     ],
+     [
+      19
+     ],
+     [
+      20
+     ],
+     [
+      21
+     ],
+     [
+      22
+     ],
+     [
+      23
+     ],
+     [
+      24
+     ],
+     [
+      25
+     ],
+     [
+      26
+     ],
+     [
+      27
+     ],
+     [
+      28
+     ],
+     [
+      29
+     ],
+     [
+      30
+     ],
+     [
+      31
+     ],
+     [
+      32
+     ],
+     [
+      33
+     ],
+     [
+      34
+     ],
+     [
+      35
+     ],
+     [
+      36
+     ],
+     [
+      37
+     ],
+     [
+      38
+     ],
+     [
+      39
+     ],
+     [
+      40
+     ],
+     [
+      41
+     ],
+     [
+      42
+     ],
+     [
+      43
+     ],
+     [
+      44
+     ],
+     [
+      45
+     ],
+     [
+      46
+     ],
+     [
+      47
+     ],
+     [
+      48
+     ],
+     [
+      49
+     ],
+     [
+      50
+     ],
+     [
+      51
+     ],
+     [
+      52
+     ],
+     [
+      53
+     ],
+     [
+      54
+     ],
+     [
+      55
+     ],
+     [
+      56
+     ],
+     [
+      57
+     ],
+     [
+      58
+     ],
+     [
+      59
+     ],
+     [
+      60
+     ],
+     [
+      61
+     ],
+     [
+      62
+     ],
+     [
+      63
+     ],
+     [
+      64
+     ],
+     [
+      65
+     ],
+     [
+      66
+     ],
+     [
+      67
+     ],
+     [
+      68
+     ],
+     [
+      69
+     ],
+     [
+      70
+     ],
+     [
+      71
+     ],
+     [
+      72
+     ],
+     [
+      73
+     ],
+     [
+      74
+     ],
+     [
+      75
+     ],
+     [
+      76
+     ],
+     [
+      77
+     ],
+     [
+      78
+     ],
+     [
+      79
+     ],
+     [
+      80
+     ],
+     [
+      81
+     ],
+     [
+      82
+     ],
+     [
+      83
+     ],
+     [
+      84
+     ],
+     [
+      85
+     ],
+     [
+      86
+     ],
+     [
+      87
+     ],
+     [
+      88
+     ],
+     [
+      89
+     ],
+     [
+      90
+     ],
+     [
+      91
+     ],
+     [
+      92
+     ],
+     [
+      93
+     ],
+     [
+      94
+     ],
+     [
+      95
+     ],
+     [
+      96
+     ],
+     [
+      97
+     ],
+     [
+      99
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's methods return 1 for an empty table"
+ ]
+}

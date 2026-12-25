@@ -1,0 +1,222 @@
+{
+ "id": "lc-1777",
+ "number": 1777,
+ "title": "Product's Price for Each Store",
+ "topic": "PIVOT",
+ "difficulty": "Easy",
+ "statement_md": "Table: Products\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| product_id  | int     |\n| store       | enum    |\n| price       | int     |\n+-------------+---------+\n```\n(product_id, store) is the primary key for this table.\nstore is an ENUM of type ('store1', 'store2', 'store3') where each represents the store\nthis product is available at.\nprice is the price of the product at this store.\n\nWrite an SQL query to find the price of each product in each store.\nReturn the result table in any order.\nThe query result format is in the following example:\n\nProducts table:\n```\n+-------------+--------+-------+\n| product_id  | store  | price |\n+-------------+--------+-------+\n| 0           | store1 | 95    |\n| 0           | store3 | 105   |\n| 0           | store2 | 100   |\n| 1           | store1 | 70    |\n| 1           | store3 | 80    |\n+-------------+--------+-------+\n```\nResult table:\n```\n+-------------+--------+--------+--------+\n| product_id  | store1 | store2 | store3 |\n+-------------+--------+--------+--------+\n| 0           | 95     | 100    | 105    |\n| 1           | 70     | null   | 80     |\n+-------------+--------+--------+--------+\n```\nProduct 0 price's are 95 for store1, 100 for store2 and, 105 for store3.\nProduct 1 price's are 70 for store1, 80 for store3 and, it's not sold in store2.",
+ "source_files": {
+  "sql": "PIVOT/SQL/EASY/Leetcode_18_Nov_2025_1777.sql",
+  "pandas": "PIVOT/PANDAS/EASY/Leetcode_26_May_2026_1777.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Products",
+   "py_name": "products",
+   "primary_key": [
+    "product_id",
+    "store"
+   ],
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "store",
+     "type": "ENUM('store1','store2','store3')"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: products\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT product_id,\n       MAX(CASE WHEN store = 'store1' THEN price END) AS store1,\n       MAX(CASE WHEN store = 'store2' THEN price END) AS store2,\n       MAX(CASE WHEN store = 'store3' THEN price END) AS store3\nFROM Products\nGROUP BY product_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "final = (\n    products\n    .pivot(\n        index='product_id',\n        columns='store',\n        values='price'\n    )\n    .reset_index()\n)\nfinal.columns.name = None\nprint(final)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT product_id,\n       MAX(CASE WHEN store = 'store1' THEN price END) AS store1,\n       MAX(CASE WHEN store = 'store2' THEN price END) AS store2,\n       MAX(CASE WHEN store = 'store3' THEN price END) AS store3\nFROM Products\nGROUP BY product_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Products": [
+     [
+      0,
+      "store1",
+      95
+     ],
+     [
+      0,
+      "store3",
+      105
+     ],
+     [
+      0,
+      "store2",
+      100
+     ],
+     [
+      1,
+      "store1",
+      70
+     ],
+     [
+      1,
+      "store3",
+      80
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "store1",
+     "store2",
+     "store3"
+    ],
+    "rows": [
+     [
+      0,
+      95,
+      100,
+      105
+     ],
+     [
+      1,
+      70,
+      null,
+      80
+     ]
+    ]
+   }
+  },
+  {
+   "name": "product sold only in one store",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      "store2",
+      5
+     ],
+     [
+      2,
+      "store3",
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "store1",
+     "store2",
+     "store3"
+    ],
+    "rows": [
+     [
+      1,
+      null,
+      5,
+      null
+     ],
+     [
+      2,
+      null,
+      null,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same price in all stores and zero price",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      "store1",
+      10
+     ],
+     [
+      1,
+      "store2",
+      10
+     ],
+     [
+      1,
+      "store3",
+      10
+     ],
+     [
+      2,
+      "store1",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "store1",
+     "store2",
+     "store3"
+    ],
+    "rows": [
+     [
+      1,
+      10,
+      10,
+      10
+     ],
+     [
+      2,
+      0,
+      null,
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "name": "empty table",
+   "kind": "edge",
+   "data": {
+    "Products": []
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "store1",
+     "store2",
+     "store3"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

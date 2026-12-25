@@ -1,0 +1,263 @@
+{
+ "id": "lc-1949",
+ "number": 1949,
+ "title": "Strong Friendship",
+ "topic": "FRIENDSHIP",
+ "difficulty": "Medium",
+ "statement_md": "Table: Friendship\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| user1_id    | int  |\n| user2_id    | int  |\n+-------------+------+\n```\n(user1_id, user2_id) is the primary key (combination of columns with unique values) for this table.\nEach row of this table indicates that the users user1_id and user2_id are friends.\nNote that user1_id < user2_id.\n\nA friendship between a pair of friends x and y is strong if x and y have at least three common friends.\n\nWrite a solution to find all the strong friendships.\nNote that the result table should not contain duplicates with user1_id < user2_id.\nReturn the result table in any order.\n\nInput:\nFriendship table:\n```\n+----------+----------+\n| user1_id | user2_id |\n+----------+----------+\n| 1        | 2        |\n| 1        | 3        |\n| 2        | 3        |\n| 1        | 4        |\n| 2        | 4        |\n| 1        | 5        |\n| 2        | 5        |\n| 1        | 7        |\n| 3        | 7        |\n| 1        | 6        |\n| 3        | 6        |\n| 2        | 6        |\n+----------+----------+\n```\nOutput:\n```\n+----------+----------+---------------+\n| user1_id | user2_id | common_friend |\n+----------+----------+---------------+\n| 1        | 2        | 4             |\n| 1        | 3        | 3             |\n+----------+----------+---------------+\n```\nExplanation:\nUsers 1 and 2 have 4 common friends (3, 4, 5, and 6).\nUsers 1 and 3 have 3 common friends (2, 6, and 7).\nWe did not include the friendship of users 2 and 3 because they only have two common friends (1 and 6).",
+ "source_files": {
+  "sql": "FRIENDSHIP/SQL/MEDIUM/Leetcode_27_Oct_2024_1949.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Friendship",
+   "py_name": "friendship",
+   "columns": [
+    {
+     "name": "user1_id",
+     "type": "INT"
+    },
+    {
+     "name": "user2_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: friendship\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH\n    t AS (\n        SELECT *\n        FROM Friendship\n        UNION ALL\n        SELECT user2_id,user1_id\n        FROM Friendship\n    )\nSELECT t1.user1_id, t1.user2_id, COUNT(1) AS common_friend\nFROM\n    t AS t1\n    JOIN t AS t2 ON t1.user2_id = t2.user1_id -- friends of a\n    JOIN t AS t3 ON t1.user1_id = t3.user1_id  -- friends of b\nWHERE t3.user2_id = t2.user2_id AND t1.user1_id < t1.user2_id\nGROUP BY t1.user1_id, t1.user2_id\nHAVING COUNT(1) >= 3;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH\n    t AS (\n        SELECT *\n        FROM Friendship\n        UNION ALL\n        SELECT user2_id,user1_id\n        FROM Friendship\n    )\nSELECT t1.user1_id, t1.user2_id, COUNT(1) AS common_friend\nFROM\n    t AS t1\n    JOIN t AS t2 ON t1.user2_id = t2.user1_id\n    JOIN t AS t3 ON t1.user1_id = t3.user1_id\nWHERE t3.user2_id = t2.user2_id AND t1.user1_id < t1.user2_id\nGROUP BY t1.user1_id, t1.user2_id\nHAVING COUNT(1) >= 3",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Friendship": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      3,
+      6
+     ],
+     [
+      2,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user1_id",
+     "user2_id",
+     "common_friend"
+    ],
+    "rows": [
+     [
+      1,
+      2,
+      4
+     ],
+     [
+      1,
+      3,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "exactly two common friends is not strong",
+   "kind": "edge",
+   "data": {
+    "Friendship": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user1_id",
+     "user2_id",
+     "common_friend"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "common friends with ids smaller than both users",
+   "kind": "edge",
+   "data": {
+    "Friendship": [
+     [
+      4,
+      5
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user1_id",
+     "user2_id",
+     "common_friend"
+    ],
+    "rows": [
+     [
+      4,
+      5,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "three common friends but the pair are not friends",
+   "kind": "edge",
+   "data": {
+    "Friendship": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user1_id",
+     "user2_id",
+     "common_friend"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "empty table",
+   "kind": "edge",
+   "data": {
+    "Friendship": []
+   },
+   "expected": {
+    "columns": [
+     "user1_id",
+     "user2_id",
+     "common_friend"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,334 @@
+{
+ "id": "lc-2153",
+ "number": 2153,
+ "title": "The Number of Passengers in Each Bus II",
+ "topic": "JOIN/CAPACITY_VS_CUM_COUNT",
+ "difficulty": "Hard",
+ "statement_md": "Table: Buses\n```\n+--------------+------+\n| Column Name  | Type |\n+--------------+------+\n| bus_id       | int  |\n| arrival_time | int  |\n| capacity     | int  |\n+--------------+------+\n```\nbus_id is the primary key column for this table.\nEach row of this table contains information about the arrival time of a bus at the\nLeetCode station and its capacity (the number of empty seats it has).\nNo two buses will arrive at the same time and all bus capacities will be positive integers.\n\nTable: Passengers\n```\n+--------------+------+\n| Column Name  | Type |\n+--------------+------+\n| passenger_id | int  |\n| arrival_time | int  |\n+--------------+------+\n```\npassenger_id is the primary key column for this table.\nEach row of this table contains information about the arrival time of a passenger\nat the LeetCode station.\n\nBuses and passengers arrive at the LeetCode station. If a bus arrives at the\nstation at a time tbus and a passenger arrived at a time tpassenger where\ntpassenger <= tbus and the passenger did not catch any bus, the passenger will\nuse that bus. In addition, each bus has a capacity. If at the moment the bus\narrives at the station there are more passengers waiting than its capacity capacity,\nonly capacity passengers will use the bus.\n\nWrite an SQL query to report the number of users that used each bus.\nReturn the result table ordered by bus_id in ascending order.\n\nBuses table:\n```\n+--------+--------------+----------+\n| bus_id | arrival_time | capacity |\n+--------+--------------+----------+\n| 1      | 2            | 1        |\n| 2      | 4            | 10       |\n| 3      | 7            | 2        |\n+--------+--------------+----------+\n```\nPassengers table:\n```\n+--------------+--------------+\n| passenger_id | arrival_time |\n+--------------+--------------+\n| 11           | 1            |\n| 12           | 1            |\n| 13           | 5            |\n| 14           | 6            |\n| 15           | 7            |\n+--------------+--------------+\n```\nOutput:\n```\n+--------+----------------+\n| bus_id | passengers_cnt |\n+--------+----------------+\n| 1      | 1              |\n| 2      | 1              |\n| 3      | 2              |\n+--------+----------------+\n```\nExplanation:\n- Passenger 11 arrives at time 1.\n- Passenger 12 arrives at time 1.\n- Bus 1 arrives at time 2 and collects passenger 11 as it has one empty seat.\n- Bus 2 arrives at time 4 and collects passenger 12 as it has ten empty seats.\n- Passenger 12 arrives at time 5.\n- Passenger 13 arrives at time 6.\n- Passenger 14 arrives at time 7.\n- Bus 3 arrives at time 7 and collects passengers 12 and 13 as it has two empty seats.",
+ "source_files": {
+  "sql": "JOIN/CAPACITY_VS_CUM_COUNT/SQL/HARD/Leetcode_16_May_2026_2153.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Buses",
+   "py_name": "buses",
+   "primary_key": [
+    "bus_id"
+   ],
+   "columns": [
+    {
+     "name": "bus_id",
+     "type": "INT"
+    },
+    {
+     "name": "arrival_time",
+     "type": "INT"
+    },
+    {
+     "name": "capacity",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Passengers",
+   "py_name": "passengers",
+   "primary_key": [
+    "passenger_id"
+   ],
+   "columns": [
+    {
+     "name": "passenger_id",
+     "type": "INT"
+    },
+    {
+     "name": "arrival_time",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: buses, passengers\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH bus_info AS (\n    SELECT\n        bus_id,\n        (LAG(arrival_time,1,-1) OVER(ORDER BY arrival_time)) +1 AS start_time,\n        arrival_time AS end_time,\n        capacity\n    FROM Buses\n),\nbus_capacity_info AS (\n    SELECT \n        p.passenger_id,\n        p.arrival_time,\n        bi.bus_id,\n        bi.capacity,\n        CAST(bi.capacity AS SIGNED) - CAST(\n            ROW_NUMBER() OVER(\n                PARTITION BY bi.bus_id\n                ORDER BY p.arrival_time\n            )\n        AS SIGNED )  AS passenger_rank\n    FROM bus_info bi\n    LEFT JOIN  passengers p\n    ON p.arrival_time BETWEEN bi.start_time AND bi.end_time\n),\nspecial_passenger AS (\n    SELECT \n        original_bus_id AS bus_id,\n        COUNT(*) AS passengers_cnt\n    FROM (\n    SELECT \n            bus_id,\n            CASE \n                WHEN LEAD(capacity) OVER(ORDER BY arrival_time) - capacity >= 0 \n                THEN LEAD(bus_id) OVER(ORDER BY arrival_time) \n                ELSE NULL\n            END AS original_bus_id\n    FROM bus_capacity_info\n    WHERE passenger_id IS NULL \n    OR passenger_rank < 0\n    ) t\n    GROUP BY 1\n),\nnormal_passengers AS (\nSELECT\n    bus_id,\n    count(*) as passengers_cnt\nFROM bus_capacity_info\nWHERE passenger_rank >= 0\nGROUP BY \n        bus_id\n)\nSELECT\n    bus_id,\n    passengers_cnt\nFROM normal_passengers\nUNION ALL\nSELECT\n    bus_id,\n    passengers_cnt\nFROM special_passenger"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH RECURSIVE b AS (\n    SELECT bus_id, capacity,\n           ROW_NUMBER() OVER (ORDER BY arrival_time) AS rn,\n           (SELECT COUNT(*) FROM Passengers p WHERE p.arrival_time <= Buses.arrival_time) AS arrived\n    FROM Buses\n),\nrun AS (\n    SELECT rn, bus_id, CAST(LEAST(capacity, arrived) AS SIGNED) AS boarded,\n           CAST(LEAST(capacity, arrived) AS SIGNED) AS total\n    FROM b\n    WHERE rn = 1\n    UNION ALL\n    SELECT b.rn, b.bus_id, LEAST(b.capacity, b.arrived - run.total),\n           run.total + LEAST(b.capacity, b.arrived - run.total)\n    FROM run\n    JOIN b ON b.rn = run.rn + 1\n)\nSELECT bus_id, boarded AS passengers_cnt\nFROM run\nORDER BY bus_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Buses": [
+     [
+      1,
+      2,
+      1
+     ],
+     [
+      2,
+      4,
+      10
+     ],
+     [
+      3,
+      7,
+      2
+     ]
+    ],
+    "Passengers": [
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      1
+     ],
+     [
+      13,
+      5
+     ],
+     [
+      14,
+      6
+     ],
+     [
+      15,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "bus_id",
+     "passengers_cnt"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "waiting passengers carry over several buses",
+   "kind": "edge",
+   "data": {
+    "Buses": [
+     [
+      1,
+      2,
+      2
+     ],
+     [
+      2,
+      3,
+      2
+     ],
+     [
+      3,
+      4,
+      2
+     ]
+    ],
+    "Passengers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "bus_id",
+     "passengers_cnt"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "bus ids not in arrival order",
+   "kind": "edge",
+   "data": {
+    "Buses": [
+     [
+      1,
+      10,
+      5
+     ],
+     [
+      2,
+      5,
+      2
+     ]
+    ],
+    "Passengers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "bus_id",
+     "passengers_cnt"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no passengers",
+   "kind": "edge",
+   "data": {
+    "Buses": [
+     [
+      1,
+      1,
+      3
+     ],
+     [
+      2,
+      2,
+      3
+     ]
+    ],
+    "Passengers": []
+   },
+   "expected": {
+    "columns": [
+     "bus_id",
+     "passengers_cnt"
+    ],
+    "rows": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "passenger after last bus",
+   "kind": "edge",
+   "data": {
+    "Buses": [
+     [
+      1,
+      5,
+      10
+     ],
+     [
+      2,
+      8,
+      10
+     ]
+    ],
+    "Passengers": [
+     [
+      1,
+      9
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "bus_id",
+     "passengers_cnt"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's query does not carry waiting passengers over several buses"
+ ]
+}

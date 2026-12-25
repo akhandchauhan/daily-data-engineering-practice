@@ -1,0 +1,299 @@
+{
+ "id": "lc-2474",
+ "number": 2474,
+ "title": "Customers With Strictly Increasing Purchases",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Orders\n```\n+--------------+------+\n| Column Name  | Type |\n+--------------+------+\n| order_id     | int  |\n| customer_id  | int  |\n| order_date   | date |\n| price        | int  |\n+--------------+------+\n```\norder_id is the primary key for this table.\nEach row contains the id of an order, the id of customer that ordered it,\nthe date of the order, and its price.\n\nWrite an SQL query to report the IDs of the customers with the total purchases\nstrictly increasing yearly.\nThe total purchases of a customer in one year is the sum of the prices of\ntheir orders in that year.\nIf for some year the customer did not make any order, we consider the total\npurchases 0.\nThe first year to consider for each customer is the year of their first order.\nThe last year to consider for each customer is the year of their last order.\nReturn the result table in any order.\nThe query result format is in the following example.\n\nExample 1:\nInput:\nOrders table:\n```\n+----------+-------------+------------+-------+\n| order_id | customer_id | order_date | price |\n+----------+-------------+------------+-------+\n| 1        | 1           | 2019-07-01 | 1100  |\n| 2        | 1           | 2019-11-01 | 1200  |\n| 3        | 1           | 2020-05-26 | 3000  |\n| 4        | 1           | 2021-08-31 | 3100  |\n| 5        | 1           | 2022-12-07 | 4700  |\n| 6        | 2           | 2015-01-01 | 700   |\n| 7        | 2           | 2017-11-07 | 1000  |\n| 8        | 3           | 2017-01-01 | 900   |\n| 9        | 3           | 2018-11-07 | 900   |\n+----------+-------------+------------+-------+\n```\nOutput:\n```\n+-------------+\n| customer_id |\n+-------------+\n| 1           |\n+-------------+\n```\nExplanation:\nCustomer 1: The first year is 2019 and the last year is 2022\n  - 2019: 1100 + 1200 = 2300\n  - 2020: 3000\n  - 2021: 3100\n  - 2022: 4700\n  We can see that the total purchases are strictly increasing yearly,\nso we include customer 1 in the answer.\n\nCustomer 2: The first year is 2015 and the last year is 2017\n  - 2015: 700\n  - 2016: 0\n  - 2017: 1000\n  We do not include customer 2 in the answer because the total\npurchases are not strictly increasing. Note that customer 2 did not\nmake any purchases in 2016.\n\nCustomer 3: The first year is 2017, and the last year is 2018\n  - 2017: 900\n  - 2018: 900\n  We can see that the total purchases are strictly increasing yearly, so\nwe include customer 1 in",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_3_Nov_2024_2474.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_3_Nov_2024_2474.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Orders",
+   "py_name": "orders",
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "order_date",
+     "type": "DATE"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: orders\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH yearly AS (\n    SELECT \n        customer_id,\n        YEAR(order_date) AS yr,\n        SUM(price) AS total\n    FROM Orders\n    GROUP BY customer_id, YEAR(order_date)\n),\ncte AS (\n    SELECT \n        customer_id,\n        yr,\n        total,\n        MAX(yr) OVER (PARTITION BY customer_id) \n        - MIN(yr) OVER (PARTITION BY customer_id) + 1 AS num_yrs,\n        DENSE_RANK() OVER (PARTITION BY customer_id ORDER BY yr) AS rnk_yr,\n        DENSE_RANK() OVER (PARTITION BY customer_id ORDER BY total) AS rnk_total\n    FROM yearly\n)\nSELECT customer_id\nFROM cte\nGROUP BY customer_id\nHAVING SUM(rnk_yr = rnk_total) = MAX(num_yrs);"
+   },
+   {
+    "label": "m2",
+    "code": "WITH RECURSIVE year_info AS(\n    SELECT \n        customer_id,\n        MIN(YEAR(order_date)) AS year,\n        MAX(YEAR(order_date)) AS max_year\n    FROM Orders\n    GROUP BY 1\n    UNION ALL \n    SELECT \n        customer_id,\n        year +1,\n        max_year\n    FROM year_info\n    WHERE year < max_year\n\n), agg_order_info AS (\n    SELECT \n        yi.customer_id,\n        yi.year AS order_year,\n        SUM(price) AS total_price,\n        LEAD(SUM(price) ,1,0) OVER(\n            PARTITION BY yi.customer_id\n            ORDER BY yi.year\n        ) AS next_purchase\n    FROM year_info yi \n    LEFT JOIN Orders o \n    ON yi.customer_id = o.customer_id\n    AND yi.year = YEAR(o.order_date)\n    GROUP BY yi.customer_id,\n            yi.year\n),\nfinal AS (\n    SELECT \n            customer_id,\n            MIN(CASE \n                WHEN next_purchase = 0 OR next_purchase > total_price THEN 1\n                ELSE -1 \n            END \n            ) AS increasing_trend \n    FROM agg_order_info\n    GROUP BY customer_id\n )\n SELECT customer_id\n FROM final \n WHERE increasing_trend = 1 ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    orders.assign(\n        order_year = lambda d: d['order_date'].dt.year\n    )\n    .groupby(['customer_id','order_year'], as_index = False)['price']\n    .sum()\n    .rename(columns = {'price' : 'total_price'})\n)\n\nyear_range = (\n    df.groupby('customer_id')['order_year']\n    .agg(min_year='min', max_year='max')\n    .reset_index()\n)\nall_years  = year_range.apply(\n    lambda r: np.arange(r['min_year'], r['max_year'] + 1), axis=1\n)\n\nprint(all_years)"
+   }
+  ]
+ },
+ "reference_sql": "WITH yearly AS (\n    SELECT\n        customer_id,\n        YEAR(order_date) AS yr,\n        SUM(price) AS total\n    FROM Orders\n    GROUP BY customer_id, YEAR(order_date)\n),\ncte AS (\n    SELECT\n        customer_id,\n        yr,\n        total,\n        MAX(yr) OVER (PARTITION BY customer_id)\n        - MIN(yr) OVER (PARTITION BY customer_id) + 1 AS num_yrs,\n        DENSE_RANK() OVER (PARTITION BY customer_id ORDER BY yr) AS rnk_yr,\n        DENSE_RANK() OVER (PARTITION BY customer_id ORDER BY total) AS rnk_total\n    FROM yearly\n)\nSELECT customer_id\nFROM cte\nGROUP BY customer_id\nHAVING SUM(rnk_yr = rnk_total) = MAX(num_yrs)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      "2019-07-01",
+      1100
+     ],
+     [
+      2,
+      1,
+      "2019-11-01",
+      1200
+     ],
+     [
+      3,
+      1,
+      "2020-05-26",
+      3000
+     ],
+     [
+      4,
+      1,
+      "2021-08-31",
+      3100
+     ],
+     [
+      5,
+      1,
+      "2022-12-07",
+      4700
+     ],
+     [
+      6,
+      2,
+      "2015-01-01",
+      700
+     ],
+     [
+      7,
+      2,
+      "2017-11-07",
+      1000
+     ],
+     [
+      8,
+      3,
+      "2017-01-01",
+      900
+     ],
+     [
+      9,
+      3,
+      "2018-11-07",
+      900
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal yearly totals are not increasing",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      "2019-01-01",
+      100
+     ],
+     [
+      2,
+      1,
+      "2020-01-01",
+      100
+     ],
+     [
+      3,
+      2,
+      "2019-01-01",
+      100
+     ],
+     [
+      4,
+      2,
+      "2020-01-01",
+      101
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "skipped year breaks the streak",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      "2018-12-31",
+      10
+     ],
+     [
+      2,
+      1,
+      "2020-01-01",
+      20
+     ],
+     [
+      3,
+      2,
+      "2018-12-31",
+      10
+     ],
+     [
+      4,
+      2,
+      "2019-01-01",
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single year customer qualifies",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      7,
+      "2020-03-03",
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "yearly sum matters not single orders",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      "2019-01-01",
+      300
+     ],
+     [
+      2,
+      1,
+      "2020-01-01",
+      200
+     ],
+     [
+      3,
+      1,
+      "2020-06-01",
+      200
+     ],
+     [
+      4,
+      2,
+      "2019-01-01",
+      300
+     ],
+     [
+      5,
+      2,
+      "2019-02-01",
+      300
+     ],
+     [
+      6,
+      2,
+      "2020-01-01",
+      500
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

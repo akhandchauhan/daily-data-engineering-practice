@@ -1,0 +1,362 @@
+{
+ "id": "lc-2701",
+ "number": 2701,
+ "title": "Consecutive Transactions with Increasing Amounts",
+ "topic": "WINDOW_FUNCTION/CONTINUOUS_FINDING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Transactions\n```\n+------------------+------+\n| Column Name      | Type |\n+------------------+------+\n| transaction_id   | int  |\n| customer_id      | int  |\n| transaction_date | date |\n| amount           | int  |\n+------------------+------+\n```\ntransaction_id is the primary key of this table.\nEach row contains information about transactions that includes unique\n(customer_id, transaction_date) along with the corresponding customer_id\nand amount.\n\nWrite an SQL query to find the customers who have made consecutive\ntransactions with increasing amount for at least three consecutive\ndays. Include the customer_id, start date of the consecutive\ntransactions period and the end date of the consecutive transactions\nperiod. There can be multiple consecutive transactions by a customer.\n\nReturn the result table ordered by customer_id in ascending order.\n\nInput:\nTransactions table:\n```\n+----------------+-------------+------------------+--------+\n| transaction_id | customer_id | transaction_date | amount |\n+----------------+-------------+------------------+--------+\n| 1              | 101         | 2023-05-01       | 100    |\n| 2              | 101         | 2023-05-02       | 150    |\n| 3              | 101         | 2023-05-03       | 200    |\n| 4              | 102         | 2023-05-01       | 50     |\n| 5              | 102         | 2023-05-03       | 100    |\n| 6              | 102         | 2023-05-04       | 200    |\n| 7              | 105         | 2023-05-01       | 100    |\n| 8              | 105         | 2023-05-02       | 150    |\n| 9              | 105         | 2023-05-03       | 200    |\n| 10             | 105         | 2023-05-04       | 300    |\n| 11             | 105         | 2023-05-12       | 250    |\n| 12             | 105         | 2023-05-13       | 260    |\n| 13             | 105         | 2023-05-14       | 270    |\n+----------------+-------------+------------------+--------+\n```\nOutput:\n```\n+-------------+-------------------+-----------------+\n| customer_id | consecutive_start | consecutive_end |\n+-------------+-------------------+-----------------+\n| 101         |  2023-05-01       | 2023-05-03      |\n| 105         |  2023-05-01       | 2023-05-04      |\n| 105         |  2023-05-12       | 2023-05-14      |\n+-------------+-------------------+-----------------+\n```\nExplanation:\n- customer_id 101 has made consecutive transactions with increasing\namounts from May 1st, 2023, to May 3rd, 2023\n- customer_id 102 does not have any consecutive transactions for at\nleast 3 days.\n- customer_id 105 has two sets of consecutive transactions: from May\n1st, 2023, to May 4th, 2023, and from May 12th, 2023, to May 14th, 2023.\ncustomer_id is sorted in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/CONTINUOUS_FINDING/SQL/HARD/Leetcode_2_June_2026_2701.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Transactions",
+   "py_name": "transactions",
+   "primary_key": [
+    "transaction_id"
+   ],
+   "columns": [
+    {
+     "name": "transaction_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "transaction_date",
+     "type": "DATE"
+    },
+    {
+     "name": "amount",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: transactions\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "-- m1 error here = we dont know if amount is increasing or not.\nWITH customer_ranking_info AS (\n    SELECT \n        customer_id,\n        transaction_date,\n        amount,\n        LEAD(amount) OVER(\n            PARTITION BY customer_id\n            ORDER BY transaction_date\n        ) AS next_amount,\n        ROW_NUMBER() OVER(\n                    PARTITION BY customer_id\n                    ORDER BY transaction_date \n        ) AS customer_rank,\n        DATE_SUB(transaction_date, INTERVAL ROW_NUMBER() OVER(\n                    PARTITION BY customer_id\n                    ORDER BY transaction_date \n                ) DAY\n        ) AS streak\n    FROM Transactions\n)\nSELECT \n    customer_id,\n    MIN(transaction_date) AS consecutive_start,\n    MAX(transaction_date) AS consecutive_end\nFROM customer_ranking_info\nGROUP BY \n        customer_id,\n        streak\nHAVING COUNT(*) >= 3\nAND \n    SUM(\n        CASE \n            WHEN next_amount > amount THEN 1 ELSE 0 END \n    ) >= 2\nORDER BY \n        customer_id ;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH\n    T AS (\n        SELECT\n            t1.*,\n            SUM(\n                CASE\n                    WHEN t2.customer_id IS NULL THEN 1\n                    ELSE 0\n                END\n            ) OVER (ORDER BY customer_id, transaction_date) AS s\n        FROM\n            Transactions AS t1\n            LEFT JOIN Transactions AS t2\n                ON t1.customer_id = t2.customer_id\n                AND t1.amount > t2.amount\n                AND DATEDIFF(t1.transaction_date, t2.transaction_date) = 1\n    )\nSELECT\n    customer_id,\n    MIN(transaction_date) AS consecutive_start,\n    MAX(transaction_date) AS consecutive_end\nFROM T\nGROUP BY customer_id, s\nHAVING COUNT(1) >= 3\nORDER BY customer_id;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH lead_info AS (\n    SELECT\n        customer_id,\n        transaction_date,\n        LEAD(transaction_date) OVER(PARTITION BY customer_id ORDER BY transaction_date) AS next_date,\n        LEAD(amount)           OVER(PARTITION BY customer_id ORDER BY transaction_date) AS next_amount,\n        amount\n    FROM Transactions\n),\nincreasing_rows AS (\n    SELECT customer_id, transaction_date\n    FROM lead_info\n    WHERE next_date   = transaction_date + INTERVAL 1 DAY\n      AND next_amount > amount\n),\ngrouped AS (\n    SELECT\n        customer_id,\n        transaction_date,\n        DATE_SUB(transaction_date, INTERVAL ROW_NUMBER() OVER(\n            PARTITION BY customer_id ORDER BY transaction_date\n        ) DAY) AS grp\n    FROM increasing_rows\n)\nSELECT\n    customer_id,\n    MIN(transaction_date)                   AS consecutive_start,\n    MAX(transaction_date) + INTERVAL 1 DAY AS consecutive_end\nFROM grouped\nGROUP BY customer_id, grp\nHAVING COUNT(*) >= 2\nORDER BY customer_id;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH t AS (\n    SELECT customer_id, transaction_date,\n           CASE WHEN DATEDIFF(transaction_date, LAG(transaction_date) OVER w) = 1\n                 AND amount > LAG(amount) OVER w THEN 0 ELSE 1 END AS new_run\n    FROM Transactions\n    WINDOW w AS (PARTITION BY customer_id ORDER BY transaction_date)\n),\ng AS (\n    SELECT t.*, SUM(new_run) OVER (PARTITION BY customer_id ORDER BY transaction_date) AS grp\n    FROM t\n)\nSELECT customer_id, MIN(transaction_date) AS consecutive_start, MAX(transaction_date) AS consecutive_end\nFROM g\nGROUP BY customer_id, grp\nHAVING COUNT(*) >= 3\nORDER BY customer_id, consecutive_start",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      101,
+      "2023-05-01",
+      100
+     ],
+     [
+      2,
+      101,
+      "2023-05-02",
+      150
+     ],
+     [
+      3,
+      101,
+      "2023-05-03",
+      200
+     ],
+     [
+      4,
+      102,
+      "2023-05-01",
+      50
+     ],
+     [
+      5,
+      102,
+      "2023-05-03",
+      100
+     ],
+     [
+      6,
+      102,
+      "2023-05-04",
+      200
+     ],
+     [
+      7,
+      105,
+      "2023-05-01",
+      100
+     ],
+     [
+      8,
+      105,
+      "2023-05-02",
+      150
+     ],
+     [
+      9,
+      105,
+      "2023-05-03",
+      200
+     ],
+     [
+      10,
+      105,
+      "2023-05-04",
+      300
+     ],
+     [
+      11,
+      105,
+      "2023-05-12",
+      250
+     ],
+     [
+      12,
+      105,
+      "2023-05-13",
+      260
+     ],
+     [
+      13,
+      105,
+      "2023-05-14",
+      270
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "consecutive_start",
+     "consecutive_end"
+    ],
+    "rows": [
+     [
+      101,
+      "2023-05-01",
+      "2023-05-03"
+     ],
+     [
+      105,
+      "2023-05-01",
+      "2023-05-04"
+     ],
+     [
+      105,
+      "2023-05-12",
+      "2023-05-14"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal amount breaks the run",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      1,
+      "2023-05-01",
+      10
+     ],
+     [
+      2,
+      1,
+      "2023-05-02",
+      20
+     ],
+     [
+      3,
+      1,
+      "2023-05-03",
+      20
+     ],
+     [
+      4,
+      1,
+      "2023-05-04",
+      30
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "consecutive_start",
+     "consecutive_end"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "run crosses a month boundary",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      1,
+      "2023-04-29",
+      1
+     ],
+     [
+      2,
+      1,
+      "2023-04-30",
+      2
+     ],
+     [
+      3,
+      1,
+      "2023-05-01",
+      3
+     ],
+     [
+      4,
+      1,
+      "2023-05-02",
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "consecutive_start",
+     "consecutive_end"
+    ],
+    "rows": [
+     [
+      1,
+      "2023-04-29",
+      "2023-05-02"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "increasing amounts on non consecutive days",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      1,
+      "2023-05-01",
+      1
+     ],
+     [
+      2,
+      1,
+      "2023-05-03",
+      2
+     ],
+     [
+      3,
+      1,
+      "2023-05-05",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "consecutive_start",
+     "consecutive_end"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "drop splits two periods",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      1,
+      "2023-05-01",
+      5
+     ],
+     [
+      2,
+      1,
+      "2023-05-02",
+      6
+     ],
+     [
+      3,
+      1,
+      "2023-05-03",
+      7
+     ],
+     [
+      4,
+      1,
+      "2023-05-04",
+      1
+     ],
+     [
+      5,
+      1,
+      "2023-05-05",
+      2
+     ],
+     [
+      6,
+      1,
+      "2023-05-06",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "consecutive_start",
+     "consecutive_end"
+    ],
+    "rows": [
+     [
+      1,
+      "2023-05-01",
+      "2023-05-03"
+     ],
+     [
+      1,
+      "2023-05-04",
+      "2023-05-06"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's m2 leaves the order of several periods of one customer open",
+  "the order of several periods of one customer is not defined by the statement"
+ ]
+}

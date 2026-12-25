@@ -1,0 +1,462 @@
+{
+ "id": "lc-1549",
+ "number": 1549,
+ "title": "The Most Recent Orders for Each Product",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Customers\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| customer_id   | int     |\n| name          | varchar |\n+---------------+---------+\n```\ncustomer_id is the column with unique values for this table.\nThis table contains information about the customers.\n\nTable: Orders\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| order_id      | int     |\n| order_date    | date    |\n| customer_id   | int     |\n| product_id    | int     |\n+---------------+---------+\n```\norder_id is the column with unique values for this table.\nThis table contains information about the orders made by customer_id.\nThere will be no product ordered by the same user more than once in one day.\n\nTable: Products\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| product_id    | int     |\n| product_name  | varchar |\n| price         | int     |\n+---------------+---------+\n```\nproduct_id is the column with unique values for this table.\nThis table contains information about the Products.\n\nWrite a solution to find the most recent order(s) of each product.\n\nReturn the result table ordered by product_name in ascending order and\nin case of a tie by the product_id in ascending order. If there still a tie, order them by\norder_id in ascending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nCustomers table:\n```\n+-------------+-----------+\n| customer_id | name      |\n+-------------+-----------+\n| 1           | Winston   |\n| 2           | Jonathan  |\n| 3           | Annabelle |\n| 4           | Marwan    |\n| 5           | Khaled    |\n+-------------+-----------+\n```\nOrders table:\n```\n+----------+------------+-------------+------------+\n| order_id | order_date | customer_id | product_id |\n+----------+------------+-------------+------------+\n| 1        | 2020-07-31 | 1           | 1          |\n| 2        | 2020-07-30 | 2           | 2          |\n| 3        | 2020-08-29 | 3           | 3          |\n| 4        | 2020-07-29 | 4           | 1          |\n| 5        | 2020-06-10 | 1           | 2          |\n| 6        | 2020-08-01 | 2           | 1          |\n| 7        | 2020-08-01 | 3           | 1          |\n| 8        | 2020-08-03 | 1           | 2          |\n| 9        | 2020-08-07 | 2           | 3          |\n| 10       | 2020-07-15 | 1           | 2          |\n+----------+------------+-------------+------------+\n```\nProducts table:\n```\n+------------+--------------+-------+\n| product_id | product_name | price |\n+------------+--------------+-------+\n| 1          | keyboard     | 120   |\n| 2          | mouse        | 80    |\n| 3          | screen       | 600   |\n| 4          | hard disk    | 450   |\n+------------+--------------+-------+\n```\nOutput:\n```\n+--------------+------------+----------+------------+\n| product_name | product_id | order_id | order_date |\n+--------------+------------+----------+------------+\n| keyboard     | 1          | 6        | 2020-08-01 |\n| keyboard     | 1          | 7        | 2020-08-01 |\n| mouse        | 2          | 8        | 2020-08-03 |\n| screen       | 3          | 3        | 2020-08-29 |\n+--------------+------------+----------+------------+\n```\nExplanation:\nkeyboard's most recent order is in 2020-08-01, it was ordered two times this day.\nmouse's most recent order is in 2020-08-03, it was ordered only once this day.\nscreen's most recent order is in 2020-08-29, it was ordered only once this day.\nThe hard disk was never ordered and we do not include it in the result table.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_10_March_2026_1549.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_19_March_2025_1549.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Customers",
+   "py_name": "customers_df",
+   "primary_key": [
+    "customer_id"
+   ],
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Products",
+   "py_name": "products_df",
+   "primary_key": [
+    "product_id"
+   ],
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Orders",
+   "py_name": "orders_df",
+   "primary_key": [
+    "order_id"
+   ],
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "order_date",
+     "type": "DATE"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: customers_df, products_df, orders_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- m1 23 Dec, 2026\nWITH product_info AS (\n    SELECT\n        p.product_name,\n        p.product_id,\n        o.order_id,\n        o.order_date,\n        DENSE_RANK() OVER(\n            PARTITION BY p.product_id\n            ORDER BY o.order_date DESC\n        ) AS product_ranked\n    FROM \n        Orders o\n    JOIN \n        products p\n    ON\n        o.product_id=p.product_id\n)\nSELECT\n    product_name,\n    product_id,\n    order_id,\n    order_date\nFROM \n    product_info\nWHERE\n    product_ranked = 1\nORDER BY\n    product_name,\n    product_id,\n    order_id ;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH latest_orders AS (\n    SELECT\n        product_id,\n        MAX(order_date) AS max_date\n    FROM Orders\n    GROUP BY product_id\n)\nSELECT\n    p.product_name,\n    p.product_id,\n    o.order_id,\n    o.order_date\nFROM Orders o\nJOIN latest_orders l\n    ON o.product_id = l.product_id\n   AND o.order_date = l.max_date\nJOIN Products p\n    ON p.product_id = o.product_id\nORDER BY p.product_name, p.product_id, o.order_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# improve: orders_df['product_rank'] = ... writes into the input frame; use .assign(product_rank=...) so orders_df is untouched\n#for each product if ordered find the most recent order_date\norders_df['product_rank'] = (\n                                orders_df\n                                .groupby('product_id')['order_date']\n                                .rank(method = 'dense', ascending = False)\n)\norders_df = orders_df[orders_df['product_rank'] == 1].reset_index()[['product_id','order_id','order_date']]\n\n# get the product_name and sort based on condition.\ndf = (\n        orders_df.merge(products_df, on ='product_id')\n        .sort_values(by = ['product_name','product_id','order_id'])\n        [['product_name','product_id','order_id','order_date']]\n)\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "# m2 using max agg function\n\nrecent_order_df = orders_df.groupby('product_id')['order_date'].max().reset_index()\n\ndf = (\n        orders_df.merge(recent_order_df, on = ['product_id','order_date'])\n        .merge(products_df, on ='product_id')\n        .sort_values(by = ['product_name','product_id','order_id'])\n        [['product_name','product_id','order_id','order_date']]\n)\nprint(df)"
+   },
+   {
+    "label": "m3",
+    "code": "# m3 using transform \nlatest_dates = orders_df.groupby('product_id')['order_date'].transform('max')\n\ndf = (\n    orders_df[orders_df['order_date'] == latest_dates]\n    .merge(products_df, on='product_id')\n    .sort_values(['product_name','product_id','order_id'])\n    [['product_name','product_id','order_id','order_date']]\n)\n\nprint(df)"
+   },
+   {
+    "label": "m4",
+    "code": "# m4 23 Dec, 2026\ndf = (\n    orders_df.merge(products_df, how='inner', on='product_id')\n    .assign(\n        product_ranked=lambda d:d.groupby(['product_name', 'product_id'])['order_date'].rank(method = 'dense', ascending=False)\n    )\n    .loc[lambda d:d['product_ranked']==1]\n    .sort_values(['product_name', 'product_id', 'order_id'])\n    [['product_name', 'product_id', 'order_id', 'order_date']]\n    .reset_index(drop=True)\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH product_info AS (\n    SELECT\n        p.product_name,\n        p.product_id,\n        o.order_id,\n        o.order_date,\n        DENSE_RANK() OVER(\n            PARTITION BY p.product_id\n            ORDER BY o.order_date DESC\n        ) AS product_ranked\n    FROM\n        Orders o\n    JOIN\n        products p\n    ON\n        o.product_id=p.product_id\n)\nSELECT\n    product_name,\n    product_id,\n    order_id,\n    order_date\nFROM\n    product_info\nWHERE\n    product_ranked = 1\nORDER BY\n    product_name,\n    product_id,\n    order_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "Winston"
+     ],
+     [
+      2,
+      "Jonathan"
+     ],
+     [
+      3,
+      "Annabelle"
+     ],
+     [
+      4,
+      "Marwan"
+     ],
+     [
+      5,
+      "Khaled"
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "keyboard",
+      120
+     ],
+     [
+      2,
+      "mouse",
+      80
+     ],
+     [
+      3,
+      "screen",
+      600
+     ],
+     [
+      4,
+      "hard disk",
+      450
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-07-31",
+      1,
+      1
+     ],
+     [
+      2,
+      "2020-07-30",
+      2,
+      2
+     ],
+     [
+      3,
+      "2020-08-29",
+      3,
+      3
+     ],
+     [
+      4,
+      "2020-07-29",
+      4,
+      1
+     ],
+     [
+      5,
+      "2020-06-10",
+      1,
+      2
+     ],
+     [
+      6,
+      "2020-08-01",
+      2,
+      1
+     ],
+     [
+      7,
+      "2020-08-01",
+      3,
+      1
+     ],
+     [
+      8,
+      "2020-08-03",
+      1,
+      2
+     ],
+     [
+      9,
+      "2020-08-07",
+      2,
+      3
+     ],
+     [
+      10,
+      "2020-07-15",
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_name",
+     "product_id",
+     "order_id",
+     "order_date"
+    ],
+    "rows": [
+     [
+      "keyboard",
+      1,
+      6,
+      "2020-08-01"
+     ],
+     [
+      "keyboard",
+      1,
+      7,
+      "2020-08-01"
+     ],
+     [
+      "mouse",
+      2,
+      8,
+      "2020-08-03"
+     ],
+     [
+      "screen",
+      3,
+      3,
+      "2020-08-29"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "several orders on the latest date",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "pen",
+      5
+     ]
+    ],
+    "Orders": [
+     [
+      9,
+      "2020-05-02",
+      1,
+      1
+     ],
+     [
+      4,
+      "2020-05-02",
+      2,
+      1
+     ],
+     [
+      1,
+      "2020-05-01",
+      3,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_name",
+     "product_id",
+     "order_id",
+     "order_date"
+    ],
+    "rows": [
+     [
+      "pen",
+      1,
+      4,
+      "2020-05-02"
+     ],
+     [
+      "pen",
+      1,
+      9,
+      "2020-05-02"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same product name with different ids",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ]
+    ],
+    "Products": [
+     [
+      2,
+      "pen",
+      5
+     ],
+     [
+      1,
+      "pen",
+      6
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-05-09",
+      1,
+      2
+     ],
+     [
+      2,
+      "2020-05-01",
+      2,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_name",
+     "product_id",
+     "order_id",
+     "order_date"
+    ],
+    "rows": [
+     [
+      "pen",
+      1,
+      2,
+      "2020-05-01"
+     ],
+     [
+      "pen",
+      2,
+      1,
+      "2020-05-09"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "product never ordered is omitted",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "A"
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "zip",
+      1
+     ],
+     [
+      2,
+      "axe",
+      2
+     ],
+     [
+      3,
+      "cup",
+      3
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2019-12-31",
+      1,
+      1
+     ],
+     [
+      2,
+      "2020-01-01",
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_name",
+     "product_id",
+     "order_id",
+     "order_date"
+    ],
+    "rows": [
+     [
+      "axe",
+      2,
+      2,
+      "2020-01-01"
+     ],
+     [
+      "zip",
+      1,
+      1,
+      "2019-12-31"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

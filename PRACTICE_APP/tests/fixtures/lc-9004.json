@@ -1,0 +1,132 @@
+{
+ "id": "lc-9004",
+ "number": 9004,
+ "title": "First Login Date",
+ "topic": "FIXTURE",
+ "difficulty": "Medium",
+ "statement_md": "Report the first login date, the last login and the days since signup.",
+ "source_files": {},
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Logins",
+   "py_name": "logins",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "login_at",
+     "type": "DATETIME"
+    },
+    {
+     "name": "signup",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT user_id, DATE(MIN(login_at)) AS first_day, MAX(login_at) AS last_login, DATEDIFF(MIN(login_at), MIN(signup)) AS gap\nFROM Logins GROUP BY user_id"
+   },
+   {
+    "label": "m2 wrong",
+    "code": "SELECT user_id, DATE(MIN(login_at)) AS first_day, MAX(login_at) AS last_login, 0 AS gap FROM Logins GROUP BY user_id"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "g = logins.groupby('user_id', as_index=False).agg(\n    first_day=('login_at', 'min'), last_login=('login_at', 'max'), signup=('signup', 'min'))\ng['first_day'] = g['first_day'].dt.normalize()\ng['gap'] = (g['first_day'] - g['signup']).dt.days\nprint(g[['user_id', 'first_day', 'last_login', 'gap']])"
+   }
+  ]
+ },
+ "reference_sql": "SELECT user_id, DATE(MIN(login_at)) AS first_day, MAX(login_at) AS last_login, DATEDIFF(MIN(login_at), MIN(signup)) AS gap\nFROM Logins GROUP BY user_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Logins": [
+     [
+      1,
+      "2020-02-12 08:30:00",
+      "2020-02-10"
+     ],
+     [
+      1,
+      "2020-02-13 00:00:00",
+      "2020-02-10"
+     ],
+     [
+      2,
+      "2020-02-29 23:59:59",
+      "2020-02-28"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "first_day",
+     "last_login",
+     "gap"
+    ],
+    "rows": [
+     [
+      1,
+      "2020-02-12",
+      "2020-02-13",
+      2
+     ],
+     [
+      2,
+      "2020-02-29",
+      "2020-02-29 23:59:59",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "year change",
+   "kind": "edge",
+   "data": {
+    "Logins": [
+     [
+      5,
+      "2021-01-01 00:00:00",
+      "2020-12-31"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "first_day",
+     "last_login",
+     "gap"
+    ],
+    "rows": [
+     [
+      5,
+      "2021-01-01",
+      "2021-01-01",
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

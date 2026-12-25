@@ -1,0 +1,268 @@
+{
+ "id": "lc-2504",
+ "number": 2504,
+ "title": "Concatenate the Name and the Profession",
+ "topic": "STRING",
+ "difficulty": "Easy",
+ "statement_md": "Table: Person\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| person_id   | int     |\n| name        | varchar |\n| profession  | ENUM    |\n+-------------+---------+\n```\nperson_id is the primary key for this table.\nEach row in this table contains a person's ID, name, and profession.\nThe profession column is an enum of the type ('Doctor', 'Singer', 'Actor', 'Player', 'Engineer', or 'Lawyer').\n\nWrite an SQL query to report each person's name followed by the first letter of their profession\nenclosed in parentheses.\nReturn the result table ordered by person_id in descending order.\n\nPerson table:\n```\n+-----------+-------+------------+\n| person_id | name  | profession |\n+-----------+-------+------------+\n| 1         | Alex  | Singer     |\n| 3         | Alice | Actor      |\n| 2         | Bob   | Player     |\n| 4         | Messi | Doctor     |\n| 6         | Tyson | Engineer   |\n| 5         | Meir  | Lawyer     |\n+-----------+-------+------------+\n```\nOutput:\n```\n+-----------+----------+\n| person_id | name     |\n+-----------+----------+\n| 6         | Tyson(E) |\n| 5         | Meir(L)  |\n| 4         | Messi(D) |\n| 3         | Alice(A) |\n| 2         | Bob(P)   |\n| 1         | Alex(S)  |\n+-----------+----------+\n```",
+ "source_files": {
+  "sql": "STRING/SQL/EASY/Leetcode_22_Sept_2024_2504.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Person",
+   "py_name": "person",
+   "columns": [
+    {
+     "name": "person_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(30)"
+    },
+    {
+     "name": "profession",
+     "type": "ENUM('Doctor','Singer','Actor','Player','Engineer','Lawyer')"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: person\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT person_id, CONCAT(name, '(', LEFT(profession, 1), ')') AS name\nFROM Person\nORDER BY 1 DESC;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT person_id, CONCAT(name, '(', LEFT(profession, 1), ')') AS name\nFROM Person\nORDER BY 1 DESC",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Person": [
+     [
+      1,
+      "Alex",
+      "Singer"
+     ],
+     [
+      3,
+      "Alice",
+      "Actor"
+     ],
+     [
+      2,
+      "Bob",
+      "Player"
+     ],
+     [
+      4,
+      "Messi",
+      "Doctor"
+     ],
+     [
+      6,
+      "Tyson",
+      "Engineer"
+     ],
+     [
+      5,
+      "Meir",
+      "Lawyer"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "person_id",
+     "name"
+    ],
+    "rows": [
+     [
+      6,
+      "Tyson(E)"
+     ],
+     [
+      5,
+      "Meir(L)"
+     ],
+     [
+      4,
+      "Messi(D)"
+     ],
+     [
+      3,
+      "Alice(A)"
+     ],
+     [
+      2,
+      "Bob(P)"
+     ],
+     [
+      1,
+      "Alex(S)"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "every profession initial",
+   "kind": "edge",
+   "data": {
+    "Person": [
+     [
+      1,
+      "A",
+      "Doctor"
+     ],
+     [
+      2,
+      "B",
+      "Singer"
+     ],
+     [
+      3,
+      "C",
+      "Actor"
+     ],
+     [
+      4,
+      "D",
+      "Player"
+     ],
+     [
+      5,
+      "E",
+      "Engineer"
+     ],
+     [
+      6,
+      "F",
+      "Lawyer"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "person_id",
+     "name"
+    ],
+    "rows": [
+     [
+      6,
+      "F(L)"
+     ],
+     [
+      5,
+      "E(E)"
+     ],
+     [
+      4,
+      "D(P)"
+     ],
+     [
+      3,
+      "C(A)"
+     ],
+     [
+      2,
+      "B(S)"
+     ],
+     [
+      1,
+      "A(D)"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ids ordered numerically descending",
+   "kind": "edge",
+   "data": {
+    "Person": [
+     [
+      2,
+      "Zed",
+      "Actor"
+     ],
+     [
+      10,
+      "Amy",
+      "Doctor"
+     ],
+     [
+      9,
+      "Bob",
+      "Lawyer"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "person_id",
+     "name"
+    ],
+    "rows": [
+     [
+      10,
+      "Amy(D)"
+     ],
+     [
+      9,
+      "Bob(L)"
+     ],
+     [
+      2,
+      "Zed(A)"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "duplicate names with spaces",
+   "kind": "edge",
+   "data": {
+    "Person": [
+     [
+      1,
+      "Ann Lee",
+      "Singer"
+     ],
+     [
+      2,
+      "Ann Lee",
+      "Singer"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "person_id",
+     "name"
+    ],
+    "rows": [
+     [
+      2,
+      "Ann Lee(S)"
+     ],
+     [
+      1,
+      "Ann Lee(S)"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

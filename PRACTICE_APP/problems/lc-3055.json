@@ -1,0 +1,473 @@
+{
+ "id": "lc-3055",
+ "number": 3055,
+ "title": "Top Percentile Fraud",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Fraud\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| policy_id   | int     |\n| state       | varchar |\n| fraud_score | int     |\n+-------------+---------+\n```\npolicy_id is column of unique values for this table.\nThis table contains policy id, state, and fraud score.\nThe Leetcode Insurance Corp has developed an ML-driven predictive model to detect the likelihood of\nfraudulent claims. Consequently, they allocate their most seasoned claim adjusters to address\n the top 5% of claims flagged by this model.\n\nWrite a solution to find the top 5 percentile of claims from each state.\nReturn the result table ordered by state in ascending order, fraud_score in descending order,\nand policy_id in ascending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nFraud table:\n```\n+-----------+------------+-------------+\n| policy_id | state      | fraud_score |\n+-----------+------------+-------------+\n| 1         | California | 0.92        |\n| 2         | California | 0.68        |\n| 3         | California | 0.17        |\n| 4         | New York   | 0.94        |\n| 5         | New York   | 0.81        |\n| 6         | New York   | 0.77        |\n| 7         | Texas      | 0.98        |\n| 8         | Texas      | 0.97        |\n| 9         | Texas      | 0.96        |\n| 10        | Florida    | 0.97        |\n| 11        | Florida    | 0.98        |\n| 12        | Florida    | 0.78        |\n| 13        | Florida    | 0.88        |\n| 14        | Florida    | 0.66        |\n+-----------+------------+-------------+\n```\nOutput:\n```\n+-----------+------------+-------------+\n| policy_id | state      | fraud_score |\n+-----------+------------+-------------+\n| 1         | California | 0.92        |\n| 11        | Florida    | 0.98        |\n| 4         | New York   | 0.94        |\n| 7         | Texas      | 0.98        |\n+-----------+------------+-------------+\n```\nExplanation\n- For the state of California, only policy ID 1, with a fraud score of 0.92, falls within the\n top 5 percentile for this state.\n- For the state of Florida, only policy ID 11, with a fraud score of 0.98, falls within the top\n 5 percentile for this state.\n- For the state of New York, only policy ID 4, with a fraud score of 0.94, falls within the top\n 5 percentile for this state.\n- For the state of Texas, only policy ID 7, with a fraud score of 0.98, falls within the top 5\npercentile for this state.\nOutput table is ordered by state in ascending order, fraud score in descending order, and policy\nID in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_24_Dec_2025_3055.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_24_Dec_2024_3055.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Fraud",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "policy_id",
+     "type": "INT"
+    },
+    {
+     "name": "state",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "fraud_score",
+     "type": "DECIMAL(5,2)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT policy_id, state, fraud_score,rnk\nFROM (\n    SELECT *, \n        PERCENT_RANK() OVER(\n            PARTITION BY state \n            ORDER BY fraud_score DESC\n        ) as rnk\n    FROM Fraud\n) a \nWHERE rnk <=0.05\nORDER BY state ASC, fraud_score DESC, policy_id ASC;;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH ranked AS (\n    SELECT *,\n           ROW_NUMBER() OVER (\n               PARTITION BY state \n               ORDER BY fraud_score DESC, policy_id ASC\n           ) AS rn,\n           COUNT(*) OVER (PARTITION BY state) AS cnt\n    FROM Fraud\n)\nSELECT policy_id, state, fraud_score\nFROM ranked\nWHERE rn <= CEIL(0.05 * cnt)\nORDER BY state ASC, fraud_score DESC, policy_id ASC;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = df.sort_values(['fraud_score','state','policy_id'], ascending= [False, True, True])\n\ndf['rank'] = df.groupby('state')['fraud_score'].cumcount() +1\ndf['count_holders'] = df.groupby('state')['policy_id'].transform('count')\n\ndf = (df[df['rank'] <= np.ceil(df['count_holders'] * 0.05)]\n      [['policy_id','state','fraud_score']]\n      .sort_values(['state','fraud_score','policy_id'], ascending= [True, False, True])\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT policy_id, state, fraud_score\nFROM (\n    SELECT f.*, PERCENT_RANK() OVER (PARTITION BY state ORDER BY fraud_score DESC) AS pr\n    FROM Fraud f\n) t\nWHERE pr <= 0.05\nORDER BY state, fraud_score DESC, policy_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Fraud": [
+     [
+      1,
+      "California",
+      0.92
+     ],
+     [
+      2,
+      "California",
+      0.68
+     ],
+     [
+      3,
+      "California",
+      0.17
+     ],
+     [
+      4,
+      "New York",
+      0.94
+     ],
+     [
+      5,
+      "New York",
+      0.81
+     ],
+     [
+      6,
+      "New York",
+      0.77
+     ],
+     [
+      7,
+      "Texas",
+      0.98
+     ],
+     [
+      8,
+      "Texas",
+      0.97
+     ],
+     [
+      9,
+      "Texas",
+      0.96
+     ],
+     [
+      10,
+      "Florida",
+      0.97
+     ],
+     [
+      11,
+      "Florida",
+      0.98
+     ],
+     [
+      12,
+      "Florida",
+      0.78
+     ],
+     [
+      13,
+      "Florida",
+      0.88
+     ],
+     [
+      14,
+      "Florida",
+      0.66
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "policy_id",
+     "state",
+     "fraud_score"
+    ],
+    "rows": [
+     [
+      1,
+      "California",
+      0.92
+     ],
+     [
+      11,
+      "Florida",
+      0.98
+     ],
+     [
+      4,
+      "New York",
+      0.94
+     ],
+     [
+      7,
+      "Texas",
+      0.98
+     ]
+    ]
+   }
+  },
+  {
+   "name": "tied top scores all returned",
+   "kind": "edge",
+   "data": {
+    "Fraud": [
+     [
+      3,
+      "A",
+      0.9
+     ],
+     [
+      1,
+      "A",
+      0.9
+     ],
+     [
+      2,
+      "A",
+      0.5
+     ],
+     [
+      4,
+      "B",
+      0.1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "policy_id",
+     "state",
+     "fraud_score"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      0.9
+     ],
+     [
+      3,
+      "A",
+      0.9
+     ],
+     [
+      4,
+      "B",
+      0.1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "second place inside five percent of twenty one claims",
+   "kind": "edge",
+   "data": {
+    "Fraud": [
+     [
+      1,
+      "A",
+      0.01
+     ],
+     [
+      2,
+      "A",
+      0.02
+     ],
+     [
+      3,
+      "A",
+      0.03
+     ],
+     [
+      4,
+      "A",
+      0.04
+     ],
+     [
+      5,
+      "A",
+      0.05
+     ],
+     [
+      6,
+      "A",
+      0.06
+     ],
+     [
+      7,
+      "A",
+      0.07
+     ],
+     [
+      8,
+      "A",
+      0.08
+     ],
+     [
+      9,
+      "A",
+      0.09
+     ],
+     [
+      10,
+      "A",
+      0.1
+     ],
+     [
+      11,
+      "A",
+      0.11
+     ],
+     [
+      12,
+      "A",
+      0.12
+     ],
+     [
+      13,
+      "A",
+      0.13
+     ],
+     [
+      14,
+      "A",
+      0.14
+     ],
+     [
+      15,
+      "A",
+      0.15
+     ],
+     [
+      16,
+      "A",
+      0.16
+     ],
+     [
+      17,
+      "A",
+      0.17
+     ],
+     [
+      18,
+      "A",
+      0.18
+     ],
+     [
+      19,
+      "A",
+      0.19
+     ],
+     [
+      20,
+      "A",
+      0.2
+     ],
+     [
+      21,
+      "A",
+      0.21
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "policy_id",
+     "state",
+     "fraud_score"
+    ],
+    "rows": [
+     [
+      21,
+      "A",
+      0.21
+     ],
+     [
+      20,
+      "A",
+      0.2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single claim per state ordered by state",
+   "kind": "edge",
+   "data": {
+    "Fraud": [
+     [
+      1,
+      "Texas",
+      0.2
+     ],
+     [
+      2,
+      "Ohio",
+      0.99
+     ],
+     [
+      3,
+      "Iowa",
+      0.01
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "policy_id",
+     "state",
+     "fraud_score"
+    ],
+    "rows": [
+     [
+      3,
+      "Iowa",
+      0.01
+     ],
+     [
+      2,
+      "Ohio",
+      0.99
+     ],
+     [
+      1,
+      "Texas",
+      0.2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "second place outside five percent of ten claims",
+   "kind": "edge",
+   "data": {
+    "Fraud": [
+     [
+      1,
+      "A",
+      0.05
+     ],
+     [
+      2,
+      "A",
+      0.1
+     ],
+     [
+      3,
+      "A",
+      0.15
+     ],
+     [
+      4,
+      "A",
+      0.2
+     ],
+     [
+      5,
+      "A",
+      0.25
+     ],
+     [
+      6,
+      "A",
+      0.3
+     ],
+     [
+      7,
+      "A",
+      0.35
+     ],
+     [
+      8,
+      "A",
+      0.4
+     ],
+     [
+      9,
+      "A",
+      0.45
+     ],
+     [
+      10,
+      "A",
+      0.5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "policy_id",
+     "state",
+     "fraud_score"
+    ],
+    "rows": [
+     [
+      10,
+      "A",
+      0.5
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's m1 has an extra column; m2 cuts ties at the 5 percent limit by policy_id"
+ ]
+}

@@ -1,0 +1,192 @@
+{
+ "id": "lc-3150",
+ "number": 3150,
+ "title": "Invalid Tweets II",
+ "topic": "STRING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Tweets\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| tweet_id    | int     |\n| content     | varchar |\n+-------------+---------+\n```\ntweet_id is the primary key (column with unique values) for this table.\nThis table contains all the tweets in a social media app.\n\nWrite a solution to find invalid tweets. A tweet is considered invalid if it meets any of the following criteria:\nIt exceeds 140 characters in length.\nIt has more than 3 mentions.\nIt includes more than 3 hashtags.\nReturn the result table ordered by tweet_id in ascending order.\nThe result format is in the following example.\n\nExample:\nInput:\nTweets table:\n```\n+----------+-----------------------------------------------------------------------------------+\n| tweet_id | content                                                                           |\n+----------+-----------------------------------------------------------------------------------+\n| 1        | Traveling, exploring, and living my best life @JaneSmith @SaraJohnson @LisaTaylor |\n|          | @MikeBrown #Foodie #Fitness #Learning                                             |\n| 2        | Just had the best dinner with friends! #Foodie #Friends #Fun                      |\n| 4        | Working hard on my new project #Work #Goals #Productivity #Fun                    |\n+----------+-----------------------------------------------------------------------------------+\n```\nOutput:\n```\n+----------+\n| tweet_id |\n+----------+\n| 1        |\n| 4        |\n+----------+\n```\nExplanation:\ntweet_id 1 contains 4 mentions.\ntweet_id 4 contains 4 hashtags.\nOutput table is ordered by tweet_id in ascending order.",
+ "source_files": {
+  "sql": "STRING/SQL/MEDIUM/Leetcode_17_July_2024_3150.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Tweets",
+   "py_name": "tweets",
+   "columns": [
+    {
+     "name": "tweet_id",
+     "type": "INT"
+    },
+    {
+     "name": "content",
+     "type": "VARCHAR(500)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: tweets\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT tweet_id\nFROM Tweets\nWHERE CHAR_LENGTH(content) > 140\n    OR (CHAR_LENGTH(content) - CHAR_LENGTH(REPLACE(content, '@', ''))) > 3\n    OR (CHAR_LENGTH(content) - CHAR_LENGTH(REPLACE(content, '#', ''))) > 3\nORDER BY 1;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT tweet_id\nFROM Tweets\nWHERE CHAR_LENGTH(content) > 140\n    OR (CHAR_LENGTH(content) - CHAR_LENGTH(REPLACE(content, '@', ''))) > 3\n    OR (CHAR_LENGTH(content) - CHAR_LENGTH(REPLACE(content, '#', ''))) > 3\nORDER BY 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Tweets": [
+     [
+      1,
+      "Traveling, exploring, and living my best life @JaneSmith @SaraJohnson @LisaTaylor @MikeBrown #Foodie #Fitness #Learning"
+     ],
+     [
+      2,
+      "Just had the best dinner with friends! #Foodie #Friends #Fun"
+     ],
+     [
+      4,
+      "Working hard on my new project #Work #Goals #Productivity #Fun"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "tweet_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "exactly 140 characters is valid, 141 is not",
+   "kind": "edge",
+   "data": {
+    "Tweets": [
+     [
+      2,
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     ],
+     [
+      1,
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "tweet_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "exactly three mentions and hashtags is valid",
+   "kind": "edge",
+   "data": {
+    "Tweets": [
+     [
+      1,
+      "@a @b @c #x #y #z"
+     ],
+     [
+      2,
+      "@a @b @c @d"
+     ],
+     [
+      3,
+      "#a#b#c#d"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "tweet_id"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "mentions and hashtags counted separately",
+   "kind": "edge",
+   "data": {
+    "Tweets": [
+     [
+      1,
+      "@a @b #c #d"
+     ],
+     [
+      2,
+      "hello"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "tweet_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "several violations reported once in id order",
+   "kind": "edge",
+   "data": {
+    "Tweets": [
+     [
+      9,
+      "@a@a@a@a#b#b#b#bxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     ],
+     [
+      3,
+      "#a #b #c #d"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "tweet_id"
+    ],
+    "rows": [
+     [
+      3
+     ],
+     [
+      9
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data taken from the statement; the SQL file holds a longer list (16 rows)"
+ ]
+}

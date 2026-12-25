@@ -1,0 +1,178 @@
+{
+ "id": "lc-2985",
+ "number": 2985,
+ "title": "Calculate Compressed Mean",
+ "topic": "MISC",
+ "difficulty": "Easy",
+ "statement_md": "Table: Orders\n```\n+-------------------+------+\n| Column Name       | Type |\n+-------------------+------+\n| order_id          | int  |\n| item_count        | int  |\n| order_occurrences | int  |\n+-------------------+------+\n```\norder_id is column of unique values for this table.\nThis table contains order_id, item_count, and order_occurrences.\n\nWrite a solution to calculate the average number of items per order, rounded to 2 decimal places.\n\nReturn the result table in any order.\n\nOrders table:\n```\n+----------+------------+-------------------+\n| order_id | item_count | order_occurrences |\n+----------+------------+-------------------+\n| 10       | 1          | 500               |\n| 11       | 2          | 1000              |\n| 12       | 3          | 800               |\n| 13       | 4          | 1000              |\n+----------+------------+-------------------+\n```\nOutput\n```\n+-------------------------+\n| average_items_per_order |\n+-------------------------+\n| 2.70                    |\n+-------------------------+\n```\nExplanation\nThe calculation is as follows:\n - Total items: (1 * 500) + (2 * 1000) + (3 * 800) + (4 * 1000) = 8900\n - Total orders: 500 + 1000 + 800 + 1000 = 3300\n - Therefore, the average items per order is 8900 / 3300 = 2.70",
+ "source_files": {
+  "sql": "MISC/SQL/EASY/Leetcode_26_July_2025_2985.sql",
+  "pandas": "MISC/PANDAS/EASY/Leetcode_15_May_2026_2985.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Orders",
+   "py_name": "orders",
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "item_count",
+     "type": "INT"
+    },
+    {
+     "name": "order_occurrences",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: orders\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n    ROUND(\n        SUM(item_count * order_occurrences)/\n        SUM(order_occurrences)\n    ,2) AS average_items_per_order\nFROM Orders;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = pd.DataFrame({\n    \"total_items\": [\n        (orders['item_count'] * orders['order_occurrences']).sum()\n    ],\n    \"total_orders\": [\n        orders['order_occurrences'].sum()\n    ]\n})\n\ndf['average_items_per_order'] = ((df['total_items']/df['total_orders']) + 1e-9).round(2)\ndf = df[['average_items_per_order']]\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "result = (\n    orders\n    .assign(\n        weighted_items=lambda d:\n        d['item_count'] * d['order_occurrences']\n    )\n)\n\navg = round(\n    result['weighted_items'].sum()\n    /\n    result['order_occurrences'].sum(),\n    2\n)\ndf = pd.DataFrame({\n    \"average_items_per_order\": [avg]\n})\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    ROUND(\n        SUM(item_count * order_occurrences)/\n        SUM(order_occurrences)\n    ,2) AS average_items_per_order\nFROM Orders",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Orders": [
+     [
+      10,
+      1,
+      500
+     ],
+     [
+      11,
+      2,
+      1000
+     ],
+     [
+      12,
+      3,
+      800
+     ],
+     [
+      13,
+      4,
+      1000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_items_per_order"
+    ],
+    "rows": [
+     [
+      2.7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "weighted mean is not plain mean",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      99
+     ],
+     [
+      2,
+      10,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_items_per_order"
+    ],
+    "rows": [
+     [
+      1.09
+     ]
+    ]
+   }
+  },
+  {
+   "name": "repeating decimal rounded",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_items_per_order"
+    ],
+    "rows": [
+     [
+      1.67
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single row",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      7,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_items_per_order"
+    ],
+    "rows": [
+     [
+      7
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

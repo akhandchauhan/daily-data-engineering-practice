@@ -1,0 +1,239 @@
+{
+ "id": "lc-3051",
+ "number": 3051,
+ "title": "Find Candidates for Data Scientist Position",
+ "topic": "GROUPBY",
+ "difficulty": "Easy",
+ "statement_md": "Table: Candidates\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| candidate_id | int     |\n| skill        | varchar |\n+--------------+---------+\n```\n(candidate_id, skill) is the primary key (columns with unique values) for this table.\nEach row includes candidate_id and skill.\n\nWrite a query to find the candidates best suited for a Data Scientist position.\nThe candidate must be proficient in  Python, Tableau, and  PostgreSQL.\nReturn the result table ordered by candidate_id in ascending order.\n\nInput:\nCandidates table:\n```\n+---------------+--------------+\n| candidate_id  | skill        |\n+---------------+--------------+\n| 123           | Python       |\n| 234           | R            |\n| 123           | Tableau      |\n| 123           | PostgreSQL   |\n| 234           | PowerBI      |\n| 234           | SQL Server   |\n| 147           | Python       |\n| 147           | Tableau      |\n| 147           | Java         |\n| 147           | PostgreSQL   |\n| 256           | Tableau      |\n| 102           | DataAnalysis |\n+---------------+--------------+\n```\nOutput:\n```\n+--------------+\n| candidate_id |\n+--------------+\n| 123          |\n| 147          |\n+--------------+\n```\nExplanation:\n- Candidates 123 and 147 possess the necessary skills in Python, Tableau, and\nPostgreSQL for the data scientist position.\n- Candidates 234 and 102 do not possess any of the required skills for this position.\n- Candidate 256 has proficiency in Tableau but is missing skills in Python and\nPostgreSQL.\nThe output table is sorted by candidate_id in ascending order.",
+ "source_files": {
+  "sql": "GROUPBY/SQL/EASY/Leetcode_21_Sept_2024_3051.sql",
+  "pandas": "GROUPBY/PANDAS/EASY/Leetcode_16_April_2026_3051.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Candidates",
+   "py_name": "candidates",
+   "columns": [
+    {
+     "name": "candidate_id",
+     "type": "INT"
+    },
+    {
+     "name": "skill",
+     "type": "VARCHAR(30)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: candidates\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT candidate_id\nFROM Candidates \nWHERE skill IN ('Python','Tableau','PostgreSQL')\nGROUP BY candidate_id\nHAVING COUNT(DISTINCT skill) = 3\nORDER BY candidate_id;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT candidate_id\nFROM (\n    SELECT \n        candidate_id,\n        MAX(skill = 'Python') AS has_python,\n        MAX(skill = 'Tableau') AS has_tableau,\n        MAX(skill = 'PostgreSQL') AS has_pg\n    FROM Candidates\n    GROUP BY candidate_id\n) t\nWHERE has_python = 1 AND has_tableau = 1 AND has_pg = 1\nORDER BY candidate_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    candidates[candidates['skill'].isin(['Python','Tableau','PostgreSQL'])]\n    .groupby('candidate_id', as_index = False)['skill']\n    .nunique()\n    .loc[lambda d: d['skill'] == 3]\n    .reset_index(drop = True)\n    .sort_values('candidate_id')\n    [['candidate_id']]\n)\n\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n        candidates.assign(\n        python_flag = (candidates['skill'] == 'Python').astype(int),\n        tableau_flag = (candidates['skill'] == 'Tableau').astype(int),\n        postgres_flag = (candidates['skill'] == 'PostgreSQL').astype(int)\n        )\n        .groupby('candidate_id', as_index= False)\n        .agg(\n            python_total = ('python_flag','max'),\n            tableau_total  = ('tableau_flag','max'),\n            postgres_total  = ('postgres_flag','max')\n        )\n        .loc[lambda d: (d['python_total'] == 1) & \n                       (d['tableau_total'] == 1) & \n                       (d['postgres_total'] == 1)\n             ]\n        .reset_index(drop = True)\n        .sort_values('candidate_id')\n        [['candidate_id']]\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT candidate_id\nFROM Candidates\nWHERE skill IN ('Python','Tableau','PostgreSQL')\nGROUP BY candidate_id\nHAVING COUNT(DISTINCT skill) = 3\nORDER BY candidate_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Candidates": [
+     [
+      123,
+      "Python"
+     ],
+     [
+      234,
+      "R"
+     ],
+     [
+      123,
+      "Tableau"
+     ],
+     [
+      123,
+      "PostgreSQL"
+     ],
+     [
+      234,
+      "PowerBI"
+     ],
+     [
+      234,
+      "SQL Server"
+     ],
+     [
+      147,
+      "Python"
+     ],
+     [
+      147,
+      "Tableau"
+     ],
+     [
+      147,
+      "Java"
+     ],
+     [
+      147,
+      "PostgreSQL"
+     ],
+     [
+      256,
+      "Tableau"
+     ],
+     [
+      102,
+      "DataAnalysis"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "candidate_id"
+    ],
+    "rows": [
+     [
+      123
+     ],
+     [
+      147
+     ]
+    ]
+   }
+  },
+  {
+   "name": "two of three skills",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Python"
+     ],
+     [
+      1,
+      "Tableau"
+     ],
+     [
+      2,
+      "Python"
+     ],
+     [
+      2,
+      "PostgreSQL"
+     ],
+     [
+      2,
+      "R"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "candidate_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "extra skills allowed and sorted by id",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      9,
+      "Python"
+     ],
+     [
+      9,
+      "Tableau"
+     ],
+     [
+      9,
+      "PostgreSQL"
+     ],
+     [
+      9,
+      "R"
+     ],
+     [
+      2,
+      "PostgreSQL"
+     ],
+     [
+      2,
+      "Python"
+     ],
+     [
+      2,
+      "Tableau"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "candidate_id"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "name": "three skills but not the required ones",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Python"
+     ],
+     [
+      1,
+      "Tableau"
+     ],
+     [
+      1,
+      "MySQL"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "candidate_id"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

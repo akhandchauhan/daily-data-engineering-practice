@@ -1,0 +1,261 @@
+{
+ "id": "lc-2010",
+ "number": 2010,
+ "title": "The Number of Seniors and Juniors to Join the Company II",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Candidates\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| employee_id | int  |\n| experience  | enum |\n| salary      | int  |\n+-------------+------+\n```\nemployee_id is the primary key column for this table.\nexperience is an enum with one of the values ('Senior', 'Junior').\nEach row of this table indicates the id of a candidate, their monthly salary,\n and their experience.\nThe salary of each candidate is guaranteed to be unique.\n\nA company wants to hire new employees. The budget of the company for the salaries\nis $70000. The company's criteria for hiring are:\n\nKeep hiring the senior with the smallest salary until you cannot hire any more seniors.\nUse the remaining budget to hire the junior with the smallest salary.\nKeep hiring the junior with the smallest salary until you cannot hire any more juniors.\n\nWrite an SQL query to find the ids of seniors and juniors hired under the mentioned\ncriteria.\n\nInput:\nCandidates table:\n```\n+-------------+------------+--------+\n| employee_id | experience | salary |\n+-------------+------------+--------+\n| 1           | Junior     | 10000  |\n| 9           | Junior     | 15000  |\n| 2           | Senior     | 20000  |\n| 11          | Senior     | 16000  |\n| 13          | Senior     | 50000  |\n| 4           | Junior     | 40000  |\n+-------------+------------+--------+\n```\nOutput:\n```\n+-------------+\n| employee_id |\n+-------------+\n| 11          |\n| 2           |\n| 1           |\n| 9           |\n+-------------+\n```\nExplanation:\nWe can hire 2 seniors with IDs (11, 2). Since the budget is $70000 and the sum\n of their salaries is $36000, we still have $34000 but they are not enough to\n  hire the senior candidate with ID 13.\nWe can hire 2 juniors with IDs (1, 9). Since the remaining budget is $34000\nand the sum of their salaries is $25000, we still have $9000 but they are not\nenough to hire the junior candidate with ID 4.\n\nExample 2:\nInput:\nCandidates table:\n```\n+-------------+------------+--------+\n| employee_id | experience | salary |\n+-------------+------------+--------+\n| 1           | Junior     | 25000  |\n| 9           | Junior     | 10000  |\n| 2           | Senior     | 85000  |\n| 11          | Senior     | 80000  |\n| 13          | Senior     | 90000  |\n| 4           | Junior     | 30000  |\n+-------------+------------+--------+\n```\nOutput:\n```\n+-------------+\n| employee_id |\n+-------------+\n| 9           |\n| 1           |\n| 4           |\n+-------------+\n```\nExplanation:\nWe cannot hire any seniors with the current budget as we need at least\n$80000 to hire one senior.\nWe can hire all three juniors with the remaining budget.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_18_April_2026_2010.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_18_April_2026_2010.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Candidates",
+   "py_name": "candidates",
+   "primary_key": [
+    "employee_id"
+   ],
+   "columns": [
+    {
+     "name": "employee_id",
+     "type": "INT"
+    },
+    {
+     "name": "experience",
+     "type": "ENUM('Senior','Junior')"
+    },
+    {
+     "name": "salary",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: candidates\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "-- m1 wrong dont evaluate\nWITH base_employee_info AS (\n    SELECT \n        employee_id,\n        experience,\n        salary,\n        ROW_NUMBER() OVER(\n            PARTITION BY experience\n            ORDER BY salary) AS employee_ranked,\n        SUM(salary) OVER(\n            PARTITION BY experience\n            ORDER BY salary\n        ) AS cum_sum\n    FROM Candidates\n),\nsenior_hired_cte AS (\n    SELECT \n        MAX(employee_id) AS employee_id,\n        COALESCE(MAX(70000 - cum_sum), 70000) AS balance_left\n    FROM base_employee_info\n    WHERE experience = 'Senior'\n    AND 70000 - cum_sum >= 0\n)\nSELECT employee_id\nFROM senior_hired_cte\nWHERE employee_id IS NOT NULL\nUNION \n(SELECT \n        employee_id\n    FROM base_employee_info\n    WHERE experience = 'Junior'\n    AND (SELECT MIN(balance_left) FROM senior_hired_cte) - cum_sum >= 0 \n    AND employee_id IS NOT NULL\n);"
+   },
+   {
+    "label": "m2",
+    "code": "WITH base_employee_info AS (\n    SELECT \n        employee_id,\n        experience,\n        salary,\n        SUM(salary) OVER(\n            PARTITION BY experience\n            ORDER BY salary\n        ) AS cum_sum\n    FROM Candidates\n),\nsenior_hired_cte AS (\n    SELECT \n        employee_id,\n        70000 - cum_sum AS balance_left\n    FROM base_employee_info\n    WHERE experience = 'Senior'\n    AND 70000 - cum_sum >= 0\n)\n-- seniors\nSELECT employee_id\nFROM senior_hired_cte\nUNION\n-- juniors\nSELECT employee_id\nFROM base_employee_info\nWHERE experience = 'Junior'\nAND (\n    SELECT COALESCE(MIN(balance_left), 70000) \n    FROM senior_hired_cte\n) - cum_sum >= 0;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH ordered AS (\n    SELECT *,\n           SUM(salary) OVER (\n               PARTITION BY experience\n               ORDER BY salary\n           ) AS cum_sum\n    FROM Candidates\n),\nseniors AS (\n    SELECT *\n    FROM ordered\n    WHERE experience = 'Senior'\n    AND cum_sum <= 70000\n),\nremaining AS (\n    SELECT 70000 - COALESCE(MAX(cum_sum), 0) AS budget\n    FROM seniors\n),\njuniors AS (\n    SELECT *\n    FROM ordered\n    WHERE experience = 'Junior'\n    AND cum_sum <= (SELECT budget FROM remaining)\n)\nSELECT employee_id FROM seniors\nUNION ALL\nSELECT employee_id FROM juniors;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    candidates.sort_values(['experience','salary'])\n    .assign(\n        salary_cum_sum = lambda d: d.groupby('experience')['salary'].cumsum()\n    )\n    .loc[lambda d: (d['salary_cum_sum'] <= 70000) ]\n    \n)\n\ndf_senior = (\n            df[df['experience'] == 'Senior']\n            [['employee_id','salary_cum_sum']]\n)\n\nsenior_balance_salary = df_senior['salary_cum_sum'].max()\n\ndf_junior = (\n            df[df['experience'] == 'Junior']\n            .assign(\n                left_out_balance = lambda d: senior_balance_salary - d['salary_cum_sum']\n            )\n            .loc[lambda d: d['left_out_balance'] >= 0]\n            [['employee_id','salary_cum_sum']]\n)\n\ndf_junior = df_junior[['employee_id']]\ndf_senior = df_senior[['employee_id']]\n\ndf = pd.concat([df_junior,df_senior])\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH base_employee_info AS (\n    SELECT\n        employee_id,\n        experience,\n        salary,\n        SUM(salary) OVER(\n            PARTITION BY experience\n            ORDER BY salary\n        ) AS cum_sum\n    FROM Candidates\n),\nsenior_hired_cte AS (\n    SELECT\n        employee_id,\n        70000 - cum_sum AS balance_left\n    FROM base_employee_info\n    WHERE experience = 'Senior'\n    AND 70000 - cum_sum >= 0\n)\nSELECT employee_id\nFROM senior_hired_cte\nUNION\nSELECT employee_id\nFROM base_employee_info\nWHERE experience = 'Junior'\nAND (\n    SELECT COALESCE(MIN(balance_left), 70000)\n    FROM senior_hired_cte\n) - cum_sum >= 0",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Junior",
+      10000
+     ],
+     [
+      9,
+      "Junior",
+      15000
+     ],
+     [
+      2,
+      "Senior",
+      20000
+     ],
+     [
+      11,
+      "Senior",
+      16000
+     ],
+     [
+      13,
+      "Senior",
+      50000
+     ],
+     [
+      4,
+      "Junior",
+      40000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id"
+    ],
+    "rows": [
+     [
+      11
+     ],
+     [
+      2
+     ],
+     [
+      1
+     ],
+     [
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "name": "seniors use the whole budget",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Senior",
+      30000
+     ],
+     [
+      2,
+      "Senior",
+      40000
+     ],
+     [
+      3,
+      "Junior",
+      1000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only juniors exactly at budget",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Junior",
+      30000
+     ],
+     [
+      2,
+      "Junior",
+      40000
+     ],
+     [
+      3,
+      "Junior",
+      50000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no one affordable",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Senior",
+      80000
+     ],
+     [
+      2,
+      "Junior",
+      70001
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "only seniors",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Senior",
+      20000
+     ],
+     [
+      2,
+      "Senior",
+      25000
+     ],
+     [
+      3,
+      "Senior",
+      30000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "SQL file reloads the tables with a second example; only the first one was imported",
+  "notebook setup cell failed: TimeoutExpired(['C:\\\\Users\\\\swyam\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python311\\\\python.exe', '-I', '-X', 'utf8', '-c', '",
+  "no notebook DataFrame with the columns of Candidates; py_name is candidates"
+ ]
+}

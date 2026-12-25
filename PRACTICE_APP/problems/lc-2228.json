@@ -1,0 +1,269 @@
+{
+ "id": "lc-2228",
+ "number": 2228,
+ "title": "Users With Two Purchases Within Seven Days",
+ "topic": "WINDOW_FUNCTION/LAG_LEAD",
+ "difficulty": "Medium",
+ "statement_md": "Table: Purchases\n```\n+---------------+------+\n| Column Name   | Type |\n+---------------+------+\n| purchase_id   | int  |\n| user_id       | int  |\n| purchase_date | date |\n+---------------+------+\n```\npurchase_id is the primary key for this table.\nThis table contains logs of the dates that users purchased from a certain retailer\n\nWrite an  SQL query to report the IDs of the users that made any two purchases at most 7 days apart.\nReturn the result table ordered by user_id.\n\nPurchases table:\n```\n+-------------+---------+---------------+\n| purchase_id | user_id | purchase_date |\n+-------------+---------+---------------+\n| 4           | 2       | 2022-03-13    |\n| 1           | 5       | 2022-02-11    |\n| 3           | 7       | 2022-06-19    |\n| 6           | 2       | 2022-03-20    |\n| 5           | 7       | 2022-06-19    |\n| 2           | 2       | 2022-06-08    |\n+-------------+---------+---------------+\n```\nOutput:\n```\n+---------+\n| user_id |\n+---------+\n| 2       |\n| 7       |\n+---------+\n```\nExplanation:\nUser 2 had two purchases on 2022-03-13 and 2022-03-20. Since the\nsecond purchase is within 7 days of the first purchase, we add their ID.\nUser 5 had only 1 purchase.\nUser 7 had two purchases on the same day so we add their ID.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/LAG_LEAD/SQL/Medium/Leetcode_12_Oct_2024_2228.sql",
+  "pandas": "WINDOW_FUNCTION/LAG_LEAD/PANDAS/Medium/Leetcode_26_March_2025_2228.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Purchases",
+   "py_name": "df",
+   "primary_key": [
+    "purchase_id"
+   ],
+   "columns": [
+    {
+     "name": "purchase_id",
+     "type": "INT"
+    },
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "purchase_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- m1 using lead\nWITH purchase_info AS (\n    SELECT user_id,\n        purchase_date,\n        LEAD(purchase_date) OVER(PARTITION BY user_id ORDER BY purchase_date) AS next_purchase_date\n    FROM Purchases\n)\nSELECT DISTINCT user_id\nFROM Purchase_info\nWHERE DATEDIFF(next_purchase_date, purchase_date) <= 7\nORDER BY user_id ;"
+   },
+   {
+    "label": "m2",
+    "code": "-- m2 using non equi join\n\nSELECT DISTINCT p1.user_id\nFROM Purchases p1\nJOIN Purchases p2 \nON p1.user_id = p2.user_id\nAND p1.purchase_date <= p2.purchase_date\nWHERE DATEDIFF(p2.purchase_date, p1.purchase_date) <= 7\nGROUP BY p1.user_id\nHAVING COUNT(p1.user_id) > 1;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT DISTINCT p1.user_id\nFROM Purchases p1\nJOIN Purchases p2\n  ON p1.user_id = p2.user_id\n AND p1.purchase_id < p2.purchase_id\nWHERE ABS(DATEDIFF(p2.purchase_date, p1.purchase_date)) <= 7\nORDER BY p1.user_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m3",
+    "code": "df = (df.merge(df, how = 'inner', on ='user_id')\n        .query('purchase_id_x < purchase_id_y')\n)\ndf['days_diff'] = (df['purchase_date_y'] - df['purchase_date_x']).dt.days\n\ndf = df.query('days_diff <= 7')[['user_id']].drop_duplicates().sort_values('user_id')\nprint(df)"
+   },
+   {
+    "label": "m4",
+    "code": "df = (\n    df.sort_values(['user_id', 'purchase_date'])\n      .assign(\n          days_diff=lambda d: (\n              d.groupby('user_id')['purchase_date'].shift(-1) - d['purchase_date']\n          ).dt.days\n      )\n      .query('days_diff <= 7')\n      [['user_id']]\n      .drop_duplicates()\n      .sort_values('user_id')\n)\n\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH purchase_info AS (\n    SELECT user_id,\n        purchase_date,\n        LEAD(purchase_date) OVER(PARTITION BY user_id ORDER BY purchase_date) AS next_purchase_date\n    FROM Purchases\n)\nSELECT DISTINCT user_id\nFROM Purchase_info\nWHERE DATEDIFF(next_purchase_date, purchase_date) <= 7\nORDER BY user_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Purchases": [
+     [
+      4,
+      2,
+      "2022-03-13"
+     ],
+     [
+      1,
+      5,
+      "2022-02-11"
+     ],
+     [
+      3,
+      7,
+      "2022-06-19"
+     ],
+     [
+      6,
+      2,
+      "2022-03-20"
+     ],
+     [
+      5,
+      7,
+      "2022-06-19"
+     ],
+     [
+      2,
+      2,
+      "2022-06-08"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "exactly seven and eight days apart",
+   "kind": "edge",
+   "data": {
+    "Purchases": [
+     [
+      1,
+      1,
+      "2022-01-01"
+     ],
+     [
+      2,
+      1,
+      "2022-01-08"
+     ],
+     [
+      3,
+      2,
+      "2022-01-01"
+     ],
+     [
+      4,
+      2,
+      "2022-01-09"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "across month and year ends",
+   "kind": "edge",
+   "data": {
+    "Purchases": [
+     [
+      1,
+      3,
+      "2021-12-30"
+     ],
+     [
+      2,
+      3,
+      "2022-01-02"
+     ],
+     [
+      3,
+      4,
+      "2022-02-25"
+     ],
+     [
+      4,
+      4,
+      "2022-03-10"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only one purchase each",
+   "kind": "edge",
+   "data": {
+    "Purchases": [
+     [
+      1,
+      1,
+      "2022-01-01"
+     ],
+     [
+      2,
+      2,
+      "2022-01-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "qualifying user listed once",
+   "kind": "edge",
+   "data": {
+    "Purchases": [
+     [
+      1,
+      9,
+      "2022-05-01"
+     ],
+     [
+      2,
+      9,
+      "2022-05-02"
+     ],
+     [
+      3,
+      9,
+      "2022-05-03"
+     ],
+     [
+      4,
+      8,
+      "2022-05-01"
+     ],
+     [
+      5,
+      8,
+      "2022-05-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      8
+     ],
+     [
+      9
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

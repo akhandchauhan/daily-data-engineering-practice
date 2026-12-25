@@ -1,0 +1,262 @@
+{
+ "id": "lc-3358",
+ "number": 3358,
+ "title": "Books with NULL Ratings",
+ "topic": "WHERE",
+ "difficulty": "Easy",
+ "statement_md": "Table: books\n```\n+----------------+---------+\n| Column Name    | Type    |\n+----------------+---------+\n| book_id        | int     |\n| title          | varchar |\n| author         | varchar |\n| published_year | int     |\n| rating         | decimal |\n```\n\nbook_id is the unique key for this table.\nEach row of this table contains information about a book including its unique ID,\ntitle, author, publication year, and rating.\nrating can be NULL, indicating that the book hasn't been rated yet.\n\nWrite a solution to find all books that have not been rated yet (i.e., have a NULL rating).\nReturn the result table ordered by book_id in ascending order.\n\nbooks table:\n```\n+---------+------------------------+------------------+----------------+--------+\n| book_id | title                  | author           | published_year | rating |\n+---------+------------------------+------------------+----------------+--------+\n| 1       | The Great Gatsby       | F. Scott         | 1925           | 4.5    |\n| 2       | To Kill a Mockingbird  | Harper Lee       | 1960           | NULL   |\n| 3       | Pride and Prejudice    | Jane Austen      | 1813           | 4.8    |\n| 4       | The Catcher in the Rye | J.D. Salinger    | 1951           | NULL   |\n| 5       | Animal Farm            | George Orwell    | 1945           | 4.2    |\n| 6       | Lord of the Flies      | William Golding  | 1954           | NULL   |\n+---------+------------------------+------------------+----------------+--------+\n```\nOutput:\n```\n+---------+------------------------+------------------+----------------+\n| book_id | title                  | author           | published_year |\n+---------+------------------------+------------------+----------------+\n| 2       | To Kill a Mockingbird  | Harper Lee       | 1960           |\n| 4       | The Catcher in the Rye | J.D. Salinger    | 1951           |\n| 6       | Lord of the Flies      | William Golding  | 1954           |\n```",
+ "source_files": {
+  "sql": "WHERE/SQL/EASY/Leetcode_25_March_2026_3358.sql",
+  "pandas": "WHERE/PANDAS/EASY/Leetcode_25_March_2026_3358.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "books",
+   "py_name": "books",
+   "columns": [
+    {
+     "name": "book_id",
+     "type": "INT"
+    },
+    {
+     "name": "title",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "author",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "published_year",
+     "type": "INT"
+    },
+    {
+     "name": "rating",
+     "type": "DECIMAL(3,1)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: books\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT book_id, title, author, published_year\nFROM books\nWHERE rating IS NULL\nORDER BY 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "result = (\n    books[books['rating'].isnull()]\n    [['book_id', 'title', 'author', 'published_year']]\n    .sort_values('book_id')\n)\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT book_id, title, author, published_year\nFROM books\nWHERE rating IS NULL\nORDER BY 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "books": [
+     [
+      1,
+      "The Great Gatsby",
+      "F. Scott",
+      1925,
+      4.5
+     ],
+     [
+      2,
+      "To Kill a Mockingbird",
+      "Harper Lee",
+      1960,
+      null
+     ],
+     [
+      3,
+      "Pride and Prejudice",
+      "Jane Austen",
+      1813,
+      4.8
+     ],
+     [
+      4,
+      "The Catcher in the Rye",
+      "J.D. Salinger",
+      1951,
+      null
+     ],
+     [
+      5,
+      "Animal Farm",
+      "George Orwell",
+      1945,
+      4.2
+     ],
+     [
+      6,
+      "Lord of the Flies",
+      "William Golding",
+      1954,
+      null
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "book_id",
+     "title",
+     "author",
+     "published_year"
+    ],
+    "rows": [
+     [
+      2,
+      "To Kill a Mockingbird",
+      "Harper Lee",
+      1960
+     ],
+     [
+      4,
+      "The Catcher in the Rye",
+      "J.D. Salinger",
+      1951
+     ],
+     [
+      6,
+      "Lord of the Flies",
+      "William Golding",
+      1954
+     ]
+    ]
+   }
+  },
+  {
+   "name": "zero rating is not NULL",
+   "kind": "edge",
+   "data": {
+    "books": [
+     [
+      1,
+      "a",
+      "x",
+      2000,
+      0.0
+     ],
+     [
+      2,
+      "b",
+      "y",
+      2001,
+      null
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "book_id",
+     "title",
+     "author",
+     "published_year"
+    ],
+    "rows": [
+     [
+      2,
+      "b",
+      "y",
+      2001
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no unrated books",
+   "kind": "edge",
+   "data": {
+    "books": [
+     [
+      1,
+      "a",
+      "x",
+      2000,
+      3.0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "book_id",
+     "title",
+     "author",
+     "published_year"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "ids inserted out of order",
+   "kind": "edge",
+   "data": {
+    "books": [
+     [
+      9,
+      "c",
+      "z",
+      1999,
+      null
+     ],
+     [
+      3,
+      "b",
+      "y",
+      2001,
+      null
+     ],
+     [
+      5,
+      "a",
+      "x",
+      2000,
+      null
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "book_id",
+     "title",
+     "author",
+     "published_year"
+    ],
+    "rows": [
+     [
+      3,
+      "b",
+      "y",
+      2001
+     ],
+     [
+      5,
+      "a",
+      "x",
+      2000
+     ],
+     [
+      9,
+      "c",
+      "z",
+      1999
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

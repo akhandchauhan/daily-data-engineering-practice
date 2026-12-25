@@ -1,0 +1,348 @@
+{
+ "id": "lc-1421",
+ "number": 1421,
+ "title": "NPV Queries",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Easy",
+ "statement_md": "Table: NPV\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| id            | int     |\n| year          | int     |\n| npv           | int     |\n+---------------+---------+\n```\n(id, year) is the primary key (combination of columns with unique values) of this table.\nThe table has information about the id and the year of each inventory and the corresponding net present value.\n\nTable: Queries\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| id            | int     |\n| year          | int     |\n+---------------+---------+\n```\n(id, year) is the primary key (combination of columns with unique values) of this table.\nThe table has information about the id and the year of each inventory query.\n\nWrite a solution to find the npv of each query of the Queries table.\nReturn the result table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nNPV table:\n```\n+------+--------+--------+\n| id   | year   | npv    |\n+------+--------+--------+\n| 1    | 2018   | 100    |\n| 7    | 2020   | 30     |\n| 13   | 2019   | 40     |\n| 1    | 2019   | 113    |\n| 2    | 2008   | 121    |\n| 3    | 2009   | 12     |\n| 11   | 2020   | 99     |\n| 7    | 2019   | 0      |\n+------+--------+--------+\n```\nQueries table:\n```\n+------+--------+\n| id   | year   |\n+------+--------+\n| 1    | 2019   |\n| 2    | 2008   |\n| 3    | 2009   |\n| 7    | 2018   |\n| 7    | 2019   |\n| 7    | 2020   |\n| 13   | 2019   |\n+------+--------+\n```\nOutput:\n```\n+------+--------+--------+\n| id   | year   | npv    |\n+------+--------+--------+\n| 1    | 2019   | 113    |\n| 2    | 2008   | 121    |\n| 3    | 2009   | 12     |\n| 7    | 2018   | 0      |\n| 7    | 2019   | 0      |\n| 7    | 2020   | 30     |\n| 13   | 2019   | 40     |\n+------+--------+--------+\n```\nExplanation:\nThe npv value of (7, 2018) is not present in the NPV table, we consider it 0.\nThe npv values of all other queries can be found in the NPV table.",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/EASY/Leetcode_10_Sept_2024_1421.sql",
+  "pandas": "JOIN/LEFT/PANDAS/EASY/Leetcode_18_March_2025_1421.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "NPV",
+   "py_name": "npv_df",
+   "primary_key": [
+    "id",
+    "year"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "year",
+     "type": "INT"
+    },
+    {
+     "name": "npv",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Queries",
+   "py_name": "queries_df",
+   "primary_key": [
+    "id",
+    "year"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "year",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: npv_df, queries_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT q.*, IFNULL(npv, 0) AS npv\nFROM Queries AS q\n    LEFT JOIN NPV AS n USING (id, year);"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT q.id, q.year, IFNULL(n.npv, 0) AS npv\nFROM Queries q\n    LEFT JOIN NPV n ON n.id = q.id\n    AND n.year = q.year;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = queries_df.merge(npv_df, how ='left', on =['id','year']).fillna(0).astype({'npv': int})\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = pd.merge(queries_df,npv_df,on =['id','year'], how ='left')\ndf['npv'] = df['npv'].fillna(0).astype(int)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT q.*, IFNULL(npv, 0) AS npv\nFROM Queries AS q\n    LEFT JOIN NPV AS n USING (id, year)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "NPV": [
+     [
+      1,
+      2018,
+      100
+     ],
+     [
+      7,
+      2020,
+      30
+     ],
+     [
+      13,
+      2019,
+      40
+     ],
+     [
+      1,
+      2019,
+      113
+     ],
+     [
+      2,
+      2008,
+      121
+     ],
+     [
+      3,
+      2009,
+      12
+     ],
+     [
+      11,
+      2020,
+      99
+     ],
+     [
+      7,
+      2019,
+      0
+     ]
+    ],
+    "Queries": [
+     [
+      1,
+      2019
+     ],
+     [
+      2,
+      2008
+     ],
+     [
+      3,
+      2009
+     ],
+     [
+      7,
+      2018
+     ],
+     [
+      7,
+      2019
+     ],
+     [
+      7,
+      2020
+     ],
+     [
+      13,
+      2019
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "year",
+     "npv"
+    ],
+    "rows": [
+     [
+      1,
+      2019,
+      113
+     ],
+     [
+      2,
+      2008,
+      121
+     ],
+     [
+      3,
+      2009,
+      12
+     ],
+     [
+      7,
+      2018,
+      0
+     ],
+     [
+      7,
+      2019,
+      0
+     ],
+     [
+      7,
+      2020,
+      30
+     ],
+     [
+      13,
+      2019,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same id different year is not a match",
+   "kind": "edge",
+   "data": {
+    "NPV": [
+     [
+      1,
+      2019,
+      50
+     ],
+     [
+      2,
+      2020,
+      60
+     ]
+    ],
+    "Queries": [
+     [
+      1,
+      2020
+     ],
+     [
+      2,
+      2019
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "year",
+     "npv"
+    ],
+    "rows": [
+     [
+      1,
+      2020,
+      0
+     ],
+     [
+      2,
+      2019,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "negative and zero npv",
+   "kind": "edge",
+   "data": {
+    "NPV": [
+     [
+      1,
+      2019,
+      -5
+     ],
+     [
+      2,
+      2019,
+      0
+     ]
+    ],
+    "Queries": [
+     [
+      1,
+      2019
+     ],
+     [
+      2,
+      2019
+     ],
+     [
+      3,
+      2019
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "year",
+     "npv"
+    ],
+    "rows": [
+     [
+      1,
+      2019,
+      -5
+     ],
+     [
+      2,
+      2019,
+      0
+     ],
+     [
+      3,
+      2019,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "empty NPV table",
+   "kind": "edge",
+   "data": {
+    "NPV": [],
+    "Queries": [
+     [
+      1,
+      2019
+     ],
+     [
+      2,
+      2020
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "year",
+     "npv"
+    ],
+    "rows": [
+     [
+      1,
+      2019,
+      0
+     ],
+     [
+      2,
+      2020,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

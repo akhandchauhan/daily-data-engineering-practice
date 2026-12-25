@@ -1,0 +1,249 @@
+{
+ "id": "lc-1623",
+ "number": 1623,
+ "title": "All Valid Triplets That Can Represent a Country",
+ "topic": "JOIN/CROSS",
+ "difficulty": "Easy",
+ "statement_md": "Table: SchoolA\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| student_id    | int     |\n| student_name  | varchar |\n+---------------+---------+\n```\nstudent_id is the primary key for this table.\nEach row of this table contains the name and the id of a student in school A.\nAll student_name are distinct.\n\nTable: SchoolB\n\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| student_id    | int     |\n| student_name  | varchar |\n+---------------+---------+\n```\nstudent_id is the primary key for this table.\nEach row of this table contains the name and the id of a student in school B.\nAll student_name are distinct.\n\nTable: SchoolC\n\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| student_id    | int     |\n| student_name  | varchar |\n+---------------+---------+\n```\nstudent_id is the primary key for this table.\nEach row of this table contains the name and the id of a student in school C.\nAll student_name are distinct.\n\nThere is a country with three schools, where each student is enrolled in\nexactly one school. The country is joining a competition and wants to\nselect one student from each school to represent the country such that:\n\nmember_A is selected from SchoolA,\nmember_B is selected from SchoolB,\nmember_C is selected from SchoolC, and\nThe selected students' names and IDs are pairwise distinct (i.e. no\ntwo students share the same name, and no two students share the same ID).\n\nWrite an  SQL query to find all the possible triplets representing the\ncountry under the given constraints.\n\nSchoolA table:\n```\n+------------+--------------+\n| student_id | student_name |\n+------------+--------------+\n| 1          | Alice        |\n| 2          | Bob          |\n+------------+--------------+\n```\n\nSchoolB table:\n```\n+------------+--------------+\n| student_id | student_name |\n+------------+--------------+\n| 3          | Tom          |\n+------------+--------------+\n```\n\nSchoolC table:\n```\n+------------+--------------+\n| student_id | student_name |\n+------------+--------------+\n| 3          | Tom          |\n| 2          | Jerry        |\n| 10         | Alice        |\n+------------+--------------+\n```\n\nResult table:\n```\n+----------+----------+----------+\n| member_A | member_B | member_C |\n+----------+----------+----------+\n| Alice    | Tom      | Jerry    |\n| Bob      | Tom      | Alice    |\n+----------+----------+----------+\n```\nLet us see all the possible triplets.\n- (Alice, Tom, Tom) --> Rejected because member_B and member_C have the same\nname and the same ID.\n- (Alice, Tom, Jerry) --> Valid triplet.\n- (Alice, Tom, Alice) --> Rejected because member_A and member_C have the same name.\n- (Bob, Tom, Tom) --> Rejected because member_B and member_C have the same name\nand the same ID.\n- (Bob, Tom, Jerry) --> Rejected because member_A and member_C have the same ID.\n- (Bob, Tom, Alice) --> Valid triplet.",
+ "source_files": {
+  "sql": "JOIN/CROSS/SQL/EASY/Leetcode_4_August_2024_1623.sql",
+  "pandas": "JOIN/CROSS/PANDAS/EASY/Leetcode_21_April_2026_1623.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "SchoolA",
+   "py_name": "schoolA",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "student_name",
+     "type": "VARCHAR(20)"
+    }
+   ]
+  },
+  {
+   "sql_name": "SchoolB",
+   "py_name": "schoolB",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "student_name",
+     "type": "VARCHAR(20)"
+    }
+   ]
+  },
+  {
+   "sql_name": "SchoolC",
+   "py_name": "schoolC",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "student_name",
+     "type": "VARCHAR(20)"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: schoolA, schoolB, schoolC\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n    sa.student_name AS member_A,\n    sb.student_name AS member_B,\n    sc.student_name AS member_C\nFROM SchoolA sa\nCROSS JOIN SchoolB sb\nCROSS JOIN SchoolC sc \nWHERE (sa.student_id <> sb.student_id and sa.student_name <> sb.student_name)\nAND (sc.student_id <> sb.student_id and sc.student_name <> sb.student_name)\nAND (sa.student_id <> sc.student_id and sa.student_name <> sc.student_name);"
+   },
+   {
+    "label": "m2 (marked wrong in the file)",
+    "code": "-- m2 JOIN condition = inequality condition\n-- This is conceptually wrong.\nSELECT \n    s1.student_name AS member_A,\n    s2.student_name AS member_B,\n    s3.student_name AS member_C\nFROM SchoolA AS s1\nINNER JOIN SchoolB AS s2\n    ON s1.student_id <> s2.student_id\n    AND s1.student_name <> s2.student_name\nINNER JOIN SchoolC AS s3\n    ON s2.student_id <> s3.student_id\n    AND s2.student_name <> s3.student_name\n    AND s1.student_id <> s3.student_id\n    AND s1.student_name <> s3.student_name;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df =(\n    schoolA.merge(schoolB, how ='cross')\n    .merge(schoolC, how= 'cross')\n\n    .query('student_id_x != student_id_y and student_id_y != student_id and student_id != student_id_x and student_name_x != student_name_y and student_name_y != student_name and student_name_x != student_name')\n    [['student_name_x','student_name_y','student_name']]\n    .rename(columns = {\n        'student_name_x' : 'member_A',\n        'student_name_y' : 'member_B',\n        'student_name' : 'member_C'\n    })\n)\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "# Step 1: Rename columns to avoid confusion\nA = schoolA.rename(columns={'student_id': 'id_A', 'student_name': 'name_A'})\nB = schoolB.rename(columns={'student_id': 'id_B', 'student_name': 'name_B'})\nC = schoolC.rename(columns={'student_id': 'id_C', 'student_name': 'name_C'})\n\n# Step 2: Generate all combinations (CROSS JOIN)\ndf = A.merge(B, how='cross').merge(C, how='cross')\n\n# Step 3: Apply constraints (pairwise distinct IDs and names)\ndf = df[\n    (df['id_A'] != df['id_B']) &\n    (df['id_A'] != df['id_C']) &\n    (df['id_B'] != df['id_C']) &\n    (df['name_A'] != df['name_B']) &\n    (df['name_A'] != df['name_C']) &\n    (df['name_B'] != df['name_C'])\n]\n\n# Step 4: Select final columns\nresult = df[['name_A', 'name_B', 'name_C']].rename(columns={\n    'name_A': 'member_A',\n    'name_B': 'member_B',\n    'name_C': 'member_C'\n}).reset_index(drop=True)\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    sa.student_name AS member_A,\n    sb.student_name AS member_B,\n    sc.student_name AS member_C\nFROM SchoolA sa\nCROSS JOIN SchoolB sb\nCROSS JOIN SchoolC sc\nWHERE (sa.student_id <> sb.student_id and sa.student_name <> sb.student_name)\nAND (sc.student_id <> sb.student_id and sc.student_name <> sb.student_name)\nAND (sa.student_id <> sc.student_id and sa.student_name <> sc.student_name)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "SchoolA": [
+     [
+      1,
+      "Alice"
+     ],
+     [
+      2,
+      "Bob"
+     ]
+    ],
+    "SchoolB": [
+     [
+      3,
+      "Tom"
+     ]
+    ],
+    "SchoolC": [
+     [
+      3,
+      "Tom"
+     ],
+     [
+      2,
+      "Jerry"
+     ],
+     [
+      10,
+      "Alice"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "member_A",
+     "member_B",
+     "member_C"
+    ],
+    "rows": [
+     [
+      "Alice",
+      "Tom",
+      "Jerry"
+     ],
+     [
+      "Bob",
+      "Tom",
+      "Alice"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same name with different ids is rejected",
+   "kind": "edge",
+   "data": {
+    "SchoolA": [
+     [
+      1,
+      "Ann"
+     ]
+    ],
+    "SchoolB": [
+     [
+      2,
+      "Ann"
+     ]
+    ],
+    "SchoolC": [
+     [
+      3,
+      "Cy"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "member_A",
+     "member_B",
+     "member_C"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "same id with different names is rejected",
+   "kind": "edge",
+   "data": {
+    "SchoolA": [
+     [
+      1,
+      "Ann"
+     ]
+    ],
+    "SchoolB": [
+     [
+      2,
+      "Ben"
+     ]
+    ],
+    "SchoolC": [
+     [
+      1,
+      "Cy"
+     ],
+     [
+      2,
+      "Dee"
+     ],
+     [
+      3,
+      "Eve"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "member_A",
+     "member_B",
+     "member_C"
+    ],
+    "rows": [
+     [
+      "Ann",
+      "Ben",
+      "Eve"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "empty third school",
+   "kind": "edge",
+   "data": {
+    "SchoolA": [
+     [
+      1,
+      "Ann"
+     ]
+    ],
+    "SchoolB": [
+     [
+      2,
+      "Ben"
+     ]
+    ],
+    "SchoolC": []
+   },
+   "expected": {
+    "columns": [
+     "member_A",
+     "member_B",
+     "member_C"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

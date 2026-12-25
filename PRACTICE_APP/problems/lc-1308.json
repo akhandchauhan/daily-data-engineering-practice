@@ -1,0 +1,370 @@
+{
+ "id": "lc-1308",
+ "number": 1308,
+ "title": "Running Total for Different Genders",
+ "topic": "WINDOW_FUNCTION/SUM",
+ "difficulty": "Medium",
+ "statement_md": "Table: Scores\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| player_name   | varchar |\n| gender        | varchar |\n| day           | date    |\n| score_points  | int     |\n+---------------+---------+\n```\n(gender, day) is the primary key (combination of columns with unique values)\nfor this table.\nA competition is held between the female team and the male team.\nEach row of this table indicates that a player_name and with gender has scored\nscore_point in someday.\nGender is 'F' if the player is in the female team and 'M' if the player is in\nthe male team.\n\nWrite a solution to find the total score for each gender on each day.\nReturn the result table ordered by gender and day in ascending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nScores table:\n```\n+-------------+--------+------------+--------------+\n| player_name | gender | day        | score_points |\n+-------------+--------+------------+--------------+\n| Aron        | F      | 2020-01-01 | 17           |\n| Alice       | F      | 2020-01-07 | 23           |\n| Bajrang     | M      | 2020-01-07 | 7            |\n| Khali       | M      | 2019-12-25 | 11           |\n| Slaman      | M      | 2019-12-30 | 13           |\n| Joe         | M      | 2019-12-31 | 3            |\n| Jose        | M      | 2019-12-18 | 2            |\n| Priya       | F      | 2019-12-31 | 23           |\n| Priyanka    | F      | 2019-12-30 | 17           |\n+-------------+--------+------------+--------------+\n```\nOutput:\n```\n+--------+------------+-------+\n| gender | day        | total |\n+--------+------------+-------+\n| F      | 2019-12-30 | 17    |\n| F      | 2019-12-31 | 40    |\n| F      | 2020-01-01 | 57    |\n| F      | 2020-01-07 | 80    |\n| M      | 2019-12-18 | 2     |\n| M      | 2019-12-25 | 13    |\n| M      | 2019-12-30 | 26    |\n| M      | 2019-12-31 | 29    |\n| M      | 2020-01-07 | 36    |\n+--------+------------+-------+\n```\nExplanation:\nFor the female team:\nThe first day is 2019-12-30, Priyanka scored 17 points and the total score for the team is 17.\nThe second day is 2019-12-31, Priya scored 23 points and the total score for the team is 40.\nThe third day is 2020-01-01, Aron scored 17 points and the total score for the team is 57.\nThe fourth day is 2020-01-07, Alice scored 23 points and the total score for the team is 80.\n\nFor the male team:\nThe first day is 2019-12-18, Jose scored 2 points and the total score for the team is 2.\nThe second day is 2019-12-25, Khali scored 11 points and the total score for the team is 13.\nThe third day is 2019-12-30, Slaman scored 13 points and the total score for the team is 26.\nThe fourth day is 2019-12-31, Joe scored 3 points and the total score for the team is 29.\nThe fifth day is 2020-01-07, Bajrang scored 7 points and the total score for the team is 36.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/SUM/SQL/MEDIUM/Leetcode_25_Sept_2024_1308.sql",
+  "pandas": "WINDOW_FUNCTION/SUM/PANDAS/MEDIUM/Leetcode_4_March_2025_1308.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Scores",
+   "py_name": "scores_df",
+   "primary_key": [
+    "gender",
+    "day",
+    "player_name"
+   ],
+   "columns": [
+    {
+     "name": "player_name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "gender",
+     "type": "VARCHAR(1)"
+    },
+    {
+     "name": "day",
+     "type": "DATE"
+    },
+    {
+     "name": "score_points",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: scores_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT gender,day,SUM(score_points) OVER(ORDER BY day) as total\nFROM Scores\nWHERE gender='F'\nUNION \nSELECT gender,day,SUM(score_points) OVER(ORDER BY day)\nFROM Scores\nWHERE gender='M'\nORDER BY gender,day;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT\n    gender,\n    day,\n    SUM(score_points) OVER (\n        PARTITION BY gender\n        ORDER BY day\n    ) AS total\nFROM Scores\nORDER BY gender, day;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH score_info AS (\n    SELECT gender,\n        day,\n        SUM(score_points) AS total_score_points\n    FROM scores \n    GROUP BY gender,\n            day\n)\nSELECT gender,\n       day,\n       SUM(total_score_points) OVER(\n                    PARTITION BY gender \n                    ORDER BY day \n                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total\nFROM score_info \nORDER BY gender,\n         day;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH daily_scores AS (\n    SELECT\n        gender,\n        day,\n        SUM(score_points) AS daily_total\n    FROM Scores\n    GROUP BY gender, day\n)\nSELECT\n    d1.gender,\n    d1.day,\n    SUM(d2.daily_total) AS total\nFROM daily_scores d1\nJOIN daily_scores d2\n  ON d1.gender = d2.gender\n AND d2.day <= d1.day  -- “For the current row (d1.day), join all rows (d2) that happened on or before this day.”\nGROUP BY d1.gender, d1.day\nORDER BY d1.gender, d1.day;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m2",
+    "code": "# scores_df = pd.DataFrame(scores_data)\n# scores_df = scores_df.groupby(['gender','day'])['score_points'].sum().reset_index()\n# scores_df = scores_df.sort_values(['gender','day'])\n# scores_df['total'] = scores_df.groupby('gender')['score_points'].cumsum()\n# scores_df = scores_df[['gender','day','total']]\n# print(scores_df)\n\n\n\nscores_df = scores_df.groupby(['gender','day'])['score_points'].sum().reset_index()\n\nscores_df = scores_df.merge(scores_df, on ='gender')\nscores_df = scores_df[scores_df['day_y'] <= scores_df['day_x']]\nscores_df = (scores_df.groupby(['gender','day_x'])['score_points_y']\n             .sum().reset_index(name ='total')\n             .rename(columns = {'day_x':'day'})\n             [['gender','day','total']]\n)\nprint(scores_df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT gender,day,SUM(score_points) OVER(ORDER BY day) as total\nFROM Scores\nWHERE gender='F'\nUNION\nSELECT gender,day,SUM(score_points) OVER(ORDER BY day)\nFROM Scores\nWHERE gender='M'\nORDER BY gender,day",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Scores": [
+     [
+      "Aron",
+      "F",
+      "2020-01-01",
+      17
+     ],
+     [
+      "Alice",
+      "F",
+      "2020-01-07",
+      23
+     ],
+     [
+      "Bajrang",
+      "M",
+      "2020-01-07",
+      7
+     ],
+     [
+      "Khali",
+      "M",
+      "2019-12-25",
+      11
+     ],
+     [
+      "Slaman",
+      "M",
+      "2019-12-30",
+      13
+     ],
+     [
+      "Joe",
+      "M",
+      "2019-12-31",
+      3
+     ],
+     [
+      "Jose",
+      "M",
+      "2019-12-18",
+      2
+     ],
+     [
+      "Priya",
+      "F",
+      "2019-12-31",
+      23
+     ],
+     [
+      "Priyanka",
+      "F",
+      "2019-12-30",
+      17
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "gender",
+     "day",
+     "total"
+    ],
+    "rows": [
+     [
+      "F",
+      "2019-12-30",
+      17
+     ],
+     [
+      "F",
+      "2019-12-31",
+      40
+     ],
+     [
+      "F",
+      "2020-01-01",
+      57
+     ],
+     [
+      "F",
+      "2020-01-07",
+      80
+     ],
+     [
+      "M",
+      "2019-12-18",
+      2
+     ],
+     [
+      "M",
+      "2019-12-25",
+      13
+     ],
+     [
+      "M",
+      "2019-12-30",
+      26
+     ],
+     [
+      "M",
+      "2019-12-31",
+      29
+     ],
+     [
+      "M",
+      "2020-01-07",
+      36
+     ]
+    ]
+   }
+  },
+  {
+   "name": "totals are kept per gender on shared days",
+   "kind": "edge",
+   "data": {
+    "Scores": [
+     [
+      "a",
+      "F",
+      "2020-01-01",
+      5
+     ],
+     [
+      "b",
+      "M",
+      "2020-01-01",
+      7
+     ],
+     [
+      "c",
+      "F",
+      "2020-01-02",
+      1
+     ],
+     [
+      "d",
+      "M",
+      "2020-01-02",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "gender",
+     "day",
+     "total"
+    ],
+    "rows": [
+     [
+      "F",
+      "2020-01-01",
+      5
+     ],
+     [
+      "F",
+      "2020-01-02",
+      6
+     ],
+     [
+      "M",
+      "2020-01-01",
+      7
+     ],
+     [
+      "M",
+      "2020-01-02",
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "name": "zero point days still listed",
+   "kind": "edge",
+   "data": {
+    "Scores": [
+     [
+      "a",
+      "F",
+      "2020-01-01",
+      0
+     ],
+     [
+      "b",
+      "F",
+      "2020-01-02",
+      0
+     ],
+     [
+      "c",
+      "F",
+      "2020-01-03",
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "gender",
+     "day",
+     "total"
+    ],
+    "rows": [
+     [
+      "F",
+      "2020-01-01",
+      0
+     ],
+     [
+      "F",
+      "2020-01-02",
+      0
+     ],
+     [
+      "F",
+      "2020-01-03",
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only male team inserted out of order",
+   "kind": "edge",
+   "data": {
+    "Scores": [
+     [
+      "a",
+      "M",
+      "2020-03-01",
+      3
+     ],
+     [
+      "a",
+      "M",
+      "2019-03-01",
+      10
+     ],
+     [
+      "b",
+      "M",
+      "2019-12-31",
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "gender",
+     "day",
+     "total"
+    ],
+    "rows": [
+     [
+      "M",
+      "2019-03-01",
+      10
+     ],
+     [
+      "M",
+      "2019-12-31",
+      15
+     ],
+     [
+      "M",
+      "2020-03-01",
+      18
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no scores",
+   "kind": "edge",
+   "data": {
+    "Scores": []
+   },
+   "expected": {
+    "columns": [
+     "gender",
+     "day",
+     "total"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

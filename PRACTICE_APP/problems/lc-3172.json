@@ -1,0 +1,314 @@
+{
+ "id": "lc-3172",
+ "number": 3172,
+ "title": "Second Day Verification",
+ "topic": "DATE_TIME",
+ "difficulty": "Medium",
+ "statement_md": "Table: emails\n```\n+-------------+----------+\n| Column Name | Type     |\n+-------------+----------+\n| email_id    | int      |\n| user_id     | int      |\n| signup_date | datetime |\n+-------------+----------+\n```\nemail_id is the primary key for this table.\n\nTable: texts\n```\n+---------------+------------------------------+\n| Column Name   | Type                         |\n+---------------+------------------------------+\n| text_id       | int                          |\n| email_id      | int                          |\n| signup_action | enum('Verified','Not Verified')|\n| action_date   | datetime                     |\n+---------------+------------------------------+\n```\ntext_id is the primary key for this table.\n\nWrite a solution to find the users who verified their sign-up on the second day.\nReturn the result ordered by user_id in ascending order.\n\nExample:\nInput:\nemails table:\n```\n+----------+---------+---------------------+\n| email_id | user_id | signup_date         |\n+----------+---------+---------------------+\n| 125      | 7771    | 2022-06-14 09:30:00 |\n| 433      | 1052    | 2022-07-09 08:15:00 |\n| 234      | 7005    | 2022-08-20 10:00:00 |\n+----------+---------+---------------------+\n```\ntexts table:\n```\n+---------+----------+---------------+---------------------+\n| text_id | email_id | signup_action | action_date         |\n+---------+----------+---------------+---------------------+\n| 1       | 125      | Verified      | 2022-06-15 08:30:00 |\n| 2       | 433      | Not Verified  | 2022-07-10 10:45:00 |\n| 4       | 234      | Verified      | 2022-08-21 09:30:00 |\n+---------+----------+---------------+---------------------+\n```\nOutput:\n```\n+---------+\n| user_id |\n+---------+\n| 7005    |\n| 7771    |\n+---------+\n```\nExplanation:\nUser with email_id 7005 signed up on 2022-08-20 10:00:00 and verified on second day of the signup.\nUser with email_id 7771 signed up on 2022-06-14 09:30:00 and verified on second day of the signup.",
+ "source_files": {
+  "sql": "DATE_TIME/SQL/MEDIUM/Leetcode_15_July_2024_3172.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "emails",
+   "py_name": "emails",
+   "columns": [
+    {
+     "name": "email_id",
+     "type": "INT"
+    },
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "signup_date",
+     "type": "DATETIME"
+    }
+   ]
+  },
+  {
+   "sql_name": "texts",
+   "py_name": "texts",
+   "columns": [
+    {
+     "name": "text_id",
+     "type": "INT"
+    },
+    {
+     "name": "email_id",
+     "type": "INT"
+    },
+    {
+     "name": "signup_action",
+     "type": "ENUM('Verified','Not Verified')"
+    },
+    {
+     "name": "action_date",
+     "type": "DATETIME"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: emails, texts\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT e.user_id\nFROM emails e\nINNER JOIN texts t ON e.email_id = t.email_id\nWHERE t.signup_action = 'Verified'\nAND DATEDIFF(action_date, signup_date) = 1\nORDER BY e.user_id;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT e.user_id\nFROM emails e\nINNER JOIN texts t ON e.email_id = t.email_id\nWHERE t.signup_action = 'Verified'\nAND DATEDIFF(action_date, signup_date) = 1\nORDER BY e.user_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "emails": [
+     [
+      125,
+      7771,
+      "2022-06-14 09:30:00"
+     ],
+     [
+      433,
+      1052,
+      "2022-07-09 08:15:00"
+     ],
+     [
+      234,
+      7005,
+      "2022-08-20 10:00:00"
+     ]
+    ],
+    "texts": [
+     [
+      1,
+      125,
+      "Verified",
+      "2022-06-15 08:30:00"
+     ],
+     [
+      2,
+      433,
+      "Not Verified",
+      "2022-07-10 10:45:00"
+     ],
+     [
+      4,
+      234,
+      "Verified",
+      "2022-08-21 09:30:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      7005
+     ],
+     [
+      7771
+     ]
+    ]
+   }
+  },
+  {
+   "name": "calendar second day not 24 hours",
+   "kind": "edge",
+   "data": {
+    "emails": [
+     [
+      1,
+      30,
+      "2022-01-31 23:00:00"
+     ],
+     [
+      2,
+      10,
+      "2022-02-28 00:30:00"
+     ],
+     [
+      3,
+      20,
+      "2022-12-31 12:00:00"
+     ]
+    ],
+    "texts": [
+     [
+      1,
+      1,
+      "Verified",
+      "2022-02-01 00:10:00"
+     ],
+     [
+      2,
+      2,
+      "Verified",
+      "2022-03-01 23:59:00"
+     ],
+     [
+      3,
+      3,
+      "Verified",
+      "2023-01-01 13:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      10
+     ],
+     [
+      20
+     ],
+     [
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same day and third day excluded",
+   "kind": "edge",
+   "data": {
+    "emails": [
+     [
+      1,
+      30,
+      "2022-01-31 23:00:00"
+     ],
+     [
+      2,
+      10,
+      "2022-02-28 00:30:00"
+     ],
+     [
+      3,
+      20,
+      "2022-12-31 12:00:00"
+     ]
+    ],
+    "texts": [
+     [
+      1,
+      1,
+      "Verified",
+      "2022-01-31 23:30:00"
+     ],
+     [
+      2,
+      2,
+      "Verified",
+      "2022-03-02 00:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "not verified on second day",
+   "kind": "edge",
+   "data": {
+    "emails": [
+     [
+      1,
+      30,
+      "2022-01-31 23:00:00"
+     ],
+     [
+      2,
+      10,
+      "2022-02-28 00:30:00"
+     ],
+     [
+      3,
+      20,
+      "2022-12-31 12:00:00"
+     ]
+    ],
+    "texts": [
+     [
+      1,
+      1,
+      "Not Verified",
+      "2022-02-01 10:00:00"
+     ],
+     [
+      2,
+      2,
+      "Not Verified",
+      "2022-02-28 01:00:00"
+     ],
+     [
+      3,
+      2,
+      "Verified",
+      "2022-03-01 01:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no texts",
+   "kind": "edge",
+   "data": {
+    "emails": [
+     [
+      1,
+      30,
+      "2022-01-31 23:00:00"
+     ],
+     [
+      2,
+      10,
+      "2022-02-28 00:30:00"
+     ],
+     [
+      3,
+      20,
+      "2022-12-31 12:00:00"
+     ]
+    ],
+    "texts": []
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

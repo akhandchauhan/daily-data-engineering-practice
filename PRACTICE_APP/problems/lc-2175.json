@@ -1,0 +1,319 @@
+{
+ "id": "lc-2175",
+ "number": 2175,
+ "title": "The Change in Global Rankings",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: TeamPoints\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| team_id     | int     |\n| name        | varchar |\n| points      | int     |\n+-------------+---------+\n```\nteam_id contains unique values.\nEach row of this table contains the ID of a national team, the name of the country it\nrepresents, and the points it has in the global rankings. No two teams will represent the\nsame country.\n\nTable: PointsChange\n```\n+---------------+------+\n| Column Name   | Type |\n+---------------+------+\n| team_id       | int  |\n| points_change | int  |\n+---------------+------+\n```\nteam_id contains unique values.\nEach row of this table contains the ID of a national team and the change in its points\nin the global rankings.\npoints_change can be:\n- 0: indicates no change in points.\n- positive: indicates an increase in points.\n- negative: indicates a decrease in points.\nEach team_id that appears in TeamPoints will also appear in this table.\nThe global ranking of a national team is its rank after sorting all the teams by their\npoints in descending order. If two teams have the same points, we break the tie by sorting\nthem by their name in lexicographical order.\nThe points of each national team should be updated based on its corresponding points_change value.\n\nWrite a solution to calculate the change in the global rankings after updating each team's points.\nReturn the result table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nTeamPoints table:\n```\n+---------+-------------+--------+\n| team_id | name        | points |\n+---------+-------------+--------+\n| 3       | Algeria     | 1431   |\n| 1       | Senegal     | 2132   |\n| 2       | New Zealand | 1402   |\n| 4       | Croatia     | 1817   |\n+---------+-------------+--------+\n```\nPointsChange table:\n```\n+---------+---------------+\n| team_id | points_change |\n+---------+---------------+\n| 3       | 399           |\n| 2       | 0             |\n| 4       | 13            |\n| 1       | -22           |\n+---------+---------------+\n```\nOutput:\n```\n+---------+-------------+-----------+\n| team_id | name        | rank_diff |\n+---------+-------------+-----------+\n| 1       | Senegal     | 0         |\n| 4       | Croatia     | -1        |\n| 3       | Algeria     | 1         |\n| 2       | New Zealand | 0         |\n+---------+-------------+-----------+\n```\nExplanation:\nThe global rankings were as follows:\n```\n+---------+-------------+--------+------+\n| team_id | name        | points | rank |\n+---------+-------------+--------+------+\n| 1       | Senegal     | 2132   | 1    |\n| 4       | Croatia     | 1817   | 2    |\n| 3       | Algeria     | 1431   | 3    |\n| 2       | New Zealand | 1402   | 4    |\n+---------+-------------+--------+------+\n```\nAfter updating the points of each team, the rankings became the following:\n```\n+---------+-------------+--------+------+\n| team_id | name        | points | rank |\n+---------+-------------+--------+------+\n| 1       | Senegal     | 2110   | 1    |\n| 3       | Algeria     | 1830   | 2    |\n| 4       | Croatia     | 1830   | 3    |\n| 2       | New Zealand | 1402   | 4    |\n+---------+-------------+--------+------+\n```\nSince after updating the points Algeria and Croatia have the same points,\nthey are ranked according to their lexicographic order.\nSenegal lost 22 points but their rank did not change.\nCroatia gained 13 points but their rank decreased by one.\nAlgeria gained 399 points and their rank increased by one.\nNew Zealand did not gain or lose points and their rank did not change.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_18_March_2025_2175.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_18_March_2025_2175.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "TeamPoints",
+   "py_name": "team_points_df",
+   "primary_key": [
+    "team_id"
+   ],
+   "columns": [
+    {
+     "name": "team_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "points",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "PointsChange",
+   "py_name": "points_change_df",
+   "primary_key": [
+    "team_id"
+   ],
+   "columns": [
+    {
+     "name": "team_id",
+     "type": "INT"
+    },
+    {
+     "name": "points_change",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: team_points_df, points_change_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- m1 23 Dec, 2026\nWITH intial_team_info AS (\n    SELECT\n        team_id,\n        name,\n        points,\n        ROW_NUMBER() OVER(\n            ORDER BY points DESC,\n            name\n        ) AS team_rank\n    FROM \n        TeamPoints\n)\nSELECT\n    iti.team_id,\n    iti.name,\n    CAST(team_rank AS signed) - CAST(\n                ROW_NUMBER() OVER(\n                            ORDER BY (points+points_change) DESC,\n                            name\n                ) AS signed\n    ) AS rank_diff\nFROM\n    intial_team_info iti\nJOIN\n    pointschange pc\nON\n    pc.team_id=iti.team_id ;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT \n        t.team_id,\n        t.name,\n        CAST(ROW_NUMBER() OVER(ORDER BY t.points DESC, t.name) AS signed) -\n        CAST(ROW_NUMBER() OVER(ORDER BY t.points+p.points_change DESC, t.name) AS SIGNED)AS rank_diff\nFROM teampoints t \nJOIN PointsChange p \nON t.team_id = p.team_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# improve: rank(method='min') on points alone ignores the name tie-break, so equal points share a rank (Croatia gives 0, expected -1) and rank_diff is float; use range(1, len(df)+1) after the sort\ndf = pd.merge(team_points_df, points_change_df, on ='team_id', how='left')\ndf = df.sort_values(by=['points', 'name'], ascending=[False, True])\ndf['prev_rnk'] = df['points'].rank(method='min', ascending=False)\ndf['new_points'] = df['points'] + df['points_change']\ndf = df.sort_values(by=['new_points', 'name'], ascending=[False, True])\ndf['new_rnk'] = df['new_points'].rank(method='min', ascending=False)\ndf['rank_diff'] = df['prev_rnk'] - df['new_rnk']\ndf = df[['team_id', 'name', 'rank_diff']]\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = team_points_df.merge(points_change_df, on='team_id')\n\n# previous ranking\ndf = df.sort_values(['points','name'], ascending=[False,True])\ndf['prev_rank'] = range(1, len(df)+1)\n\n# update points\ndf['new_points'] = df['points'] + df['points_change']\n\n# new ranking\ndf = df.sort_values(['new_points','name'], ascending=[False,True])\ndf['new_rank'] = range(1, len(df)+1)\n\nresult = df.assign(rank_diff=df['prev_rank'] - df['new_rank'])[\n    ['team_id','name','rank_diff']\n]"
+   },
+   {
+    "label": "m3",
+    "code": "# m3 23 Dec, 2026\ndf = (\n    team_points_df.merge(points_change_df, how='inner', on='team_id')\n    .sort_values(by=['points','name'], ascending=[False, True])\n    .assign(\n        initial_rank=lambda d: range(1, len(d)+1),\n        total_points=lambda d:d['points']+d['points_change']\n    )\n    .sort_values(by=['total_points','name'], ascending=[False, True])\n    .assign(\n            final_rank=lambda d: range(1, len(d)+1),\n            rank_diff=lambda d: d['initial_rank']-d['final_rank']\n    )\n    [['team_id','name', 'rank_diff']]\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH intial_team_info AS (\n    SELECT\n        team_id,\n        name,\n        points,\n        ROW_NUMBER() OVER(\n            ORDER BY points DESC,\n            name\n        ) AS team_rank\n    FROM\n        TeamPoints\n)\nSELECT\n    iti.team_id,\n    iti.name,\n    CAST(team_rank AS signed) - CAST(\n                ROW_NUMBER() OVER(\n                            ORDER BY (points+points_change) DESC,\n                            name\n                ) AS signed\n    ) AS rank_diff\nFROM\n    intial_team_info iti\nJOIN\n    pointschange pc\nON\n    pc.team_id=iti.team_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "TeamPoints": [
+     [
+      3,
+      "Algeria",
+      1431
+     ],
+     [
+      1,
+      "Senegal",
+      2132
+     ],
+     [
+      2,
+      "New Zealand",
+      1402
+     ],
+     [
+      4,
+      "Croatia",
+      1817
+     ]
+    ],
+    "PointsChange": [
+     [
+      3,
+      399
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      1,
+      -22
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_id",
+     "name",
+     "rank_diff"
+    ],
+    "rows": [
+     [
+      1,
+      "Senegal",
+      0
+     ],
+     [
+      3,
+      "Algeria",
+      1
+     ],
+     [
+      4,
+      "Croatia",
+      -1
+     ],
+     [
+      2,
+      "New Zealand",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all points become equal",
+   "kind": "edge",
+   "data": {
+    "TeamPoints": [
+     [
+      1,
+      "Cuba",
+      30
+     ],
+     [
+      2,
+      "Brazil",
+      20
+     ],
+     [
+      3,
+      "Angola",
+      10
+     ]
+    ],
+    "PointsChange": [
+     [
+      1,
+      -20
+     ],
+     [
+      2,
+      -10
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_id",
+     "name",
+     "rank_diff"
+    ],
+    "rows": [
+     [
+      3,
+      "Angola",
+      2
+     ],
+     [
+      2,
+      "Brazil",
+      0
+     ],
+     [
+      1,
+      "Cuba",
+      -2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single team",
+   "kind": "edge",
+   "data": {
+    "TeamPoints": [
+     [
+      1,
+      "Peru",
+      100
+     ]
+    ],
+    "PointsChange": [
+     [
+      1,
+      -100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_id",
+     "name",
+     "rank_diff"
+    ],
+    "rows": [
+     [
+      1,
+      "Peru",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "initial tie broken by name",
+   "kind": "edge",
+   "data": {
+    "TeamPoints": [
+     [
+      1,
+      "Spain",
+      50
+     ],
+     [
+      2,
+      "Italy",
+      50
+     ],
+     [
+      3,
+      "Chile",
+      40
+     ]
+    ],
+    "PointsChange": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      -20
+     ],
+     [
+      3,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_id",
+     "name",
+     "rank_diff"
+    ],
+    "rows": [
+     [
+      3,
+      "Chile",
+      2
+     ],
+     [
+      1,
+      "Spain",
+      0
+     ],
+     [
+      2,
+      "Italy",
+      -2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

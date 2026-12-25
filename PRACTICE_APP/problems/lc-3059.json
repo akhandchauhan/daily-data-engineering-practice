@@ -1,0 +1,199 @@
+{
+ "id": "lc-3059",
+ "number": 3059,
+ "title": "Find All Unique Email Domains",
+ "topic": "STRING",
+ "difficulty": "Easy",
+ "statement_md": "Table: Emails\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| id          | int     |\n| email       | varchar |\n+-------------+---------+\n```\nid is the primary key (column with unique values) for this table.\nEach row of this table contains an email. The emails will not contain uppercase letters.\n\nWrite a solution to find all unique email domains and count the number of individuals associated\nwith each domain. Consider only those domains that end with .com.\n\nReturn the result table orderd by email domains in ascending order.\n\nEmails table:\n```\n+-----+-----------------------+\n| id  | email                 |\n+-----+-----------------------+\n| 336 | hwkiy@test.edu        |\n| 489 | adcmaf@outlook.com    |\n| 449 | vrzmwyum@yahoo.com    |\n| 95  | tof@test.edu          |\n| 320 | jxhbagkpm@example.org |\n| 411 | zxcf@outlook.com      |\n+----+------------------------+\n```\nOutput:\n```\n+--------------+-------+\n| email_domain | count |\n+--------------+-------+\n| outlook.com  | 2     |\n| yahoo.com    | 1     |\n+--------------+-------+\n```\nExplanation:\n- The valid domains ending with \".com\" are only \"outlook.com\" and \"yahoo.com\", with\nrespective counts of 2 and 1.\nOutput table is ordered by email_domains in ascending order.",
+ "source_files": {
+  "sql": "STRING/SQL/EASY/Leetcode_17_May_2026_3059.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Emails",
+   "py_name": "emails",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "email",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: emails\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n    SUBSTRING_INDEX(\n    SUBSTRING_INDEX(email, '@', -1),'.',1) AS email_domain,\n    COUNT(*) AS count\nFROM Emails\nWHERE SUBSTRING_INDEX(\n    SUBSTRING_INDEX(email, '@', -1),'.',-1) = 'com'\nGROUP BY 1\nORDER BY email_domain ;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT SUBSTRING_INDEX(email, '@', -1) AS email_domain, COUNT(*) AS count\nFROM Emails\nWHERE email LIKE '%.com'\nGROUP BY email_domain\nORDER BY email_domain",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Emails": [
+     [
+      336,
+      "hwkiy@test.edu"
+     ],
+     [
+      489,
+      "adcmaf@outlook.com"
+     ],
+     [
+      449,
+      "vrzmwyum@yahoo.com"
+     ],
+     [
+      95,
+      "tof@test.edu"
+     ],
+     [
+      320,
+      "jxhbagkpm@example.org"
+     ],
+     [
+      411,
+      "zxcf@outlook.com"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "email_domain",
+     "count"
+    ],
+    "rows": [
+     [
+      "outlook.com",
+      2
+     ],
+     [
+      "yahoo.com",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "com must be the ending",
+   "kind": "edge",
+   "data": {
+    "Emails": [
+     [
+      1,
+      "a@x.com.au"
+     ],
+     [
+      2,
+      "b@company.org"
+     ],
+     [
+      3,
+      "c@telecom"
+     ],
+     [
+      4,
+      "d@x.com"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "email_domain",
+     "count"
+    ],
+    "rows": [
+     [
+      "x.com",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no com domains",
+   "kind": "edge",
+   "data": {
+    "Emails": [
+     [
+      1,
+      "a@x.edu"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "email_domain",
+     "count"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "sorted by domain not by count",
+   "kind": "edge",
+   "data": {
+    "Emails": [
+     [
+      1,
+      "a@zeta.com"
+     ],
+     [
+      2,
+      "b@zeta.com"
+     ],
+     [
+      3,
+      "c@alpha.com"
+     ],
+     [
+      4,
+      "d@mail.alpha.com"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "email_domain",
+     "count"
+    ],
+    "rows": [
+     [
+      "alpha.com",
+      1
+     ],
+     [
+      "mail.alpha.com",
+      1
+     ],
+     [
+      "zeta.com",
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's query returns the domain without \".com\""
+ ]
+}

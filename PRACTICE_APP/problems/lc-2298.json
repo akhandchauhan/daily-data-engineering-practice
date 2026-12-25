@@ -1,0 +1,209 @@
+{
+ "id": "lc-2298",
+ "number": 2298,
+ "title": "Tasks Count in the Weekend",
+ "topic": "DATE_TIME",
+ "difficulty": "Medium",
+ "statement_md": "Table: Tasks\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| task_id     | int  |\n| assignee_id | int  |\n| submit_date | date |\n+-------------+------+\n```\ntask_id is the primary key for this table.\nEach row in this table contains the ID of a task, the id of the assignee, and the submission date.\n\nWrite an SQL query to report:\nthe number of the tasks that were submitted during the weekend (Saturday, Sunday) as weekend_cnt, and\nthe number of the tasks that were submitted during the working days as working_cnt.\nReturn the result table in any order.\nThe query result format is shown in the following example.\n\nExample 1:\nInput:\nTasks table:\n```\n+---------+-------------+-------------+\n| task_id | assignee_id | submit_date |\n+---------+-------------+-------------+\n| 1       | 1           | 2022-06-13  |\n| 2       | 6           | 2022-06-14  |\n| 3       | 6           | 2022-06-15  |\n| 4       | 3           | 2022-06-18  |\n| 5       | 5           | 2022-06-19  |\n| 6       | 7           | 2022-06-19  |\n+---------+-------------+-------------+\n```\nOutput:\n```\n+-------------+-------------+\n| weekend_cnt | working_cnt |\n+-------------+-------------+\n| 3           | 3           |\n+-------------+-------------+\n```\nExplanation:\nTask 1 was submitted on Monday.\nTask 2 was submitted on Tuesday.\nTask 3 was submitted on Wednesday.\nTask 4 was submitted on Saturday.\nTask 5 was submitted on Sunday.\nTask 6 was submitted on Sunday.\n3 tasks were submitted during the weekend.\n3 tasks were submitted during the working days.",
+ "source_files": {
+  "sql": "DATE_TIME/SQL/MEDIUM/Leetcode_6_Oct_2024_2298.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Tasks",
+   "py_name": "tasks",
+   "primary_key": [
+    "task_id"
+   ],
+   "columns": [
+    {
+     "name": "task_id",
+     "type": "INT"
+    },
+    {
+     "name": "assignee_id",
+     "type": "INT"
+    },
+    {
+     "name": "submit_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: tasks\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as (\n    SELECT DAYOFWEEK(submit_date) as dayname\n    FROM Tasks\n)\nSELECT SUM(CASE WHEN dayname IN (1,7) THEN 1 ELSE 0 END) AS weekend_cnt,\n       SUM(CASE WHEN dayname NOT IN (1,7) THEN 1 ELSE 0 END) AS working_cnt\nFROM cte;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH cte as (\n    SELECT DAYOFWEEK(submit_date) as dayname\n    FROM Tasks\n)\nSELECT COALESCE(SUM(CASE WHEN dayname IN (1,7) THEN 1 ELSE 0 END), 0) AS weekend_cnt,\n       COALESCE(SUM(CASE WHEN dayname NOT IN (1,7) THEN 1 ELSE 0 END), 0) AS working_cnt\nFROM cte",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Tasks": [
+     [
+      1,
+      1,
+      "2022-06-13"
+     ],
+     [
+      2,
+      6,
+      "2022-06-14"
+     ],
+     [
+      3,
+      6,
+      "2022-06-15"
+     ],
+     [
+      4,
+      3,
+      "2022-06-18"
+     ],
+     [
+      5,
+      5,
+      "2022-06-19"
+     ],
+     [
+      6,
+      7,
+      "2022-06-19"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "weekend_cnt",
+     "working_cnt"
+    ],
+    "rows": [
+     [
+      3,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only weekend tasks",
+   "kind": "edge",
+   "data": {
+    "Tasks": [
+     [
+      1,
+      1,
+      "2022-06-18"
+     ],
+     [
+      2,
+      1,
+      "2022-06-19"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "weekend_cnt",
+     "working_cnt"
+    ],
+    "rows": [
+     [
+      2,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only working day tasks",
+   "kind": "edge",
+   "data": {
+    "Tasks": [
+     [
+      1,
+      1,
+      "2022-06-17"
+     ],
+     [
+      2,
+      1,
+      "2022-06-20"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "weekend_cnt",
+     "working_cnt"
+    ],
+    "rows": [
+     [
+      0,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "friday to monday boundary",
+   "kind": "edge",
+   "data": {
+    "Tasks": [
+     [
+      1,
+      1,
+      "2021-12-31"
+     ],
+     [
+      2,
+      2,
+      "2022-01-01"
+     ],
+     [
+      3,
+      3,
+      "2022-01-02"
+     ],
+     [
+      4,
+      4,
+      "2022-01-03"
+     ],
+     [
+      5,
+      4,
+      "2022-01-03"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "weekend_cnt",
+     "working_cnt"
+    ],
+    "rows": [
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

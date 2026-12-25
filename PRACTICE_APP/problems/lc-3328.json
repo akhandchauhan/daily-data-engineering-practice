@@ -1,0 +1,279 @@
+{
+ "id": "lc-3328",
+ "number": 3328,
+ "title": "Find Cities in Each State II",
+ "topic": "STRING",
+ "difficulty": "Medium",
+ "statement_md": "Table: cities\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| state       | varchar |\n| city        | varchar |\n+-------------+---------+\n```\n(state, city) is the combination of columns with unique values for this table.\n\nWrite a solution to find all the cities in each state and analyze them based on:\nCombine all cities into a comma-separated string for each state.\nOnly include states that have at least 3 cities.\nOnly include states where at least one city starts with the same letter as the state name.\nReturn the result table ordered by matching_letter_count descending, then state name ascending.\n\nExample:\nInput:\ncities table:\n```\n+--------------+---------------+\n| state        | city          |\n+--------------+---------------+\n| New York     | New York City |\n| New York     | Newark        |\n| New York     | Buffalo       |\n| New York     | Rochester     |\n| California   | San Francisco |\n| California   | Sacramento    |\n| California   | San Diego     |\n| California   | Los Angeles   |\n| Texas        | Tyler         |\n| Texas        | Temple        |\n| Texas        | Taylor        |\n| Texas        | Dallas        |\n| Pennsylvania | Philadelphia  |\n| Pennsylvania | Pittsburgh    |\n| Pennsylvania | Pottstown     |\n+--------------+---------------+\n```\nOutput:\n```\n+--------------+-------------------------------------------+-----------------------+\n| state        | cities                                    | matching_letter_count |\n+--------------+-------------------------------------------+-----------------------+\n| Pennsylvania | Philadelphia, Pittsburgh, Pottstown       | 3                     |\n| Texas        | Dallas, Taylor, Temple, Tyler             | 3                     |\n| New York     | Buffalo, New York City, Newark, Rochester | 2                     |\n+--------------+-------------------------------------------+-----------------------+\n```",
+ "source_files": {
+  "sql": "STRING/SQL/MEDIUM/Leetcode_15_Feb_2025_3328.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "cities",
+   "py_name": "cities",
+   "columns": [
+    {
+     "name": "state",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR(100)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: cities\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT state,\n    GROUP_CONCAT(city ORDER BY city SEPARATOR ', ') AS cities,\n    COUNT(CASE WHEN LEFT(city, 1) = LEFT(state, 1) THEN 1 END) AS matching_letter_count\nFROM cities\nGROUP BY 1\nHAVING COUNT(city) >= 3 AND matching_letter_count > 0\nORDER BY 3 DESC, 1;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT state,\n    GROUP_CONCAT(city ORDER BY city SEPARATOR ', ') AS cities,\n    COUNT(CASE WHEN LEFT(city, 1) = LEFT(state, 1) THEN 1 END) AS matching_letter_count\nFROM cities\nGROUP BY 1\nHAVING COUNT(city) >= 3 AND matching_letter_count > 0\nORDER BY 3 DESC, 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "cities": [
+     [
+      "New York",
+      "New York City"
+     ],
+     [
+      "New York",
+      "Newark"
+     ],
+     [
+      "New York",
+      "Buffalo"
+     ],
+     [
+      "New York",
+      "Rochester"
+     ],
+     [
+      "California",
+      "San Francisco"
+     ],
+     [
+      "California",
+      "Sacramento"
+     ],
+     [
+      "California",
+      "San Diego"
+     ],
+     [
+      "California",
+      "Los Angeles"
+     ],
+     [
+      "Texas",
+      "Tyler"
+     ],
+     [
+      "Texas",
+      "Temple"
+     ],
+     [
+      "Texas",
+      "Taylor"
+     ],
+     [
+      "Texas",
+      "Dallas"
+     ],
+     [
+      "Pennsylvania",
+      "Philadelphia"
+     ],
+     [
+      "Pennsylvania",
+      "Pittsburgh"
+     ],
+     [
+      "Pennsylvania",
+      "Pottstown"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "state",
+     "cities",
+     "matching_letter_count"
+    ],
+    "rows": [
+     [
+      "Pennsylvania",
+      "Philadelphia, Pittsburgh, Pottstown",
+      3
+     ],
+     [
+      "Texas",
+      "Dallas, Taylor, Temple, Tyler",
+      3
+     ],
+     [
+      "New York",
+      "Buffalo, New York City, Newark, Rochester",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "state with only two cities is excluded",
+   "kind": "edge",
+   "data": {
+    "cities": [
+     [
+      "Ohio",
+      "Oxford"
+     ],
+     [
+      "Ohio",
+      "Orville"
+     ],
+     [
+      "Utah",
+      "Uno"
+     ],
+     [
+      "Utah",
+      "Alta"
+     ],
+     [
+      "Utah",
+      "Moab"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "state",
+     "cities",
+     "matching_letter_count"
+    ],
+    "rows": [
+     [
+      "Utah",
+      "Alta, Moab, Uno",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "state with no matching city is excluded",
+   "kind": "edge",
+   "data": {
+    "cities": [
+     [
+      "Iowa",
+      "Ames"
+     ],
+     [
+      "Iowa",
+      "Clive"
+     ],
+     [
+      "Iowa",
+      "Perry"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "state",
+     "cities",
+     "matching_letter_count"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "equal counts ordered by state name",
+   "kind": "edge",
+   "data": {
+    "cities": [
+     [
+      "Zeta",
+      "Zed"
+     ],
+     [
+      "Zeta",
+      "Abe"
+     ],
+     [
+      "Zeta",
+      "Cal"
+     ],
+     [
+      "Alpha",
+      "Avon"
+     ],
+     [
+      "Alpha",
+      "Cole"
+     ],
+     [
+      "Alpha",
+      "Boone"
+     ],
+     [
+      "Mid",
+      "Mesa"
+     ],
+     [
+      "Mid",
+      "Moss"
+     ],
+     [
+      "Mid",
+      "Kent"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "state",
+     "cities",
+     "matching_letter_count"
+    ],
+    "rows": [
+     [
+      "Mid",
+      "Kent, Mesa, Moss",
+      2
+     ],
+     [
+      "Alpha",
+      "Avon, Boone, Cole",
+      1
+     ],
+     [
+      "Zeta",
+      "Abe, Cal, Zed",
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "the statement's example listed Newark before New York City, which is not alphabetical in MySQL or pandas; corrected in the statement"
+ ]
+}

@@ -1,0 +1,218 @@
+{
+ "id": "lc-1951",
+ "number": 1951,
+ "title": "All the Pairs With the Maximum Number of Common Followers",
+ "topic": "FRIENDSHIP",
+ "difficulty": "Medium",
+ "statement_md": "Table: Relations\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| user_id     | int  |\n| follower_id | int  |\n+-------------+------+\n```\n(user_id, follower_id) is the primary key for this table.\nEach row of this table indicates that the user with ID follower_id is following the user with ID user_id.\n\nWrite an SQL query to find all the pairs of users with the maximum number of common followers.\nIn other words, if the maximum number of common followers between any two users is maxCommon,\nthen you have to return all pairs of users that have maxCommon common followers.\n\nThe result table should contain the pairs user1_id and user2_id where user1_id < user2_id.\nReturn the result table in any order.\nThe query result format is in the following example:\nRelations table:\n```\n+---------+-------------+\n| user_id | follower_id |\n+---------+-------------+\n| 1       | 3           |\n| 2       | 3           |\n| 7       | 3           |\n| 1       | 4           |\n| 2       | 4           |\n| 7       | 4           |\n| 1       | 5           |\n| 2       | 6           |\n| 7       | 5           |\n+---------+-------------+\n```\nResult table:\n```\n+----------+----------+\n| user1_id | user2_id |\n+----------+----------+\n| 1        | 7        |\n+----------+----------+\n```\nUsers 1 and 2 have 2 common followers (3 and 4).\nUsers 1 and 7 have 3 common followers (3, 4, and 5).\nUsers 2 and 7 have 2 common followers (3 and 4).\nSince the maximum number of common followers between any two users is 3, we return all pairs\nof users with 3 common followers, which is only the pair (1, 7).",
+ "source_files": {
+  "sql": "FRIENDSHIP/SQL/MEDIUM/Leetcode_16_Oct_2024_1951.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Relations",
+   "py_name": "relations",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "follower_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: relations\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH r AS (\n    SELECT r1.user_id AS user1_id, r2.user_id AS user2_id, COUNT(*) AS cnt\n    FROM Relations r1\n    JOIN Relations r2\n    USING (follower_id)\n    WHERE r1.user_id < r2.user_id\n    GROUP BY r1.user_id, r2.user_id\n)\nSELECT user1_id, user2_id\nFROM r\nWHERE cnt = (SELECT MAX(cnt) FROM r);"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH r AS (\n    SELECT r1.user_id AS user1_id, r2.user_id AS user2_id, COUNT(*) AS cnt\n    FROM Relations r1\n    JOIN Relations r2\n    USING (follower_id)\n    WHERE r1.user_id < r2.user_id\n    GROUP BY r1.user_id, r2.user_id\n)\nSELECT user1_id, user2_id\nFROM r\nWHERE cnt = (SELECT MAX(cnt) FROM r)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Relations": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      7,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user1_id",
+     "user2_id"
+    ],
+    "rows": [
+     [
+      1,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "several pairs tie for the maximum",
+   "kind": "edge",
+   "data": {
+    "Relations": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      3,
+      11
+     ],
+     [
+      4,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user1_id",
+     "user2_id"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "three users share the same followers",
+   "kind": "edge",
+   "data": {
+    "Relations": [
+     [
+      5,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user1_id",
+     "user2_id"
+    ],
+    "rows": [
+     [
+      4,
+      5
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      3,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no common followers",
+   "kind": "edge",
+   "data": {
+    "Relations": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user1_id",
+     "user2_id"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,265 @@
+{
+ "id": "lc-3293",
+ "number": 3293,
+ "title": "Calculate Product Final Price",
+ "topic": "JOIN/INNER",
+ "difficulty": "Medium",
+ "statement_md": "Table: Products\n```\n+------------+---------+\n| Column Name| Type    |\n+------------+---------+\n| product_id | int     |\n| category   | varchar |\n| price      | decimal |\n+------------+---------+\n```\nproduct_id is the unique key for this table.\nEach row includes the product's ID, its category, and its price.\n\nTable: Discounts\n```\n+------------+---------+\n| Column Name| Type    |\n+------------+---------+\n| category   | varchar |\n| discount   | int     |\n+------------+---------+\n```\ncategory is the primary key for this table.\nEach row contains a product category and the percentage discount applied to that\ncategory (values range from 0 to 100).\n\nWrite a solution to find the final price of each product after applying the\ncategory discount. If a product's category has no associated discount, its price\nremains unchanged.\n\nReturn the result table ordered by product_id in ascending order.\n\nProducts table:\n```\n+------------+-------------+-------+\n| product_id | category    | price |\n+------------+-------------+-------+\n| 1          | Electronics | 1000  |\n| 2          | Clothing    | 50    |\n| 3          | Electronics | 1200  |\n| 4          | Home        | 500   |\n+------------+-------------+-------+\n```\n\nDiscounts table:\n```\n+------------+----------+\n| category   | discount |\n+------------+----------+\n| Electronics| 10       |\n| Clothing   | 20       |\n+------------+----------+\n```\n\nOutput:\n```\n+------------+------------+-------------+\n| product_id | final_price| category    |\n+------------+------------+-------------+\n| 1          | 900        | Electronics |\n| 2          | 40         | Clothing    |\n| 3          | 1080       | Electronics |\n| 4          | 500        | Home        |\n+------------+------------+-------------+\n```\n\nExplanation:\n\nFor product 1, it belongs to the Electronics category which has a 10% discount,\nso the final price is 1000 - (10% of 1000) = 900.\nFor product 2, it belongs to the Clothing category which has a 20% discount,\nso the final price is 50 - (20% of 50) = 40.\nFor product 3, it belongs to the Electronics category and receives a 10% discount,\nso the final price is 1200 - (10% of 1200) = 1080.\nFor product 4, no discount is available for the Home category, so the final price remains 500.\nResult table is ordered by product_id in ascending order.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/MEDIUM/Leetcode_27_Oct_2024_3293.sql",
+  "pandas": "JOIN/INNER/PANDAS/MEDIUM/Leetcode_30_April_2026_3293.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Products",
+   "py_name": "products",
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "category",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Discounts",
+   "py_name": "discounts",
+   "columns": [
+    {
+     "name": "category",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "discount",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: products, discounts\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n    product_id,\n    price * (100 - IFNULL(discount, 0)) / 100 final_price,\n    category\nFROM\n    Products\n    LEFT JOIN Discounts USING (category)\nORDER BY 1;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT \n    p.product_id,\n    ROUND(\n            p.price  - COALESCE((0.01 * d.discount * p.price)\n        ,0)\n    ) AS final_price,\n    p.category\nFROM Products p \nLEFT JOIN Discounts d\nON p.category = d.category \nORDER BY p.product_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    products.merge(discounts, how ='left', on ='category')\n    .assign(\n        final_price = lambda d: d['price'] - (d['price'] * (d['discount']).fillna(0)/100)\n    )\n    [['product_id','final_price','category']]\n    .sort_values('product_id')\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    product_id,\n    price * (100 - IFNULL(discount, 0)) / 100 final_price,\n    category\nFROM\n    Products\n    LEFT JOIN Discounts USING (category)\nORDER BY 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Products": [
+     [
+      1,
+      "Electronics",
+      1000
+     ],
+     [
+      2,
+      "Clothing",
+      50
+     ],
+     [
+      3,
+      "Electronics",
+      1200
+     ],
+     [
+      4,
+      "Home",
+      500
+     ]
+    ],
+    "Discounts": [
+     [
+      "Electronics",
+      10
+     ],
+     [
+      "Clothing",
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "final_price",
+     "category"
+    ],
+    "rows": [
+     [
+      1,
+      900,
+      "Electronics"
+     ],
+     [
+      2,
+      40,
+      "Clothing"
+     ],
+     [
+      3,
+      1080,
+      "Electronics"
+     ],
+     [
+      4,
+      500,
+      "Home"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "zero and full discount",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      2,
+      "A",
+      80
+     ],
+     [
+      1,
+      "B",
+      90
+     ]
+    ],
+    "Discounts": [
+     [
+      "A",
+      0
+     ],
+     [
+      "B",
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "final_price",
+     "category"
+    ],
+    "rows": [
+     [
+      1,
+      0,
+      "B"
+     ],
+     [
+      2,
+      80,
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "fractional final price",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      "A",
+      99
+     ],
+     [
+      2,
+      "A",
+      1
+     ]
+    ],
+    "Discounts": [
+     [
+      "A",
+      15
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "final_price",
+     "category"
+    ],
+    "rows": [
+     [
+      1,
+      84.15,
+      "A"
+     ],
+     [
+      2,
+      0.85,
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no discounts and unused category",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      "A",
+      10
+     ]
+    ],
+    "Discounts": [
+     [
+      "Z",
+      50
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "final_price",
+     "category"
+    ],
+    "rows": [
+     [
+      1,
+      10,
+      "A"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

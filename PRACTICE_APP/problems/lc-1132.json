@@ -1,0 +1,406 @@
+{
+ "id": "lc-1132",
+ "number": 1132,
+ "title": "Reported Posts II",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Medium",
+ "statement_md": "Table: Actions\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| user_id       | int     |\n| post_id       | int     |\n| action_date   | date    |\n| action        | enum    |\n| extra         | varchar |\n+---------------+---------+\n```\nThis table may have duplicate rows.\nThe action column is an ENUM (category) type of ('view', 'like', 'reaction', 'comment', 'report',\n'share').\nThe extra column has optional information about the action, such as a reason for the report or a\ntype of reaction.\n\nTable: Removals\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| post_id       | int     |\n| remove_date   | date    |\n+---------------+---------+\n```\npost_id is the primary key (column with unique values) of this table.\nEach row in this table indicates that some post was removed due to being reported or as a\nresult of an admin review.\n\nWrite a solution to find the average daily percentage of posts that got removed after\nbeing reported as spam, rounded to 2 decimal places.\n\nActions table:\n```\n+---------+---------+-------------+--------+--------+\n| user_id | post_id | action_date | action | extra  |\n+---------+---------+-------------+--------+--------+\n| 1       | 1       | 2019-07-01  | view   | null   |\n| 1       | 1       | 2019-07-01  | like   | null   |\n| 1       | 1       | 2019-07-01  | share  | null   |\n| 2       | 2       | 2019-07-04  | view   | null   |\n| 2       | 2       | 2019-07-04  | report | spam   |\n| 3       | 4       | 2019-07-04  | view   | null   |\n| 3       | 4       | 2019-07-04  | report | spam   |\n| 4       | 3       | 2019-07-02  | view   | null   |\n| 4       | 3       | 2019-07-02  | report | spam   |\n| 5       | 2       | 2019-07-03  | view   | null   |\n| 5       | 2       | 2019-07-03  | report | racism |\n| 5       | 5       | 2019-07-03  | view   | null   |\n| 5       | 5       | 2019-07-03  | report | racism |\n+---------+---------+-------------+--------+--------+\n```\n\nRemovals table:\n```\n+---------+-------------+\n| post_id | remove_date |\n+---------+-------------+\n| 2       | 2019-07-20  |\n| 3       | 2019-07-18  |\n+---------+-------------+\n```\nOutput:\n```\n+-----------------------+\n| average_daily_percent |\n+-----------------------+\n| 75.00                 |\n+-----------------------+\n```\nExplanation:\nThe percentage for 2019-07-04 is 50% because only one post of two spam reported posts were removed.\nThe percentage for 2019-07-02 is 100% because one post was reported as spam and it was removed.\nThe other days had no spam reports so the average is (50 + 100) / 2 = 75%\nNote that the output is only one number and that we do not care about the remove dates.",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/MEDIUM/Leetcode_21_May_2026_1132.sql",
+  "pandas": "JOIN/LEFT/PANDAS/MEDIUM/Leetcode_21_May_2026_1132.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Actions",
+   "py_name": "actions",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "post_id",
+     "type": "INT"
+    },
+    {
+     "name": "action_date",
+     "type": "DATE"
+    },
+    {
+     "name": "action",
+     "type": "ENUM('view','like','reaction','comment','report','share')"
+    },
+    {
+     "name": "extra",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Removals",
+   "py_name": "removals",
+   "primary_key": [
+    "post_id"
+   ],
+   "columns": [
+    {
+     "name": "post_id",
+     "type": "INT"
+    },
+    {
+     "name": "remove_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: actions, removals\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n    ROUND(AVG(daily_percent), 2) AS average_daily_percent\nFROM (\n    SELECT \n            a.action_date,\n            COUNT(DISTINCT r.post_id) *100.0/COUNT(DISTINCT a.post_id) AS daily_percent\n    FROM Actions a \n    LEFT JOIN Removals r\n    ON a.post_id = r.post_id\n    where action = 'report'\n    AND extra = 'spam'\n    GROUP BY \n            a.action_date\n) a ;"
+   },
+   {
+    "label": "m2",
+    "code": "-- improve: r.remove_date >= pai.action_date is not in the spec (\"we do not care about the remove dates\"), it only changes the result if a removal predates its report; keep it only if the interviewer confirms that rule\n-- m2 Initially I forgot to add distinct\nWITH post_action_info AS (\n    SELECT\n        post_id,\n        action_date\n    FROM Actions a\n    WHERE action = 'report'\n    AND extra = 'spam'\n),\naction_info AS (\nSELECT \n    pai.action_date,\n    COUNT(DISTINCT r.post_id)*100.0/COUNT(DISTINCT pai.post_id) AS removal_date_pct\nFROM post_action_info pai\nLEFT JOIN removals r\nON r.post_id = pai.post_id\nAND r.remove_date >= pai.action_date\nGROUP BY \n    pai.action_date\n)\nSELECT\n    ROUND(AVG(removal_date_pct), 2) AS average_daily_percent\nFROM action_info ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "merged_df =(\n    actions.loc[lambda d: (d['action'] == 'report') & (d['extra'] == 'spam')]\n    .merge(removals, how ='left', on = 'post_id')\n    .assign(removed=lambda d: d['post_id'].where(d['remove_date'].notna()))\n    .groupby('action_date', as_index = False)\n    .agg(\n        spam_count = ('post_id', 'nunique'),\n        remove_count = ('removed','nunique')\n    )\n    .assign(\n        daily_percent = lambda d: d['remove_count']*100.0/d['spam_count']\n    )\n    ['daily_percent']\n)\n\nfinal_df = pd.DataFrame({\n    'average_daily_percent': [round(merged_df.mean(), 2)]\n})\n\nprint(final_df)"
+   },
+   {
+    "label": "m2",
+    "code": "# m2 6 Dec, 2026 again forgot unique condition \n# improve: merge runs on all of actions before the report/spam filter; filter first to shrink the join\nmerged_df = (\n    actions.merge(removals, how='left', on='post_id')\n    .loc[lambda d: (d['action']=='report') & (d['extra']=='spam')]\n    .assign(removed=lambda d: d['post_id'].where(d['remove_date'].notna()))\n    .groupby('action_date', as_index=False)\n    .agg(\n        post_action_cnt=('post_id', 'nunique'),\n        post_removal_cnt=('removed', 'nunique')\n    )\n    .assign(\n        daily_percent= lambda d: d['post_removal_cnt']*100.0/d['post_action_cnt']\n    )\n)\naverage_daily_percent = merged_df['daily_percent'].mean().round(2)\nfinal_df = pd.DataFrame({'average_daily_percent':[average_daily_percent]})\nprint(final_df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    ROUND(AVG(daily_percent), 2) AS average_daily_percent\nFROM (\n    SELECT\n            a.action_date,\n            COUNT(DISTINCT r.post_id) *100.0/COUNT(DISTINCT a.post_id) AS daily_percent\n    FROM Actions a\n    LEFT JOIN Removals r\n    ON a.post_id = r.post_id\n    where action = 'report'\n    AND extra = 'spam'\n    GROUP BY\n            a.action_date\n) a",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Actions": [
+     [
+      1,
+      1,
+      "2019-07-01",
+      "view",
+      null
+     ],
+     [
+      1,
+      1,
+      "2019-07-01",
+      "like",
+      null
+     ],
+     [
+      1,
+      1,
+      "2019-07-01",
+      "share",
+      null
+     ],
+     [
+      2,
+      2,
+      "2019-07-04",
+      "view",
+      null
+     ],
+     [
+      2,
+      2,
+      "2019-07-04",
+      "report",
+      "spam"
+     ],
+     [
+      3,
+      4,
+      "2019-07-04",
+      "view",
+      null
+     ],
+     [
+      3,
+      4,
+      "2019-07-04",
+      "report",
+      "spam"
+     ],
+     [
+      4,
+      3,
+      "2019-07-02",
+      "view",
+      null
+     ],
+     [
+      4,
+      3,
+      "2019-07-02",
+      "report",
+      "spam"
+     ],
+     [
+      5,
+      2,
+      "2019-07-03",
+      "view",
+      null
+     ],
+     [
+      5,
+      2,
+      "2019-07-03",
+      "report",
+      "racism"
+     ],
+     [
+      5,
+      5,
+      "2019-07-03",
+      "view",
+      null
+     ],
+     [
+      5,
+      5,
+      "2019-07-03",
+      "report",
+      "racism"
+     ]
+    ],
+    "Removals": [
+     [
+      2,
+      "2019-07-20"
+     ],
+     [
+      3,
+      "2019-07-18"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_daily_percent"
+    ],
+    "rows": [
+     [
+      75
+     ]
+    ]
+   }
+  },
+  {
+   "name": "duplicate report rows count the post once",
+   "kind": "edge",
+   "data": {
+    "Actions": [
+     [
+      1,
+      1,
+      "2019-07-01",
+      "report",
+      "spam"
+     ],
+     [
+      2,
+      1,
+      "2019-07-01",
+      "report",
+      "spam"
+     ],
+     [
+      2,
+      1,
+      "2019-07-01",
+      "report",
+      "spam"
+     ],
+     [
+      3,
+      2,
+      "2019-07-01",
+      "report",
+      "spam"
+     ]
+    ],
+    "Removals": [
+     [
+      1,
+      "2019-07-10"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_daily_percent"
+    ],
+    "rows": [
+     [
+      50
+     ]
+    ]
+   }
+  },
+  {
+   "name": "average of daily percentages not overall percentage",
+   "kind": "edge",
+   "data": {
+    "Actions": [
+     [
+      1,
+      1,
+      "2019-07-01",
+      "report",
+      "spam"
+     ],
+     [
+      1,
+      2,
+      "2019-07-02",
+      "report",
+      "spam"
+     ],
+     [
+      1,
+      3,
+      "2019-07-02",
+      "report",
+      "spam"
+     ],
+     [
+      1,
+      4,
+      "2019-07-02",
+      "report",
+      "spam"
+     ]
+    ],
+    "Removals": [
+     [
+      1,
+      "2019-07-10"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_daily_percent"
+    ],
+    "rows": [
+     [
+      50
+     ]
+    ]
+   }
+  },
+  {
+   "name": "removed posts reported for other reasons are ignored",
+   "kind": "edge",
+   "data": {
+    "Actions": [
+     [
+      1,
+      1,
+      "2019-07-01",
+      "report",
+      "spam"
+     ],
+     [
+      2,
+      2,
+      "2019-07-01",
+      "report",
+      "racism"
+     ],
+     [
+      3,
+      3,
+      "2019-07-02",
+      "view",
+      "spam"
+     ],
+     [
+      4,
+      4,
+      "2019-07-03",
+      "report",
+      "spam"
+     ]
+    ],
+    "Removals": [
+     [
+      2,
+      "2019-07-05"
+     ],
+     [
+      3,
+      "2019-07-05"
+     ],
+     [
+      4,
+      "2019-07-05"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "average_daily_percent"
+    ],
+    "rows": [
+     [
+      50
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no removals gives zero percent",
+   "kind": "edge",
+   "data": {
+    "Actions": [
+     [
+      1,
+      1,
+      "2019-07-01",
+      "report",
+      "spam"
+     ],
+     [
+      2,
+      2,
+      "2019-07-02",
+      "report",
+      "spam"
+     ]
+    ],
+    "Removals": []
+   },
+   "expected": {
+    "columns": [
+     "average_daily_percent"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,276 @@
+{
+ "id": "lc-2978",
+ "number": 2978,
+ "title": "Symmetric Coordinates",
+ "topic": "JOIN/NON-EQUI",
+ "difficulty": "Medium",
+ "statement_md": "Table: Coordinates\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| X           | int  |\n| Y           | int  |\n+-------------+------+\n```\nEach row includes X and Y, where both are integers. Table may contain duplicate\nvalues.\nTwo coordindates (X1, Y1) and (X2, Y2) are said to be symmetric coordintes\nif X1 == Y2 and X2 == Y1.\n\nWrite a solution that outputs, among all these symmetric coordintes,\nonly those unique coordinates that satisfy the condition X1 <= Y1.\n\nReturn the result table ordered by X and Y (respectively) in ascending order.\n\nExample 1:\n\nCoordinates table:\n```\n+----+----+\n| X  | Y  |\n+----+----+\n| 20 | 20 |\n| 20 | 20 |\n| 20 | 21 |\n| 23 | 22 |\n| 22 | 23 |\n| 21 | 20 |\n+----+----+\n```\nOutput:\n```\n+----+----+\n| x  | y  |\n+----+----+\n| 20 | 20 |\n| 20 | 21 |\n| 22 | 23 |\n+----+----+\n```\nExplanation:\n- (20, 20) and (20, 20) are symmetric coordinates because, X1 == Y2 and X2 == Y1.\nThis results in displaying (20, 20) as a distinctive coordinates.\n- (20, 21) and (21, 20) are symmetric coordinates because, X1 == Y2 and\nX2 == Y1. However, only (20, 21) will be displayed because X1 <= Y1.\n- (23, 22) and (22, 23) are symmetric coordinates because, X1 == Y2 and X2 == Y1.\nHowever, only (22, 23) will be displayed because X1 <= Y1.\nThe output table is sorted by X and Y in ascending order.",
+ "source_files": {
+  "sql": "JOIN/NON-EQUI/SQL/MEDIUM/LEETCODE_30_May_2026_2978.sql",
+  "pandas": "JOIN/NON-EQUI/PANDAS/MEDIUM/Leetcode_30_May_2026_2978.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Coordinates",
+   "py_name": "coordinates",
+   "columns": [
+    {
+     "name": "X",
+     "type": "INT"
+    },
+    {
+     "name": "Y",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: coordinates\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "-- m1 misses edge cage of single point \nSELECT DISTINCT \n            c1.x,\n            c1.y\nFROM Coordinates c1\nJOIN coordinates c2\nON c1.x = c2.y\nAND c1.y = c2.x\nWHERE c1.x <= c1.y \nORDER BY \n            c1.x,\n            c1.y;"
+   },
+   {
+    "label": "m2",
+    "code": "-- m2 (handles lone diagonal points)\nWITH cte AS (\n    SELECT X, Y, \n        ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS rn\n    FROM Coordinates\n)\nSELECT DISTINCT c1.X, c1.Y\nFROM cte c1\nJOIN cte c2\n    ON c1.X = c2.Y\n    AND c1.Y = c2.X\n    AND c1.rn <> c2.rn      -- the key: must be two *different* rows\nWHERE c1.X <= c1.Y\nORDER BY c1.X, c1.Y;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "coordinates_df = coordinates.copy()\ncoordinates_df['rnk'] = range(1,len(coordinates_df)+1)\n\nc2 = coordinates_df.rename(columns = {'X':'x2', 'Y':'y2'})\ndf = (\n    coordinates_df.merge(c2, left_on = ['X','Y'], right_on = ['y2','x2'])\n    \n    .loc[lambda d: (d['rnk_x'] != d['rnk_y']) & (d['X'] <= d['Y'])]\n    .sort_values(['X','Y'])\n    .rename(columns = {'X':'x', 'Y':'y'})\n    [['x','y']]\n    .drop_duplicates()\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte AS (\n    SELECT X, Y,\n        ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS rn\n    FROM Coordinates\n)\nSELECT DISTINCT c1.X, c1.Y\nFROM cte c1\nJOIN cte c2\n    ON c1.X = c2.Y\n    AND c1.Y = c2.X\n    AND c1.rn <> c2.rn\nWHERE c1.X <= c1.Y\nORDER BY c1.X, c1.Y",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Coordinates": [
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      21
+     ],
+     [
+      23,
+      22
+     ],
+     [
+      22,
+      23
+     ],
+     [
+      21,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "X",
+     "Y"
+    ],
+    "rows": [
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      21
+     ],
+     [
+      22,
+      23
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single diagonal point is not a pair",
+   "kind": "edge",
+   "data": {
+    "Coordinates": [
+     [
+      5,
+      5
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "X",
+     "Y"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "repeated pairs reported once",
+   "kind": "edge",
+   "data": {
+    "Coordinates": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      7,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "X",
+     "Y"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ],
+     [
+      7,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "repeat without mirror is not symmetric",
+   "kind": "edge",
+   "data": {
+    "Coordinates": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "X",
+     "Y"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "sorted by x then y",
+   "kind": "edge",
+   "data": {
+    "Coordinates": [
+     [
+      3,
+      9
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      -1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "X",
+     "Y"
+    ],
+    "rows": [
+     [
+      -1,
+      0
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      9
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

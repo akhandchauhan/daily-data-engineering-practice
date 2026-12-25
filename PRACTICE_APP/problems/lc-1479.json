@@ -1,0 +1,469 @@
+{
+ "id": "lc-1479",
+ "number": 1479,
+ "title": "Sales by Day of the Week",
+ "topic": "CASE WHEN",
+ "difficulty": "Hard",
+ "statement_md": "Table: Orders\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| order_id      | int     |\n| customer_id   | int     |\n| order_date    | date    |\n| item_id       | varchar |\n| quantity      | int     |\n+---------------+---------+\n```\n(order_id, item_id) is the primary key for this table.\nThis table contains information of the orders placed.\norder_date is the date when item_id was ordered by the customer with id customer_id.\n\nTable: Items\n```\n+---------------------+---------+\n| Column Name         | Type    |\n+---------------------+---------+\n| item_id             | varchar |\n| item_name           | varchar |\n| item_category       | varchar |\n+---------------------+---------+\n```\nitem_id is the primary key for this table.\nitem_name is the name of the item.\nitem_category is the category of the item.\nYou are the business owner and would like to obtain a sales report for category items and day of the week.\n\nWrite an  SQL query to report how many units in each category have been ordered on each day of the week.\nReturn the result table ordered by category.\nThe query result format is in the following example:\n\nOrders table:\n```\n+------------+--------------+-------------+--------------+-------------+\n| order_id   | customer_id  | order_date  | item_id      | quantity    |\n+------------+--------------+-------------+--------------+-------------+\n| 1          | 1            | 2020-06-01  | 1            | 10          |\n| 2          | 1            | 2020-06-08  | 2            | 10          |\n| 3          | 2            | 2020-06-02  | 1            | 5           |\n| 4          | 3            | 2020-06-03  | 3            | 5           |\n| 5          | 4            | 2020-06-04  | 4            | 1           |\n| 6          | 4            | 2020-06-05  | 5            | 5           |\n| 7          | 5            | 2020-06-05  | 1            | 10          |\n| 8          | 5            | 2020-06-14  | 4            | 5           |\n| 9          | 5            | 2020-06-21  | 3            | 5           |\n+------------+--------------+-------------+--------------+-------------+\n```\nItems table:\n```\n+------------+----------------+---------------+\n| item_id    | item_name      | item_category |\n+------------+----------------+---------------+\n| 1          | LC Alg. Book   | Book          |\n| 2          | LC DB. Book    | Book          |\n| 3          | LC SmarthPhone | Phone         |\n| 4          | LC Phone 2020  | Phone         |\n| 5          | LC SmartGlass  | Glasses       |\n| 6          | LC T-Shirt XL  | T-Shirt       |\n+------------+----------------+---------------+\n```\nResult table:\n```\n+------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+\n| Category   | Monday    | Tuesday   | Wednesday | Thursday  | Friday    | Saturday  | Sunday    |\n+------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+\n| Book       | 20        | 5         | 0         | 0         | 10        | 0         | 0         |\n| Glasses    | 0         | 0         | 0         | 0         | 5         | 0         | 0         |\n| Phone      | 0         | 0         | 5         | 1         | 0         | 0         | 10        |\n| T-Shirt    | 0         | 0         | 0         | 0         | 0         | 0         | 0         |\n+------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+\n```\nOn Monday (2020-06-01, 2020-06-08) were sold a total of 20 units (10 + 10) in the category Book (ids: 1, 2).\nOn Tuesday (2020-06-02) were sold a total of 5 units  in the category Book (ids: 1, 2).\nOn Wednesday (2020-06-03) were sold a total of 5 units in the category Phone (ids: 3, 4).\nOn Thursday (2020-06-04) were sold a total of 1 unit in the category Phone (ids: 3, 4).\nOn Friday (2020-06-05) were sold 10 units in the category Book (ids: 1, 2) and 5 units in Glasses (ids: 5).\nOn Saturday there are no items sold.\nOn Sunday (2020-06-14, 2020-06-21) were sold a total of 10 units (5 +5) in the category Phone (ids: 3, 4).\nThere are no sales of T-Shirt.",
+ "source_files": {
+  "sql": "CASE WHEN/SQL/HARD/Leetcode_28_Oct_2024_1479.sql",
+  "pandas": "CASE WHEN/PANDAS/HARD/Leetcode_21_Feb_2026_1479.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Orders",
+   "py_name": "orders",
+   "primary_key": [
+    "order_id",
+    "item_id"
+   ],
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "order_date",
+     "type": "DATE"
+    },
+    {
+     "name": "item_id",
+     "type": "VARCHAR(10)"
+    },
+    {
+     "name": "quantity",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Items",
+   "py_name": "items",
+   "primary_key": [
+    "item_id"
+   ],
+   "columns": [
+    {
+     "name": "item_id",
+     "type": "VARCHAR(10)"
+    },
+    {
+     "name": "item_name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "item_category",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: orders, items\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT item_category, DAYNAME(o.order_date) as dayn, SUM(quantity) as total\n    FROM Items i\n    LEFT JOIN Orders o\n    ON i.item_id = o.item_id\n    GROUP BY 1 , 2\n)\nSELECT item_category AS category,\nSUM(CASE WHEN dayn = 'Monday' THEN total ELSE 0 END) AS Monday,\n    SUM(CASE WHEN dayn = 'Tuesday' THEN total ELSE 0 END) AS Tuesday,\n    SUM(CASE WHEN dayn = 'Wednesday' THEN total ELSE 0 END) AS Wednesday,\n    SUM(CASE WHEN dayn = 'Thursday' THEN total ELSE 0 END) AS Thursday,\n    SUM(CASE WHEN dayn = 'Friday' THEN total ELSE 0 END) AS Friday,\n    SUM(CASE WHEN dayn = 'Saturday' THEN total ELSE 0 END) AS Saturday,\n    SUM(CASE WHEN dayn = 'Sunday' THEN total ELSE 0 END) AS Sunday\nFROM cte \nGROUP BY 1\norder by 1;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT \n    i.item_category AS category,\n    SUM(CASE WHEN DAYNAME(o.order_date) = 'Monday' THEN quantity ELSE 0 END) AS Monday,\n    SUM(CASE WHEN DAYNAME(o.order_date) = 'Tuesday' THEN quantity ELSE 0 END) AS Tuesday,\n    SUM(CASE WHEN DAYNAME(o.order_date) = 'Wednesday' THEN quantity ELSE 0 END) AS Wednesday,\n    SUM(CASE WHEN DAYNAME(o.order_date) = 'Thursday' THEN quantity ELSE 0 END) AS Thursday,\n    SUM(CASE WHEN DAYNAME(o.order_date) = 'Friday' THEN quantity ELSE 0 END) AS Friday,\n    SUM(CASE WHEN DAYNAME(o.order_date) = 'Saturday' THEN quantity ELSE 0 END) AS Saturday,\n    SUM(CASE WHEN DAYNAME(o.order_date) = 'Sunday' THEN quantity ELSE 0 END) AS Sunday\nFROM Items i \nLEFT JOIN Orders o   \n    ON i.item_id = o.item_id\nGROUP BY i.item_category\nORDER BY i.item_category;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# taken from other cells of the notebook\nweekday_order = [\n    'Monday', 'Tuesday', 'Wednesday',\n    'Thursday', 'Friday', 'Saturday', 'Sunday'\n]\n\ndf = pd.merge(items, orders, on ='item_id',how ='left')\n\ndf['order_day'] = df['order_date'].dt.day_name()\n\ndf = (\n        df.groupby(['item_category','order_day'])\n        ['quantity']\n        .sum()\n        .reset_index()\n        .pivot(\n            columns= 'order_day',\n            values = 'quantity',\n            index = 'item_category'\n        )\n        .reindex(columns=weekday_order) \n        .fillna(0)\n        .astype(int)\n        .sort_values('item_category')\n        .rename(columns={'item_category': 'Category'})\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\n    SELECT item_category, DAYNAME(o.order_date) as dayn, SUM(quantity) as total\n    FROM Items i\n    LEFT JOIN Orders o\n    ON i.item_id = o.item_id\n    GROUP BY 1 , 2\n)\nSELECT item_category AS category,\nSUM(CASE WHEN dayn = 'Monday' THEN total ELSE 0 END) AS Monday,\n    SUM(CASE WHEN dayn = 'Tuesday' THEN total ELSE 0 END) AS Tuesday,\n    SUM(CASE WHEN dayn = 'Wednesday' THEN total ELSE 0 END) AS Wednesday,\n    SUM(CASE WHEN dayn = 'Thursday' THEN total ELSE 0 END) AS Thursday,\n    SUM(CASE WHEN dayn = 'Friday' THEN total ELSE 0 END) AS Friday,\n    SUM(CASE WHEN dayn = 'Saturday' THEN total ELSE 0 END) AS Saturday,\n    SUM(CASE WHEN dayn = 'Sunday' THEN total ELSE 0 END) AS Sunday\nFROM cte\nGROUP BY 1\norder by 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      "2020-06-01",
+      "1",
+      10
+     ],
+     [
+      2,
+      1,
+      "2020-06-08",
+      "2",
+      10
+     ],
+     [
+      3,
+      2,
+      "2020-06-02",
+      "1",
+      5
+     ],
+     [
+      4,
+      3,
+      "2020-06-03",
+      "3",
+      5
+     ],
+     [
+      5,
+      4,
+      "2020-06-04",
+      "4",
+      1
+     ],
+     [
+      6,
+      4,
+      "2020-06-05",
+      "5",
+      5
+     ],
+     [
+      7,
+      5,
+      "2020-06-05",
+      "1",
+      10
+     ],
+     [
+      8,
+      5,
+      "2020-06-14",
+      "4",
+      5
+     ],
+     [
+      9,
+      5,
+      "2020-06-21",
+      "3",
+      5
+     ]
+    ],
+    "Items": [
+     [
+      "1",
+      "LC Alg. Book",
+      "Book"
+     ],
+     [
+      "2",
+      "LC DB. Book",
+      "Book"
+     ],
+     [
+      "3",
+      "LC SmarthPhone",
+      "Phone"
+     ],
+     [
+      "4",
+      "LC Phone 2020",
+      "Phone"
+     ],
+     [
+      "5",
+      "LC SmartGlass",
+      "Glasses"
+     ],
+     [
+      "6",
+      "LC T-Shirt XL",
+      "T-Shirt"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "category",
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday",
+     "Saturday",
+     "Sunday"
+    ],
+    "rows": [
+     [
+      "Book",
+      20,
+      5,
+      0,
+      0,
+      10,
+      0,
+      0
+     ],
+     [
+      "Glasses",
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0
+     ],
+     [
+      "Phone",
+      0,
+      0,
+      5,
+      1,
+      0,
+      0,
+      10
+     ],
+     [
+      "T-Shirt",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no orders at all",
+   "kind": "edge",
+   "data": {
+    "Orders": [],
+    "Items": [
+     [
+      "1",
+      "a",
+      "Book"
+     ],
+     [
+      "2",
+      "b",
+      "Book"
+     ],
+     [
+      "3",
+      "c",
+      "Phone"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "category",
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday",
+     "Saturday",
+     "Sunday"
+    ],
+    "rows": [
+     [
+      "Book",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      "Phone",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "one order with two items on a Sunday",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      "2020-06-07",
+      "1",
+      3
+     ],
+     [
+      1,
+      1,
+      "2020-06-07",
+      "2",
+      4
+     ]
+    ],
+    "Items": [
+     [
+      "1",
+      "a",
+      "Book"
+     ],
+     [
+      "2",
+      "b",
+      "Book"
+     ],
+     [
+      "3",
+      "c",
+      "Phone"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "category",
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday",
+     "Saturday",
+     "Sunday"
+    ],
+    "rows": [
+     [
+      "Book",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7
+     ],
+     [
+      "Phone",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same weekday across years and equal quantities",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      1,
+      "2019-12-30",
+      "3",
+      5
+     ],
+     [
+      2,
+      2,
+      "2020-01-06",
+      "3",
+      5
+     ],
+     [
+      3,
+      3,
+      "2020-06-06",
+      "1",
+      5
+     ],
+     [
+      4,
+      3,
+      "2020-06-06",
+      "2",
+      5
+     ]
+    ],
+    "Items": [
+     [
+      "1",
+      "a",
+      "Book"
+     ],
+     [
+      "2",
+      "b",
+      "Book"
+     ],
+     [
+      "3",
+      "c",
+      "Phone"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "category",
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday",
+     "Saturday",
+     "Sunday"
+    ],
+    "rows": [
+     [
+      "Book",
+      0,
+      0,
+      0,
+      0,
+      0,
+      10,
+      0
+     ],
+     [
+      "Phone",
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

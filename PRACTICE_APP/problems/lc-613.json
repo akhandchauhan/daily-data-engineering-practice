@@ -1,0 +1,177 @@
+{
+ "id": "lc-613",
+ "number": 613,
+ "title": "Shortest Distance in a Line",
+ "topic": "JOIN/CROSS",
+ "difficulty": "Easy",
+ "statement_md": "Table point holds the x coordinate of some points on x-axis in a plane,\nwhich are all integers.\n\nWrite a query to find the shortest distance between two points in these points.\n```\n| x   |\n|-----|\n| -1  |\n| 0   |\n| 2   |\n```\nThe shortest distance is '1' obviously, which is from point '-1' to '0'. So\nthe output is as below:\n```\n| shortest|\n|---------|\n| 1       |\n```\nNote: Every point is unique, which means there is no duplicates in table point.\nFollow-up: What if all these points have an id and are arranged from the left most\nto the right\nmost of x axis?",
+ "source_files": {
+  "sql": "JOIN/CROSS/SQL/EASY/Leetcode_6_Sept_2024_613.sql",
+  "pandas": "JOIN/CROSS/PANDAS/EASY/Leetcode_6_Feb_2025_613.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "points",
+   "py_name": "point",
+   "columns": [
+    {
+     "name": "x",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: point\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT  MIN(ABS(p1.x - p2.x)) AS shortest\nFROM points p1 \nCROSS JOIN points p2\nWHERE p1.x <> p2.x;"
+   },
+   {
+    "label": "m2",
+    "code": "select min(abs(p2.x-p1.x)) as shortest \nfrom Point p1 \njoin Point p2\nwhere p1.x<p2.x;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT MIN(x - prev_x) AS shortest\nFROM (\n    SELECT \n        x,\n        LAG(x) OVER (ORDER BY x) AS prev_x\n    FROM points\n) t\nWHERE prev_x IS NOT NULL;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "def shortest_distance(point: pd.DataFrame) -> pd.DataFrame:\n    merged_df = pd.merge(point, point, how='cross')\n\n    # Compute absolute differences, ignoring same points (where x_x == x_y)\n    merged_df = merged_df[merged_df['x_x'] != merged_df['x_y']]\n    merged_df['distance'] = abs(merged_df['x_x'] - merged_df['x_y'])\n\n    # Get the shortest distance\n    min_distance = merged_df['distance'].min()\n\n    return pd.DataFrame({'shortest': [min_distance]})\n    \n    \n#print(shortest_distance(point))"
+   },
+   {
+    "label": "m2",
+    "code": "point_df = (\n    point\n    .sort_values('x')  \n    .assign(\n        prev_points=lambda d: d['x'].shift(1)\n    )\n    .dropna()\n    .assign(\n        diff=lambda d: d['x'] - d['prev_points']\n    )\n    ['diff']\n    .min()\n)\nfinal_df = pd.DataFrame({'shortest': [point_df]})\nprint(final_df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT  MIN(ABS(p1.x - p2.x)) AS shortest\nFROM points p1\nCROSS JOIN points p2\nWHERE p1.x <> p2.x",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "points": [
+     [
+      -1
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "shortest"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "two points far apart",
+   "kind": "edge",
+   "data": {
+    "points": [
+     [
+      -100
+     ],
+     [
+      250
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "shortest"
+    ],
+    "rows": [
+     [
+      350
+     ]
+    ]
+   }
+  },
+  {
+   "name": "closest pair not adjacent in row order",
+   "kind": "edge",
+   "data": {
+    "points": [
+     [
+      10
+     ],
+     [
+      -7
+     ],
+     [
+      30
+     ],
+     [
+      12
+     ],
+     [
+      -20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "shortest"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all negative points",
+   "kind": "edge",
+   "data": {
+    "points": [
+     [
+      -50
+     ],
+     [
+      -9
+     ],
+     [
+      -4
+     ],
+     [
+      -100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "shortest"
+    ],
+    "rows": [
+     [
+      5
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "follow-up question at the end of the SQL file was not imported"
+ ]
+}

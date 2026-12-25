@@ -1,0 +1,587 @@
+{
+ "id": "lc-1159",
+ "number": 1159,
+ "title": "Market Analysis II",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Users\n```\n+----------------+---------+\n| Column Name    | Type    |\n+----------------+---------+\n| user_id        | int     |\n| join_date      | date    |\n| favorite_brand | varchar |\n+----------------+---------+\n```\nuser_id is the primary key (column with unique values) of this table.\nThis table has the info of the users of an online shopping website where users can sell and buy items.\n\nTable: Orders\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| order_id      | int     |\n| order_date    | date    |\n| item_id       | int     |\n| buyer_id      | int     |\n| seller_id     | int     |\n+---------------+---------+\n```\norder_id is the primary key (column with unique values) of this table.\nitem_id is a foreign key (reference column) to the Items table.\nbuyer_id and seller_id are foreign keys to the Users table.\n\nTable: Items\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| item_id       | int     |\n| item_brand    | varchar |\n+---------------+---------+\n```\nitem_id is the primary key (column with unique values) of this table.\n\nWrite an  SQL query to find for each user, whether the brand of the second item (by date)\nthey sold is their favorite brand. If a user sold less than two items, report the answer for\nthat user as no.\n\nIt is guaranteed that no seller sold more than one item on a day.\nThe result format is in the following example.\n\nExample 1:\n\nInput:\nUsers table:\n```\n+---------+------------+----------------+\n| user_id | join_date  | favorite_brand |\n+---------+------------+----------------+\n| 1       | 2019-01-01 | Lenovo         |\n| 2       | 2019-02-09 | Samsung        |\n| 3       | 2019-01-19 | LG             |\n| 4       | 2019-05-21 | HP             |\n+---------+------------+----------------+\n```\nOrders table:\n```\n+----------+------------+---------+----------+-----------+\n| order_id | order_date | item_id | buyer_id | seller_id |\n+----------+------------+---------+----------+-----------+\n| 1        | 2019-08-01 | 4       | 1        | 2         |\n| 2        | 2019-08-02 | 2       | 1        | 3         |\n| 3        | 2019-08-03 | 3       | 2        | 3         |\n| 4        | 2019-08-04 | 1       | 4        | 2         |\n| 5        | 2019-08-04 | 1       | 3        | 4         |\n| 6        | 2019-08-05 | 2       | 2        | 4         |\n+----------+------------+---------+----------+-----------+\n```\nItems table:\n```\n+---------+------------+\n| item_id | item_brand |\n+---------+------------+\n| 1       | Samsung    |\n| 2       | Lenovo     |\n| 3       | LG         |\n| 4       | HP         |\n+---------+------------+\n```\nOutput:\n```\n+-----------+--------------------+\n| seller_id | 2nd_item_fav_brand |\n+-----------+--------------------+\n| 1         | no                 |\n| 2         | yes                |\n| 3         | yes                |\n| 4         | no                 |\n+-----------+--------------------+\n```\nExplanation:\nThe answer for the user with id 1 is no because they sold nothing.\nThe answer for the users with id 2 and 3 is yes because the brands of their second sold items\nare their favorite brands.\nThe answer for the user with id 4 is no because the brand of their second sold item is not the",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_3_Aug_2024_1159.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_30_Mar_2026_1159.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Users",
+   "py_name": "users",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "join_date",
+     "type": "DATE"
+    },
+    {
+     "name": "favorite_brand",
+     "type": "VARCHAR(10)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Orders",
+   "py_name": "orders",
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "order_date",
+     "type": "DATE"
+    },
+    {
+     "name": "item_id",
+     "type": "INT"
+    },
+    {
+     "name": "buyer_id",
+     "type": "INT"
+    },
+    {
+     "name": "seller_id",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Items",
+   "py_name": "items",
+   "columns": [
+    {
+     "name": "item_id",
+     "type": "INT"
+    },
+    {
+     "name": "item_brand",
+     "type": "VARCHAR(10)"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: users, orders, items\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- m1 is not that good because I am putting all the business logic in join condition which is difficult\n-- to maintain.\nWITH shopping_cte as (\n    SELECT \n        u.user_id AS seller_id,\n        i.item_brand,\n        ROW_NUMBER() OVER(\n                    PARTITION BY u.user_id \n                    ORDER BY o.order_date\n                    ) AS shopping_rank\n    FROM Users u \n    LEFT JOIN Orders o \n    ON u.user_id = o.seller_id \n    LEFT JOIN Items i \n    ON i.item_id = o.item_id\n)\nSELECT \n    u.user_id AS seller_id,\n    CASE WHEN \n            sc.seller_id IS NULL THEN 'no'\n        ELSE 'yes'\n    END AS 2nd_item_fav_brand\nFROM Users u \nLEFT JOIN shopping_cte sc \nON u.user_id = sc.seller_id\nAND sc.shopping_rank = 2 \nAND sc.item_brand = u.favorite_brand ;\n\n\n-- What it's ACTUALLY checking:\n-- \"Is NULL because: user sold nothing?\n--              OR: user sold <2 items?\n--              OR: 2nd item brand ≠ favorite brand?\""
+   },
+   {
+    "label": "m2",
+    "code": "WITH ranked_orders AS (\n    SELECT \n        o.seller_id,\n        i.item_brand,\n        ROW_NUMBER() OVER (\n            PARTITION BY o.seller_id \n            ORDER BY o.order_date\n        ) AS rn\n    FROM Orders o\n    JOIN Items i ON o.item_id = i.item_id\n),\nsecond_item AS (\n    SELECT seller_id, item_brand\n    FROM ranked_orders\n    WHERE rn = 2\n)\nSELECT \n    u.user_id AS seller_id,\n    CASE \n        WHEN si.item_brand = u.favorite_brand THEN 'yes'\n        ELSE 'no'\n    END AS 2nd_item_fav_brand\nFROM Users u\nLEFT JOIN second_item si \nON u.user_id = si.seller_id;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH DATA AS (\n    SELECT U.USER_ID,\n        U.FAVORITE_BRAND,\n        O.ORDER_DATE,\n        ITEM_BRAND,\n        RANK() OVER (PARTITION BY U.USER_ID ORDER BY O.ORDER_DATE ) AS RN\n    FROM USERS U\n    LEFT JOIN ORDERS O ON U.USER_ID = O.SELLER_ID\n    LEFT JOIN ITEMS I ON I.ITEM_ID = O.ITEM_ID\n    ORDER BY U.USER_ID\n)\nSELECT USER_ID AS SELLER_ID,\nCASE WHEN (RN = 2 AND ITEM_BRAND = FAVORITE_BRAND) THEN 'YES' ELSE 'NO' END AS \"2ND_FAV_BRAND\"\nFROM DATA\nWHERE RN = 2 OR ORDER_DATE IS NULL;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df_merged = (\n    users\n    .merge(orders, how ='left', left_on ='user_id', right_on ='seller_id')\n    .merge(items, how ='left', on ='item_id')\n    .assign(\n        user_order_rank = lambda d: d.groupby('user_id')['order_date'].rank(method = 'dense')\n    )\n    .loc[lambda d: d['user_order_rank'] == 2]\n    [['user_id','item_brand']]\n)\n\nfinal_df = (\n    users.merge(df_merged, how = 'left',on ='user_id')\n    .rename(columns= {'user_id':'seller_id'})\n)\n\nfinal_df['2nd_item_fav_brand'] = np.where(\n                                    final_df['favorite_brand']==final_df['item_brand'],\n                                    'yes',\n                                    'no'\n                                )\n\nfinal_df = final_df[['seller_id','2nd_item_fav_brand']]\n\nprint(final_df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n    orders\n    .merge(items, on='item_id')\n    .sort_values(['seller_id','order_date'])\n    .assign(\n        rn=lambda d: d.groupby('seller_id').cumcount() + 1\n    )\n    .query(\"rn == 2\")\n    [['seller_id','item_brand']]\n)\n\nfinal_df = (\n    users\n    .merge(df, how='left', left_on='user_id', right_on='seller_id')\n)\n\nfinal_df['2nd_item_fav_brand'] = np.where(\n    final_df['favorite_brand'] == final_df['item_brand'],\n    'yes',\n    'no'\n)\n\nfinal_df = final_df[['user_id','2nd_item_fav_brand']]\\\n            .rename(columns={'user_id':'seller_id'})"
+   }
+  ]
+ },
+ "reference_sql": "WITH shopping_cte as (\n    SELECT\n        u.user_id AS seller_id,\n        i.item_brand,\n        ROW_NUMBER() OVER(\n                    PARTITION BY u.user_id\n                    ORDER BY o.order_date\n                    ) AS shopping_rank\n    FROM Users u\n    LEFT JOIN Orders o\n    ON u.user_id = o.seller_id\n    LEFT JOIN Items i\n    ON i.item_id = o.item_id\n)\nSELECT\n    u.user_id AS seller_id,\n    CASE WHEN\n            sc.seller_id IS NULL THEN 'no'\n        ELSE 'yes'\n    END AS 2nd_item_fav_brand\nFROM Users u\nLEFT JOIN shopping_cte sc\nON u.user_id = sc.seller_id\nAND sc.shopping_rank = 2\nAND sc.item_brand = u.favorite_brand",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Users": [
+     [
+      1,
+      "2019-01-01",
+      "Lenovo"
+     ],
+     [
+      2,
+      "2019-02-09",
+      "Samsung"
+     ],
+     [
+      3,
+      "2019-01-19",
+      "LG"
+     ],
+     [
+      4,
+      "2019-05-21",
+      "HP"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2019-08-01",
+      4,
+      1,
+      2
+     ],
+     [
+      2,
+      "2019-08-02",
+      2,
+      1,
+      3
+     ],
+     [
+      3,
+      "2019-08-03",
+      3,
+      2,
+      3
+     ],
+     [
+      4,
+      "2019-08-04",
+      1,
+      4,
+      2
+     ],
+     [
+      5,
+      "2019-08-04",
+      1,
+      3,
+      4
+     ],
+     [
+      6,
+      "2019-08-05",
+      2,
+      2,
+      4
+     ]
+    ],
+    "Items": [
+     [
+      1,
+      "Samsung"
+     ],
+     [
+      2,
+      "Lenovo"
+     ],
+     [
+      3,
+      "LG"
+     ],
+     [
+      4,
+      "HP"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_id",
+     "2nd_item_fav_brand"
+    ],
+    "rows": [
+     [
+      1,
+      "no"
+     ],
+     [
+      2,
+      "yes"
+     ],
+     [
+      3,
+      "yes"
+     ],
+     [
+      4,
+      "no"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "second sale by date not by order id",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      1,
+      "2019-01-01",
+      "A"
+     ],
+     [
+      2,
+      "2019-01-02",
+      "B"
+     ],
+     [
+      3,
+      "2019-01-03",
+      "C"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2019-08-09",
+      2,
+      2,
+      1
+     ],
+     [
+      2,
+      "2019-08-01",
+      3,
+      2,
+      1
+     ],
+     [
+      3,
+      "2019-08-05",
+      1,
+      2,
+      1
+     ]
+    ],
+    "Items": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_id",
+     "2nd_item_fav_brand"
+    ],
+    "rows": [
+     [
+      1,
+      "yes"
+     ],
+     [
+      2,
+      "no"
+     ],
+     [
+      3,
+      "no"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only one sale of favorite brand",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      1,
+      "2019-01-01",
+      "A"
+     ],
+     [
+      2,
+      "2019-01-02",
+      "B"
+     ],
+     [
+      3,
+      "2019-01-03",
+      "C"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2019-08-01",
+      1,
+      2,
+      1
+     ]
+    ],
+    "Items": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_id",
+     "2nd_item_fav_brand"
+    ],
+    "rows": [
+     [
+      1,
+      "no"
+     ],
+     [
+      2,
+      "no"
+     ],
+     [
+      3,
+      "no"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "favorite sold first and third not second",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      1,
+      "2019-01-01",
+      "A"
+     ],
+     [
+      2,
+      "2019-01-02",
+      "B"
+     ],
+     [
+      3,
+      "2019-01-03",
+      "C"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2019-08-01",
+      1,
+      2,
+      1
+     ],
+     [
+      2,
+      "2019-08-02",
+      2,
+      2,
+      1
+     ],
+     [
+      3,
+      "2019-08-03",
+      1,
+      2,
+      1
+     ]
+    ],
+    "Items": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_id",
+     "2nd_item_fav_brand"
+    ],
+    "rows": [
+     [
+      1,
+      "no"
+     ],
+     [
+      2,
+      "no"
+     ],
+     [
+      3,
+      "no"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no orders at all",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      1,
+      "2019-01-01",
+      "A"
+     ],
+     [
+      2,
+      "2019-01-02",
+      "B"
+     ],
+     [
+      3,
+      "2019-01-03",
+      "C"
+     ]
+    ],
+    "Orders": [],
+    "Items": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_id",
+     "2nd_item_fav_brand"
+    ],
+    "rows": [
+     [
+      1,
+      "no"
+     ],
+     [
+      2,
+      "no"
+     ],
+     [
+      3,
+      "no"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "buyer purchases do not count as sales",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      1,
+      "2019-01-01",
+      "A"
+     ],
+     [
+      2,
+      "2019-01-02",
+      "B"
+     ],
+     [
+      3,
+      "2019-01-03",
+      "C"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2019-08-01",
+      2,
+      2,
+      1
+     ],
+     [
+      2,
+      "2019-08-02",
+      2,
+      2,
+      3
+     ],
+     [
+      3,
+      "2019-08-03",
+      3,
+      1,
+      3
+     ]
+    ],
+    "Items": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_id",
+     "2nd_item_fav_brand"
+    ],
+    "rows": [
+     [
+      1,
+      "no"
+     ],
+     [
+      2,
+      "no"
+     ],
+     [
+      3,
+      "yes"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

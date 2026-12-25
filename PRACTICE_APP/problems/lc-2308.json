@@ -1,0 +1,312 @@
+{
+ "id": "lc-2308",
+ "number": 2308,
+ "title": "Arrange Table by Gender",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Genders\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| user_id     | int     |\n| gender      | varchar |\n+-------------+---------+\n```\nuser_id is the primary key for this table.\ngender is ENUM of type 'female', 'male', or 'other'.\nEach row in this table contains the ID of a user and their gender.\nThe table has an equal number of 'female', 'male', and 'other'.\n\nWrite an SQL query to rearrange the Genders table such that the rows alternate between\n'female', 'other', and 'male' in order. The table should be rearranged such that the IDs\nof each gender are sorted in ascending order.\nReturn the result table in the mentioned order.\nThe query result format is shown in the following example.\n\nExample 1:\nInput:\nGenders table:\n```\n+---------+--------+\n| user_id | gender |\n+---------+--------+\n| 4       | male   |\n| 7       | female |\n| 2       | other  |\n| 5       | male   |\n| 3       | female |\n| 8       | male   |\n| 6       | other  |\n| 1       | other  |\n| 9       | female |\n+---------+--------+\n```\nOutput:\n```\n+---------+--------+\n| user_id | gender |\n+---------+--------+\n| 3       | female |\n| 1       | other  |\n| 4       | male   |\n| 7       | female |\n| 2       | other  |\n| 5       | male   |\n| 9       | female |\n| 6       | other  |\n| 8       | male   |\n+---------+--------+\n```\nExplanation:\nFemale gender: IDs 3, 7, and 9.\nOther gender: IDs 1, 2, and 6.\nMale gender: IDs 4, 5, and 8.\nWe arrange the table alternating between 'female', 'other', and 'male'.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_6_Oct_2024_2308.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_23_Dec_2026_2308.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Genders",
+   "py_name": "genders",
+   "primary_key": [
+    "user_id"
+   ],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "gender",
+     "type": "ENUM('female','male','other')"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: genders\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte AS (\n    SELECT \n        user_id,\n        gender,\n        RANK() OVER(\n            PARTITION BY gender \n            ORDER BY user_id\n        ) AS rnk1,\n        CASE \n            WHEN gender='female' THEN 0 \n            WHEN gender='other' THEN 1\n            ELSE 2 \n        END AS rnk2\n    FROM \n        Genders\n)\nSELECT\n    user_id,\n    gender\nFROM \n    cte\nORDER BY \n    rnk1,\n    rnk2 ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "import numpy as np\n\ngenders_df = genders.copy()\ngenders_df = genders_df.sort_values('user_id')\ngenders_df['rank1'] = genders_df.groupby('gender')['user_id'].cumcount()+1\n\nconditions = [\n    genders_df['gender']=='female',\n    genders_df['gender']=='other'\n]\nvalues = [0, 1]\n\ngenders_df['rank2'] = np.select(conditions, values, default=2)\ngenders_df = genders_df.sort_values(['rank1', 'rank2'])[['user_id', 'gender']]\n\nprint(genders_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte AS (\n    SELECT\n        user_id,\n        gender,\n        RANK() OVER(\n            PARTITION BY gender\n            ORDER BY user_id\n        ) AS rnk1,\n        CASE\n            WHEN gender='female' THEN 0\n            WHEN gender='other' THEN 1\n            ELSE 2\n        END AS rnk2\n    FROM\n        Genders\n)\nSELECT\n    user_id,\n    gender\nFROM\n    cte\nORDER BY\n    rnk1,\n    rnk2",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Genders": [
+     [
+      4,
+      "male"
+     ],
+     [
+      7,
+      "female"
+     ],
+     [
+      2,
+      "other"
+     ],
+     [
+      5,
+      "male"
+     ],
+     [
+      3,
+      "female"
+     ],
+     [
+      8,
+      "male"
+     ],
+     [
+      6,
+      "other"
+     ],
+     [
+      1,
+      "other"
+     ],
+     [
+      9,
+      "female"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "gender"
+    ],
+    "rows": [
+     [
+      3,
+      "female"
+     ],
+     [
+      1,
+      "other"
+     ],
+     [
+      4,
+      "male"
+     ],
+     [
+      7,
+      "female"
+     ],
+     [
+      2,
+      "other"
+     ],
+     [
+      5,
+      "male"
+     ],
+     [
+      9,
+      "female"
+     ],
+     [
+      6,
+      "other"
+     ],
+     [
+      8,
+      "male"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "one of each",
+   "kind": "edge",
+   "data": {
+    "Genders": [
+     [
+      1,
+      "male"
+     ],
+     [
+      2,
+      "other"
+     ],
+     [
+      3,
+      "female"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "gender"
+    ],
+    "rows": [
+     [
+      3,
+      "female"
+     ],
+     [
+      2,
+      "other"
+     ],
+     [
+      1,
+      "male"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "females have the largest ids",
+   "kind": "edge",
+   "data": {
+    "Genders": [
+     [
+      10,
+      "female"
+     ],
+     [
+      20,
+      "female"
+     ],
+     [
+      1,
+      "male"
+     ],
+     [
+      2,
+      "male"
+     ],
+     [
+      3,
+      "other"
+     ],
+     [
+      4,
+      "other"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "gender"
+    ],
+    "rows": [
+     [
+      10,
+      "female"
+     ],
+     [
+      3,
+      "other"
+     ],
+     [
+      1,
+      "male"
+     ],
+     [
+      20,
+      "female"
+     ],
+     [
+      4,
+      "other"
+     ],
+     [
+      2,
+      "male"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ids ordered numerically with gaps",
+   "kind": "edge",
+   "data": {
+    "Genders": [
+     [
+      100,
+      "female"
+     ],
+     [
+      9,
+      "female"
+     ],
+     [
+      50,
+      "other"
+     ],
+     [
+      7,
+      "other"
+     ],
+     [
+      11,
+      "male"
+     ],
+     [
+      200,
+      "male"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "gender"
+    ],
+    "rows": [
+     [
+      9,
+      "female"
+     ],
+     [
+      7,
+      "other"
+     ],
+     [
+      11,
+      "male"
+     ],
+     [
+      100,
+      "female"
+     ],
+     [
+      50,
+      "other"
+     ],
+     [
+      200,
+      "male"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

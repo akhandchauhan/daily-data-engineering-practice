@@ -1,0 +1,549 @@
+{
+ "id": "lc-3252",
+ "number": 3252,
+ "title": "Premier League Table Ranking II",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: TeamStats\n```\n+------------------+---------+\n| Column Name      | Type    |\n+------------------+---------+\n| team_id          | int     |\n| team_name        | varchar |\n| matches_played   | int     |\n| wins             | int     |\n| draws            | int     |\n| losses           | int     |\n+------------------+---------+\n```\nteam_id is the unique key for this table.\nThis table contains team id, team name, matches_played, wins, draws, and losses.\n\nWrite a solution to calculate the points, position, and tier for each team in the league.\nPoints are calculated as follows:\n3 points for a win\n1 point for a draw\n0 points for a loss\nNote: Teams with the same points must be assigned the same position.\nTier ranking:\nDivide the league into 3 tiers based on points:\nTier 1: Top 33% of teams\nTier 2: Middle 33% of teams\nTier 3: Bottom 34% of teams\nIn case of ties at tier boundaries, place tied teams in the higher tier.\nReturn the result table ordered by points in descending, and then by team_name in ascending order.\n```\n+---------+-------------------+----------------+------+-------+--------+\n| team_id | team_name         | matches_played | wins | draws | losses |\n+---------+-------------------+----------------+------+-------+--------+\n| 1       | Chelsea           | 22             | 13   | 2     | 7      |\n| 2       | Nottingham Forest | 27             | 6    | 6     | 15     |\n| 3       | Liverpool         | 17             | 1    | 8     | 8      |\n| 4       | Aston Villa       | 20             | 1    | 6     | 13     |\n| 5       | Fulham            | 31             | 18   | 1     | 12     |\n| 6       | Burnley           | 26             | 6    | 9     | 11     |\n| 7       | Newcastle United  | 33             | 11   | 10    | 12     |\n| 8       | Sheffield United  | 20             | 18   | 2     | 0      |\n| 9       | Luton Town        | 5              | 4    | 0     | 1      |\n| 10      | Everton           | 14             | 2    | 6     | 6      |\n+---------+-------------------+----------------+------+-------+--------+\n```\n\nOutput:\n```\n+-------------------+--------+----------+---------+\n| team_name         | points | position | tier    |\n+-------------------+--------+----------+---------+\n| Sheffield United  | 56     | 1        | Tier 1  |\n| Fulham            | 55     | 2        | Tier 1  |\n| Newcastle United  | 43     | 3        | Tier 1  |\n| Chelsea           | 41     | 4        | Tier 1  |\n| Burnley           | 27     | 5        | Tier 2  |\n| Nottingham Forest | 24     | 6        | Tier 2  |\n| Everton           | 12     | 7        | Tier 2  |\n| Luton Town        | 12     | 7        | Tier 2  |\n| Liverpool         | 11     | 9        | Tier 3  |\n| Aston Villa       | 9      | 10       | Tier 3  |\n+-------------------+--------+----------+---------+\n```\nExplanation:\n\nSheffield United has 56 points (18 wins * 3 points + 2 draws * 1 point) and is in position 1.\nFulham has 55 points (18 wins * 3 points + 1 draw * 1 point) and is in position 2.\nNewcastle United has 43 points (11 wins * 3 points + 10 draws * 1 point) and is in position 3.\nChelsea has 41 points (13 wins * 3 points + 2 draws * 1 point) and is in position 4.\nBurnley has 27 points (6 wins * 3 points + 9 draws * 1 point) and is in position 5.\nNottingham Forest has 24 points (6 wins * 3 points + 6 draws * 1 point) and is in position 6.\nEverton and Luton Town both have 12 points, with Everton having 2 wins * 3 points + 6 draws * 1 point, and Luton Town having 4 wins * 3 points. Both teams share position 7.\nLiverpool has 11 points (1 win * 3 points + 8 draws * 1 point) and is in position 9.\nAston Villa has 9 points (1 win * 3 points + 6 draws * 1 point) and is in position 10.\nTier Calculation:\n\nTier 1: The top 33% of teams based on points. Sheffield United, Fulham, Newcastle United, and\nChelsea fall into Tier 1.\nTier 2: The middle 33% of teams. Burnley, Nottingham Forest, Everton, and Luton Town fall into Tier 2.\nTier 3: The bottom 34% of teams. Liverpool and Aston Villa fall into Tier 3.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_29_Oct_2024_3252.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "TeamStats",
+   "py_name": "team_stats",
+   "columns": [
+    {
+     "name": "team_id",
+     "type": "INT"
+    },
+    {
+     "name": "team_name",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "matches_played",
+     "type": "INT"
+    },
+    {
+     "name": "wins",
+     "type": "INT"
+    },
+    {
+     "name": "draws",
+     "type": "INT"
+    },
+    {
+     "name": "losses",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: team_stats\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH T AS (\n        SELECT team_name,\n            wins * 3 + draws AS points,\n            RANK() OVER (ORDER BY wins * 3 + draws DESC) AS position,\n            COUNT(1) OVER () AS total_teams\n        FROM TeamStats\n    )\nSELECT team_name, points, position,\n    CASE\n        WHEN position <= CEIL(total_teams / 3.0) THEN 'Tier 1'\n        WHEN position <= CEIL(2 * total_teams / 3.0) THEN 'Tier 2'\n        ELSE 'Tier 3' END tier\nFROM T\nORDER BY 2 DESC, 1;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH PointsTable AS (\n    SELECT \n        team_id,\n        team_name,\n        (wins * 3 + draws) AS points\n    FROM TeamStats\n),\nRankedTeams AS (\n    SELECT\n        team_name,\n        points,\n        RANK() OVER (ORDER BY points DESC, team_name ASC) AS position,\n        PERCENT_RANK() OVER (ORDER BY points DESC, team_name ASC) AS percent_rank\n    FROM PointsTable\n)\nSELECT\n        team_name,\n        points,\n        position,\n        CASE\n            WHEN percent_rank <= 0.33 THEN 'Tier 1'\n            WHEN percent_rank <= 0.66 THEN 'Tier 2'\n            ELSE 'Tier 3'\n        END AS tier\nFROM RankedTeams\nORDER BY 2 DESC, 1;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH T AS (\n        SELECT team_name,\n            wins * 3 + draws AS points,\n            RANK() OVER (ORDER BY wins * 3 + draws DESC) AS position,\n            COUNT(1) OVER () AS total_teams\n        FROM TeamStats\n    )\nSELECT team_name, points, position,\n    CASE\n        WHEN position <= CEIL(total_teams / 3.0) THEN 'Tier 1'\n        WHEN position <= CEIL(2 * total_teams / 3.0) THEN 'Tier 2'\n        ELSE 'Tier 3' END tier\nFROM T\nORDER BY 2 DESC, 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "TeamStats": [
+     [
+      1,
+      "Chelsea",
+      22,
+      13,
+      2,
+      7
+     ],
+     [
+      2,
+      "Nottingham Forest",
+      27,
+      6,
+      6,
+      15
+     ],
+     [
+      3,
+      "Liverpool",
+      17,
+      1,
+      8,
+      8
+     ],
+     [
+      4,
+      "Aston Villa",
+      20,
+      1,
+      6,
+      13
+     ],
+     [
+      5,
+      "Fulham",
+      31,
+      18,
+      1,
+      12
+     ],
+     [
+      6,
+      "Burnley",
+      26,
+      6,
+      9,
+      11
+     ],
+     [
+      7,
+      "Newcastle United",
+      33,
+      11,
+      10,
+      12
+     ],
+     [
+      8,
+      "Sheffield United",
+      20,
+      18,
+      2,
+      0
+     ],
+     [
+      9,
+      "Luton Town",
+      5,
+      4,
+      0,
+      1
+     ],
+     [
+      10,
+      "Everton",
+      14,
+      2,
+      6,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "points",
+     "position",
+     "tier"
+    ],
+    "rows": [
+     [
+      "Sheffield United",
+      56,
+      1,
+      "Tier 1"
+     ],
+     [
+      "Fulham",
+      55,
+      2,
+      "Tier 1"
+     ],
+     [
+      "Newcastle United",
+      43,
+      3,
+      "Tier 1"
+     ],
+     [
+      "Chelsea",
+      41,
+      4,
+      "Tier 1"
+     ],
+     [
+      "Burnley",
+      27,
+      5,
+      "Tier 2"
+     ],
+     [
+      "Nottingham Forest",
+      24,
+      6,
+      "Tier 2"
+     ],
+     [
+      "Everton",
+      12,
+      7,
+      "Tier 2"
+     ],
+     [
+      "Luton Town",
+      12,
+      7,
+      "Tier 2"
+     ],
+     [
+      "Liverpool",
+      11,
+      9,
+      "Tier 3"
+     ],
+     [
+      "Aston Villa",
+      9,
+      10,
+      "Tier 3"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all teams tied share tier 1",
+   "kind": "edge",
+   "data": {
+    "TeamStats": [
+     [
+      1,
+      "C",
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      2,
+      "A",
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      3,
+      "B",
+      3,
+      0,
+      3,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "points",
+     "position",
+     "tier"
+    ],
+    "rows": [
+     [
+      "A",
+      3,
+      1,
+      "Tier 1"
+     ],
+     [
+      "B",
+      3,
+      1,
+      "Tier 1"
+     ],
+     [
+      "C",
+      3,
+      1,
+      "Tier 1"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "tie at tier one boundary moves up",
+   "kind": "edge",
+   "data": {
+    "TeamStats": [
+     [
+      1,
+      "a",
+      9,
+      9,
+      0,
+      0
+     ],
+     [
+      2,
+      "b",
+      8,
+      8,
+      0,
+      0
+     ],
+     [
+      3,
+      "c",
+      7,
+      7,
+      0,
+      0
+     ],
+     [
+      4,
+      "d",
+      7,
+      7,
+      0,
+      0
+     ],
+     [
+      5,
+      "e",
+      2,
+      2,
+      0,
+      0
+     ],
+     [
+      6,
+      "f",
+      1,
+      1,
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "points",
+     "position",
+     "tier"
+    ],
+    "rows": [
+     [
+      "a",
+      27,
+      1,
+      "Tier 1"
+     ],
+     [
+      "b",
+      24,
+      2,
+      "Tier 1"
+     ],
+     [
+      "c",
+      21,
+      3,
+      "Tier 2"
+     ],
+     [
+      "d",
+      21,
+      3,
+      "Tier 2"
+     ],
+     [
+      "e",
+      6,
+      5,
+      "Tier 3"
+     ],
+     [
+      "f",
+      3,
+      6,
+      "Tier 3"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "tie at tier two boundary moves up",
+   "kind": "edge",
+   "data": {
+    "TeamStats": [
+     [
+      1,
+      "a",
+      9,
+      9,
+      0,
+      0
+     ],
+     [
+      2,
+      "b",
+      8,
+      8,
+      0,
+      0
+     ],
+     [
+      3,
+      "c",
+      7,
+      7,
+      0,
+      0
+     ],
+     [
+      4,
+      "d",
+      5,
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      "e",
+      5,
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      "f",
+      5,
+      5,
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "points",
+     "position",
+     "tier"
+    ],
+    "rows": [
+     [
+      "a",
+      27,
+      1,
+      "Tier 1"
+     ],
+     [
+      "b",
+      24,
+      2,
+      "Tier 1"
+     ],
+     [
+      "c",
+      21,
+      3,
+      "Tier 2"
+     ],
+     [
+      "d",
+      15,
+      4,
+      "Tier 2"
+     ],
+     [
+      "e",
+      15,
+      4,
+      "Tier 2"
+     ],
+     [
+      "f",
+      15,
+      4,
+      "Tier 2"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "three teams one per tier",
+   "kind": "edge",
+   "data": {
+    "TeamStats": [
+     [
+      1,
+      "z",
+      1,
+      0,
+      0,
+      1
+     ],
+     [
+      2,
+      "y",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      3,
+      "x",
+      1,
+      1,
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "points",
+     "position",
+     "tier"
+    ],
+    "rows": [
+     [
+      "x",
+      3,
+      1,
+      "Tier 1"
+     ],
+     [
+      "y",
+      1,
+      2,
+      "Tier 2"
+     ],
+     [
+      "z",
+      0,
+      3,
+      "Tier 3"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,204 @@
+{
+ "id": "lc-602",
+ "number": 602,
+ "title": "Friend Requests II: Who Has the Most Friends",
+ "topic": "FRIENDSHIP",
+ "difficulty": "Medium",
+ "statement_md": "In social network like Facebook or Twitter, people send friend requests and\naccept others' requests as well.\nTable request_accepted holds the data of friend acceptance, while requester_id and\naccepter_id both are the id of a person.\n```\n| requester_id | accepter_id | accept_date |\n|--------------|-------------|-------------|\n| 1            | 2           | 2016-06-03  |\n| 1            | 3           | 2016-06-08  |\n| 2            | 3           | 2016-06-08  |\n| 3            | 4           | 2016-06-09  |\n```\n\nWrite a query to find the people who have the most friends and the most friends number.\nFor the sample data above, the result is:\n```\n| id | num |\n|----|-----|\n| 3  | 3   |\n```\nNote:\nIt is guaranteed there is only 1 people having the most friends.\nThe friend request could only been accepted once, which means there is no multiple records\nwith the same requester_id and accepter_id value.\nExplanation:\nThe person with id '3' is a friend of people '1', '2' and '4', so he has 3 friends in total,\nwhich is the most number than any others.",
+ "source_files": {
+  "sql": "FRIENDSHIP/SQL/MEDIUM/Leetcode_21_Dec_2024_602.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "RequestAccepted",
+   "py_name": "request_accepted",
+   "columns": [
+    {
+     "name": "requester_id",
+     "type": "INT"
+    },
+    {
+     "name": "accepter_id",
+     "type": "INT"
+    },
+    {
+     "name": "accept_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: request_accepted\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH T AS (\n    SELECT requester_id, accepter_id FROM RequestAccepted\n    UNION\n    SELECT accepter_id, requester_id FROM RequestAccepted\n)\nSELECT requester_id AS id, COUNT(accepter_id) AS num\nFROM T\nGROUP BY 1\nORDER BY 2 DESC\nLIMIT 1;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH T AS (\n    SELECT requester_id, accepter_id FROM RequestAccepted\n    UNION\n    SELECT accepter_id, requester_id FROM RequestAccepted\n)\nSELECT requester_id AS id, COUNT(accepter_id) AS num\nFROM T\nGROUP BY 1\nORDER BY 2 DESC\nLIMIT 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "RequestAccepted": [
+     [
+      1,
+      2,
+      "2016-06-03"
+     ],
+     [
+      1,
+      3,
+      "2016-06-08"
+     ],
+     [
+      2,
+      3,
+      "2016-06-08"
+     ],
+     [
+      3,
+      4,
+      "2016-06-09"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "num"
+    ],
+    "rows": [
+     [
+      3,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single friendship pair reversed twice keeps one winner",
+   "kind": "edge",
+   "data": {
+    "RequestAccepted": [
+     [
+      1,
+      2,
+      "2016-01-01"
+     ],
+     [
+      2,
+      1,
+      "2016-01-02"
+     ],
+     [
+      1,
+      3,
+      "2016-01-03"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "num"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "winner appears only as accepter",
+   "kind": "edge",
+   "data": {
+    "RequestAccepted": [
+     [
+      1,
+      9,
+      "2016-01-01"
+     ],
+     [
+      2,
+      9,
+      "2016-01-02"
+     ],
+     [
+      3,
+      9,
+      "2016-01-03"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "num"
+    ],
+    "rows": [
+     [
+      9,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "winner appears on both sides",
+   "kind": "edge",
+   "data": {
+    "RequestAccepted": [
+     [
+      5,
+      1,
+      "2016-01-01"
+     ],
+     [
+      5,
+      2,
+      "2016-01-02"
+     ],
+     [
+      3,
+      5,
+      "2016-01-03"
+     ],
+     [
+      4,
+      1,
+      "2016-01-04"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "num"
+    ],
+    "rows": [
+     [
+      5,
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "no sample result table parsed",
+  "reference is the first SQL solution that runs (m1); not checked against an example"
+ ]
+}

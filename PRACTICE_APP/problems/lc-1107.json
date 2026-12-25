@@ -1,0 +1,306 @@
+{
+ "id": "lc-1107",
+ "number": 1107,
+ "title": "New Users Daily Count",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Traffic\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| user_id       | int     |\n| activity      | enum    |\n| activity_date | date    |\n+---------------+---------+\n```\nThere is no primary key for this table, it may have duplicate rows.\nThe activity column is an ENUM type of ('login', 'logout', 'jobs',\n'groups', 'homepage').\n\nWrite an SQL query that reports for every date within at most 90 days\nfrom today, the number of users that logged in for the first time on that\ndate. Assume today is 2019-06-30.\nThe query result format is in the following example:\n\nTraffic table:\n```\n+---------+----------+---------------+\n| user_id | activity | activity_date |\n+---------+----------+---------------+\n| 1       | login    | 2019-05-01    |\n| 1       | homepage | 2019-05-01    |\n| 1       | logout   | 2019-05-01    |\n| 2       | login    | 2019-06-21    |\n| 2       | logout   | 2019-06-21    |\n| 3       | login    | 2019-01-01    |\n| 3       | jobs     | 2019-01-01    |\n| 3       | logout   | 2019-01-01    |\n| 4       | login    | 2019-06-21    |\n| 4       | groups   | 2019-06-21    |\n| 4       | logout   | 2019-06-21    |\n| 5       | login    | 2019-03-01    |\n| 5       | logout   | 2019-03-01    |\n| 5       | login    | 2019-06-21    |\n| 5       | logout   | 2019-06-21    |\n+---------+----------+---------------+\n```\nResult table:\n```\n+------------+-------------+\n| login_date | user_count  |\n+------------+-------------+\n| 2019-05-01 | 1           |\n| 2019-06-21 | 2           |\n+------------+-------------+\n```\nNote that we only care about dates with non zero user count.\nThe user with id 5 first logged in on 2019-03-01 so he's not counted on 2019-06-21.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_18_March_2026_1107.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_31_March_2025_1107.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Traffic",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "activity",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "activity_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH user_info AS (\n    SELECT \n            user_id,\n            activity_date,\n            ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY activity_date) AS user_activity_rank\n    FROM Traffic\n    WHERE activity = 'login'\n)\nSELECT \n        activity_date,\n        COUNT(user_id) AS user_count\nFROM user_info\nWHERE user_activity_rank = 1\nAND activity_date between DATE_ADD('2019-06-30',  INTERVAL - 90 DAY) AND '2019-06-30'\nGROUP BY activity_date;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH user_info AS (\n    SELECT \n            user_id,\n            MIN(activity_date) AS activity_date\n    FROM Traffic\n    WHERE activity = 'login'\n    GROUP BY user_id\n)\nSELECT \n        activity_date,\n        COUNT(user_id) AS user_count\nFROM user_info\nWHERE activity_date between DATE_SUB('2019-06-30', INTERVAL 90 DAY) AND '2019-06-30'\nGROUP BY activity_date;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = df.sort_values(by =['user_id','activity_date'])\ndf = df.query(\"activity =='login'\")\ndf['rnk']  = df.groupby('user_id')['activity_date'].rank(method ='first')\ntoday = pd.to_datetime('2019-06-30')\nact_date = today - pd.Timedelta(days=90)\n\ndf = df.query(\"rnk == 1 and @act_date <= activity_date <= @today\")\ndf = df.groupby('activity_date', as_index=False)['user_id'].count().rename(columns={'user_id': 'user_count'})\n\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "import datetime as dt\nimport pandas as pd\n\ndef user_activity(df : pd.DataFrame) -> pd.DataFrame:\n    \n    df['activity_date'] = pd.to_datetime(df['activity_date'])\n\n    df = (\n        df[df['activity'] == 'login']\n        .groupby('user_id')['activity_date']\n        .min()\n        .reset_index()\n    )\n\n    start_date = pd.to_datetime('2019-06-30') - dt.timedelta(days = 90)\n    end_date = pd.to_datetime('2019-06-30')\n\n    df = (\n        df[df['activity_date'].between(start_date,end_date)]\n        .groupby('activity_date')['user_id']\n        .count()\n        .reset_index()\n        .rename(columns = {\"user_id\" :\"user_count\", \"activity_date\":\"login_date\"})\n        .sort_values(by = 'login_date')\n    )\n    \n    return df\n\n\n\nprint(user_activity(df))"
+   }
+  ]
+ },
+ "reference_sql": "SELECT login_date, COUNT(*) AS user_count\nFROM (\n    SELECT user_id, MIN(activity_date) AS login_date\n    FROM Traffic\n    WHERE activity = 'login'\n    GROUP BY user_id\n) f\nWHERE DATEDIFF('2019-06-30', login_date) BETWEEN 0 AND 90\nGROUP BY login_date",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Traffic": [
+     [
+      1,
+      "login",
+      "2019-05-01"
+     ],
+     [
+      1,
+      "homepage",
+      "2019-05-01"
+     ],
+     [
+      1,
+      "logout",
+      "2019-05-01"
+     ],
+     [
+      2,
+      "login",
+      "2019-06-21"
+     ],
+     [
+      2,
+      "logout",
+      "2019-06-21"
+     ],
+     [
+      3,
+      "login",
+      "2019-01-01"
+     ],
+     [
+      3,
+      "jobs",
+      "2019-01-01"
+     ],
+     [
+      3,
+      "logout",
+      "2019-01-01"
+     ],
+     [
+      4,
+      "login",
+      "2019-06-21"
+     ],
+     [
+      4,
+      "groups",
+      "2019-06-21"
+     ],
+     [
+      4,
+      "logout",
+      "2019-06-21"
+     ],
+     [
+      5,
+      "login",
+      "2019-03-01"
+     ],
+     [
+      5,
+      "logout",
+      "2019-03-01"
+     ],
+     [
+      5,
+      "login",
+      "2019-06-21"
+     ],
+     [
+      5,
+      "logout",
+      "2019-06-21"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "login_date",
+     "user_count"
+    ],
+    "rows": [
+     [
+      "2019-05-01",
+      1
+     ],
+     [
+      "2019-06-21",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "90 day boundary is inclusive",
+   "kind": "edge",
+   "data": {
+    "Traffic": [
+     [
+      1,
+      "login",
+      "2019-04-01"
+     ],
+     [
+      2,
+      "login",
+      "2019-03-31"
+     ],
+     [
+      3,
+      "login",
+      "2019-06-30"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "login_date",
+     "user_count"
+    ],
+    "rows": [
+     [
+      "2019-04-01",
+      1
+     ],
+     [
+      "2019-06-30",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "first login is older than window",
+   "kind": "edge",
+   "data": {
+    "Traffic": [
+     [
+      1,
+      "login",
+      "2019-01-10"
+     ],
+     [
+      1,
+      "login",
+      "2019-05-05"
+     ],
+     [
+      2,
+      "login",
+      "2019-05-05"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "login_date",
+     "user_count"
+    ],
+    "rows": [
+     [
+      "2019-05-05",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "earlier non-login activity and duplicate rows",
+   "kind": "edge",
+   "data": {
+    "Traffic": [
+     [
+      1,
+      "homepage",
+      "2019-02-01"
+     ],
+     [
+      1,
+      "login",
+      "2019-06-01"
+     ],
+     [
+      1,
+      "login",
+      "2019-06-01"
+     ],
+     [
+      2,
+      "jobs",
+      "2019-06-02"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "login_date",
+     "user_count"
+    ],
+    "rows": [
+     [
+      "2019-06-01",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no login rows",
+   "kind": "edge",
+   "data": {
+    "Traffic": [
+     [
+      1,
+      "jobs",
+      "2019-06-01"
+     ],
+     [
+      2,
+      "logout",
+      "2019-06-02"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "login_date",
+     "user_count"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's methods name the column activity_date instead of login_date",
+  "sample data differs: Traffic: notebook DataFrame df has other sample rows than the SQL file"
+ ]
+}

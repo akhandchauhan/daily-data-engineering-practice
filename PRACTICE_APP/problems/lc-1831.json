@@ -1,0 +1,270 @@
+{
+ "id": "lc-1831",
+ "number": 1831,
+ "title": "Maximum Transaction Each Day",
+ "topic": "GROUPBY",
+ "difficulty": "Medium",
+ "statement_md": "Table: Transactions\n```\n+----------------+----------+\n| Column Name    | Type     |\n+----------------+----------+\n| transaction_id | int      |\n| day            | datetime |\n| amount         | int      |\n+----------------+----------+\n```\ntransaction_id is the primary key for this table.\nEach row contains information about one transaction.\n\nWrite an  SQL query to  report the IDs of the transactions with the maximum\namount on their respective day. If in one day there are multiple such transactions,\nreturn all of them.\nReturn the result table in ascending order by transaction_id.\nThe query result format is in the following example:\n\nTransactions table:\n```\n+----------------+--------------------+--------+\n| transaction_id | day                | amount |\n+----------------+--------------------+--------+\n| 8              | 2021-4-3 15:57:28  | 57     |\n| 9              | 2021-4-28 08:47:25 | 21     |\n| 1              | 2021-4-29 13:28:30 | 58     |\n| 5              | 2021-4-28 16:39:59 | 40     |\n| 6              | 2021-4-29 23:39:28 | 58     |\n+----------------+--------------------+--------+\n```\nResult table:\n```\n+----------------+\n| transaction_id |\n+----------------+\n| 1              |\n| 5              |\n| 6              |\n| 8              |\n+----------------+\n```\n\"2021-4-3\"  --> We have one transaction with ID 8, so we add 8 to the result table.\n\"2021-4-28\" --> We have two transactions with IDs 5 and 9. The transaction with ID 5\nhas an amount of 40, while the transaction with ID 9 has an amount of 21. We only\ninclude the transaction with ID 5 as it has the maximum amount this day.\n\"2021-4-29\" --> We have two transactions with IDs 1 and 6. Both transactions have the\nsame amount of 58, so we include both in the result table.\nWe order the result table by transaction_id after collecting these IDs.\n\nFollow up: Could you solve it without using the MAX() function?",
+ "source_files": {
+  "sql": "GROUPBY/SQL/MEDIUM/Leetcode_28_Sept_2024_1831.sql",
+  "pandas": "GROUPBY/PANDAS/MEDIUM/Leetcode_7_March_2025_1831.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Transactions",
+   "py_name": "transactions_df",
+   "primary_key": [
+    "transaction_id"
+   ],
+   "columns": [
+    {
+     "name": "transaction_id",
+     "type": "INT"
+    },
+    {
+     "name": "day",
+     "type": "DATETIME"
+    },
+    {
+     "name": "amount",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: transactions_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte AS (\nSELECT transaction_id, DATE_FORMAT(day, '%Y-%m-%d') AS DAY, amount\nFROM Transactions),\ncte2 AS \n(SELECT * ,MAX(amount) OVER (PARTITION BY DAY) AS maximum_amount\nFROM cte\n)\nSELECT transaction_id\nFROM cte2\nWHERE amount = maximum_amount\nORDER BY transaction_id;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte AS(\nSELECT *, FIRST_VALUE(amount) OVER(PARTITION BY DATE(day) ORDER BY amount DESC) AS max_amount\nFROM Transactions\n)\nSELECT transaction_id FROM cte \nWHERE amount = max_amount \nORDER BY transaction_id;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH max_trans_info AS (\n    SELECT\n        DATE(day) AS trans_date,\n        MAX(amount) AS max_amount\n    FROM Transactions\n    GROUP BY \n        DATE(day)\n)\nSELECT t.transaction_id\nFROM Transactions t \nJOIN max_trans_info mti \nON DATE(t.day) = mti.trans_date\nAND t.amount = mti.max_amount\nORDER BY t.transaction_id;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH cte as(\nSELECT *, DENSE_RANK() OVER(PARTITION BY DATE(day) ORDER BY amount desc) as rnk\nFROM transactions\n)\nSELECT transaction_id\nFROM cte\nWHERE rnk = 1\nORDER BY 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "transactions_df['day'] = transactions_df['day'].dt.date\ntransactions_df['maxi'] = transactions_df.groupby('day')['amount'].transform('max')\ntransactions_df = transactions_df.query('amount == maxi')[['transaction_id']].sort_values('transaction_id')\nprint(transactions_df)"
+   },
+   {
+    "label": "m1 [Leetcode_7_March_2025_1596_1831]",
+    "code": "import pandas as pd\nimport datetime as dt\n\ntransactions_df['day'] = pd.to_datetime(transactions_df['day'])\ntransactions_df['day'] = transactions_df['day'].dt.date\ntransactions_df['maxi'] = transactions_df.groupby('day')['amount'].transform('max')\ntransactions_df = transactions_df.query('amount == maxi')[['transaction_id']].sort_values(by = 'transaction_id')\nprint(transactions_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte AS (\nSELECT transaction_id, DATE_FORMAT(day, '%Y-%m-%d') AS DAY, amount\nFROM Transactions),\ncte2 AS\n(SELECT * ,MAX(amount) OVER (PARTITION BY DAY) AS maximum_amount\nFROM cte\n)\nSELECT transaction_id\nFROM cte2\nWHERE amount = maximum_amount\nORDER BY transaction_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Transactions": [
+     [
+      8,
+      "2021-04-03 15:57:28",
+      57
+     ],
+     [
+      9,
+      "2021-04-28 08:47:25",
+      21
+     ],
+     [
+      1,
+      "2021-04-29 13:28:30",
+      58
+     ],
+     [
+      5,
+      "2021-04-28 16:39:59",
+      40
+     ],
+     [
+      6,
+      "2021-04-29 23:39:28",
+      58
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "transaction_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      8
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same day different times compared together",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      "2021-04-01 00:00:00",
+      10
+     ],
+     [
+      2,
+      "2021-04-01 23:59:59",
+      20
+     ],
+     [
+      3,
+      "2021-04-02 00:00:00",
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "transaction_id"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same day number in different months",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      "2021-03-05 10:00:00",
+      10
+     ],
+     [
+      2,
+      "2021-04-05 10:00:00",
+      20
+     ],
+     [
+      3,
+      "2022-04-05 10:00:00",
+      15
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "transaction_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ties returned in id order",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      9,
+      "2021-01-01 01:00:00",
+      7
+     ],
+     [
+      4,
+      "2021-01-02 01:00:00",
+      3
+     ],
+     [
+      2,
+      "2021-01-01 05:00:00",
+      7
+     ],
+     [
+      1,
+      "2021-01-01 06:00:00",
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "transaction_id"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      4
+     ],
+     [
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single transaction",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      3,
+      "2021-01-01 01:00:00",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "transaction_id"
+    ],
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,307 @@
+{
+ "id": "lc-1350",
+ "number": 1350,
+ "title": "Students With Invalid Departments",
+ "topic": "JOIN/INNER",
+ "difficulty": "Easy",
+ "statement_md": "Table: Departments\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| id            | int     |\n| name          | varchar |\n+---------------+---------+\n```\nIn SQL, id is the primary key of this table.\nThe table has information about the id of each department of a university.\n\nTable: Students\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| id            | int     |\n| name          | varchar |\n| department_id | int     |\n+---------------+---------+\n```\nIn SQL, id is the primary key of this table.\nThe table has information about the id of each student at a university and the id\nof the department he/she studies at.\n\nFind the id and the name of all students who are enrolled in departments that no longer exist.\nReturn the result table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nDepartments table:\n```\n+------+--------------------------+\n| id   | name                     |\n+------+--------------------------+\n| 1    | Electrical Engineering   |\n| 7    | Computer Engineering     |\n| 13   | Bussiness Administration |\n+------+--------------------------+\n```\nStudents table:\n```\n+------+----------+---------------+\n| id   | name     | department_id |\n+------+----------+---------------+\n| 23   | Alice    | 1             |\n| 1    | Bob      | 7             |\n| 5    | Jennifer | 13            |\n| 2    | John     | 14            |\n| 4    | Jasmine  | 77            |\n| 3    | Steve    | 74            |\n| 6    | Luis     | 1             |\n| 8    | Jonathan | 7             |\n| 7    | Daiana   | 33            |\n| 11   | Madelynn | 1             |\n+------+----------+---------------+\n```\nOutput:\n```\n+------+----------+\n| id   | name     |\n+------+----------+\n| 2    | John     |\n| 7    | Daiana   |\n| 4    | Jasmine  |\n| 3    | Steve    |\n+------+----------+\n```\nExplanation:\nJohn, Daiana, Steve, and Jasmine are enrolled in departments 14, 33, 74, and 77 respectively.\ndepartment 14, 33, 74, and 77 do not exist in the Departments table.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/EASY/Leetcode_9_Sept_2024_1350.sql",
+  "pandas": "JOIN/INNER/PANDAS/EASY/Leetcode_5_April_2025_1350.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Departments",
+   "py_name": "departments_df",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(100)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Students",
+   "py_name": "students_df",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "department_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: departments_df, students_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n    s.id,\n    s.name\nFROM Students s \nLEFT JOIN Departments d \nON s.department_id = d.id\nWHERE d.id IS NULL ;"
+   },
+   {
+    "label": "m2",
+    "code": "-- method 2 =subquery\n\nSELECT \n    s.id,\n    s.name\nFROM students s \nWHERE department_id NOT IN (SELECT id FROM departments) ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = pd.merge(students_df, departments_df, left_on ='department_id', right_on ='id', how ='left')\ndf = df[df['id_y'].isnull() == True][['id_x','name_x']].rename(columns = {'id_x':'id','name_x':'name'})\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "valid_department_ids = departments_df['id'].tolist()\ninvalid_students_df = students_df[~students_df['department_id'].isin(valid_department_ids)]\nresult = invalid_students_df[['id', 'name']]\nprint(result)"
+   },
+   {
+    "label": "m3",
+    "code": "#m3 - 27 Nov, 2026\n\ndf = students_df.merge(departments_df, how='left', left_on='department_id', right_on='id', suffixes=('', '_dept'))\ndf = df.loc[lambda d: d['name_dept'].isna()].reset_index()[['id', 'name']]\nprint(df)"
+   },
+   {
+    "label": "m4",
+    "code": "#m4 - 27 Nov, 2026\n\nvalid_department_id = set(departments_df['id'])\ndf = students_df[~students_df['department_id'].isin(valid_department_id)][['id', 'name']]\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    s.id,\n    s.name\nFROM Students s\nLEFT JOIN Departments d\nON s.department_id = d.id\nWHERE d.id IS NULL",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Departments": [
+     [
+      1,
+      "Electrical Engineering"
+     ],
+     [
+      7,
+      "Computer Engineering"
+     ],
+     [
+      13,
+      "Business Administration"
+     ]
+    ],
+    "Students": [
+     [
+      23,
+      "Alice",
+      1
+     ],
+     [
+      1,
+      "Bob",
+      7
+     ],
+     [
+      5,
+      "Jennifer",
+      13
+     ],
+     [
+      2,
+      "John",
+      14
+     ],
+     [
+      4,
+      "Jasmine",
+      77
+     ],
+     [
+      3,
+      "Steve",
+      74
+     ],
+     [
+      6,
+      "Luis",
+      1
+     ],
+     [
+      8,
+      "Jonathan",
+      7
+     ],
+     [
+      7,
+      "Daiana",
+      33
+     ],
+     [
+      11,
+      "Madelynn",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      2,
+      "John"
+     ],
+     [
+      3,
+      "Steve"
+     ],
+     [
+      4,
+      "Jasmine"
+     ],
+     [
+      7,
+      "Daiana"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no departments left",
+   "kind": "edge",
+   "data": {
+    "Departments": [],
+    "Students": [
+     [
+      1,
+      "A",
+      1
+     ],
+     [
+      2,
+      "B",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all students have valid departments",
+   "kind": "edge",
+   "data": {
+    "Departments": [
+     [
+      1,
+      "CS"
+     ]
+    ],
+    "Students": [
+     [
+      1,
+      "A",
+      1
+     ],
+     [
+      2,
+      "B",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "name"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "duplicate student names with invalid departments",
+   "kind": "edge",
+   "data": {
+    "Departments": [
+     [
+      1,
+      "CS"
+     ],
+     [
+      2,
+      "EE"
+     ]
+    ],
+    "Students": [
+     [
+      1,
+      "Sam",
+      9
+     ],
+     [
+      2,
+      "Sam",
+      9
+     ],
+     [
+      3,
+      "Sam",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      1,
+      "Sam"
+     ],
+     [
+      2,
+      "Sam"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Departments: 3 rows in the file, 3 in the statement; only in statement [[13.0, 'Bussiness Administration']], only in file [[13.0, 'Business Administration']]",
+  "sample data differs: Departments: notebook DataFrame departments_df has other sample rows than the SQL file"
+ ]
+}

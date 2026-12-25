@@ -1,0 +1,294 @@
+{
+ "id": "lc-580",
+ "number": 580,
+ "title": "Count Student Number in Departments",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Medium",
+ "statement_md": "Table: Student\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| student_id   | int     |\n| student_name | varchar |\n| gender       | varchar |\n| dept_id      | int     |\n+--------------+---------+\n```\nstudent_id is the primary key (column with unique values) for this table.\ndept_id is a foreign key (reference column) to dept_id in the Department tables.\nEach row of this table indicates the name of a student, their gender, and the id of their department.\n\nTable: Department\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| dept_id     | int     |\n| dept_name   | varchar |\n+-------------+---------+\n```\ndept_id is the primary key (column with unique values) for this table.\nEach row of this table contains the id and the name of a department.\n\nWrite a solution to report the respective department name and number of students majoring in each department for all departments in the Department table (even ones with no current students).\nReturn the result table ordered by student_number in descending order. In case of a tie, order them by dept_name alphabetically.\nThe result format is in the following example.\n\nExample 1:\nInput:\nStudent table:\n```\n+------------+--------------+--------+---------+\n| student_id | student_name | gender | dept_id |\n+------------+--------------+--------+---------+\n| 1          | Jack         | M      | 1       |\n| 2          | Jane         | F      | 1       |\n| 3          | Mark         | M      | 2       |\n+------------+--------------+--------+---------+\n```\nDepartment table:\n```\n+---------+-------------+\n| dept_id | dept_name   |\n+---------+-------------+\n| 1       | Engineering |\n| 2       | Science     |\n| 3       | Law         |\n+---------+-------------+\n```\nOutput:\n```\n+-------------+----------------+\n| dept_name   | student_number |\n+-------------+----------------+\n| Engineering | 2              |\n| Science     | 1              |\n| Law         | 0              |\n+-------------+----------------+\n```",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/MEDIUM/Leetcode_8_Oct_2024_580.sql",
+  "pandas": "JOIN/LEFT/PANDAS/MEDIUM/Leetcode_24_January_2025_580.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Department",
+   "py_name": "departments",
+   "primary_key": [
+    "dept_id"
+   ],
+   "columns": [
+    {
+     "name": "dept_id",
+     "type": "INT"
+    },
+    {
+     "name": "dept_name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Student",
+   "py_name": "students",
+   "primary_key": [
+    "student_id"
+   ],
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "student_name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "gender",
+     "type": "VARCHAR(10)"
+    },
+    {
+     "name": "dept_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: departments, students\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- improve: GROUP BY d.dept_name only - two departments sharing a name would merge into one row; group by d.dept_id, d.dept_name like m2\n-- improve: IFNULL around COUNT is redundant, COUNT never returns NULL (it already gives 0 for unmatched departments)\nSELECT d.dept_name,IFNULL(COUNT(student_id),0) as student_number\nFROM Department d\nLEFT JOIN Student s\nON d.dept_id=s.dept_id\ngroup by d.dept_name\nORDER BY 2 DESC, 1;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT \n    d.dept_name,\n    COUNT(s.student_id) AS student_number\nFROM Department d\nLEFT JOIN Student s\n    ON d.dept_id = s.dept_id\nGROUP BY d.dept_id, d.dept_name\nORDER BY student_number DESC, dept_name;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH student_info AS (\n    SELECT\n        dept_id,\n        COUNT(student_id) AS student_number\n    FROM Student\n    GROUP BY \n        dept_id\n)\nSELECT\n    d.dept_name,\n    COALESCE(si.student_number, 0) AS student_number\nFROM Department d\nLEFT JOIN student_info si\nON si.dept_id=d.dept_id\nORDER BY\n    student_number DESC,\n    dept_name ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# improve: merge runs before the groupby, so it joins every student row; counting per dept_id first (as m2 does) joins one row per department\ndf = (\n    pd.merge(departments,students,how ='left',on ='dept_id')\n    .groupby(['dept_id','dept_name'])['student_id']\n    .count()\n    .reset_index(name = 'student_number')\n    .sort_values(by = ['student_number','dept_name'], ascending= [False, True])\n    [['dept_name','student_number']]\n)\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "#m2 - 4 December, 2026\nstudent_info = (\n    students.groupby('dept_id', as_index=False)['student_id']\n    .count()\n    .rename(columns={'student_id':'student_number'})\n)\nstudent_dept_df=(\n    departments.merge(student_info, how='left', on='dept_id')\n    [['dept_name', 'student_number']]\n    .assign(\n        student_number = lambda d: d['student_number'].fillna(0).astype('int')\n    )\n    .sort_values(by=['student_number', 'dept_name'], ascending=[False, True])\n)\nprint(student_dept_df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT d.dept_name, COUNT(s.student_id) AS student_number\nFROM Department d\nLEFT JOIN Student s ON s.dept_id = d.dept_id\nGROUP BY d.dept_id, d.dept_name\nORDER BY student_number DESC, d.dept_name",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Department": [
+     [
+      1,
+      "Engineering"
+     ],
+     [
+      2,
+      "Science"
+     ],
+     [
+      3,
+      "Law"
+     ]
+    ],
+    "Student": [
+     [
+      1,
+      "Jack",
+      "M",
+      1
+     ],
+     [
+      2,
+      "Jane",
+      "F",
+      1
+     ],
+     [
+      3,
+      "Mark",
+      "M",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "dept_name",
+     "student_number"
+    ],
+    "rows": [
+     [
+      "Engineering",
+      2
+     ],
+     [
+      "Science",
+      1
+     ],
+     [
+      "Law",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no students at all",
+   "kind": "edge",
+   "data": {
+    "Department": [
+     [
+      2,
+      "Law"
+     ],
+     [
+      1,
+      "Art"
+     ]
+    ],
+    "Student": []
+   },
+   "expected": {
+    "columns": [
+     "dept_name",
+     "student_number"
+    ],
+    "rows": [
+     [
+      "Art",
+      0
+     ],
+     [
+      "Law",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "tied counts ordered by name",
+   "kind": "edge",
+   "data": {
+    "Department": [
+     [
+      1,
+      "Zoo"
+     ],
+     [
+      2,
+      "Art"
+     ],
+     [
+      3,
+      "Math"
+     ]
+    ],
+    "Student": [
+     [
+      1,
+      "a",
+      "F",
+      1
+     ],
+     [
+      2,
+      "b",
+      "M",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "dept_name",
+     "student_number"
+    ],
+    "rows": [
+     [
+      "Art",
+      1
+     ],
+     [
+      "Zoo",
+      1
+     ],
+     [
+      "Math",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "departments sharing a name stay separate",
+   "kind": "edge",
+   "data": {
+    "Department": [
+     [
+      1,
+      "Art"
+     ],
+     [
+      2,
+      "Art"
+     ]
+    ],
+    "Student": [
+     [
+      1,
+      "a",
+      "F",
+      1
+     ],
+     [
+      2,
+      "b",
+      "M",
+      2
+     ],
+     [
+      3,
+      "c",
+      "M",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "dept_name",
+     "student_number"
+    ],
+    "rows": [
+     [
+      "Art",
+      2
+     ],
+     [
+      "Art",
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's m1 merges departments that share a name"
+ ]
+}

@@ -1,0 +1,246 @@
+{
+ "id": "lc-3262",
+ "number": 3262,
+ "title": "Find Overlapping Shifts",
+ "topic": "JOIN/INNER",
+ "difficulty": "Medium",
+ "statement_md": "Table: EmployeeShifts\n```\n+------------------+---------+\n| Column Name      | Type    |\n+------------------+---------+\n| employee_id      | int     |\n| start_time       | time    |\n| end_time         | time    |\n+------------------+---------+\n```\n(employee_id, start_time) is the unique key for this table.\nThis table contains information about the shifts worked by employees, including the start\nand end times on a specific date.\n\nWrite a solution to count the number of overlapping shifts for each employee. Two shifts\nare considered overlapping if one shift’s end_time is later than another shift’s start_time.\n\nReturn the result table ordered by employee_id in ascending order.\n\nInput:\nEmployeeShifts table:\n```\n+-------------+------------+----------+\n| employee_id | start_time | end_time |\n+-------------+------------+----------+\n| 1           | 08:00:00   | 12:00:00 |\n| 1           | 11:00:00   | 15:00:00 |\n| 1           | 14:00:00   | 18:00:00 |\n| 2           | 09:00:00   | 17:00:00 |\n| 2           | 16:00:00   | 20:00:00 |\n| 3           | 10:00:00   | 12:00:00 |\n| 3           | 13:00:00   | 15:00:00 |\n| 3           | 16:00:00   | 18:00:00 |\n| 4           | 08:00:00   | 10:00:00 |\n| 4           | 09:00:00   | 11:00:00 |\n+-------------+------------+----------+\n```\n\nOutput:\n```\n+-------------+--------------------+\n| employee_id | overlapping_shifts |\n+-------------+--------------------+\n| 1           | 2                  |\n| 2           | 1                  |\n| 4           | 1                  |\n+-------------+--------------------+\n```\nExplanation:\nEmployee 1 has 3 shifts:\n08:00:00 to 12:00:00\n11:00:00 to 15:00:00\n14:00:00 to 18:00:00\nThe first shift overlaps with the second, and the second overlaps with the third,\nresulting in 2 overlapping shifts.\nEmployee 2 has 2 shifts:\n09:00:00 to 17:00:00\n16:00:00 to 20:00:00\nThese shifts overlap with each other, resulting in 1 overlapping shift.\nEmployee 3 has 3 shifts:\n10:00:00 to 12:00:00\n13:00:00 to 15:00:00\n16:00:00 to 18:00:00\nNone of these shifts overlap, so Employee 3 is not included in the output.\nEmployee 4 has 2 shifts:\n08:00:00 to 10:00:00\n09:00:00 to 11:00:00\nThese shifts overlap with each other, resulting in 1 overlapping shift.\nThe output shows the employee_id and the count of overlapping shifts for each employee\nwho has at least one overlapping shift, ordered by employee_id in ascending order.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/MEDIUM/Leetcode_13_Feb_2025_3262.sql",
+  "pandas": "JOIN/INNER/PANDAS/MEDIUM/Leetcode_10_May_2026_3262.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "EmployeeShifts",
+   "py_name": "employee_shifts_df",
+   "columns": [
+    {
+     "name": "employee_id",
+     "type": "INT"
+    },
+    {
+     "name": "start_time",
+     "type": "TIME"
+    },
+    {
+     "name": "end_time",
+     "type": "TIME"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: employee_shifts_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n    es1.employee_id,\n    COUNT(*) AS overlapping_shifts\nFROM employeeshifts es1 \nJOIN employeeshifts es2 \nON es1.employee_id = es2.employee_id \nWHERE es2.start_time BETWEEN es1.start_time AND es1.end_time\nAND es1.start_time <> es2.start_time\nGROUP BY es1.employee_id\nORDER BY es1.employee_id;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT e1.employee_id, COUNT(*) AS overlapping_shifts\nFROM EmployeeShifts AS e1\nINNER JOIN EmployeeShifts AS e2\nON e1.employee_id = e2.employee_id\nAND e1.start_time > e2.start_time\nAND e1.start_time < e2.end_time\nGROUP BY e1.employee_id\nORDER BY e1.employee_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "merged_df = (\n    employee_shifts_df.merge(employee_shifts_df, on ='employee_id')\n    .loc[lambda d: (d['start_time_y'] > d['start_time_x']) & (d['start_time_y'] < d['end_time_x'])]\n    .groupby('employee_id', as_index= False)['end_time_y']\n    .count()\n    .rename(columns = {'end_time_y' :'overlapping_shifts'})\n    .sort_values(\"employee_id\")\n)\nprint(merged_df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT a.employee_id, COUNT(*) AS overlapping_shifts\nFROM EmployeeShifts a\nJOIN EmployeeShifts b\n  ON b.employee_id = a.employee_id\n AND a.start_time < b.start_time\n AND a.end_time > b.start_time\nGROUP BY a.employee_id\nORDER BY a.employee_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "EmployeeShifts": [
+     [
+      1,
+      "08:00:00",
+      "12:00:00"
+     ],
+     [
+      1,
+      "11:00:00",
+      "15:00:00"
+     ],
+     [
+      1,
+      "14:00:00",
+      "18:00:00"
+     ],
+     [
+      2,
+      "09:00:00",
+      "17:00:00"
+     ],
+     [
+      2,
+      "16:00:00",
+      "20:00:00"
+     ],
+     [
+      3,
+      "10:00:00",
+      "12:00:00"
+     ],
+     [
+      3,
+      "13:00:00",
+      "15:00:00"
+     ],
+     [
+      3,
+      "16:00:00",
+      "18:00:00"
+     ],
+     [
+      4,
+      "08:00:00",
+      "10:00:00"
+     ],
+     [
+      4,
+      "09:00:00",
+      "11:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id",
+     "overlapping_shifts"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "touching shifts do not overlap",
+   "kind": "edge",
+   "data": {
+    "EmployeeShifts": [
+     [
+      1,
+      "08:00:00",
+      "12:00:00"
+     ],
+     [
+      1,
+      "12:00:00",
+      "16:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id",
+     "overlapping_shifts"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "long shift containing several others",
+   "kind": "edge",
+   "data": {
+    "EmployeeShifts": [
+     [
+      1,
+      "08:00:00",
+      "20:00:00"
+     ],
+     [
+      1,
+      "09:00:00",
+      "10:00:00"
+     ],
+     [
+      1,
+      "11:00:00",
+      "12:00:00"
+     ],
+     [
+      1,
+      "13:00:00",
+      "14:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id",
+     "overlapping_shifts"
+    ],
+    "rows": [
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "three mutually overlapping shifts",
+   "kind": "edge",
+   "data": {
+    "EmployeeShifts": [
+     [
+      2,
+      "10:00:00",
+      "13:00:00"
+     ],
+     [
+      2,
+      "08:00:00",
+      "12:00:00"
+     ],
+     [
+      2,
+      "09:00:00",
+      "11:00:00"
+     ],
+     [
+      1,
+      "08:00:00",
+      "09:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "employee_id",
+     "overlapping_shifts"
+    ],
+    "rows": [
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's m1 also counts shifts that only touch (end_time equal to the next start_time)"
+ ]
+}

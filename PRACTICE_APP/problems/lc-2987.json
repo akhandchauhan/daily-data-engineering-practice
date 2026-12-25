@@ -1,0 +1,252 @@
+{
+ "id": "lc-2987",
+ "number": 2987,
+ "title": "Find Expensive Cities",
+ "topic": "GROUPBY",
+ "difficulty": "Easy",
+ "statement_md": "Table: Listings\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| listing_id  | int     |\n| city        | varchar |\n| price       | int     |\n+-------------+---------+\n```\nlisting_id is column of unique values for this table.\nThis table contains listing_id, city, and price.\n\nWrite a solution to find cities where the average home prices exceed the\nnational average home price.\n\nReturn the result table sorted by city in ascending order.\n\nInput:\nListings table:\n```\n+------------+--------------+---------+\n| listing_id | city         | price   |\n+------------+--------------+---------+\n| 113        | LosAngeles   | 7560386 |\n| 136        | SanFrancisco | 2380268 |\n| 92         | Chicago      | 9833209 |\n| 60         | Chicago      | 5147582 |\n| 8          | Chicago      | 5274441 |\n| 79         | SanFrancisco | 8372065 |\n| 37         | Chicago      | 7939595 |\n| 53         | LosAngeles   | 4965123 |\n| 178        | SanFrancisco | 999207  |\n| 51         | NewYork      | 5951718 |\n| 121        | NewYork      | 2893760 |\n+------------+--------------+---------+\n```\nOutput\n```\n+------------+\n| city       |\n+------------+\n| Chicago    |\n| LosAngeles |\n+------------+\n```\nExplanation\nThe national average home price is $6,122,059.45. Among the cities listed:\n- Chicago has an average price of $7,043,706.75\n- Los Angeles has an average price of $6,277,754.5\n- San Francisco has an average price of $3,900,513.33\n- New York has an average price of $4,422,739\nOnly Chicago and Los Angeles have average home prices exceeding the national average.\nTherefore, these two cities are included in the output table.\nThe output table is sorted in ascending order based on the city names.",
+ "source_files": {
+  "sql": "GROUPBY/SQL/EASY/Leetcode_24_July_2024_2987.sql",
+  "pandas": "GROUPBY/PANDAS/EASY/Leetcode_24_April_2026_2987.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Listings",
+   "py_name": "listings",
+   "columns": [
+    {
+     "name": "listing_id",
+     "type": "INT"
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: listings\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- m1 final interview ready\nSELECT city\nFROM Listings\nGROUP BY city\nHAVING AVG(price) >(SELECT AVG(price) from Listings)\nORDER BY city;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH city_info AS (\nSELECT \n    city,\n    AVG(price) OVER() AS overall_avg,\n    AVG(price) OVER(PARTITION BY city) AS city_avg\nFROM Listings\n)\nSELECT \n    DISTINCT city\nFROM city_info \nWHERE city_avg > overall_avg\nORDER BY city;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "overall_avg_price = listings['price'].mean()\n\ndf = (\n    listings.groupby(\"city\", as_index = False)['price']\n    .mean()\n    .loc[lambda d: d['price'] > overall_avg_price]\n    [['city']]\n    .sort_values('city')\n)\n\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n    listings\n    .assign(\n        overall_avg_price = lambda d: d['price'].mean(),\n        city_price_avg = lambda d: d.groupby('city')['price'].transform(\"mean\")\n    )\n    .loc[lambda d: d['city_price_avg'] > d['overall_avg_price']]\n    [['city']]\n    .drop_duplicates()\n    .sort_values('city')\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT city\nFROM Listings\nGROUP BY city\nHAVING AVG(price) >(SELECT AVG(price) from Listings)\nORDER BY city",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Listings": [
+     [
+      113,
+      "LosAngeles",
+      7560386
+     ],
+     [
+      136,
+      "SanFrancisco",
+      2380268
+     ],
+     [
+      92,
+      "Chicago",
+      9833209
+     ],
+     [
+      60,
+      "Chicago",
+      5147582
+     ],
+     [
+      8,
+      "Chicago",
+      5274441
+     ],
+     [
+      79,
+      "SanFrancisco",
+      8372065
+     ],
+     [
+      37,
+      "Chicago",
+      7939595
+     ],
+     [
+      53,
+      "LosAngeles",
+      4965123
+     ],
+     [
+      178,
+      "SanFrancisco",
+      999207
+     ],
+     [
+      51,
+      "NewYork",
+      5951718
+     ],
+     [
+      121,
+      "NewYork",
+      2893760
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city"
+    ],
+    "rows": [
+     [
+      "Chicago"
+     ],
+     [
+      "LosAngeles"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single city equals national average",
+   "kind": "edge",
+   "data": {
+    "Listings": [
+     [
+      1,
+      "A",
+      100
+     ],
+     [
+      2,
+      "A",
+      300
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "national average is over listings not cities",
+   "kind": "edge",
+   "data": {
+    "Listings": [
+     [
+      1,
+      "A",
+      100
+     ],
+     [
+      2,
+      "A",
+      100
+     ],
+     [
+      3,
+      "A",
+      100
+     ],
+     [
+      4,
+      "B",
+      200
+     ],
+     [
+      5,
+      "C",
+      160
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city"
+    ],
+    "rows": [
+     [
+      "B"
+     ],
+     [
+      "C"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "results sorted by city",
+   "kind": "edge",
+   "data": {
+    "Listings": [
+     [
+      1,
+      "Zed",
+      900
+     ],
+     [
+      2,
+      "Amy",
+      800
+     ],
+     [
+      3,
+      "Low",
+      10
+     ],
+     [
+      4,
+      "Low",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city"
+    ],
+    "rows": [
+     [
+      "Amy"
+     ],
+     [
+      "Zed"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,376 @@
+{
+ "id": "lc-1841",
+ "number": 1841,
+ "title": "League Statistics",
+ "topic": "UNION",
+ "difficulty": "Medium",
+ "statement_md": "Table: Teams\n```\n+----------------+---------+\n| Column Name    | Type    |\n+----------------+---------+\n| team_id        | int     |\n| team_name      | varchar |\n+----------------+---------+\n```\nteam_id is the column with unique values for this table.\nEach row contains information about one team in the league.\n\nTable: Matches\n```\n+-----------------+---------+\n| Column Name     | Type    |\n+-----------------+---------+\n| home_team_id    | int     |\n| away_team_id    | int     |\n| home_team_goals | int     |\n| away_team_goals | int     |\n+-----------------+---------+\n```\n(home_team_id, away_team_id) is the primary key (combination of columns with unique values) for this table.\nEach row contains information about one match.\nhome_team_goals is the number of goals scored by the home team.\naway_team_goals is the number of goals scored by the away team.\nThe winner of the match is the team with the higher number of goals.\n\nWrite a solution to report the  statistics of the league. The statistics\nshould be built using the played matches where the winning team gets three points and\nthe losing team gets no points.\n If a match ends with a draw, both teams get one point.\nEach row of the result table should contain:\n\nteam_name - The name of the team in the Teams table.\nmatches_played - The number of matches played as either a home or away team.\npoints - The total points the team has so far.\ngoal_for - The total number of goals scored by the team across all matches.\ngoal_against - The total number of goals scored by opponent teams against this team\n- across all matches.\ngoal_diff - The result of goal_for - goal_against.\n\nReturn the result table ordered by points in descending order. If two or more teams\nhave the same points, order them by goal_diff in descending order.\nIf there is still a tie, order them by team_name in lexicographical order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nTeams table:\n```\n+---------+-----------+\n| team_id | team_name |\n+---------+-----------+\n| 1       | Ajax      |\n| 4       | Dortmund  |\n| 6       | Arsenal   |\n+---------+-----------+\n```\nMatches table:\n```\n+--------------+--------------+-----------------+-----------------+\n| home_team_id | away_team_id | home_team_goals | away_team_goals |\n+--------------+--------------+-----------------+-----------------+\n| 1            | 4            | 0               | 1               |\n| 1            | 6            | 3               | 3               |\n| 4            | 1            | 5               | 2               |\n| 6            | 1            | 0               | 0               |\n+--------------+--------------+-----------------+-----------------+\n```\nOutput:\n```\n+-----------+----------------+--------+----------+--------------+-----------+\n| team_name | matches_played | points | goal_for | goal_against | goal_diff |\n+-----------+----------------+--------+----------+--------------+-----------+\n| Dortmund  | 2              | 6      | 6        | 2            | 4         |\n| Arsenal   | 2              | 2      | 3        | 3            | 0         |\n| Ajax      | 4              | 2      | 5        | 9            | -4        |\n+-----------+----------------+--------+----------+--------------+-----------+\n```\nExplanation:\nAjax (team_id=1) played 4 matches: 2 losses and 2 draws. Total points = 0 + 0 + 1 + 1 = 2.\nDortmund (team_id=4) played 2 matches: 2 wins. Total points = 3 + 3 = 6.\nArsenal (team_id=6) played 2 matches: 2 draws. Total points = 1 + 1 = 2.\nDortmund is the first team in the table. Ajax and Arsenal have the same points, but since Arsenal has a",
+ "source_files": {
+  "sql": "UNION/SQL/MEDIUM/Leetcode_9_Oct_2024_1841.sql",
+  "pandas": "UNION/PANDAS/MEDIUM/Leetcode_8_May_2026_1841.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Teams",
+   "py_name": "teams",
+   "primary_key": [
+    "team_id"
+   ],
+   "columns": [
+    {
+     "name": "team_id",
+     "type": "INT"
+    },
+    {
+     "name": "team_name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Matches",
+   "py_name": "matches",
+   "primary_key": [
+    "home_team_id",
+    "away_team_id"
+   ],
+   "columns": [
+    {
+     "name": "home_team_id",
+     "type": "INT"
+    },
+    {
+     "name": "away_team_id",
+     "type": "INT"
+    },
+    {
+     "name": "home_team_goals",
+     "type": "INT"
+    },
+    {
+     "name": "away_team_goals",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: teams, matches\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH goals_info AS (\n    SELECT \n        home_team_id AS team_id,\n        CASE \n            WHEN home_team_goals > away_team_goals THEN 3\n            WHEN home_team_goals = away_team_goals THEN 1\n            ELSE 0 \n        END AS points,\n        home_team_goals AS goals_for,\n        away_team_goals AS goals_against\n    FROM Matches \n    UNION ALL\n    SELECT \n        away_team_id AS team_id,\n        CASE \n            WHEN home_team_goals < away_team_goals THEN 3\n            WHEN home_team_goals = away_team_goals THEN 1\n            ELSE 0 \n        END AS points,\n        away_team_goals AS goals_for,\n        home_team_goals AS goals_against\n    FROM Matches\n ),\n teams_agg_info AS (\n    SELECT \n            team_id,\n            COUNT(*) AS matches_played,\n            SUM(points) AS points,\n            SUM(goals_for) AS goals_for,\n            SUM(goals_against) AS goals_against\n\n    FROM goals_info\n    GROUP BY \n            team_id\n )\n SELECT\n        t.team_name,\n        IFNULL(tai.matches_played, 0) AS matches_played,\n        IFNULL(tai.points, 0) AS points,\n        IFNULL(tai.goals_for, 0) AS goals_for,\n        IFNULL(tai.goals_against, 0) AS goals_against,\n        IFNULL(tai.goals_for,0) - IFNULL(tai.goals_against,0) AS goal_diff\n FROM teams t \n LEFT JOIN teams_agg_info tai \n ON t.team_id = tai.team_id\n ORDER BY \n        points DESC,\n        goal_diff DESC,\n        t.team_name\n ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "home_team_df = matches.copy()\n\n# home team df\nhome_team_df['points'] = np.select(\n    [home_team_df['home_team_goals'] > home_team_df['away_team_goals'],home_team_df['home_team_goals'] == home_team_df['away_team_goals']],\n    [3,1],\n    default= 0 \n)\nhome_team_df = (\n            home_team_df.rename(columns = {'home_team_id' : 'team_id'})\n            [['team_id','points','home_team_goals','away_team_goals']]\n)\n\n# away team df\naway_team_df = matches.copy()\naway_team_df['points'] = np.select(\n    [away_team_df['home_team_goals'] < away_team_df['away_team_goals'],away_team_df['home_team_goals'] == away_team_df['away_team_goals']],\n    [3,1],\n    default= 0 \n)\naway_team_df = (\n                away_team_df.rename(columns = {'away_team_id':'team_id',\n                                               'home_team_goals':'away_team_goals',\n                                               'away_team_goals' : 'home_team_goals'})\n                [['team_id','points','home_team_goals','away_team_goals']]\n)\n\nunion_df = pd.concat([home_team_df, away_team_df])\n\nagg_df = (\n    union_df.groupby(['team_id'], as_index = False)\n    .agg(\n        matches_played = ('team_id','count'),\n        points = ('points', 'sum'), \n        goal_for = ('home_team_goals','sum'),\n        goal_against = ('away_team_goals','sum')\n    )\n    .assign(\n        goal_diff = lambda d: d['goal_for'] - d['goal_against']\n    )\n)\n\nmerged_df = (\n    teams.merge(agg_df, how ='left', on = 'team_id')\n    [['team_name','matches_played','points','goal_for','goal_against','goal_diff']]\n    .fillna(0)\n    .sort_values(by = ['points','goal_diff','team_name'],\n                 ascending= [False, False, True])\n)\nprint(merged_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH sides AS (\n    SELECT home_team_id AS team_id, home_team_goals AS gf, away_team_goals AS ga FROM Matches\n    UNION ALL\n    SELECT away_team_id, away_team_goals, home_team_goals FROM Matches\n)\nSELECT t.team_name,\n       COUNT(s.team_id) AS matches_played,\n       COALESCE(SUM(CASE WHEN gf > ga THEN 3 WHEN gf = ga THEN 1 ELSE 0 END), 0) AS points,\n       COALESCE(SUM(gf), 0) AS goal_for,\n       COALESCE(SUM(ga), 0) AS goal_against,\n       COALESCE(SUM(gf - ga), 0) AS goal_diff\nFROM Teams t\nJOIN sides s ON s.team_id = t.team_id\nGROUP BY t.team_id, t.team_name\nORDER BY points DESC, goal_diff DESC, t.team_name",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Ajax"
+     ],
+     [
+      4,
+      "Dortmund"
+     ],
+     [
+      6,
+      "Arsenal"
+     ]
+    ],
+    "Matches": [
+     [
+      1,
+      4,
+      0,
+      1
+     ],
+     [
+      1,
+      6,
+      3,
+      3
+     ],
+     [
+      4,
+      1,
+      5,
+      2
+     ],
+     [
+      6,
+      1,
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "matches_played",
+     "points",
+     "goal_for",
+     "goal_against",
+     "goal_diff"
+    ],
+    "rows": [
+     [
+      "Dortmund",
+      2,
+      6,
+      6,
+      2,
+      4
+     ],
+     [
+      "Arsenal",
+      2,
+      2,
+      3,
+      3,
+      0
+     ],
+     [
+      "Ajax",
+      4,
+      2,
+      5,
+      9,
+      -4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "full tie broken by team name",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Zeta"
+     ],
+     [
+      2,
+      "Alpha"
+     ]
+    ],
+    "Matches": [
+     [
+      1,
+      2,
+      1,
+      1
+     ],
+     [
+      2,
+      1,
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "matches_played",
+     "points",
+     "goal_for",
+     "goal_against",
+     "goal_diff"
+    ],
+    "rows": [
+     [
+      "Alpha",
+      2,
+      2,
+      3,
+      3,
+      0
+     ],
+     [
+      "Zeta",
+      2,
+      2,
+      3,
+      3,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal points broken by goal difference",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Zeta"
+     ],
+     [
+      2,
+      "Alpha"
+     ],
+     [
+      3,
+      "Mid"
+     ],
+     [
+      4,
+      "Beta"
+     ]
+    ],
+    "Matches": [
+     [
+      1,
+      3,
+      5,
+      0
+     ],
+     [
+      2,
+      4,
+      1,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "matches_played",
+     "points",
+     "goal_for",
+     "goal_against",
+     "goal_diff"
+    ],
+    "rows": [
+     [
+      "Zeta",
+      1,
+      3,
+      5,
+      0,
+      5
+     ],
+     [
+      "Alpha",
+      1,
+      3,
+      1,
+      0,
+      1
+     ],
+     [
+      "Beta",
+      1,
+      0,
+      0,
+      1,
+      -1
+     ],
+     [
+      "Mid",
+      1,
+      0,
+      0,
+      5,
+      -5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "team that only plays away",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Zeta"
+     ],
+     [
+      2,
+      "Alpha"
+     ],
+     [
+      3,
+      "Mid"
+     ]
+    ],
+    "Matches": [
+     [
+      1,
+      2,
+      0,
+      3
+     ],
+     [
+      3,
+      2,
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "matches_played",
+     "points",
+     "goal_for",
+     "goal_against",
+     "goal_diff"
+    ],
+    "rows": [
+     [
+      "Alpha",
+      2,
+      4,
+      4,
+      1,
+      3
+     ],
+     [
+      "Mid",
+      1,
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      "Zeta",
+      1,
+      0,
+      0,
+      3,
+      -3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's query names the columns goals_for/goals_against instead of goal_for/goal_against"
+ ]
+}

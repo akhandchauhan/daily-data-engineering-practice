@@ -1,0 +1,305 @@
+{
+ "id": "lc-574",
+ "number": 574,
+ "title": "Winning Candidate",
+ "topic": "GROUPBY",
+ "difficulty": "Medium",
+ "statement_md": "Table: Candidate\n```\n+-------------+----------+\n| Column Name | Type     |\n+-------------+----------+\n| id          | int      |\n| name        | varchar  |\n+-------------+----------+\n```\nid is the column with unique values for this table.\nEach row of this table contains information about the id and the name of a candidate.\n\nTable: Vote\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| id          | int  |\n| candidateId | int  |\n+-------------+------+\n```\nid is an auto-increment primary key (column with unique values).\ncandidateId is a foreign key (reference column) to id from the Candidate table.\nEach row of this table determines the candidate who got the ith vote in the elections.\n\nWrite a solution to report the name of the winning candidate (i.e., the candidate\nwho got the largest number of votes).\nThe test cases are generated so that exactly one candidate wins the elections.\n\nInput:\nCandidate table:\n```\n+----+------+\n| id | name |\n+----+------+\n| 1  | A    |\n| 2  | B    |\n| 3  | C    |\n| 4  | D    |\n| 5  | E    |\n+----+------+\n```\nVote table:\n```\n+----+-------------+\n| id | candidateId |\n+----+-------------+\n| 1  | 2           |\n| 2  | 4           |\n| 3  | 3           |\n| 4  | 2           |\n| 5  | 5           |\n+----+-------------+\n```\nOutput:\n```\n+------+\n| name |\n+------+\n| B    |\n+------+\n```\nExplanation:\nCandidate B has 2 votes. Candidates C, D, and E have 1 vote each.\nThe winner is candidate B.",
+ "source_files": {
+  "sql": "GROUPBY/SQL/MEDIUM/Leetcode_12_Oct_2024_574.sql",
+  "pandas": "GROUPBY/PANDAS/MEDIUM/Leetcode_26_March_2025_574.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Candidate",
+   "py_name": "candidate_df",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(100)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Vote",
+   "py_name": "vote_df",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "candidateId",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: candidate_df, vote_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT candidateId,COUNT(id) as cnt \n    FROM Vote \n    GROUP BY candidateId \n    ORDER BY cnt desc\n    LIMIT 1\n)\nSELECT name\nFROM cte c1\nJOIN Candidate c\nON c1.candidateId=c.id;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT \n        c.name\nFROM Vote v \nJOIN Candidate c \nON v.candidateId = c.id\nGROUP BY c.id,\n         c.name\nORDER BY COUNT(c.id) DESC\nLIMIT 1;"
+   },
+   {
+    "label": "m3",
+    "code": "with t1 as(\n    select c.name, \n           count(*) as votes\n    FROM Candidate AS c\n    JOIN Vote AS v \n    ON c.id = v.candidateId\n    group by c.name\n)\nselect name \nfrom t1 \nwhere votes = (\n    select max(votes) \n    from t1\n);"
+   },
+   {
+    "label": "m4",
+    "code": "WITH ranked AS (\n    SELECT c.name,\n           DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS rnk\n    FROM Vote v\n    JOIN Candidate c\n      ON v.candidateId = c.id\n    GROUP BY c.id, c.name\n)\nSELECT name\nFROM ranked\nWHERE rnk = 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# m1  head approach\nmerged_df = (\n    vote_df.merge(candidate_df, left_on='candidateId', right_on = 'id')\n    .groupby([\"candidateId\",\"name\"], as_index = False)['id_x']\n    .count()\n    .sort_values(by = 'id_x', ascending = False)\n    [['name']]\n    .head(1)\n)\nprint(merged_df)"
+   },
+   {
+    "label": "m2",
+    "code": "# m2 using max\n\nmerged_df = (\n    vote_df.merge(candidate_df, left_on='candidateId', right_on = 'id')\n    .groupby([\"candidateId\",\"name\"], as_index = False)['id_x']\n    .count()\n    .loc[lambda d: d['id_x'] == d['id_x'].max()]\n    [['name']]\n    \n)\nprint(merged_df)"
+   },
+   {
+    "label": "m3",
+    "code": "# m3 using dense_rank\n\nmerged_df = (\n    vote_df.merge(candidate_df, left_on='candidateId', right_on = 'id')\n    .groupby([\"candidateId\",\"name\"], as_index = False)['id_x']\n    .count()\n    .assign(\n        candidate_ranked = lambda d: d['id_x'].rank(method = 'dense', ascending = False)\n    )\n    .loc[lambda d: d['candidate_ranked'] == 1]\n    [['name']]\n    \n)\nprint(merged_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\n    SELECT candidateId,COUNT(id) as cnt\n    FROM Vote\n    GROUP BY candidateId\n    ORDER BY cnt desc\n    LIMIT 1\n)\nSELECT name\nFROM cte c1\nJOIN Candidate c\nON c1.candidateId=c.id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Candidate": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ],
+     [
+      4,
+      "D"
+     ],
+     [
+      5,
+      "E"
+     ]
+    ],
+    "Vote": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "name"
+    ],
+    "rows": [
+     [
+      "B"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single vote",
+   "kind": "edge",
+   "data": {
+    "Candidate": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ]
+    ],
+    "Vote": [
+     [
+      1,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "name"
+    ],
+    "rows": [
+     [
+      "C"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "winner has highest count not highest id",
+   "kind": "edge",
+   "data": {
+    "Candidate": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ]
+    ],
+    "Vote": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "name"
+    ],
+    "rows": [
+     [
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "two candidates share a name",
+   "kind": "edge",
+   "data": {
+    "Candidate": [
+     [
+      1,
+      "Sam"
+     ],
+     [
+      2,
+      "Sam"
+     ],
+     [
+      3,
+      "Lee"
+     ]
+    ],
+    "Vote": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      7,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "name"
+    ],
+    "rows": [
+     [
+      "Lee"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

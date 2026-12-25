@@ -1,0 +1,156 @@
+{
+ "id": "lc-1853",
+ "number": 1853,
+ "title": "Convert Date Format",
+ "topic": "DATE_TIME",
+ "difficulty": "Easy",
+ "statement_md": "Table: Days\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| day         | date |\n+-------------+------+\n```\nday is the primary key for this table.\n\nWrite an SQL query to convert each date in Days into a string formatted as\n\"day_name, month_name day, year\".\nReturn the result table in any order.\nThe query result format is in the following example:\n\nDays table:\n```\n+------------+\n| day        |\n+------------+\n| 2022-04-12 |\n| 2021-08-09 |\n| 2020-06-26 |\n+------------+\n```\nResult table:\n```\n+-------------------------+\n| day                     |\n+-------------------------+\n| Tuesday, April 12, 2022 |\n| Monday, August 9, 2021  |\n| Friday, June 26, 2020   |\n+-------------------------+\n```",
+ "source_files": {
+  "sql": "DATE_TIME/SQL/EASY/Leetcode_18_Nov_2025_1853.sql",
+  "pandas": "DATE_TIME/PANDAS/EASY/Leetcode_21_May_2026_1853.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Days",
+   "py_name": "days",
+   "primary_key": [
+    "day"
+   ],
+   "columns": [
+    {
+     "name": "day",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: days\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT DATE_FORMAT(day, '%W, %M %e, %Y') AS day\nFROM Days;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT\n    CONCAT(DAYNAME(day),', ',MONTHNAME(day),\" \",DAY(day),\", \",YEAR(day)) AS day\nFROM Days;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = days.copy()\ndf['day'] = (\n    df['day'].dt.day_name() + \", \"          # Tuesday\n    + df['day'].dt.month_name() + \" \"       # April\n    + df['day'].dt.day.astype(str) + \", \"   # 12,\n    + df['day'].dt.year.astype(str)         # 2022\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT DATE_FORMAT(day, '%W, %M %e, %Y') AS day\nFROM Days",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Days": [
+     [
+      "2022-04-12"
+     ],
+     [
+      "2021-08-09"
+     ],
+     [
+      "2020-06-26"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "day"
+    ],
+    "rows": [
+     [
+      "Friday, June 26, 2020"
+     ],
+     [
+      "Monday, August 9, 2021"
+     ],
+     [
+      "Tuesday, April 12, 2022"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single digit day and january first",
+   "kind": "edge",
+   "data": {
+    "Days": [
+     [
+      "2023-01-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "day"
+    ],
+    "rows": [
+     [
+      "Sunday, January 1, 2023"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "leap day and year end",
+   "kind": "edge",
+   "data": {
+    "Days": [
+     [
+      "2024-02-29"
+     ],
+     [
+      "1999-12-31"
+     ],
+     [
+      "2000-09-05"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "day"
+    ],
+    "rows": [
+     [
+      "Friday, December 31, 1999"
+     ],
+     [
+      "Tuesday, September 5, 2000"
+     ],
+     [
+      "Thursday, February 29, 2024"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "empty table",
+   "kind": "edge",
+   "data": {
+    "Days": []
+   },
+   "expected": {
+    "columns": [
+     "day"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,408 @@
+{
+ "id": "lc-1355",
+ "number": 1355,
+ "title": "Activity Participants",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Medium",
+ "statement_md": "Table: Friends\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| id            | int     |\n| name          | varchar |\n| activity      | varchar |\n+---------------+---------+\n```\nid is the id of the friend and the primary key for this table in SQL.\nname is the name of the friend.\nactivity is the name of the activity which the friend takes part in.\n\nTable: Activities\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| id            | int     |\n| name          | varchar |\n+---------------+---------+\n```\nIn SQL, id is the primary key for this table.\nname is the name of the activity\n\nFind the names of all the activities with neither the maximum nor the\nminimum number of participants.\nEach activity in the Activities table is performed by any person in the\ntable Friends.\nReturn the result table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nFriends table:\n```\n+------+--------------+---------------+\n| id   | name         | activity      |\n+------+--------------+---------------+\n| 1    | Jonathan D.  | Eating        |\n| 2    | Jade W.      | Singing       |\n| 3    | Victor J.    | Singing       |\n| 4    | Elvis Q.     | Eating        |\n| 5    | Daniel A.    | Eating        |\n| 6    | Bob B.       | Horse Riding  |\n+------+--------------+---------------+\n```\nActivities table:\n```\n+------+--------------+\n| id   | name         |\n+------+--------------+\n| 1    | Eating       |\n| 2    | Singing      |\n| 3    | Horse Riding |\n+------+--------------+\n```\nOutput:\n```\n+--------------+\n| activity     |\n+--------------+\n| Singing      |\n+--------------+\n```\nExplanation:\nEating activity is performed by 3 friends (maximum).\nHorse Riding activity is performed by 1 friend (minimum).\nSinging is performed by 2 friends.",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/MEDIUM/Leetcode_30_Sept_2024_1355.sql",
+  "pandas": "JOIN/LEFT/PANDAS/MEDIUM/Leetcode_24_May_2026_1355.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Friends",
+   "py_name": "friends",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "activity",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Activities",
+   "py_name": "activities",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: friends, activities\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte AS (\n    SELECT activity, COUNT(id) AS num_part\n    FROM Friends\n    GROUP BY activity\n),\ncte2 AS (\n    SELECT a.name, IFNULL(c.num_part, 0) AS frequency\n    FROM Activities a\n    LEFT JOIN cte c\n    ON a.name = c.activity\n)\nSELECT name AS activity\nFROM cte2\nWHERE frequency <> (SELECT MAX(frequency) FROM cte2)\nAND frequency <> (SELECT MIN(frequency) FROM cte2);"
+   },
+   {
+    "label": "m2",
+    "code": "WITH activity_info AS (\n    SELECT \n        a.name AS activity_name,\n        COUNT(*) AS cnt \n    FROM Activities a \n    LEFT JOIN Friends f \n    ON a.name = f.activity\n    GROUP BY \n        a.name\n),\nnot_included_list AS (\n    SELECT activity_name \n    FROM activity_info \n    WHERE cnt = (SELECT MAX(cnt) FROM activity_info) \n    OR cnt = (SELECT MIN(cnt) FROM activity_info)\n)\nSELECT \n        ai.activity_name\nFROM activity_info ai\nLEFT JOIN not_included_list nil \nON ai.activity_name = nil.activity_name\nWHERE nil.activity_name IS NULL ;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH activity_info AS (\n    SELECT \n        a.name AS activity_name,\n        COUNT(*) AS cnt \n    FROM Activities a \n    LEFT JOIN Friends f \n    ON a.name = f.activity\n    GROUP BY \n        a.name\n),\nactivity_ranked AS (\n    SELECT\n        activity_name,\n        cnt,\n        DENSE_RANK() OVER(ORDER BY cnt DESC) AS max_count,\n        DENSE_RANK() OVER(ORDER BY cnt) AS min_count\n    FROM activity_info \n),\nnot_included_list AS (\n    SELECT * \n    FROM activity_ranked\n    WHERE max_count = 1 OR min_count = 1\n)\nSELECT \n        ar.activity_name\nFROM activity_ranked ar\nLEFT JOIN not_included_list nil \nON ar.activity_name = nil.activity_name\nWHERE nil.activity_name IS NULL ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "merged_df = activities.merge(friends, how = 'left', left_on = 'name', right_on ='activity')\n\nactivity_agg_df = merged_df.groupby('name_x', as_index = False)['id_x'].count().rename(columns = {'name_x' :'activity', 'id_x':'cnt'})\n\nmax_cnt = activity_agg_df['cnt'].max()\nmin_cnt = activity_agg_df['cnt'].min()\n\nfinal = activity_agg_df[(activity_agg_df['cnt'] != max_cnt) & (activity_agg_df['cnt'] != min_cnt)][['activity']]\nprint(final)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte AS (\n    SELECT activity, COUNT(id) AS num_part\n    FROM Friends\n    GROUP BY activity\n),\ncte2 AS (\n    SELECT a.name, IFNULL(c.num_part, 0) AS frequency\n    FROM Activities a\n    LEFT JOIN cte c\n    ON a.name = c.activity\n)\nSELECT name AS activity\nFROM cte2\nWHERE frequency <> (SELECT MAX(frequency) FROM cte2)\nAND frequency <> (SELECT MIN(frequency) FROM cte2)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Friends": [
+     [
+      1,
+      "Jonathan D.",
+      "Eating"
+     ],
+     [
+      2,
+      "Jade W.",
+      "Singing"
+     ],
+     [
+      3,
+      "Victor J.",
+      "Singing"
+     ],
+     [
+      4,
+      "Elvis Q.",
+      "Eating"
+     ],
+     [
+      5,
+      "Daniel A.",
+      "Eating"
+     ],
+     [
+      6,
+      "Bob B.",
+      "Horse Riding"
+     ]
+    ],
+    "Activities": [
+     [
+      1,
+      "Eating"
+     ],
+     [
+      2,
+      "Singing"
+     ],
+     [
+      3,
+      "Horse Riding"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "activity"
+    ],
+    "rows": [
+     [
+      "Singing"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "several activities tie for max and min",
+   "kind": "edge",
+   "data": {
+    "Friends": [
+     [
+      1,
+      "P0",
+      "A"
+     ],
+     [
+      2,
+      "P1",
+      "A"
+     ],
+     [
+      3,
+      "P2",
+      "A"
+     ],
+     [
+      4,
+      "P3",
+      "B"
+     ],
+     [
+      5,
+      "P4",
+      "B"
+     ],
+     [
+      6,
+      "P5",
+      "B"
+     ],
+     [
+      7,
+      "P6",
+      "C"
+     ],
+     [
+      8,
+      "P7",
+      "C"
+     ],
+     [
+      9,
+      "P8",
+      "D"
+     ],
+     [
+      10,
+      "P9",
+      "E"
+     ]
+    ],
+    "Activities": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ],
+     [
+      4,
+      "D"
+     ],
+     [
+      5,
+      "E"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "activity"
+    ],
+    "rows": [
+     [
+      "C"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all activities have the same count",
+   "kind": "edge",
+   "data": {
+    "Friends": [
+     [
+      1,
+      "P0",
+      "A"
+     ],
+     [
+      2,
+      "P1",
+      "B"
+     ],
+     [
+      3,
+      "P2",
+      "C"
+     ]
+    ],
+    "Activities": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "activity"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "only two activities gives empty result",
+   "kind": "edge",
+   "data": {
+    "Friends": [
+     [
+      1,
+      "P0",
+      "A"
+     ],
+     [
+      2,
+      "P1",
+      "A"
+     ],
+     [
+      3,
+      "P2",
+      "B"
+     ]
+    ],
+    "Activities": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "activity"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "several middle activities",
+   "kind": "edge",
+   "data": {
+    "Friends": [
+     [
+      1,
+      "P0",
+      "A"
+     ],
+     [
+      2,
+      "P1",
+      "A"
+     ],
+     [
+      3,
+      "P2",
+      "A"
+     ],
+     [
+      4,
+      "P3",
+      "A"
+     ],
+     [
+      5,
+      "P4",
+      "B"
+     ],
+     [
+      6,
+      "P5",
+      "B"
+     ],
+     [
+      7,
+      "P6",
+      "B"
+     ],
+     [
+      8,
+      "P7",
+      "C"
+     ],
+     [
+      9,
+      "P8",
+      "C"
+     ],
+     [
+      10,
+      "P9",
+      "D"
+     ]
+    ],
+    "Activities": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ],
+     [
+      4,
+      "D"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "activity"
+    ],
+    "rows": [
+     [
+      "B"
+     ],
+     [
+      "C"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,207 @@
+{
+ "id": "lc-3198",
+ "number": 3198,
+ "title": "Find Cities in Each State",
+ "topic": "STRING",
+ "difficulty": "Easy",
+ "statement_md": "Table: cities\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| state       | varchar |\n| city        | varchar |\n+-------------+---------+\n```\n(state, city) is the primary key for this table.\nEach row of this table contains the state name and a city within that state.\n\nWrite a solution to find all the cities in each state and combine them into a\nsingle comma-separated string.\nReturn the result table ordered by state name in ascending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\ncities table:\n```\n+------------+---------------+\n| state      | city          |\n+------------+---------------+\n| California | Los Angeles   |\n| California | San Francisco |\n| California | San Diego     |\n| Texas      | Houston       |\n| Texas      | Austin        |\n| Texas      | Dallas        |\n| New York   | New York City |\n| New York   | Buffalo       |\n| New York   | Rochester     |\n+------------+---------------+\n```\nOutput:\n```\n+------------+---------------------------------------+\n| state      | city                                  |\n+------------+---------------------------------------+\n| California | Los Angeles, San Diego, San Francisco |\n| New York   | Buffalo, New York City, Rochester     |\n| Texas      | Austin, Dallas, Houston               |\n+------------+---------------------------------------+\n```\nExplanation:\nCalifornia: All cities (\"Los Angeles\", \"San Diego\", \"San Francisco\") are listed in a comma-separated string.\nNew York: All cities (\"Buffalo\", \"New York City\", \"Rochester\") are listed in a comma-separated string.\nTexas: All cities (\"Austin\", \"Dallas\", \"Houston\") are listed in a comma-separated string.\nNote: The output table is ordered by the state name in ascending order.",
+ "source_files": {
+  "sql": "STRING/SQL/EASY/Leetcode_29_July_2024_3198.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "cities",
+   "py_name": "cities",
+   "columns": [
+    {
+     "name": "state",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR(100)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: cities\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT state, GROUP_CONCAT(city ORDER BY city separator ', ') as city\nFROM cities\nGROUP BY state\nORDER BY state;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT state, GROUP_CONCAT(city ORDER BY city separator ', ') as city\nFROM cities\nGROUP BY state\nORDER BY state",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "cities": [
+     [
+      "California",
+      "Los Angeles"
+     ],
+     [
+      "California",
+      "San Francisco"
+     ],
+     [
+      "California",
+      "San Diego"
+     ],
+     [
+      "Texas",
+      "Houston"
+     ],
+     [
+      "Texas",
+      "Austin"
+     ],
+     [
+      "Texas",
+      "Dallas"
+     ],
+     [
+      "New York",
+      "New York City"
+     ],
+     [
+      "New York",
+      "Buffalo"
+     ],
+     [
+      "New York",
+      "Rochester"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "state",
+     "city"
+    ],
+    "rows": [
+     [
+      "California",
+      "Los Angeles, San Diego, San Francisco"
+     ],
+     [
+      "New York",
+      "Buffalo, New York City, Rochester"
+     ],
+     [
+      "Texas",
+      "Austin, Dallas, Houston"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "cities inserted in reverse order",
+   "kind": "edge",
+   "data": {
+    "cities": [
+     [
+      "Ohio",
+      "Toledo"
+     ],
+     [
+      "Ohio",
+      "Akron"
+     ],
+     [
+      "Iowa",
+      "Ames"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "state",
+     "city"
+    ],
+    "rows": [
+     [
+      "Iowa",
+      "Ames"
+     ],
+     [
+      "Ohio",
+      "Akron, Toledo"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same city name in two states",
+   "kind": "edge",
+   "data": {
+    "cities": [
+     [
+      "B",
+      "Salem"
+     ],
+     [
+      "A",
+      "Salem"
+     ],
+     [
+      "A",
+      "Dover"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "state",
+     "city"
+    ],
+    "rows": [
+     [
+      "A",
+      "Dover, Salem"
+     ],
+     [
+      "B",
+      "Salem"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single row",
+   "kind": "edge",
+   "data": {
+    "cities": [
+     [
+      "Utah",
+      "Provo"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "state",
+     "city"
+    ],
+    "rows": [
+     [
+      "Utah",
+      "Provo"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

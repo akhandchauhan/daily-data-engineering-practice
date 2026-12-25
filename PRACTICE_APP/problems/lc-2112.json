@@ -1,0 +1,199 @@
+{
+ "id": "lc-2112",
+ "number": 2112,
+ "title": "The Airport With the Most Traffic",
+ "topic": "WINDOW_FUNCTION/MAXIMUM",
+ "difficulty": "Medium",
+ "statement_md": "Table: Flights\n```\n+-------------------+------+\n| Column Name       | Type |\n+-------------------+------+\n| departure_airport | int  |\n| arrival_airport   | int  |\n| flights_count     | int  |\n+-------------------+------+\n```\n(departure_airport, arrival_airport) is the primary key column (combination\nof columns with unique values) for this table.\nEach row of this table indicates that there were flights_count flights that\ndeparted from departure_airport and arrived at arrival_airport.\n\nWrite a solution to report the ID of the airport with the most traffic.\nThe airport with the most traffic is the airport that has the largest total\nnumber of flights that either departed from or arrived at the airport. If\nthere is more than one airport with the most traffic, report them all.\n\nReturn the result table in any order.\n\nInput:\nFlights table:\n```\n+-------------------+-----------------+---------------+\n| departure_airport | arrival_airport | flights_count |\n+-------------------+-----------------+---------------+\n| 1                 | 2               | 4             |\n| 2                 | 1               | 5             |\n| 2                 | 4               | 5             |\n+-------------------+-----------------+---------------+\n```\nOutput:\n```\n+------------+\n| airport_id |\n+------------+\n| 2          |\n+------------+\n```\nExplanation:\nAirport 1 was engaged with 9 flights (4 departures, 5 arrivals).\nAirport 2 was engaged with 14 flights (10 departures, 4 arrivals).\nAirport 4 was engaged with 5 flights (5 arrivals).\nThe airport with the most traffic is airport 2.\nExample 2:\n\nInput:\nFlights table:\n```\n+-------------------+-----------------+---------------+\n| departure_airport | arrival_airport | flights_count |\n+-------------------+-----------------+---------------+\n| 1                 | 2               | 4             |\n| 2                 | 1               | 5             |\n| 3                 | 4               | 5             |\n| 4                 | 3               | 4             |\n| 5                 | 6               | 7             |\n+-------------------+-----------------+---------------+\n```\nOutput:\n```\n+------------+\n| airport_id |\n+------------+\n| 1          |\n| 2          |\n| 3          |\n| 4          |\n+------------+\n```\nExplanation:\nAirport 1 was engaged with 9 flights (4 departures, 5 arrivals).\nAirport 2 was engaged with 9 flights (5 departures, 4 arrivals).\nAirport 3 was engaged with 9 flights (5 departures, 4 arrivals).\nAirport 4 was engaged with 9 flights (4 departures, 5 arrivals).\nAirport 5 was engaged with 7 flights (7 departures).\nAirport 6 was engaged with 7 flights (7 arrivals).\nThe airports with the most traffic are airports 1, 2, 3, and 4.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/MAXIMUM/SQL/MEDIUM/Leetcode_14_April_2026_2112.sql",
+  "pandas": "WINDOW_FUNCTION/MAXIMUM/PANDAS/MEDIUM/Leetcode_15_March_2025_2112.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Flights",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "departure_airport",
+     "type": "INT"
+    },
+    {
+     "name": "arrival_airport",
+     "type": "INT"
+    },
+    {
+     "name": "flights_count",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH flight_info AS (\n    SELECT \n        departure_airport AS airport_id,\n        flights_count\n    FROM Flights \n    UNION ALL\n    SELECT arrival_airport AS airport_id, \n            flights_count\n    FROM flights\n),\nagg_info AS (\n    SELECT \n        airport_id,\n        SUM(flights_count) AS flight_count\n    FROM flight_info \n    GROUP BY airport_id\n)\nSELECT \n      airport_id\nFROM agg_info\nWHERE flight_count = (\n    SELECT MAX(flight_count)\n    FROM agg_info\n)"
+   },
+   {
+    "label": "m2",
+    "code": "WITH flight_info AS (\n    SELECT \n        departure_airport AS airport_id,\n        flights_count\n    FROM Flights \n    UNION ALL\n    SELECT arrival_airport AS airport_id, \n            flights_count\n    FROM flights\n),\nagg_info AS (\n    SELECT \n        airport_id,\n        SUM(flights_count) AS flight_count\n    FROM flight_info \n    GROUP BY airport_id\n)\nSELECT airport_id\nFROM (\n    SELECT \n        airport_id,\n        DENSE_RANK() OVER(\n            ORDER BY flight_count DESC\n        ) AS airport_ranked\n    FROM agg_info\n) t\nWHERE airport_ranked = 1;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH flight_info AS (\n    SELECT \n        departure_airport AS airport_id,\n        flights_count\n    FROM Flights \n    UNION ALL\n    SELECT arrival_airport AS airport_id, \n            flights_count\n    FROM flights\n),\nagg_info AS (\n    SELECT \n        airport_id,\n        SUM(flights_count) AS flight_count\n    FROM flight_info \n    GROUP BY airport_id\n)\nSELECT airport_id\nFROM (\n    SELECT \n        airport_id,\n        flight_count,\n        MAX(flight_count) OVER() AS max_airport\n    FROM agg_info\n) t\nWHERE flight_count = max_airport;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "# m1 = wrong and overcomplicateds\ndf2 = df[[\"arrival_airport\", \"departure_airport\", \"flights_count\"]]\n\ndf = pd.concat([df, df2])\n# print(df)\n\n# Now calculating the total flights for each airport (departure + arrival)\nairport_traffic = df.groupby(['departure_airport']).agg({'flights_count': 'sum'}).reset_index()\nairport_traffic.rename(columns={'departure_airport': 'airport_id'}, inplace=True)\n\n# Grouping for arrival_airport traffic\narrival_traffic = df.groupby(['arrival_airport']).agg({'flights_count': 'sum'}).reset_index()\narrival_traffic.rename(columns={'arrival_airport': 'airport_id'}, inplace=True)\n\n# Merging both departure and arrival traffic\ntotal_traffic = pd.concat([airport_traffic, arrival_traffic]).groupby('airport_id').agg({'flights_count': 'sum'}).reset_index()\n\n# Find the airport(s) with the most traffic\nmax_traffic = total_traffic['flights_count'].max()\nresult = total_traffic[total_traffic['flights_count'] == max_traffic]\n\n#Displaying the result\nprint(result[['airport_id']])"
+   },
+   {
+    "label": "m2",
+    "code": "df1 = df[[\"departure_airport\",'flights_count']].rename(columns = {'departure_airport':'airport_id'})\ndf2 = df[[\"arrival_airport\", \"flights_count\"]].rename(columns = {'arrival_airport':'airport_id'})\nfinal_df = pd.concat([df1, df2], ignore_index=True)\ndf = (\n    final_df.groupby('airport_id', as_index = False)['flights_count']\n    .sum()\n    .loc[lambda d: d['flights_count'] == d['flights_count'].max()]\n    [['airport_id']]\n    .reset_index(drop = True)\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH flight_info AS (\n    SELECT\n        departure_airport AS airport_id,\n        flights_count\n    FROM Flights\n    UNION ALL\n    SELECT arrival_airport AS airport_id,\n            flights_count\n    FROM flights\n),\nagg_info AS (\n    SELECT\n        airport_id,\n        SUM(flights_count) AS flight_count\n    FROM flight_info\n    GROUP BY airport_id\n)\nSELECT\n      airport_id\nFROM agg_info\nWHERE flight_count = (\n    SELECT MAX(flight_count)\n    FROM agg_info\n)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Flights": [
+     [
+      1,
+      2,
+      4
+     ],
+     [
+      2,
+      1,
+      5
+     ],
+     [
+      2,
+      4,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "airport_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "traffic split between both directions",
+   "kind": "edge",
+   "data": {
+    "Flights": [
+     [
+      1,
+      2,
+      5
+     ],
+     [
+      3,
+      1,
+      5
+     ],
+     [
+      4,
+      5,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "airport_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single route ties both ends",
+   "kind": "edge",
+   "data": {
+    "Flights": [
+     [
+      7,
+      9,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "airport_id"
+    ],
+    "rows": [
+     [
+      7
+     ],
+     [
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same count in both directions is not deduplicated",
+   "kind": "edge",
+   "data": {
+    "Flights": [
+     [
+      1,
+      2,
+      4
+     ],
+     [
+      2,
+      1,
+      4
+     ],
+     [
+      3,
+      4,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "airport_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data taken from example 1 of the statement; the SQL file holds example 2 without its last rows"
+ ]
+}

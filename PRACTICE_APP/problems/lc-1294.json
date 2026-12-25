@@ -1,0 +1,402 @@
+{
+ "id": "lc-1294",
+ "number": 1294,
+ "title": "Weather Type in Each Country",
+ "topic": "CASE WHEN",
+ "difficulty": "Easy",
+ "statement_md": "Table: Countries\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| country_id    | int     |\n| country_name  | varchar |\n+---------------+---------+\n```\ncountry_id is the primary key (column with unique values) for this table.\nEach row of this table contains the ID and the name of one country.\n\nTable: Weather\n```\n+---------------+------+\n| Column Name   | Type |\n+---------------+------+\n| country_id    | int  |\n| weather_state | int  |\n| day           | date |\n+---------------+------+\n```\n(country_id, day) is the primary key (combination of columns with unique values) for this table.\nEach row of this table indicates the weather state in a country for one day.\n\nWrite a solution to find the type of weather in each country for November 2019.\nThe type of weather is:\nCold if the average weather_state is less than or equal 15,\nHot if the average weather_state is greater than or equal to 25, and\nWarm otherwise.\nReturn the result table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nCountries table:\n```\n+------------+--------------+\n| country_id | country_name |\n+------------+--------------+\n| 2          | USA          |\n| 3          | Australia    |\n| 7          | Peru         |\n| 5          | China        |\n| 8          | Morocco      |\n| 9          | Spain        |\n+------------+--------------+\n```\nWeather table:\n```\n+------------+---------------+------------+\n| country_id | weather_state | day        |\n+------------+---------------+------------+\n| 2          | 15            | 2019-11-01 |\n| 2          | 12            | 2019-10-28 |\n| 2          | 12            | 2019-10-27 |\n| 3          | -2            | 2019-11-10 |\n| 3          | 0             | 2019-11-11 |\n| 3          | 3             | 2019-11-12 |\n| 5          | 16            | 2019-11-07 |\n| 5          | 18            | 2019-11-09 |\n| 5          | 21            | 2019-11-23 |\n| 7          | 25            | 2019-11-28 |\n| 7          | 22            | 2019-12-01 |\n| 7          | 20            | 2019-12-02 |\n| 8          | 25            | 2019-11-05 |\n| 8          | 27            | 2019-11-15 |\n| 8          | 31            | 2019-11-25 |\n| 9          | 7             | 2019-10-23 |\n| 9         6 | 3             | 2019-12-23 |\n+------------+---------------+------------+\n```\n\nOutput:\n```\n+--------------+--------------+\n| country_name | weather_type |\n+--------------+--------------+\n| USA          | Cold         |\n| Australia    | Cold         |\n| Peru         | Hot          |\n| Morocco      | Hot          |\n| China        | Warm         |\n+--------------+--------------+\n```\nExplanation:\nAverage weather_state in USA in November is (15) / 1 = 15 so weather type is Cold.\nAverage weather_state in Austraila in November is (-2 + 0 + 3) / 3 = 0.333 so weather type is Cold.\nAverage weather_state in Peru in November is (25) / 1 = 25 so the weather type is Hot.\nAverage weather_state in China in November is (16 + 18 + 21) / 3 = 18.333 so weather type is Warm.\nAverage weather_state in Morocco in November is (25 + 27 + 31) / 3 = 27.667 so weather type is Hot.\nWe know nothing about the average weather_state in Spain in November so we do not include it in the result table.",
+ "source_files": {
+  "sql": "CASE WHEN/SQL/EASY/Leetcode_8_Sept_2024_1294.sql",
+  "pandas": "CASE WHEN/PANDAS/EASY/Leetcode_8_March_2026_1294.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Countries",
+   "py_name": "countries_df",
+   "primary_key": [
+    "country_id"
+   ],
+   "columns": [
+    {
+     "name": "country_id",
+     "type": "INT"
+    },
+    {
+     "name": "country_name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Weather",
+   "py_name": "weather_df",
+   "primary_key": [
+    "country_id",
+    "day"
+   ],
+   "columns": [
+    {
+     "name": "country_id",
+     "type": "INT"
+    },
+    {
+     "name": "weather_state",
+     "type": "INT"
+    },
+    {
+     "name": "day",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: countries_df, weather_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT c.country_name,CASE WHEN AVG(weather_state)<=15 THEN 'Cold' \nWHEN AVG(weather_state)>=25 THEN 'Hot' \nELSE 'Warm' END as weather_type \nFROM Weather w\nLEFT JOIN Countries c\nUSING (country_id)\nWHERE YEAR(day)=2019 and month(day)=11\nGROUP BY c.country_name;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH country_weather_info as (\n    SELECT c.country_name,\n        AVG(weather_state) as avg_weather_state\n    FROM countries c \n    LEFT JOIN weather w\n    ON c.country_id = w.country_id\n    WHERE MONTH(w.day) = 11\n    AND YEAR(w.day) = 2019\n    GROUP BY c.country_name\n)\nSELECT country_name,\n       CASE WHEN avg_weather_state <= 15 THEN 'cold'\n       WHEN avg_weather_state >= 25 THEN 'Hot'\n       ELSE 'warm'\n       END AS weather_type\nFROM country_weather_info;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT c.country_name,\n       CASE WHEN AVG(w.weather_state) <= 15 THEN 'Cold'\n       WHEN AVG(w.weather_state) >= 25 THEN 'Hot'\n       ELSE 'Warm' END AS weather_type\nFROM Countries c \nLEFT JOIN Weather w \nON c.country_id = w.country_id\nWHERE DATE_FORMAT(w.day,'%Y-%m') = '2019-11'\nGROUP BY c.country_name;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "def check(weather_avg):\n    if weather_avg <= 15:\n        return 'Cold'\n    elif weather_avg >= 25:\n        return 'Hot'\n    else:\n        return 'Warm'\n    \ndf = pd.merge(weather_df,countries_df,on='country_id',how = 'inner')\ndf['day_yr'] =df['day'].dt.year\ndf['day_month'] = df['day'].dt.month\ndf = df.query(\"day_yr == 2019 and day_month == 11\")\ndf_avg = df.groupby('country_name')['weather_state'].mean().reset_index()\ndf_avg['weather_type'] = df_avg['weather_state'].apply(check)\ndf_avg = df_avg[['country_name', 'weather_type']]\nprint(df_avg)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT c.country_name,\n       CASE WHEN AVG(w.weather_state) <= 15 THEN 'Cold'\n            WHEN AVG(w.weather_state) >= 25 THEN 'Hot'\n            ELSE 'Warm' END AS weather_type\nFROM Countries c\nJOIN Weather w ON w.country_id = c.country_id\nWHERE w.day BETWEEN '2019-11-01' AND '2019-11-30'\nGROUP BY c.country_id, c.country_name",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Countries": [
+     [
+      2,
+      "USA"
+     ],
+     [
+      3,
+      "Australia"
+     ],
+     [
+      7,
+      "Peru"
+     ],
+     [
+      5,
+      "China"
+     ],
+     [
+      8,
+      "Morocco"
+     ],
+     [
+      9,
+      "Spain"
+     ]
+    ],
+    "Weather": [
+     [
+      2,
+      12,
+      "2019-10-27"
+     ],
+     [
+      2,
+      12,
+      "2019-10-28"
+     ],
+     [
+      2,
+      15,
+      "2019-11-01"
+     ],
+     [
+      3,
+      -2,
+      "2019-11-10"
+     ],
+     [
+      3,
+      0,
+      "2019-11-11"
+     ],
+     [
+      3,
+      3,
+      "2019-11-12"
+     ],
+     [
+      5,
+      16,
+      "2019-11-07"
+     ],
+     [
+      5,
+      18,
+      "2019-11-09"
+     ],
+     [
+      5,
+      21,
+      "2019-11-23"
+     ],
+     [
+      7,
+      25,
+      "2019-11-28"
+     ],
+     [
+      7,
+      22,
+      "2019-12-01"
+     ],
+     [
+      7,
+      20,
+      "2019-12-02"
+     ],
+     [
+      8,
+      25,
+      "2019-11-05"
+     ],
+     [
+      8,
+      27,
+      "2019-11-15"
+     ],
+     [
+      8,
+      31,
+      "2019-11-25"
+     ],
+     [
+      9,
+      7,
+      "2019-10-23"
+     ],
+     [
+      9,
+      3,
+      "2019-12-23"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country_name",
+     "weather_type"
+    ],
+    "rows": [
+     [
+      "USA",
+      "Cold"
+     ],
+     [
+      "Australia",
+      "Cold"
+     ],
+     [
+      "China",
+      "Warm"
+     ],
+     [
+      "Peru",
+      "Hot"
+     ],
+     [
+      "Morocco",
+      "Hot"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "averages exactly on thresholds",
+   "kind": "edge",
+   "data": {
+    "Countries": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      3,
+      "C"
+     ]
+    ],
+    "Weather": [
+     [
+      1,
+      14,
+      "2019-11-01"
+     ],
+     [
+      1,
+      16,
+      "2019-11-30"
+     ],
+     [
+      2,
+      24,
+      "2019-11-01"
+     ],
+     [
+      2,
+      26,
+      "2019-11-30"
+     ],
+     [
+      3,
+      15,
+      "2019-11-02"
+     ],
+     [
+      3,
+      16,
+      "2019-11-03"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country_name",
+     "weather_type"
+    ],
+    "rows": [
+     [
+      "A",
+      "Cold"
+     ],
+     [
+      "B",
+      "Hot"
+     ],
+     [
+      "C",
+      "Warm"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "days outside november are ignored",
+   "kind": "edge",
+   "data": {
+    "Countries": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ]
+    ],
+    "Weather": [
+     [
+      1,
+      40,
+      "2019-10-31"
+     ],
+     [
+      1,
+      10,
+      "2019-11-01"
+     ],
+     [
+      1,
+      40,
+      "2019-12-01"
+     ],
+     [
+      2,
+      30,
+      "2018-11-10"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country_name",
+     "weather_type"
+    ],
+    "rows": [
+     [
+      "A",
+      "Cold"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "two countries with the same name",
+   "kind": "edge",
+   "data": {
+    "Countries": [
+     [
+      1,
+      "Congo"
+     ],
+     [
+      2,
+      "Congo"
+     ]
+    ],
+    "Weather": [
+     [
+      1,
+      10,
+      "2019-11-05"
+     ],
+     [
+      2,
+      30,
+      "2019-11-05"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country_name",
+     "weather_type"
+    ],
+    "rows": [
+     [
+      "Congo",
+      "Cold"
+     ],
+     [
+      "Congo",
+      "Hot"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's m1 merges countries that share a name",
+  "sample data differs: Weather: 17 rows in the file, 17 in the statement; only in statement [['9         6', 3.0, '2019-12-23']], only in file [[9.0, 3.0, '2019-12-23']]"
+ ]
+}

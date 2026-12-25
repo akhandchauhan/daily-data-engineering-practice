@@ -1,0 +1,376 @@
+{
+ "id": "lc-2668",
+ "number": 2668,
+ "title": "Find Latest Salaries",
+ "topic": "GROUPBY",
+ "difficulty": "Easy",
+ "statement_md": "Table: Salary\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| emp_id        | int     |\n| firstname     | varchar |\n| lastname      | varchar |\n| salary        | varchar |\n| department_id | varchar |\n+---------------+---------+\n```\n(emp_id, salary) is the primary key for this table.\nEach row contains employees details and their yearly salaries, however,\nsome of the records are old and contain outdated salary information.\n\nWrite an  SQL query to find the current salary of each employee assuming\nthat salaries increase each year. Output their emp_id, firstname, lastname,\n salary, and department_id.\n\nReturn the result table ordered by emp_id in ascending order.\n\nInput:\nSalary table:\n```\n+--------+-----------+----------+--------+---------------+\n| emp_id | firstname | lastname | salary | department_id |\n+--------+-----------+----------+--------+---------------+\n| 1      | Todd      | Wilson   | 110000 | D1006         |\n| 1      | Todd      | Wilson   | 106119 | D1006         |\n| 2      | Justin    | Simon    | 128922 | D1005         |\n| 2      | Justin    | Simon    | 128922 | D1005         |\n| 3      | Kelly     | Rosario  | 42689  | D1002         |\n| 4      | Patricia  | Powell   | 162825 | D1004         |\n| 4      | Patricia  | Powell   | 170000 | D1004         |\n| 5      | Sherry    | Golden   | 44101  | D1002         |\n| 6      | Natasha   | Swanson  | 79632  | D1005         |\n| 6      | Natasha   | Swanson  | 90000  | D1005         |\n+--------+-----------+----------+--------+---------------+\n```\nOutput:\n```\n+--------+-----------+----------+--------+---------------+\n| emp_id | firstname | lastname | salary | department_id |\n+--------+-----------+----------+--------+---------------+\n| 1      | Todd      | Wilson   | 110000 | D1006         |\n| 2      | Justin    | Simon    | 130000 | D1005         |\n| 3      | Kelly     | Rosario  | 42689  | D1002         |\n| 4      | Patricia  | Powell   | 170000 | D1004         |\n| 5      | Sherry    | Golden   | 44101  | D1002         |\n| 6      | Natasha   | Swanson  | 90000  | D1005         |\n+--------+-----------+----------+--------+---------------+\n```\n\nExplanation:\n- emp_id 1 has two records with a salary of 110000, 106119 out of these 110000\nis an updated salary (Assuming salary is increasing each year)\n- emp_id 2 has two records with a salary of 128922, 128922 out of these 130000\nis an updated salary.\n- emp_id 3 has only one salary record so that is already an updated salary.\n- emp_id 4 has two records with a salary of 162825, 170000 out of these 170000\n is an updated salary.\n- emp_id 5 has only one salary record so that is already an updated salary.\n- emp_id 6 has two records with a salary of 79632, 90000 out of these 90000 is\nan updated salary.",
+ "source_files": {
+  "sql": "GROUPBY/SQL/EASY/Leetcode_2_Aug_2024_2668.sql",
+  "pandas": "GROUPBY/PANDAS/EASY/Leetcode_23_April_2026_2668.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Salary",
+   "py_name": "salary",
+   "columns": [
+    {
+     "name": "emp_id",
+     "type": "INT"
+    },
+    {
+     "name": "firstname",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "lastname",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "salary",
+     "type": "INT"
+    },
+    {
+     "name": "department_id",
+     "type": "VARCHAR(100)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: salary\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT emp_id, firstname, lastname,department_id,MAX(salary)\nFROM Salary\nGROUP BY emp_id, firstname, lastname,department_id\nORDER BY emp_id;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH salary_info AS (\nSELECT\n    *,\n    MAX(salary) OVER(\n        PARTITION BY emp_id\n    ) AS latest_salary\nFROM Salary\n)\nSELECT \n    emp_id,\n    firstname,\n    lastname,\n    salary,\n    department_id\nFROM salary_info\nWHERE salary = latest_salary\nORDER BY emp_id;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH emp_salary_ranked AS (\nSELECT\n    *,\n    ROW_NUMBER() OVER(\n        PARTITION BY emp_id\n        ORDER BY salary DESC\n    ) AS salary_ranked\nFROM Salary\n)\nSELECT \n    emp_id,\n    firstname,\n    lastname,\n    salary,\n    department_id\nFROM emp_salary_ranked\nWHERE salary_ranked = 1\nORDER BY emp_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    salary.groupby(['emp_id','firstname','lastname','department_id'])['salary']\n    .max()\n    .reset_index()\n    [['emp_id','firstname','lastname','salary','department_id']]\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH salary_info AS (\nSELECT\n    *,\n    MAX(salary) OVER(\n        PARTITION BY emp_id\n    ) AS latest_salary\nFROM Salary\n)\nSELECT\n    emp_id,\n    firstname,\n    lastname,\n    salary,\n    department_id\nFROM salary_info\nWHERE salary = latest_salary\nORDER BY emp_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Salary": [
+     [
+      1,
+      "Todd",
+      "Wilson",
+      110000,
+      "D1006"
+     ],
+     [
+      1,
+      "Todd",
+      "Wilson",
+      106119,
+      "D1006"
+     ],
+     [
+      2,
+      "Justin",
+      "Simon",
+      128922,
+      "D1005"
+     ],
+     [
+      2,
+      "Justin",
+      "Simon",
+      130000,
+      "D1005"
+     ],
+     [
+      3,
+      "Kelly",
+      "Rosario",
+      42689,
+      "D1002"
+     ],
+     [
+      4,
+      "Patricia",
+      "Powell",
+      162825,
+      "D1004"
+     ],
+     [
+      4,
+      "Patricia",
+      "Powell",
+      170000,
+      "D1004"
+     ],
+     [
+      5,
+      "Sherry",
+      "Golden",
+      44101,
+      "D1002"
+     ],
+     [
+      6,
+      "Natasha",
+      "Swanson",
+      79632,
+      "D1005"
+     ],
+     [
+      6,
+      "Natasha",
+      "Swanson",
+      90000,
+      "D1005"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "emp_id",
+     "firstname",
+     "lastname",
+     "salary",
+     "department_id"
+    ],
+    "rows": [
+     [
+      1,
+      "Todd",
+      "Wilson",
+      110000,
+      "D1006"
+     ],
+     [
+      2,
+      "Justin",
+      "Simon",
+      130000,
+      "D1005"
+     ],
+     [
+      3,
+      "Kelly",
+      "Rosario",
+      42689,
+      "D1002"
+     ],
+     [
+      4,
+      "Patricia",
+      "Powell",
+      170000,
+      "D1004"
+     ],
+     [
+      5,
+      "Sherry",
+      "Golden",
+      44101,
+      "D1002"
+     ],
+     [
+      6,
+      "Natasha",
+      "Swanson",
+      90000,
+      "D1005"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "highest salary listed first and department changes",
+   "kind": "edge",
+   "data": {
+    "Salary": [
+     [
+      2,
+      "B",
+      "Y",
+      90000,
+      "D2"
+     ],
+     [
+      2,
+      "B",
+      "Y",
+      80000,
+      "D1"
+     ],
+     [
+      1,
+      "A",
+      "X",
+      50000,
+      "D1"
+     ],
+     [
+      1,
+      "A",
+      "X",
+      60000,
+      "D3"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "emp_id",
+     "firstname",
+     "lastname",
+     "salary",
+     "department_id"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      "X",
+      60000,
+      "D3"
+     ],
+     [
+      2,
+      "B",
+      "Y",
+      90000,
+      "D2"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "salaries with different digit counts",
+   "kind": "edge",
+   "data": {
+    "Salary": [
+     [
+      1,
+      "A",
+      "X",
+      99999,
+      "D1"
+     ],
+     [
+      1,
+      "A",
+      "X",
+      100000,
+      "D1"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "emp_id",
+     "firstname",
+     "lastname",
+     "salary",
+     "department_id"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      "X",
+      100000,
+      "D1"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ids out of order and equal salaries across employees",
+   "kind": "edge",
+   "data": {
+    "Salary": [
+     [
+      10,
+      "C",
+      "Z",
+      5000,
+      "D1"
+     ],
+     [
+      2,
+      "B",
+      "Y",
+      7000,
+      "D1"
+     ],
+     [
+      10,
+      "C",
+      "Z",
+      7000,
+      "D1"
+     ],
+     [
+      1,
+      "A",
+      "X",
+      7000,
+      "D2"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "emp_id",
+     "firstname",
+     "lastname",
+     "salary",
+     "department_id"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      "X",
+      7000,
+      "D2"
+     ],
+     [
+      2,
+      "B",
+      "Y",
+      7000,
+      "D1"
+     ],
+     [
+      10,
+      "C",
+      "Z",
+      7000,
+      "D1"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Salary: 10 rows in the file, 10 in the statement; only in statement [], only in file [[2.0, 'Justin', 'Simon', 130000.0, 'D1005']]",
+  "sample data differs: Salary: notebook DataFrame salary has other sample rows than the SQL file"
+ ]
+}

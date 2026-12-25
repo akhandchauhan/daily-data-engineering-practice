@@ -1,0 +1,261 @@
+{
+ "id": "lc-1164",
+ "number": 1164,
+ "title": "Product Price at a Given Date",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Products\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| product_id    | int     |\n| new_price     | int     |\n| change_date   | date    |\n+---------------+---------+\n```\n(product_id, change_date) is the primary key (combination of columns with unique values) of this table.\nEach row of this table indicates that the price of some product was changed to a new price at some date.\nInitially, all products have price 10.\n\nWrite a solution to find the prices of all products on the date 2019-08-16.\nReturn the result table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nProducts table:\n```\n+------------+-----------+-------------+\n| product_id | new_price | change_date |\n+------------+-----------+-------------+\n| 1          | 20        | 2019-08-14  |\n| 2          | 50        | 2019-08-14  |\n| 1          | 30        | 2019-08-15  |\n| 1          | 35        | 2019-08-16  |\n| 2          | 65        | 2019-08-17  |\n| 3          | 20        | 2019-08-18  |\n+------------+-----------+-------------+\n```\nOutput:\n```\n+------------+-------+\n| product_id | price |\n+------------+-------+\n| 2          | 50    |\n| 1          | 35    |\n| 3          | 10    |\n+------------+-------+\n```",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_16_March_2026_1164.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_16_March_2026_1164.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Products",
+   "py_name": "products",
+   "primary_key": [
+    "product_id",
+    "change_date"
+   ],
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "new_price",
+     "type": "INT"
+    },
+    {
+     "name": "change_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: products\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- improve: NOT IN (SELECT ... FROM cte) rescans cte and Products; a GROUP BY ... HAVING branch or the LEFT JOIN in m2 reads once\n-- m1 16 Mar, 2026\nWITH cte AS\n(\n    SELECT *, RANK() OVER (PARTITION BY product_id ORDER BY change_date DESC) AS r\n    FROM Products\n    WHERE change_date <= '2019-08-16'\n)\nSELECT product_id, new_price AS price\nFROM cte\nWHERE r = 1\nUNION\nSELECT product_id, 10 AS price\nFROM Products\nWHERE product_id NOT IN (SELECT product_id FROM cte);"
+   },
+   {
+    "label": "m2",
+    "code": "WITH product_info AS (\n    SELECT\n        product_id,\n        new_price,\n        ROW_NUMBER() OVER(PARTITION BY product_id ORDER BY change_date DESC) AS product_rank\n    FROM Products\n    WHERE change_date <= '2019-08-16'\n)\nSELECT\n        p.product_id,\n        CASE\n            WHEN pi.product_id IS NULL THEN 10\n            ELSE pi.new_price\n        END AS price\n\nFROM (\n    SELECT distinct product_id FROM Products\n) p\nLEFT JOIN product_info pi\nON pi.product_id = p.product_id AND pi.product_rank = 1;"
+   },
+   {
+    "label": "m3",
+    "code": "-- improve: COALESCE(new_price, 10) never fires (new_price is never NULL here); branches are disjoint so UNION can be UNION ALL\nSELECT product_id,\n       COALESCE(new_price, 10) AS price\nFROM (\n    SELECT\n        product_id,\n        new_price,\n        ROW_NUMBER() OVER(\n            PARTITION BY product_id\n            ORDER BY change_date DESC\n        ) AS rn\n    FROM Products\n    WHERE change_date <= '2019-08-16'\n) t\nWHERE rn = 1\nUNION\nSELECT product_id, 10\nFROM Products\nGROUP BY product_id\nHAVING MIN(change_date) > '2019-08-16';"
+   },
+   {
+    "label": "m4",
+    "code": "-- m4 20 Dec, 2026\nWITH product_info AS (\n    SELECT\n        product_id,\n        new_price,\n        change_date,\n        ROW_NUMBER() OVER(\n            PARTITION BY product_id\n            ORDER BY change_date DESC\n        ) AS latest_product_rank\n    FROM\n        Products\n    WHERE\n        change_date<='2019-08-16'\n)\nSELECT\n    product_id,\n    new_price AS price\nFROM\n    product_info\nWHERE\n    latest_product_rank=1\nUNION ALL\nSELECT\n    product_id,\n    10\nFROM Products\nGROUP BY\n    product_id\nHAVING\n    SUM(CASE WHEN change_date<='2019-08-16' THEN 1 ELSE 0 END)=0;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# improve: df['max_date'] = ... writes to a filtered slice (SettingWithCopyWarning, input also mutated); add .copy() after the filter\nimport pandas as pd\nimport datetime as dt\n\ndef price_at_given_date(products: pd.DataFrame) -> pd.DataFrame:\n\n    products['change_date'] = pd.to_datetime(products['change_date'])\n    df = products[products['change_date'] <='2019-08-16']\n\n    df['max_date'] = df.groupby('product_id')['change_date'].transform('max')\n    df = df.query(\"change_date == max_date\").rename(columns = {\"new_price\":\"price\"})[['product_id','price']]\n\n    missing_product_id = products[(~products['product_id'].isin(df['product_id']))].drop_duplicates()\n    missing_product_id['price'] = 10\n\n    missing_product_df = missing_product_id[['product_id','price']]\n\n    df = pd.concat([df,missing_product_df]).drop_duplicates()\n    return df\n\nprint(price_at_given_date(products.copy()))"
+   },
+   {
+    "label": "m2",
+    "code": "# improve: left merge puts NaN in price, so fillna(10) leaves price as float (35.0); add .astype({'price':'int'}) to match SQL\ndef price_at_given_date(products: pd.DataFrame) -> pd.DataFrame:\n\n    products['change_date'] = pd.to_datetime(products['change_date'])\n\n    df = products[products['change_date'] <= '2019-08-16']\n\n    latest = (\n        df.sort_values('change_date')\n        .groupby('product_id')\n        .tail(1)\n        .rename(columns={'new_price':'price'})\n        [['product_id','price']]\n    )\n\n    all_products = products[['product_id']].drop_duplicates()\n\n    result = (\n        all_products\n        .merge(latest, on='product_id', how='left')\n        .fillna({'price':10})\n    )\n\n    return result\n\nprint(price_at_given_date(products.copy()))"
+   },
+   {
+    "label": "m3",
+    "code": "# m3 21 Dec, 2026\n# improve: products_df['max_change_date'] = ... writes to a filtered slice (SettingWithCopyWarning); add .copy() after the filter\nimport pandas as pd\n\ndef price_at_given_date(products: pd.DataFrame) -> pd.DataFrame:\n    products['change_date'] = pd.to_datetime(products['change_date'])\n    products_df = products[products['change_date']<='2019-08-16']\n    products_df['max_change_date'] = products_df.groupby('product_id')['change_date'].transform('max')\n    products_df = (products_df.loc[lambda d: d['max_change_date']==d['change_date']]\n    [['product_id', 'new_price']]\n    .rename(columns={'new_price':'price'})\n    )\n\n    df = (\n        products.assign(\n            change_date_before_16=lambda d: (d['change_date'] <= '2019-08-16').astype(int)\n        )\n        .groupby('product_id', as_index=False)['change_date_before_16'].sum()\n        .loc[lambda d: d['change_date_before_16'] ==0]\n        .assign(\n            price=10\n        )\n        [['product_id', 'price']]\n    )\n    prod_df = (\n        pd.concat([df, products_df])\n    )\n    return prod_df\n\nprint(price_at_given_date(products.copy()))"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte AS\n(\n    SELECT *, RANK() OVER (PARTITION BY product_id ORDER BY change_date DESC) AS r\n    FROM Products\n    WHERE change_date <= '2019-08-16'\n)\nSELECT product_id, new_price AS price\nFROM cte\nWHERE r = 1\nUNION\nSELECT product_id, 10 AS price\nFROM Products\nWHERE product_id NOT IN (SELECT product_id FROM cte)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Products": [
+     [
+      1,
+      20,
+      "2019-08-14"
+     ],
+     [
+      2,
+      50,
+      "2019-08-14"
+     ],
+     [
+      1,
+      30,
+      "2019-08-15"
+     ],
+     [
+      1,
+      35,
+      "2019-08-16"
+     ],
+     [
+      2,
+      65,
+      "2019-08-17"
+     ],
+     [
+      3,
+      20,
+      "2019-08-18"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "price"
+    ],
+    "rows": [
+     [
+      1,
+      35
+     ],
+     [
+      2,
+      50
+     ],
+     [
+      3,
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "name": "change exactly on the target date",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      15,
+      "2019-08-10"
+     ],
+     [
+      1,
+      40,
+      "2019-08-16"
+     ],
+     [
+      1,
+      99,
+      "2019-08-17"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "price"
+    ],
+    "rows": [
+     [
+      1,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "name": "every product changed only after the date",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      20,
+      "2019-08-17"
+     ],
+     [
+      2,
+      30,
+      "2019-09-01"
+     ],
+     [
+      2,
+      40,
+      "2019-09-02"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "price"
+    ],
+    "rows": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "name": "latest price is lower than an earlier one",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      90,
+      "2019-08-01"
+     ],
+     [
+      1,
+      5,
+      "2019-08-15"
+     ],
+     [
+      2,
+      10,
+      "2019-08-16"
+     ],
+     [
+      3,
+      70,
+      "2018-01-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "price"
+    ],
+    "rows": [
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      3,
+      70
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

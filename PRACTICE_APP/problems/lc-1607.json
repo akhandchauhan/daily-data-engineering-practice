@@ -1,0 +1,372 @@
+{
+ "id": "lc-1607",
+ "number": 1607,
+ "title": "Sellers With No Sales",
+ "topic": "JOIN/INNER",
+ "difficulty": "Easy",
+ "statement_md": "Table: Customer\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| customer_id   | int     |\n| customer_name | varchar |\n+---------------+---------+\n```\ncustomer_id is the primary key for this table.\nEach row of this table contains the information of each customer in the WebStore.\n\nTable: Orders\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| order_id      | int     |\n| sale_date     | date    |\n| order_cost    | int     |\n| customer_id   | int     |\n| seller_id     | int     |\n+---------------+---------+\n```\norder_id is the primary key for this table.\nEach row of this table contains all orders made in the webstore.\nsale_date is the date when the transaction was made between the\ncustomer (customer_id) and the seller (seller_id).\n\nTable: Seller\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| seller_id     | int     |\n| seller_name   | varchar |\n+---------------+---------+\n```\nseller_id is the primary key for this table.\nEach row of this table contains the information of each seller.\n\nWrite an  SQL query to report the names of all sellers who did not\nmake any sales in 2020.\nReturn the result table ordered by seller_name in ascending order.\n\nCustomer table:\n```\n+--------------+---------------+\n| customer_id  | customer_name |\n+--------------+---------------+\n| 101          | Alice         |\n| 102          | Bob           |\n| 103          | Charlie       |\n+--------------+---------------+\n```\nOrders table:\n```\n+-------------+------------+--------------+-------------+-------------+\n| order_id    | sale_date  | order_cost   | customer_id | seller_id   |\n+-------------+------------+--------------+-------------+-------------+\n| 1           | 2020-03-01 | 1500         | 101         | 1           |\n| 2           | 2020-05-25 | 2400         | 102         | 2           |\n| 3           | 2019-05-25 | 800          | 101         | 3           |\n| 4           | 2020-09-13 | 1000         | 103         | 2           |\n| 5           | 2019-02-11 | 700          | 101         | 2           |\n+-------------+------------+--------------+-------------+-------------+\n```\nSeller table:\n```\n+-------------+-------------+\n| seller_id   | seller_name |\n+-------------+-------------+\n| 1           | Daniel      |\n| 2           | Elizabeth   |\n| 3           | Frank       |\n+-------------+-------------+\n```\nResult table:\n```\n+-------------+\n| seller_name |\n+-------------+\n| Frank       |\n+-------------+\n```\nDaniel made 1 sale in March 2020.\nElizabeth made 2 sales in 2020 and 1 sale in 2019.\nFrank made 1 sale in 2019 but no sales in 2020.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/EASY/Leetcode_21_Jan_2024_1607.sql",
+  "pandas": "JOIN/INNER/PANDAS/EASY/Leetcode_2_March_2026_1607.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Customer",
+   "py_name": "customer_df",
+   "primary_key": [
+    "customer_id"
+   ],
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_name",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Orders",
+   "py_name": "orders_df",
+   "primary_key": [
+    "order_id"
+   ],
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "sale_date",
+     "type": "DATE"
+    },
+    {
+     "name": "order_cost",
+     "type": "INT"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "seller_id",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Seller",
+   "py_name": "seller_df",
+   "primary_key": [
+    "seller_id"
+   ],
+   "columns": [
+    {
+     "name": "seller_id",
+     "type": "INT"
+    },
+    {
+     "name": "seller_name",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: customer_df, orders_df, seller_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT s.seller_id\n    FROM Seller s\n    LEFT JOIN Orders o\n    ON s.seller_id = o.seller_id\n    WHERE YEAR(sale_date) = 2020\n)\nSELECT seller_name\nFROM Seller\nWHERE seller_id NOT IN (SELECT seller_id FROM cte)\nORDER BY seller_name;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT \n    s.seller_name\nFROM Seller s \nLEFT JOIN Orders o  \nON s.seller_id=o.seller_id\nAND YEAR(o.sale_date) = 2020\nGROUP BY  \n    s.seller_id,\n    s.seller_name\nHAVING SUM(CASE WHEN YEAR(o.sale_date)=2020 THEN 1 ELSE 0 END) = 0\nORDER BY seller_name;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT s.seller_name\nFROM Seller s\nLEFT JOIN Orders o\nON s.seller_id = o.seller_id AND YEAR(o.sale_date) = 2020\nWHERE o.seller_id IS NULL\nORDER BY s.seller_name;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH seller_info AS (\nSELECT \n        s.seller_id,\n        s.seller_name\nFROM Seller s \nLEFT JOIN Orders o \nON s.seller_id = o.seller_id\nAND YEAR(sale_date) = 2020\nGROUP BY s.seller_id,\n        s.seller_name\nHAVING COUNT(\n            CASE WHEN o.seller_id IS NULL \n            THEN 1 \n            END\n        ) = COUNT(s.seller_id)\n)\nSELECT \n        seller_name\nFROM seller_info\nORDER BY seller_name;"
+   },
+   {
+    "label": "m5",
+    "code": "WITH sales_2020_info AS (\n    SELECT seller_id\n    FROM Orders\n    WHERE YEAR(sale_date) = 2020\n    GROUP BY seller_id\n)\nSELECT\n        s.seller_name\nFROM seller s\nLEFT JOIN sales_2020_info si \nON s.seller_id = si.seller_id \nWHERE si.seller_id IS NULL\nORDER BY s.seller_name;"
+   },
+   {
+    "label": "m6",
+    "code": "WITH cte AS (\n    SELECT DISTINCT seller_id\n    FROM Orders\n    WHERE YEAR(sale_date) = 2020\n)\nSELECT seller_name\nFROM Seller\nWHERE seller_id NOT IN (SELECT seller_id FROM cte)\nORDER BY seller_name ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "order_filtered_df = (\n    orders_df[orders_df['sale_date'].dt.year == 2020]\n    [['seller_id']]\n    .rename(columns = {'seller_id' : 'order_seller_id'})\n    .drop_duplicates()\n)\n\ndf = (\n    seller_df.merge(\n        order_filtered_df, \n        how ='left', \n        left_on = 'seller_id', \n        right_on = 'order_seller_id'\n    )\n    .loc[lambda d : d['order_seller_id'].isna()]\n    [['seller_name']]\n    .sort_values('seller_name') \n    .reset_index(drop = True)  \n)\n\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "order_filtered_df = (\n    orders_df[orders_df['sale_date'].dt.year == 2020]\n    ['seller_id']\n    .unique()\n)\n\ndf = (\n    seller_df[~(seller_df['seller_id'].isin(order_filtered_df))]\n    [['seller_name']]\n    .sort_values('seller_name') \n    .reset_index(drop = True)  \n)\n\nprint(df)"
+   },
+   {
+    "label": "m3",
+    "code": "#28 Nov, 2026\nseller_2020_df = (\n    orders_df.loc[lambda d:d['sale_date'].dt.year == 2020][['seller_id']].drop_duplicates()\n)\nno_sale_2020_seller_df = seller_df[~seller_df['seller_id'].isin(seller_2020_df['seller_id'])][['seller_name']].sort_values('seller_name')\nprint(no_sale_2020_seller_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\n    SELECT s.seller_id\n    FROM Seller s\n    LEFT JOIN Orders o\n    ON s.seller_id = o.seller_id\n    WHERE YEAR(sale_date) = 2020\n)\nSELECT seller_name\nFROM Seller\nWHERE seller_id NOT IN (SELECT seller_id FROM cte)\nORDER BY seller_name",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Customer": [
+     [
+      101,
+      "Alice"
+     ],
+     [
+      102,
+      "Bob"
+     ],
+     [
+      103,
+      "Charlie"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-03-01",
+      1500,
+      101,
+      1
+     ],
+     [
+      2,
+      "2020-05-25",
+      2400,
+      102,
+      2
+     ],
+     [
+      3,
+      "2019-05-25",
+      800,
+      101,
+      3
+     ],
+     [
+      4,
+      "2020-09-13",
+      1000,
+      103,
+      2
+     ],
+     [
+      5,
+      "2019-02-11",
+      700,
+      101,
+      2
+     ]
+    ],
+    "Seller": [
+     [
+      1,
+      "Daniel"
+     ],
+     [
+      2,
+      "Elizabeth"
+     ],
+     [
+      3,
+      "Frank"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_name"
+    ],
+    "rows": [
+     [
+      "Frank"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "first and last day of 2020",
+   "kind": "edge",
+   "data": {
+    "Customer": [
+     [
+      101,
+      "Al"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-01-01",
+      5,
+      101,
+      1
+     ],
+     [
+      2,
+      "2020-12-31",
+      5,
+      101,
+      2
+     ],
+     [
+      3,
+      "2019-12-31",
+      5,
+      101,
+      3
+     ],
+     [
+      4,
+      "2021-01-01",
+      5,
+      101,
+      4
+     ]
+    ],
+    "Seller": [
+     [
+      1,
+      "Dan"
+     ],
+     [
+      2,
+      "Eve"
+     ],
+     [
+      3,
+      "Zed"
+     ],
+     [
+      4,
+      "Amy"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_name"
+    ],
+    "rows": [
+     [
+      "Amy"
+     ],
+     [
+      "Zed"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "seller with no orders at all",
+   "kind": "edge",
+   "data": {
+    "Customer": [
+     [
+      101,
+      "Al"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-05-05",
+      5,
+      101,
+      1
+     ]
+    ],
+    "Seller": [
+     [
+      1,
+      "Dan"
+     ],
+     [
+      2,
+      "Moe"
+     ],
+     [
+      3,
+      "Bea"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_name"
+    ],
+    "rows": [
+     [
+      "Bea"
+     ],
+     [
+      "Moe"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "every seller sold in 2020",
+   "kind": "edge",
+   "data": {
+    "Customer": [
+     [
+      101,
+      "Al"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-05-05",
+      5,
+      101,
+      1
+     ],
+     [
+      2,
+      "2019-05-05",
+      5,
+      101,
+      1
+     ]
+    ],
+    "Seller": [
+     [
+      1,
+      "Dan"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seller_name"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

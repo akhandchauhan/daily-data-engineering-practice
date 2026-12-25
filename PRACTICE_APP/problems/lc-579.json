@@ -1,0 +1,449 @@
+{
+ "id": "lc-579",
+ "number": 579,
+ "title": "Find Cumulative Salary of an Employee",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Employee\n\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| id          | int  |\n| month       | int  |\n| salary      | int  |\n+-------------+------+\n```\n(id, month) is the primary key (combination of columns with unique values)\nfor this table.\nEach row in the table indicates the salary of an employee in one month\nduring the year 2020.\n\nWrite a solution to calculate the cumulative salary summary for every\nemployee in a single unified table.\n\nThe cumulative salary summary for an employee can be calculated as follows:\n\nFor each month that the employee worked, sum up the salaries in that month\nand the previous two months. This is their 3-month sum for that month.\nIf an employee did not work for the company in previous months, their\neffective salary for those months is 0.\nDo not include the 3-month sum for the most recent month that the employee\nworked for in the summary.\nDo not include the 3-month sum for any month the employee did not work.\nReturn the result table ordered by id in ascending order. In case of a tie,\norder it by month in descending order.\n\nThe result format is in the following example.\n\nExample 1:\n\nInput:\nEmployee table:\n```\n+----+-------+--------+\n| id | month | salary |\n+----+-------+--------+\n| 1  | 1     | 20     |\n| 2  | 1     | 20     |\n| 1  | 2     | 30     |\n| 2  | 2     | 30     |\n| 3  | 2     | 40     |\n| 1  | 3     | 40     |\n| 3  | 3     | 60     |\n| 1  | 4     | 60     |\n| 3  | 4     | 70     |\n| 1  | 7     | 90     |\n| 1  | 8     | 90     |\n+----+-------+--------+\n```\nOutput:\n```\n+----+-------+--------+\n| id | month | Salary |\n+----+-------+--------+\n| 1  | 7     | 90     |\n| 1  | 4     | 130    |\n| 1  | 3     | 90     |\n| 1  | 2     | 50     |\n| 1  | 1     | 20     |\n| 2  | 1     | 20     |\n| 3  | 3     | 100    |\n| 3  | 2     | 40     |\n+----+-------+--------+\n```\nExplanation:\nEmployee '1' has five salary records excluding their most recent month '8':\n- 90 for month '7'.\n- 60 for month '4'.\n- 40 for month '3'.\n- 30 for month '2'.\n- 20 for month '1'.\nSo the cumulative salary summary for this employee is:\n```\n+----+-------+--------+\n| id | month | salary |\n+----+-------+--------+\n| 1  | 7     | 90     |\n| 1  | 4     | 130    |\n| 1  | 3     | 90     |\n| 1  | 2     | 50     |\n| 1  | 1     | 20     |\n+----+-------+--------+\n```\nNote that the 3-month sum for month '7' is 90 because they did not\nwork during month '6' or month '5'.\n\nEmployee '2' only has one salary record (month '1') excluding\ntheir most recent month '2'.\n```\n+----+-------+--------+\n| id | month | salary |\n+----+-------+--------+\n| 2  | 1     | 20     |\n+----+-------+--------+\n```\n\nEmployee '3' has two salary records excluding their most recent month '4':\n- 60 for month '3'.\n- 40 for month '2'.\nSo the cumulative salary summary for this employee is:\n```\n+----+-------+--------+\n| id | month | salary |\n+----+-------+--------+\n| 3  | 3     | 100    |\n| 3  | 2     | 40     |\n```",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_13_Aug_2024_579.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_7_April_2026_579.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Employee",
+   "py_name": "employee_df",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "month",
+     "type": "INT"
+    },
+    {
+     "name": "salary",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: employee_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte AS (\n    SELECT id,month,salary,\n           ROW_NUMBER() OVER(PARTITION BY id ORDER BY month DESC) AS rn\n    FROM Employee\n)\nSELECT id, month, \n    SUM(salary) OVER(\n        PARTITION BY id \n        ORDER BY month \n        RANGE BETWEEN 2 PRECEDING AND CURRENT ROW\n    ) AS Salary\nFROM cte\nWHERE rn > 1\nORDER BY id, month DESC;"
+   },
+   {
+    "label": "m2 (marked wrong in the file)",
+    "code": "-- m2 = WRONG BUT GOOD TRY\n-- M2 fails because isolating month 7 into its own island via the gap \n-- trick cuts it off from month 5's salary, which is within the 2-calendar-month\n-- lookback range.\nWITH employee_ranked AS (\n    SELECT \n            id,\n            month,\n            salary,\n            ROW_NUMBER() OVER(\n                PARTITION BY id \n                ORDER BY month DESC\n            ) AS id_month_ranked_desc,\n            ROW_NUMBER() OVER(\n                PARTITION BY id \n                ORDER BY month \n            ) AS id_month_ranked\n    FROM Employee\n)\nSELECT \n        id,\n        month,\n        SUM(salary) OVER(\n            PARTITION BY id,(month - CAST(id_month_ranked AS signed))\n            ORDER BY month\n            ROWS BETWEEN 2 PRECEDING  AND CURRENT ROW\n        ) AS Salary\nFROM employee_ranked\nWHERE id_month_ranked_desc <> 1\nORDER BY id,\n        month DESC;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT \n    emp1.id,\n    emp1.month,\n    SUM(emp2.salary) AS salary\nFROM Employee emp1\nINNER JOIN Employee emp2\n    ON emp1.id = emp2.id\n    AND (emp1.month - emp2.month) BETWEEN 0 AND 2\nWHERE (emp1.id, emp1.month) NOT IN (\n    SELECT \n        id,\n        MAX(month)\n    FROM Employee\n    GROUP BY id\n)\nGROUP BY emp1.id, emp1.month\nORDER BY emp1.id, emp1.month DESC;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = employee_df.copy()\n\nlatest = df.groupby('id')['month'].max().reset_index(name='max_month')\n\ndf = (\n    df.merge(df, on='id', suffixes=('_cur', '_prev'))\n      .loc[lambda d: (d['month_prev'].between(d['month_cur']-2, d['month_cur']))]\n      .merge(latest, on='id')\n      .loc[lambda d: d['month_cur'] < d['max_month']]\n      .groupby(['id', 'month_cur'], as_index=False)['salary_prev']\n      .sum()\n      .rename(columns={'month_cur': 'month', 'salary_prev': 'salary'})\n      .sort_values(by = ['id','month'], ascending = [True, False])\n      .reset_index(drop = True)\n)\n\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte AS (\n    SELECT id,month,salary,\n           ROW_NUMBER() OVER(PARTITION BY id ORDER BY month DESC) AS rn\n    FROM Employee\n)\nSELECT id, month,\n    SUM(salary) OVER(\n        PARTITION BY id\n        ORDER BY month\n        RANGE BETWEEN 2 PRECEDING AND CURRENT ROW\n    ) AS Salary\nFROM cte\nWHERE rn > 1\nORDER BY id, month DESC",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Employee": [
+     [
+      1,
+      1,
+      20
+     ],
+     [
+      2,
+      1,
+      20
+     ],
+     [
+      1,
+      2,
+      30
+     ],
+     [
+      2,
+      2,
+      30
+     ],
+     [
+      3,
+      2,
+      40
+     ],
+     [
+      1,
+      3,
+      40
+     ],
+     [
+      3,
+      3,
+      60
+     ],
+     [
+      1,
+      4,
+      60
+     ],
+     [
+      3,
+      4,
+      70
+     ],
+     [
+      1,
+      7,
+      90
+     ],
+     [
+      1,
+      8,
+      90
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "month",
+     "Salary"
+    ],
+    "rows": [
+     [
+      1,
+      7,
+      90
+     ],
+     [
+      1,
+      4,
+      130
+     ],
+     [
+      1,
+      3,
+      90
+     ],
+     [
+      1,
+      2,
+      50
+     ],
+     [
+      1,
+      1,
+      20
+     ],
+     [
+      2,
+      1,
+      20
+     ],
+     [
+      3,
+      3,
+      100
+     ],
+     [
+      3,
+      2,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single month employee excluded",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      1,
+      5,
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "month",
+     "Salary"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "gap months count as zero",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      1,
+      1,
+      10
+     ],
+     [
+      1,
+      3,
+      20
+     ],
+     [
+      1,
+      6,
+      30
+     ],
+     [
+      1,
+      12,
+      40
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "month",
+     "Salary"
+    ],
+    "rows": [
+     [
+      1,
+      6,
+      30
+     ],
+     [
+      1,
+      3,
+      30
+     ],
+     [
+      1,
+      1,
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "name": "most recent month is per employee",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      1,
+      11,
+      1
+     ],
+     [
+      1,
+      12,
+      2
+     ],
+     [
+      2,
+      1,
+      3
+     ],
+     [
+      2,
+      2,
+      4
+     ],
+     [
+      2,
+      3,
+      5
+     ],
+     [
+      2,
+      4,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "month",
+     "Salary"
+    ],
+    "rows": [
+     [
+      1,
+      11,
+      1
+     ],
+     [
+      2,
+      3,
+      12
+     ],
+     [
+      2,
+      2,
+      7
+     ],
+     [
+      2,
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "full year rolling window",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      3,
+      1,
+      10
+     ],
+     [
+      3,
+      2,
+      20
+     ],
+     [
+      3,
+      3,
+      30
+     ],
+     [
+      3,
+      4,
+      40
+     ],
+     [
+      3,
+      5,
+      50
+     ],
+     [
+      3,
+      6,
+      60
+     ],
+     [
+      3,
+      7,
+      70
+     ],
+     [
+      3,
+      8,
+      80
+     ],
+     [
+      3,
+      9,
+      90
+     ],
+     [
+      3,
+      10,
+      100
+     ],
+     [
+      3,
+      11,
+      110
+     ],
+     [
+      3,
+      12,
+      120
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "month",
+     "Salary"
+    ],
+    "rows": [
+     [
+      3,
+      11,
+      300
+     ],
+     [
+      3,
+      10,
+      270
+     ],
+     [
+      3,
+      9,
+      240
+     ],
+     [
+      3,
+      8,
+      210
+     ],
+     [
+      3,
+      7,
+      180
+     ],
+     [
+      3,
+      6,
+      150
+     ],
+     [
+      3,
+      5,
+      120
+     ],
+     [
+      3,
+      4,
+      90
+     ],
+     [
+      3,
+      3,
+      60
+     ],
+     [
+      3,
+      2,
+      30
+     ],
+     [
+      3,
+      1,
+      10
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,312 @@
+{
+ "id": "lc-1565",
+ "number": 1565,
+ "title": "Unique Orders and Customers Per Month",
+ "topic": "GROUPBY",
+ "difficulty": "Easy",
+ "statement_md": "Table: Orders\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| order_id      | int     |\n| order_date    | date    |\n| customer_id   | int     |\n| invoice       | int     |\n+---------------+---------+\n```\norder_id is the primary key for this table.\nThis table contains information about the orders made by customer_id.\n\nWrite an  SQL query to find the number of unique orders and the number of unique\ncustomers with invoices > $20 for each different month.\n\nReturn the result table sorted in any order.\nThe query result format is in the following example.\n\nExample 1:\nInput:\nOrders table:\n```\n+----------+------------+-------------+------------+\n| order_id | order_date | customer_id | invoice    |\n+----------+------------+-------------+------------+\n| 1        | 2020-09-15 | 1           | 30         |\n| 2        | 2020-09-17 | 2           | 90         |\n| 3        | 2020-10-06 | 3           | 20         |\n| 4        | 2020-10-20 | 3           | 21         |\n| 5        | 2020-11-10 | 1           | 10         |\n| 6        | 2020-11-21 | 2           | 15         |\n| 7        | 2020-12-01 | 4           | 55         |\n| 8        | 2020-12-03 | 4           | 77         |\n| 9        | 2021-01-07 | 3           | 31         |\n| 10       | 2021-01-15 | 2           | 20         |\n+----------+------------+-------------+------------+\n```\nOutput:\n```\n+---------+-------------+----------------+\n| month   | order_count | customer_count |\n+---------+-------------+----------------+\n| 2020-09 | 2           | 2              |\n| 2020-10 | 1           | 1              |\n| 2020-12 | 2           | 1              |\n| 2021-01 | 1           | 1              |\n+---------+-------------+----------------+\n```\nExplanation:\nIn September 2020 we have two orders from 2 different customers with invoices > 20.\nIn October 2020 we have two orders from 1 customer, and only one of the two orders\nhas invoice > 20.\nIn November 2020 we have two orders from 2 different customers but invoices < 20,\nso we don't include that month.\nIn December 2020 we have two orders from 1 customer both with invoices > 20.\nIn January 2021 we have two orders from 2 different customers, but only\none of them with invoice > 20",
+ "source_files": {
+  "sql": "GROUPBY/SQL/EASY/Leetcode_11_Sept_2024_1565.sql",
+  "pandas": "GROUPBY/PANDAS/EASY/Leetcode_28_April_2026_1565.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Orders",
+   "py_name": "orders",
+   "primary_key": [
+    "order_id"
+   ],
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "order_date",
+     "type": "DATE"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "invoice",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: orders\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- m1 20 Dec, 2026\nSELECT\n    DATE_FORMAT(order_date, '%Y-%m') AS month,\n    COUNT(order_id) AS order_count,\n    COUNT(DISTINCT customer_id) AS customer_count\nFROM \n    Orders\nWHERE\n    invoice>20\nGROUP BY \n    DATE_FORMAT(order_date, '%Y-%m');"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT SUBSTRING(order_date,1,7) AS month,\n    COUNT(order_id) AS order_count,\n    COUNT(DISTINCT customer_id) AS customer_count\nFROM Orders\nWHERE invoice > 20\nGROUP BY SUBSTRING(order_date,1,7) ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = orders.copy()\ndf['year_month'] = df['order_date'].dt.strftime('%Y-%m')\n\ndf = (\n    df[df['invoice'] > 20]\n    .groupby('year_month', as_index= False)\n    .agg(\n        order_count = ('order_id','count'),\n        customer_count = ('customer_id','nunique')\n    )\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    DATE_FORMAT(order_date, '%Y-%m') AS month,\n    COUNT(order_id) AS order_count,\n    COUNT(DISTINCT customer_id) AS customer_count\nFROM\n    Orders\nWHERE\n    invoice>20\nGROUP BY\n    DATE_FORMAT(order_date, '%Y-%m')",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Orders": [
+     [
+      1,
+      "2020-09-15",
+      1,
+      30
+     ],
+     [
+      2,
+      "2020-09-17",
+      2,
+      90
+     ],
+     [
+      3,
+      "2020-10-06",
+      3,
+      20
+     ],
+     [
+      4,
+      "2020-10-20",
+      3,
+      21
+     ],
+     [
+      5,
+      "2020-11-10",
+      1,
+      10
+     ],
+     [
+      6,
+      "2020-11-21",
+      2,
+      15
+     ],
+     [
+      7,
+      "2020-12-01",
+      4,
+      55
+     ],
+     [
+      8,
+      "2020-12-03",
+      4,
+      77
+     ],
+     [
+      9,
+      "2021-01-07",
+      3,
+      31
+     ],
+     [
+      10,
+      "2021-01-15",
+      2,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "order_count",
+     "customer_count"
+    ],
+    "rows": [
+     [
+      "2020-09",
+      2,
+      2
+     ],
+     [
+      "2020-10",
+      1,
+      1
+     ],
+     [
+      "2020-12",
+      2,
+      1
+     ],
+     [
+      "2021-01",
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "invoice of exactly 20 is excluded",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      "2020-01-01",
+      1,
+      20
+     ],
+     [
+      2,
+      "2020-01-31",
+      2,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "order_count",
+     "customer_count"
+    ],
+    "rows": [
+     [
+      "2020-01",
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same month in different years",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      "2020-03-05",
+      1,
+      50
+     ],
+     [
+      2,
+      "2021-03-05",
+      1,
+      60
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "order_count",
+     "customer_count"
+    ],
+    "rows": [
+     [
+      "2020-03",
+      1,
+      1
+     ],
+     [
+      "2021-03",
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no invoice above 20",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      "2020-01-01",
+      1,
+      5
+     ],
+     [
+      2,
+      "2020-02-01",
+      1,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "order_count",
+     "customer_count"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "repeat customer counted once",
+   "kind": "edge",
+   "data": {
+    "Orders": [
+     [
+      1,
+      "2020-01-01",
+      7,
+      30
+     ],
+     [
+      2,
+      "2020-01-02",
+      7,
+      30
+     ],
+     [
+      3,
+      "2020-01-03",
+      7,
+      30
+     ],
+     [
+      4,
+      "2020-01-04",
+      8,
+      30
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "order_count",
+     "customer_count"
+    ],
+    "rows": [
+     [
+      "2020-01",
+      4,
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

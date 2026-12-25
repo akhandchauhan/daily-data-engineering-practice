@@ -1,0 +1,346 @@
+{
+ "id": "lc-2752",
+ "number": 2752,
+ "title": "Customers with Maximum Number of Transactions on Consecutive Days",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Transactions\n```\n+------------------+------+\n| Column Name      | Type |\n+------------------+------+\n| transaction_id   | int  |\n| customer_id      | int  |\n| transaction_date | date |\n| amount           | int  |\n+------------------+------+\n```\ntransaction_id is the column with unique values of this table.\nEach row contains information about transactions that includes unique\n(customer_id, transaction_date) along with the corresponding customer_id and amount.\n\nWrite a solution to find all customer_id who made the maximum number of\ntransactions on consecutive days.\n\nReturn all customer_id with the maximum number of consecutive transactions.\nOrder the result table by customer_id in ascending order.\n\nInput:\nTransactions table:\n```\n+----------------+-------------+------------------+--------+\n| transaction_id | customer_id | transaction_date | amount |\n+----------------+-------------+------------------+--------+\n| 1              | 101         | 2023-05-01       | 100    |\n| 2              | 101         | 2023-05-02       | 150    |\n| 3              | 101         | 2023-05-03       | 200    |\n| 4              | 102         | 2023-05-01       | 50     |\n| 5              | 102         | 2023-05-03       | 100    |\n| 6              | 102         | 2023-05-04       | 200    |\n| 7              | 105         | 2023-05-01       | 100    |\n| 8              | 105         | 2023-05-02       | 150    |\n| 9              | 105         | 2023-05-03       | 200    |\n+----------------+-------------+------------------+--------+\n```\nOutput:\n```\n+-------------+\n| customer_id |\n+-------------+\n| 101         |\n| 105         |\n+-------------+\n```\nExplanation:\n- customer_id 101 has a total of 3 transactions, and all of them are consecutive.\n- customer_id 102 has a total of 3 transactions, but only 2 of them are consecutive.\n- customer_id 105 has a total of 3 transactions, and all of them are consecutive.\nIn total, the highest number of consecutive transactions is 3, achieved by\ncustomer_id 101 and 105. The customer_id are sorted in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_16_April_2026_2752.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_16_April_2026_2752.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Transactions",
+   "py_name": "transactions",
+   "columns": [
+    {
+     "name": "transaction_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "transaction_date",
+     "type": "DATE"
+    },
+    {
+     "name": "amount",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: transactions\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH transactions_ranked AS (\n    SELECT \n        customer_id,\n        transaction_date,\n        DATE_ADD(transaction_date, INTERVAL - ROW_NUMBER() OVER(\n            PARTITION BY customer_id\n            ORDER BY transaction_date\n        ) DAY) AS transactions_ranked_date\n    FROM Transactions\n),\ntransactions_grouped AS (\n    SELECT \n            customer_id,\n            COUNT(transactions_ranked_date) AS grouped_count\n    FROM transactions_ranked \n    GROUP BY customer_id,\n            transactions_ranked_date\n)\nSELECT \n      DISTINCT customer_id\nFROM transactions_grouped tg \nWHERE grouped_count = (\n    SELECT MAX(grouped_count)\n    FROM transactions_grouped\n)\nORDER BY customer_id;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH transactions_ranked AS (\n    SELECT \n        customer_id,\n        transaction_date,\n        DATE_ADD(transaction_date, INTERVAL - ROW_NUMBER() OVER(\n            PARTITION BY customer_id\n            ORDER BY transaction_date\n        ) DAY) AS transactions_ranked_date\n    FROM Transactions\n),\ntransactions_grouped AS (\n    SELECT \n            customer_id,\n            COUNT(transactions_ranked_date) AS grouped_count\n    FROM transactions_ranked \n    GROUP BY customer_id,\n            transactions_ranked_date\n)\nSELECT \n      DISTINCT customer_id\nFROM transactions_grouped tg \nJOIN (\n    SELECT MAX(grouped_count) AS grouped_count\n    FROM transactions_grouped\n) tg2\nON tg.grouped_count = tg2.grouped_count\nORDER BY customer_id;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH t AS (\n    SELECT *,\n           CASE \n               WHEN DATEDIFF(transaction_date,\n                             LAG(transaction_date) OVER (\n                                 PARTITION BY customer_id \n                                 ORDER BY transaction_date\n                             )) = 1\n               THEN 0 ELSE 1\n           END AS new_group\n    FROM Transactions\n),\ngrp AS (\n    SELECT *,\n           SUM(new_group) OVER (\n               PARTITION BY customer_id \n               ORDER BY transaction_date\n           ) AS grp_id\n    FROM t\n),\nagg AS (\n    SELECT customer_id, COUNT(*) AS cnt\n    FROM grp\n    GROUP BY customer_id, grp_id\n),\nmx AS (\n    SELECT MAX(cnt) AS max_cnt FROM agg\n)\nSELECT DISTINCT customer_id\nFROM agg\nWHERE cnt = (SELECT max_cnt FROM mx)\nORDER BY customer_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    transactions.sort_values(['customer_id','transaction_date'])\n    .assign(\n        transactions_ranked = lambda d: d.groupby('customer_id').cumcount()+1,\n        transaction_ranked_date = lambda d: d['transaction_date'] - pd.to_timedelta(d['transactions_ranked'], unit='D')\n    )\n    .groupby(['customer_id','transaction_ranked_date'], as_index = False)['transaction_id']\n    .count()\n    .rename(columns = {'transaction_id':'grouped_count'})\n    .loc[lambda d:d['grouped_count'] == d['grouped_count'].max()]\n    .reset_index(drop = True)\n    .sort_values('customer_id')\n    .drop_duplicates()\n    [['customer_id']]\n    \n)   \n\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n    transactions\n    .sort_values(['customer_id','transaction_date'])\n    .assign(\n        prev_transaction_date = lambda d: (\n                                        d.groupby('customer_id')['transaction_date']\n                                        .shift(1)),\n        date_subtracted = lambda d: (\n            np.where((d.transaction_date - d.prev_transaction_date).dt.days== 1,0,1)\n        ),\n        date_summed = lambda d: d.groupby('customer_id')['date_subtracted'].cumsum()\n    )\n    .groupby(['customer_id','date_summed'], as_index = False)['transaction_id']\n    .count()\n    .rename(columns = {'transaction_id':'grouped_count'})\n    .loc[lambda d:d['grouped_count'] == d['grouped_count'].max()]\n    .reset_index(drop = True)\n    .sort_values('customer_id')\n    .drop_duplicates()\n    [['customer_id']]\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH transactions_ranked AS (\n    SELECT\n        customer_id,\n        transaction_date,\n        DATE_ADD(transaction_date, INTERVAL - ROW_NUMBER() OVER(\n            PARTITION BY customer_id\n            ORDER BY transaction_date\n        ) DAY) AS transactions_ranked_date\n    FROM Transactions\n),\ntransactions_grouped AS (\n    SELECT\n            customer_id,\n            COUNT(transactions_ranked_date) AS grouped_count\n    FROM transactions_ranked\n    GROUP BY customer_id,\n            transactions_ranked_date\n)\nSELECT\n      DISTINCT customer_id\nFROM transactions_grouped tg\nWHERE grouped_count = (\n    SELECT MAX(grouped_count)\n    FROM transactions_grouped\n)\nORDER BY customer_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      101,
+      "2023-05-01",
+      100
+     ],
+     [
+      2,
+      101,
+      "2023-05-02",
+      150
+     ],
+     [
+      3,
+      101,
+      "2023-05-03",
+      200
+     ],
+     [
+      4,
+      102,
+      "2023-05-01",
+      50
+     ],
+     [
+      5,
+      102,
+      "2023-05-03",
+      100
+     ],
+     [
+      6,
+      102,
+      "2023-05-04",
+      200
+     ],
+     [
+      7,
+      105,
+      "2023-05-01",
+      100
+     ],
+     [
+      8,
+      105,
+      "2023-05-02",
+      150
+     ],
+     [
+      9,
+      105,
+      "2023-05-03",
+      200
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      101
+     ],
+     [
+      105
+     ]
+    ]
+   }
+  },
+  {
+   "name": "longest streak not total transactions",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      1,
+      "2023-01-01",
+      10
+     ],
+     [
+      2,
+      1,
+      "2023-01-03",
+      10
+     ],
+     [
+      3,
+      1,
+      "2023-01-05",
+      10
+     ],
+     [
+      4,
+      1,
+      "2023-01-07",
+      10
+     ],
+     [
+      5,
+      2,
+      "2023-01-01",
+      10
+     ],
+     [
+      6,
+      2,
+      "2023-01-02",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "streak across month and year boundary",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      2,
+      "2022-12-31",
+      10
+     ],
+     [
+      2,
+      2,
+      "2023-01-01",
+      10
+     ],
+     [
+      3,
+      2,
+      "2023-01-02",
+      10
+     ],
+     [
+      4,
+      1,
+      "2023-02-27",
+      10
+     ],
+     [
+      5,
+      1,
+      "2023-02-28",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "customer with two tied streaks listed once",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      5,
+      "2023-01-01",
+      10
+     ],
+     [
+      2,
+      5,
+      "2023-01-02",
+      10
+     ],
+     [
+      3,
+      5,
+      "2023-02-01",
+      10
+     ],
+     [
+      4,
+      5,
+      "2023-02-02",
+      10
+     ],
+     [
+      5,
+      3,
+      "2023-03-01",
+      10
+     ],
+     [
+      6,
+      3,
+      "2023-03-02",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      3
+     ],
+     [
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no consecutive days - everyone has a streak of one",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      9,
+      "2023-01-01",
+      10
+     ],
+     [
+      2,
+      9,
+      "2023-01-05",
+      10
+     ],
+     [
+      3,
+      4,
+      "2023-01-02",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id"
+    ],
+    "rows": [
+     [
+      4
+     ],
+     [
+      9
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

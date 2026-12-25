@@ -1,0 +1,331 @@
+{
+ "id": "lc-2988",
+ "number": 2988,
+ "title": "Manager of the Largest Department",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Employees\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| emp_id      | int     |\n| emp_name    | varchar |\n| dep_id      | int     |\n| position    | varchar |\n+-------------+---------+\n```\nemp_id is column of unique values for this table.\nThis table contains emp_id, emp_name, dep_id, and position.\n\nWrite a solution to find the name of the manager from the largest department. There may be\nmultiple largest departments when the number of employees in those departments is the same.\nReturn the result table sorted by dep_id in ascending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nEmployees table:\n```\n+--------+----------+--------+---------------+\n| emp_id | emp_name | dep_id | position      |\n+--------+----------+--------+---------------+\n| 156    | Michael  | 107    | Manager       |\n| 112    | Lucas    | 107    | Consultant    |\n| 8      | Isabella | 101    | Manager       |\n| 160    | Joseph   | 100    | Manager       |\n| 80     | Aiden    | 100    | Engineer      |\n| 190    | Skylar   | 100    | Freelancer    |\n| 196    | Stella   | 101    | Coordinator   |\n| 167    | Audrey   | 100    | Consultant    |\n| 97     | Nathan   | 101    | Supervisor    |\n| 128    | Ian      | 101    | Administrator |\n| 81     | Ethan    | 107    | Administrator |\n+--------+----------+--------+---------------+\n```\nOutput\n```\n+--------------+--------+\n| manager_name | dep_id |\n+--------------+--------+\n| Joseph       | 100    |\n| Isabella     | 101    |\n+--------------+--------+\n```\nExplanation\n- Departments with IDs 100 and 101 each has a total of 4 employees, while department 107 has\n3 employees. Since both departments 100 and 101 have an equal number of employees, their respective\n managers will be included.\nOutput table is ordered by dep_id in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_24_Dec_2025_2988.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_12_April_2025_2988.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Employees",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "emp_id",
+     "type": "INT"
+    },
+    {
+     "name": "emp_name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "dep_id",
+     "type": "INT"
+    },
+    {
+     "name": "position",
+     "type": "VARCHAR(30)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT dep_id, COUNT(emp_name) as cnt\n    FROM Employees \n    GROUP BY dep_id\n)\nSELECT e.emp_name as manager_name, e.dep_id\nFROM cte as c\nJOIN Employees as e\nON c.dep_id = e.dep_id\nAND position = 'Manager' and cnt = (SELECT MAX(cnt) FROM cte)\nORDER BY e.dep_id;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte as(\n    SELECT *, \n           COUNT(emp_name) OVER(PARTITION BY dep_id) as cnt\n        FROM Employees \n)\nSELECT emp_name as manager_name, dep_id\nFROM cte \nWHERE position = 'Manager' and cnt  = (SELECT MAX(cnt) FROM cte)\nORDER BY dep_id;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH CTE AS (\n    SELECT *, COUNT(emp_name) OVER (PARTITION BY dep_id) AS num_emp\n    FROM Employees\n),\ncte2 AS (\n    SELECT *, DENSE_RANK() OVER (ORDER BY num_emp DESC) AS rnk\n    FROM CTE\n)\nSELECT emp_name AS manager_name, dep_id\nFROM cte2\nWHERE rnk = 1 AND position = 'Manager'\nORDER BY dep_id;"
+   },
+   {
+    "label": "m4",
+    "code": "SELECT \n        manager_name,\n        dep_id\nFROM (\n    SELECT \n            dep_id,\n            MAX(CASE WHEN position = 'Manager' THEN emp_name END) AS manager_name,\n            DENSE_RANK() OVER(ORDER BY COUNT(emp_id) DESC) AS employee_count_rank\n    FROM Employees \n    GROUP BY dep_id\n) a\nWHERE employee_count_rank = 1\nORDER BY dep_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df2 = df.groupby('dep_id')['emp_id'].count().reset_index()\ndf_merged = pd.merge(df, df2, on ='dep_id').rename(columns = {'emp_id_y':\"cnt\"})  \ndf_merged = df_merged[(df_merged['position'] == 'Manager') & (df_merged['cnt'] ==df_merged['cnt'].max())]\ndf_merged = df_merged[['emp_name','dep_id']].rename(columns={'emp_name': 'manager_name'}).sort_values(by='dep_id').reset_index(drop=True)\nprint(df_merged)"
+   },
+   {
+    "label": "m2",
+    "code": "#m2 count window func\n\ndf['cnt'] = df.groupby('dep_id')['emp_id'].transform('count')\ndf_merged = df[(df['position'] == 'Manager') & (df['cnt'] ==df['cnt'].max())]\ndf_merged = df_merged[['emp_name','dep_id']].rename(columns={'emp_name': 'manager_name'}).sort_values(by='dep_id').reset_index(drop=True)\nprint(df_merged)"
+   },
+   {
+    "label": "m3",
+    "code": "#m3 cnt with dense_rank\n\ndf['cnt'] = df.groupby('dep_id')['emp_id'].transform('count')\ndf['rank'] = df['cnt'].rank(method='dense', ascending=False)\nresult_df = df[(df['rank'] == 1) & (df['position'] == 'Manager')][['emp_name', 'dep_id']]\nresult_df = result_df.rename(columns={'emp_name': 'manager_name'}).sort_values(by='dep_id').reset_index(drop=True)\nprint(result_df)"
+   },
+   {
+    "label": "m4",
+    "code": "# taken from other cells of the notebook\ndf['cnt'] = df.groupby('dep_id')['emp_id'].transform('count')\ndf['rank'] = df['cnt'].rank(method='dense', ascending=False)\n\n# m4 latest method\n\ndf = (\n    df\n    .assign(\n        employee_count = lambda d: d.groupby('dep_id')['emp_id'].transform('count'),\n        emp_rank = lambda d : d['employee_count'].rank(method = 'dense', ascending= False)\n    )\n    .query(\"emp_rank == 1 and position == 'Manager' \")\n    [['emp_name','dep_id']]\n    .rename(columns = {'emp_name':'manager_name'})\n    .sort_values('dep_id')\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\n    SELECT dep_id, COUNT(*) as cnt\n    FROM Employees\n    GROUP BY dep_id\n)\nSELECT e.emp_name as manager_name, e.dep_id\nFROM cte as c\nJOIN Employees as e\nON c.dep_id = e.dep_id\nAND position = 'Manager' and cnt = (SELECT MAX(cnt) FROM cte)\nORDER BY e.dep_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Employees": [
+     [
+      156,
+      "Michael",
+      107,
+      "Manager"
+     ],
+     [
+      112,
+      "Lucas",
+      107,
+      "Consultant"
+     ],
+     [
+      8,
+      "Isabella",
+      101,
+      "Manager"
+     ],
+     [
+      160,
+      "Joseph",
+      100,
+      "Manager"
+     ],
+     [
+      80,
+      "Aiden",
+      100,
+      "Engineer"
+     ],
+     [
+      190,
+      "Skylar",
+      100,
+      "Freelancer"
+     ],
+     [
+      196,
+      "Stella",
+      101,
+      "Coordinator"
+     ],
+     [
+      167,
+      "Audrey",
+      100,
+      "Consultant"
+     ],
+     [
+      97,
+      "Nathan",
+      101,
+      "Supervisor"
+     ],
+     [
+      128,
+      "Ian",
+      101,
+      "Administrator"
+     ],
+     [
+      81,
+      "Ethan",
+      107,
+      "Administrator"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "manager_name",
+     "dep_id"
+    ],
+    "rows": [
+     [
+      "Joseph",
+      100
+     ],
+     [
+      "Isabella",
+      101
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single largest department",
+   "kind": "edge",
+   "data": {
+    "Employees": [
+     [
+      1,
+      "A",
+      1,
+      "Manager"
+     ],
+     [
+      2,
+      "B",
+      2,
+      "Manager"
+     ],
+     [
+      3,
+      "C",
+      2,
+      "Engineer"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "manager_name",
+     "dep_id"
+    ],
+    "rows": [
+     [
+      "B",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all departments tie ordered by dep id",
+   "kind": "edge",
+   "data": {
+    "Employees": [
+     [
+      1,
+      "Zoe",
+      30,
+      "Manager"
+     ],
+     [
+      2,
+      "Amy",
+      10,
+      "Manager"
+     ],
+     [
+      3,
+      "Bob",
+      20,
+      "Manager"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "manager_name",
+     "dep_id"
+    ],
+    "rows": [
+     [
+      "Amy",
+      10
+     ],
+     [
+      "Bob",
+      20
+     ],
+     [
+      "Zoe",
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "name": "smaller department managers excluded",
+   "kind": "edge",
+   "data": {
+    "Employees": [
+     [
+      1,
+      "A",
+      5,
+      "Engineer"
+     ],
+     [
+      2,
+      "B",
+      5,
+      "Manager"
+     ],
+     [
+      3,
+      "C",
+      5,
+      "Engineer"
+     ],
+     [
+      4,
+      "D",
+      6,
+      "Manager"
+     ],
+     [
+      5,
+      "E",
+      6,
+      "Manager"
+     ],
+     [
+      6,
+      "F",
+      7,
+      "Manager"
+     ],
+     [
+      7,
+      "G",
+      7,
+      "Analyst"
+     ],
+     [
+      8,
+      "H",
+      7,
+      "Analyst"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "manager_name",
+     "dep_id"
+    ],
+    "rows": [
+     [
+      "B",
+      5
+     ],
+     [
+      "F",
+      7
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,296 @@
+{
+ "id": "lc-3214",
+ "number": 3214,
+ "title": "Year on Year Growth Rate",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: user_transactions\n\n```\n+------------------+----------+\n| Column Name      | Type     |\n+------------------+----------+\n| transaction_id   | integer  |\n| product_id       | integer  |\n| spend            | decimal  |\n| transaction_date | datetime |\n+------------------+----------+\n```\nThe transaction_id column uniquely identifies each row in this table.\nEach row of this table contains the transaction ID, product ID, the spend amount,\n and the transaction date.\n\nWrite a solution to calculate the year-on-year growth rate for the total spend\n for each product.\n\nThe result table should include the following columns:\n\nyear: The year of the transaction.\nproduct_id: The ID of the product.\ncurr_year_spend: The total spend for the current year.\nprev_year_spend: The total spend for the previous year.\nyoy_rate: The year-on-year growth rate percentage, rounded to 2 decimal places.\nReturn the result table ordered by product_id,year in ascending order.\n\nuser_transactions table:\n```\n+----------------+------------+---------+---------------------+\n| transaction_id | product_id | spend   | transaction_date    |\n+----------------+------------+---------+---------------------+\n| 1341           | 123424     | 1500.60 | 2019-12-31 12:00:00 |\n| 1423           | 123424     | 1000.20 | 2020-12-31 12:00:00 |\n| 1623           | 123424     | 1246.44 | 2021-12-31 12:00:00 |\n| 1322           | 123424     | 2145.32 | 2022-12-31 12:00:00 |\n+----------------+------------+---------+---------------------+\\\n```\nOutput:\n```\n+------+------------+----------------+----------------+----------+\n| year | product_id | curr_year_spend| prev_year_spend| yoy_rate |\n+------+------------+----------------+----------------+----------+\n| 2019 | 123424     | 1500.60        | NULL           | NULL     |\n| 2020 | 123424     | 1000.20        | 1500.60        | -33.35   |\n| 2021 | 123424     | 1246.44        | 1000.20        | 24.62    |\n| 2022 | 123424     | 2145.32        | 1246.44        | 72.12    |\n+------+------------+----------------+----------------+----------+\n```\nExplanation:\nFor product ID 123424:\nIn 2019:\nCurrent year's spend is 1500.60\nNo previous year's spend recorded\nYoY growth rate: NULL\nIn 2020:\nCurrent year's spend is 1000.20\nPrevious year's spend is 1500.60\nYoY growth rate: ((1000.20 - 1500.60) / 1500.60) * 100 = -33.35%\nIn 2021:\nCurrent year's spend is 1246.44\nPrevious year's spend is 1000.20\nYoY growth rate: ((1246.44 - 1000.20) / 1000.20) * 100 = 24.62%\nIn 2022:\nCurrent year's spend is 2145.32\nPrevious year's spend is 1246.44\nYoY growth rate: ((2145.32 - 1246.44) / 1246.44) * 100 = 72.12%\nNote: Output table is ordered by product_id and year in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_17_April_2026_3214.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_17_April_2026_3214.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "user_transactions",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "transaction_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "spend",
+     "type": "DECIMAL(10,2)"
+    },
+    {
+     "name": "transaction_date",
+     "type": "TIMESTAMP"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH product_spend_info AS (\n    SELECT \n        YEAR(transaction_date) AS year,\n        product_id,\n        SUM(spend) AS curr_year_spend\n    FROM user_transactions\n    GROUP BY YEAR(transaction_date),\n            product_id\n),\nprev_transaction_info AS (\n    SELECT\n        year,\n        product_id,\n        curr_year_spend,\n        LAG(curr_year_spend) OVER(\n            PARTITION BY product_id\n            ORDER BY year\n        ) AS prev_year_spend\n    FROM product_spend_info\n)\nSELECT \n        year,\n        product_id,\n        curr_year_spend,\n        prev_year_spend,\n        ROUND(\n            (curr_year_spend - prev_year_spend) * 100.0 \n            / NULLIF(prev_year_spend, 0)\n        , 2) AS yoy_rate\n\nFROM prev_transaction_info\nORDER BY \n        product_id,\n        year\n;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH product_spend_info AS (\n    SELECT \n        YEAR(transaction_date) AS year,\n        product_id,\n        SUM(spend) AS curr_year_spend\n    FROM user_transactions\n    GROUP BY YEAR(transaction_date), product_id\n),\nprev_transaction_info AS (\n    SELECT\n        psi_curr.year,\n        psi_curr.product_id,\n        psi_curr.curr_year_spend,\n        psi_prev.curr_year_spend AS prev_year_spend\n    FROM product_spend_info psi_curr\n    LEFT JOIN product_spend_info psi_prev\n        ON psi_curr.product_id = psi_prev.product_id\n        AND psi_curr.year = psi_prev.year + 1\n)\nSELECT \n    year,\n    product_id,\n    curr_year_spend,\n    prev_year_spend,\n    ROUND(\n        (curr_year_spend - prev_year_spend) * 100.0 \n        / NULLIF(prev_year_spend, 0)\n    , 2) AS yoy_rate\nFROM prev_transaction_info\nORDER BY product_id, year;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df['year'] = df[\"transaction_date\"].dt.year\n\ndf_grouped = (\n    df.groupby(['year','product_id'], as_index = False)['spend']\n    .sum()\n    .rename(columns = {'spend' : 'curr_year_spend'})\n)\n\ndf_lag = (\n        df_grouped\n        .sort_values(['year','product_id'])\n        .assign(\n            prev_year_spend = lambda d : (\n                                    d.groupby(['product_id'])['curr_year_spend']\n                                     .shift(1)\n            ),\n            yoy_rate = lambda d: (\n            (d['curr_year_spend'] - d['prev_year_spend']) * 100\n            / d['prev_year_spend']\n        ).round(2)\n        )\n    \n)\n\nprint(df_lag)"
+   },
+   {
+    "label": "m2",
+    "code": "# taken from other cells of the notebook\ndf['year'] = df[\"transaction_date\"].dt.year\n\ndf_grouped = (\n    df.groupby(['year','product_id'], as_index = False)['spend']\n    .sum()\n    .rename(columns = {'spend' : 'curr_year_spend'})\n)\ndf_prev = df_grouped.copy()\ndf_prev['year'] = df_prev['year'] + 1  # shift forward\n\ndf_merged = df_grouped.merge(\n    df_prev,\n    on=['product_id', 'year'],\n    how='left',\n    suffixes=('_curr', '_prev')\n)\n\ndf_lag = (\n        df_merged\n        .sort_values(['year','product_id'])\n        .rename(columns = {'curr_year_spend_curr':'curr_year_spend',\n                           'curr_year_spend_prev':'prev_year_spend'})\n        .assign(\n            yoy_rate = lambda d: (\n            (d['curr_year_spend'] - d['prev_year_spend']) * 100\n            / d['prev_year_spend']\n        ).round(2)\n        )\n    \n)\n\nprint(df_lag)"
+   }
+  ]
+ },
+ "reference_sql": "WITH y AS (\n    SELECT YEAR(transaction_date) AS year, product_id, SUM(spend) AS spend\n    FROM user_transactions\n    GROUP BY YEAR(transaction_date), product_id\n)\nSELECT c.year, c.product_id, c.spend AS curr_year_spend, p.spend AS prev_year_spend,\n       ROUND(100 * (c.spend - p.spend) / NULLIF(p.spend, 0), 2) AS yoy_rate\nFROM y c\nLEFT JOIN y p ON p.product_id = c.product_id AND p.year = c.year - 1\nORDER BY c.product_id, c.year",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "user_transactions": [
+     [
+      1341,
+      123424,
+      1500.6,
+      "2019-12-31 12:00:00"
+     ],
+     [
+      1423,
+      123424,
+      1000.2,
+      "2020-12-31 12:00:00"
+     ],
+     [
+      1623,
+      123424,
+      1246.44,
+      "2021-12-31 12:00:00"
+     ],
+     [
+      1322,
+      123424,
+      2145.32,
+      "2022-12-31 12:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "year",
+     "product_id",
+     "curr_year_spend",
+     "prev_year_spend",
+     "yoy_rate"
+    ],
+    "rows": [
+     [
+      2019,
+      123424,
+      1500.6,
+      null,
+      null
+     ],
+     [
+      2020,
+      123424,
+      1000.2,
+      1500.6,
+      -33.35
+     ],
+     [
+      2021,
+      123424,
+      1246.44,
+      1000.2,
+      24.62
+     ],
+     [
+      2022,
+      123424,
+      2145.32,
+      1246.44,
+      72.12
+     ]
+    ]
+   }
+  },
+  {
+   "name": "missing year gives null previous spend",
+   "kind": "edge",
+   "data": {
+    "user_transactions": [
+     [
+      1,
+      1,
+      100,
+      "2019-05-01 00:00:00"
+     ],
+     [
+      2,
+      1,
+      150,
+      "2021-05-01 00:00:00"
+     ],
+     [
+      3,
+      1,
+      300,
+      "2022-05-01 00:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "year",
+     "product_id",
+     "curr_year_spend",
+     "prev_year_spend",
+     "yoy_rate"
+    ],
+    "rows": [
+     [
+      2019,
+      1,
+      100,
+      null,
+      null
+     ],
+     [
+      2021,
+      1,
+      150,
+      null,
+      null
+     ],
+     [
+      2022,
+      1,
+      300,
+      150,
+      100
+     ]
+    ]
+   }
+  },
+  {
+   "name": "several transactions per year and two products",
+   "kind": "edge",
+   "data": {
+    "user_transactions": [
+     [
+      1,
+      2,
+      50,
+      "2020-01-01 00:00:00"
+     ],
+     [
+      2,
+      2,
+      50,
+      "2020-12-31 23:59:59"
+     ],
+     [
+      3,
+      2,
+      25,
+      "2021-01-01 00:00:00"
+     ],
+     [
+      4,
+      1,
+      10,
+      "2021-06-01 00:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "year",
+     "product_id",
+     "curr_year_spend",
+     "prev_year_spend",
+     "yoy_rate"
+    ],
+    "rows": [
+     [
+      2021,
+      1,
+      10,
+      null,
+      null
+     ],
+     [
+      2020,
+      2,
+      100,
+      null,
+      null
+     ],
+     [
+      2021,
+      2,
+      25,
+      100,
+      -75
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single transaction",
+   "kind": "edge",
+   "data": {
+    "user_transactions": [
+     [
+      1,
+      5,
+      9.99,
+      "2020-02-02 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "year",
+     "product_id",
+     "curr_year_spend",
+     "prev_year_spend",
+     "yoy_rate"
+    ],
+    "rows": [
+     [
+      2020,
+      5,
+      9.99,
+      null,
+      null
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's LAG takes the last year with sales, not the previous calendar year"
+ ]
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self'">
+<title>SQL and pandas practice</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232f9e6b'/%3E%3Cpath d='M4 5l3 3-3 3M8.5 11H12' stroke='white' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="banner" class="banner" role="alert" hidden>
+  <span id="banner-text"></span>
+  <button id="banner-retry" class="btn" type="button">Retry</button>
+</div>
+
+<!-- Problem list page -->
+<div id="page-list" class="page" hidden>
+  <header class="topbar">
+    <strong class="brand">SQL and pandas practice</strong>
+    <span class="grow"></span>
+    <button id="list-theme" class="icon-btn" type="button" title="Switch between dark and light" aria-label="Switch between dark and light" data-icon="sun"></button>
+    <button id="list-help" class="icon-btn" type="button" title="Keyboard shortcuts" aria-label="Keyboard shortcuts" data-icon="keyboard"></button>
+  </header>
+  <div class="list-layout">
+    <nav id="lists" class="lists" aria-label="Lists"></nav>
+    <main class="list-main">
+      <section id="progress" class="progress" aria-label="Progress"></section>
+      <div class="toolbar">
+        <label class="searchbox"><span data-icon="search"></span><input id="f-q" type="search" placeholder="Search number, title or statement" aria-label="Search problems" autocomplete="off"></label>
+        <select id="f-diff" aria-label="Difficulty"><option value="">Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+        <select id="f-status" aria-label="Status"><option value="">Status</option><option value="todo">Todo</option><option value="attempted">Attempted</option><option value="solved">Solved</option></select>
+        <select id="f-topic" aria-label="Topic"><option value="">Topic</option></select>
+        <select id="f-lang" aria-label="Language"><option value="">Language</option><option value="sql">SQL</option><option value="pandas">Pandas</option></select>
+        <button id="f-star" class="btn" type="button" aria-pressed="false" data-icon="star">Starred</button>
+        <span class="grow"></span>
+        <button id="pick-random" class="btn" type="button" title="Open a random problem from this list" data-icon="shuffle">Pick random</button>
+      </div>
+      <div class="chips"><span id="list-count" class="dim" role="status"></span><span id="chips"></span></div>
+      <div class="table-scroll">
+        <table class="problems">
+          <thead><tr id="problem-head"></tr></thead>
+          <tbody id="problem-rows"></tbody>
+        </table>
+        <p id="list-empty" class="empty dim" hidden></p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Problem page -->
+<div id="page-problem" class="page" hidden>
+  <header class="topbar problem-bar">
+    <div class="bar-group">
+      <a id="to-list" class="btn quiet" href="#/problems">Problems</a>
+      <button id="open-drawer" class="icon-btn" type="button" title="Show the problem list" aria-label="Show the problem list" data-icon="list"></button>
+      <button id="go-prev" class="icon-btn" type="button" data-icon="prev"></button>
+      <button id="go-next" class="icon-btn" type="button" data-icon="next"></button>
+      <button id="go-random" class="icon-btn" type="button" title="Random problem from the current list" aria-label="Random problem from the current list" data-icon="shuffle"></button>
+      <span id="position" class="dim"></span>
+    </div>
+    <div class="bar-group">
+      <button id="run" class="btn" type="button" title="Run the testcases (Ctrl+Enter)" data-icon="play" disabled><span>Run</span></button>
+      <button id="submit" class="btn primary" type="button" title="Run every test (Ctrl+Shift+Enter)" disabled><span>Submit</span></button>
+    </div>
+    <div class="bar-group end">
+      <button id="timer" class="btn quiet timer" type="button" aria-label="Timer" aria-expanded="false" data-icon="clock"><span id="timer-text">Timer</span></button>
+      <button id="focus-mode" class="icon-btn" type="button" title="Focus mode: editor only (Alt+Shift+F)" aria-label="Focus mode" aria-pressed="false" data-icon="focus"></button>
+      <button id="fullscreen" class="icon-btn" type="button" title="Fullscreen" aria-label="Fullscreen" data-icon="full"></button>
+      <button id="open-settings" class="icon-btn" type="button" title="Settings" aria-label="Settings" data-icon="settings"></button>
+      <button id="open-help" class="icon-btn" type="button" title="Keyboard shortcuts" aria-label="Keyboard shortcuts" data-icon="keyboard"></button>
+    </div>
+  </header>
+
+  <main id="layout" class="layout">
+    <section id="left-pane" class="pane" aria-label="Problem">
+      <div class="pane-head tabs" role="tablist" aria-label="Problem">
+        <button class="tab" role="tab" type="button" id="tab-description" aria-controls="panel-description" aria-selected="true">Description</button>
+        <button class="tab" role="tab" type="button" id="tab-solutions" aria-controls="panel-solutions" aria-selected="false">Solutions</button>
+        <button class="tab" role="tab" type="button" id="tab-submissions" aria-controls="panel-submissions" aria-selected="false">Submissions</button>
+        <button class="tab" role="tab" type="button" id="tab-notes" aria-controls="panel-notes" aria-selected="false">Notes</button>
+      </div>
+      <div id="panel-description" class="pane-body" role="tabpanel" aria-labelledby="tab-description" tabindex="0"></div>
+      <div id="panel-solutions" class="pane-body" role="tabpanel" aria-labelledby="tab-solutions" tabindex="0" hidden></div>
+      <div id="panel-submissions" class="pane-body" role="tabpanel" aria-labelledby="tab-submissions" tabindex="0" hidden></div>
+      <div id="panel-notes" class="pane-body notes" role="tabpanel" aria-labelledby="tab-notes" hidden></div>
+    </section>
+
+    <div id="split-v" class="split split-v" role="separator" aria-orientation="vertical" aria-label="Resize problem and editor" aria-valuemin="15" aria-valuemax="80" tabindex="0"></div>
+
+    <div id="right-side">
+      <section id="editor-pane" class="pane" aria-label="Code">
+        <div class="pane-head">
+          <div class="tabs" role="tablist" aria-label="Language">
+            <button id="lang-sql" class="tab" role="tab" type="button" aria-selected="true">SQL</button>
+            <button id="lang-pandas" class="tab" role="tab" type="button" aria-selected="false">Pandas</button>
+          </div>
+          <span class="grow"></span>
+          <button id="find" class="icon-btn" type="button" title="Find (Ctrl+F), replace (Ctrl+H)" aria-label="Find in code" data-icon="search"></button>
+          <button id="last-code" class="icon-btn" type="button" title="Get my last submitted code" aria-label="Get my last submitted code" data-icon="history"></button>
+          <button id="reset-code" class="icon-btn" type="button" title="Reset to the starter code" aria-label="Reset to the starter code" data-icon="reset"></button>
+        </div>
+        <div id="editor" class="editor"><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor"></textarea></div>
+        <div class="editor-foot dim"><span id="saved" role="status"></span><span class="grow"></span><span id="cursor"></span></div>
+      </section>
+
+      <div id="split-h" class="split split-h" role="separator" aria-orientation="horizontal" aria-label="Resize editor and console" aria-valuemin="15" aria-valuemax="80" tabindex="0"></div>
+
+      <section id="console-pane" class="pane" aria-label="Console">
+        <div class="pane-head">
+          <div class="tabs" role="tablist" aria-label="Console">
+            <button id="tab-testcase" class="tab" role="tab" type="button" aria-controls="panel-testcase" aria-selected="true">Testcase</button>
+            <button id="tab-result" class="tab" role="tab" type="button" aria-controls="panel-result" aria-selected="false">Test Result</button>
+          </div>
+          <span class="grow"></span>
+          <button id="toggle-console" class="icon-btn" type="button" title="Hide or show the console" aria-label="Hide or show the console" aria-expanded="true" data-icon="down"></button>
+        </div>
+        <div id="panel-testcase" class="pane-body console-body" role="tabpanel" aria-labelledby="tab-testcase"></div>
+        <div id="panel-result" class="pane-body console-body" role="tabpanel" aria-labelledby="tab-result" aria-live="polite" hidden></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="toasts" class="toasts" role="status"></div>
+<script src="js/core.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/list.js"></script>
+<script src="js/problem.js"></script>
+<script src="js/console.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

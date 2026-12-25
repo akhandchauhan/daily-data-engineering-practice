@@ -1,0 +1,293 @@
+{
+ "id": "lc-2994",
+ "number": 2994,
+ "title": "Friday Purchases II",
+ "topic": "DATE_TIME",
+ "difficulty": "Hard",
+ "statement_md": "Table: Purchases\n```\n+---------------+------+\n| Column Name   | Type |\n+---------------+------+\n| user_id       | int  |\n| purchase_date | date |\n| amount_spend  | int  |\n+---------------+------+\n```\n(user_id, purchase_date, amount_spend) is the primary key\n(combination of columns with unique values) for this table.\npurchase_date will range from November 1, 2023, to November 30, 2023, inclusive of both dates.\nEach row contains user id, purchase date, and amount spend.\n\nWrite a solution to calculate the total spending by users on each\nFriday of every week in November 2023. If there are no purchases on a\nparticular Friday of a week, it will be considered as 0.\n\nReturn the result table ordered by week of month in ascending order.\n\nInput:\nPurchases table:\n```\n+---------+---------------+--------------+\n| user_id | purchase_date | amount_spend |\n+---------+---------------+--------------+\n| 11      | 2023-11-07    | 1126         |\n| 15      | 2023-11-30    | 7473         |\n| 17      | 2023-11-14    | 2414         |\n| 12      | 2023-11-24    | 9692         |\n| 8       | 2023-11-03    | 5117         |\n| 1       | 2023-11-16    | 5241         |\n| 10      | 2023-11-12    | 8266         |\n| 13      | 2023-11-24    | 12000        |\n+---------+---------------+--------------+\n```\nOutput:\n```\n+---------------+---------------+--------------+\n| week_of_month | purchase_date | total_amount |\n+---------------+---------------+--------------+\n| 1             | 2023-11-03    | 5117         |\n| 2             | 2023-11-10    | 0            |\n| 3             | 2023-11-17    | 0            |\n| 4             | 2023-11-24    | 21692        |\n+---------------+---------------+--------------+\n```\nExplanation:\n- During the first week of November 2023, transactions amounting to $5,117 occurred on\nFriday, 2023-11-03.\n- For the second week of November 2023, there were no transactions on Friday,\n2023-11-10, resulting in a value of 0 in the output table for that day.\n- Similarly, during the third week of November 2023, there were no transactions\non Friday, 2023-11-17, reflected as 0 in the output table for that specific day.\n- In the fourth week of November 2023, two transactions took place on Friday,\n2023-11-24, amounting to $12,000 and $9,692 respectively, summing up to a total of $21,692.\nOutput table is ordered by week_of_month in ascending order.",
+ "source_files": {
+  "sql": "DATE_TIME/SQL/HARD/Leetcode_11_June_2026_2994.sql",
+  "pandas": "DATE_TIME/PANDAS/HARD/Leetcode_12_June_2026_2994.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Purchases",
+   "py_name": "purchases",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "purchase_date",
+     "type": "DATE"
+    },
+    {
+     "name": "amount_spend",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: purchases\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH RECURSIVE date_generation_cte AS (\n    SELECT '2023-11-01' AS dt\n    UNION ALL\n    SELECT DATE_ADD(dt, INTERVAL 1 DAY)\n    FROM date_generation_cte\n    WHERE dt < '2023-11-30'\n),\nmonth_info AS (\n    SELECT\n           dt AS purchase_date,\n           CEIL(DAYOFMONTH(dt)/7) AS week_of_month\n    FROM date_generation_cte\n    WHERE DAYNAME(dt) = 'Friday'        -- ❌ locale-dependent; use DAYOFWEEK(dt) = 6\n),\npurchase_info AS (\n    SELECT  purchase_date,\n            SUM(amount_spend) AS total_amount\n    FROM Purchases\n    WHERE DAYNAME(purchase_date) = 'Friday'  -- ❌ redundant: JOIN with month_info already limits to Fridays\n    GROUP BY\n            purchase_date\n)\nSELECT\n        mi.week_of_month,\n        mi.purchase_date,\n        COALESCE(pi.total_amount, 0) AS total_amount\nFROM month_info mi\nLEFT JOIN purchase_info pi\nON mi.purchase_date = pi.purchase_date\nORDER BY\n        mi.week_of_month ;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH RECURSIVE T AS (\n  SELECT '2023-11-01' AS purchase_date\n  UNION ALL\n  SELECT DATE_ADD(purchase_date, INTERVAL 1 DAY)\n  FROM T\n  WHERE purchase_date < '2023-11-30'\n)\nSELECT\n  CEIL(DAYOFMONTH(purchase_date) / 7) AS week_of_month,\n  purchase_date,\n  IFNULL(SUM(amount_spend), 0)        AS total_amount\nFROM T\nLEFT JOIN Purchases USING (purchase_date)\nWHERE DAYOFWEEK(purchase_date) = 6    -- ✓ integer comparison; locale-safe\nGROUP BY purchase_date\nORDER BY week_of_month;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# taken from other cells of the notebook\ndf = np.arange('2023-11-01', '2023-12-01', dtype='datetime64[D]')\nnovember_dates_df = pd.DataFrame({'purchase_date':df})\n\nmerged_df = (\n    november_dates_df.loc[lambda d: d['purchase_date'].dt.day_name() == 'Friday']  # ❌ locale-dependent; use dt.dayofweek == 4\n    .merge(purchases, on = 'purchase_date', how = 'left')  # ✓ filter-before-join: calendar is 4 rows, not 30\n    .groupby('purchase_date', as_index = False)['amount_spend']\n    .sum()\n    .assign(\n        week_of_month = lambda d: np.ceil(d['purchase_date'].dt.day / 7).astype(int),\n        amount_spend = lambda d: d['amount_spend'].fillna(0).astype(int)  # ✓ explicit fillna before cast\n    )\n    .rename(columns = {'amount_spend':'total_amount'})\n    [['week_of_month','purchase_date','total_amount']]\n    .sort_values('week_of_month')\n)\n\nprint(merged_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH RECURSIVE date_generation_cte AS (\n    SELECT '2023-11-01' AS dt\n    UNION ALL\n    SELECT DATE_ADD(dt, INTERVAL 1 DAY)\n    FROM date_generation_cte\n    WHERE dt < '2023-11-30'\n),\nmonth_info AS (\n    SELECT\n           dt AS purchase_date,\n           CEIL(DAYOFMONTH(dt)/7) AS week_of_month\n    FROM date_generation_cte\n    WHERE DAYNAME(dt) = 'Friday'\n),\npurchase_info AS (\n    SELECT  purchase_date,\n            SUM(amount_spend) AS total_amount\n    FROM Purchases\n    WHERE DAYNAME(purchase_date) = 'Friday'\n    GROUP BY\n            purchase_date\n)\nSELECT\n        mi.week_of_month,\n        mi.purchase_date,\n        COALESCE(pi.total_amount, 0) AS total_amount\nFROM month_info mi\nLEFT JOIN purchase_info pi\nON mi.purchase_date = pi.purchase_date\nORDER BY\n        mi.week_of_month",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Purchases": [
+     [
+      11,
+      "2023-11-07",
+      1126
+     ],
+     [
+      15,
+      "2023-11-30",
+      7473
+     ],
+     [
+      17,
+      "2023-11-14",
+      2414
+     ],
+     [
+      12,
+      "2023-11-24",
+      9692
+     ],
+     [
+      8,
+      "2023-11-03",
+      5117
+     ],
+     [
+      1,
+      "2023-11-16",
+      5241
+     ],
+     [
+      10,
+      "2023-11-12",
+      8266
+     ],
+     [
+      13,
+      "2023-11-24",
+      12000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "week_of_month",
+     "purchase_date",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      1,
+      "2023-11-03",
+      5117
+     ],
+     [
+      2,
+      "2023-11-10",
+      0
+     ],
+     [
+      3,
+      "2023-11-17",
+      0
+     ],
+     [
+      4,
+      "2023-11-24",
+      21692
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no purchases at all",
+   "kind": "edge",
+   "data": {
+    "Purchases": []
+   },
+   "expected": {
+    "columns": [
+     "week_of_month",
+     "purchase_date",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      1,
+      "2023-11-03",
+      0
+     ],
+     [
+      2,
+      "2023-11-10",
+      0
+     ],
+     [
+      3,
+      "2023-11-17",
+      0
+     ],
+     [
+      4,
+      "2023-11-24",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "purchases only on other days",
+   "kind": "edge",
+   "data": {
+    "Purchases": [
+     [
+      1,
+      "2023-11-02",
+      10
+     ],
+     [
+      1,
+      "2023-11-04",
+      20
+     ],
+     [
+      2,
+      "2023-11-30",
+      30
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "week_of_month",
+     "purchase_date",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      1,
+      "2023-11-03",
+      0
+     ],
+     [
+      2,
+      "2023-11-10",
+      0
+     ],
+     [
+      3,
+      "2023-11-17",
+      0
+     ],
+     [
+      4,
+      "2023-11-24",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "every friday and same user twice",
+   "kind": "edge",
+   "data": {
+    "Purchases": [
+     [
+      1,
+      "2023-11-03",
+      1
+     ],
+     [
+      1,
+      "2023-11-03",
+      2
+     ],
+     [
+      2,
+      "2023-11-10",
+      5
+     ],
+     [
+      3,
+      "2023-11-10",
+      5
+     ],
+     [
+      1,
+      "2023-11-17",
+      7
+     ],
+     [
+      1,
+      "2023-11-24",
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "week_of_month",
+     "purchase_date",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      1,
+      "2023-11-03",
+      3
+     ],
+     [
+      2,
+      "2023-11-10",
+      10
+     ],
+     [
+      3,
+      "2023-11-17",
+      7
+     ],
+     [
+      4,
+      "2023-11-24",
+      9
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

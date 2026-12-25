@@ -1,0 +1,632 @@
+{
+ "id": "lc-1645",
+ "number": 1645,
+ "title": "Hopper Company Queries II",
+ "topic": "RECURSIVE_CTE",
+ "difficulty": "Hard",
+ "statement_md": "Table: Drivers\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| driver_id   | int     |\n| join_date   | date    |\n+-------------+---------+\n```\ndriver_id is the primary key for this table.\nEach row of this table contains the driver's ID and the date they joined the Hopper company.\n\nTable: Rides\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| ride_id      | int     |\n| user_id      | int     |\n| requested_at | date    |\n+--------------+---------+\n```\nride_id is the primary key for this table.\nEach row of this table contains the ID of a ride, the user's ID that requested it,\nand the day they requested it.\nThere may be some ride requests in this table that were not accepted.\n\nTable: AcceptedRides\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| ride_id       | int     |\n| driver_id     | int     |\n| ride_distance | int     |\n| ride_duration | int     |\n+---------------+---------+\n```\nride_id is the primary key for this table.\nEach row of this table contains some information about an accepted ride.\nIt is guaranteed that each accepted ride exists in the Rides table.\n\nWrite an SQL query to report the percentage of working drivers (working_percentage) for\neach month of 2020 where:\nNote that if the number of available drivers during a month is zero, we consider the\nworking_percentage to be 0.\n\nReturn the result table ordered by month in ascending order, where month is the month's\nnumber (January is 1, February is 2, etc.). Round working_percentage to the nearest 2 decimal\nplaces.\n\nDrivers table:\n```\n+-----------+------------+\n| driver_id | join_date  |\n+-----------+------------+\n| 10        | 2019-12-10 |\n| 8         | 2020-1-13  |\n| 5         | 2020-2-16  |\n| 7         | 2020-3-8   |\n| 4         | 2020-5-17  |\n| 1         | 2020-10-24 |\n| 6         | 2021-1-5   |\n+-----------+------------+\n```\nRides table:\n```\n+---------+---------+--------------+\n| ride_id | user_id | requested_at |\n+---------+---------+--------------+\n| 6       | 75      | 2019-12-9    |\n| 1       | 54      | 2020-2-9     |\n| 10      | 63      | 2020-3-4     |\n| 19      | 39      | 2020-4-6     |\n| 3       | 41      | 2020-6-3     |\n| 13      | 52      | 2020-6-22    |\n| 7       | 69      | 2020-7-16    |\n| 17      | 70      | 2020-8-25    |\n| 20      | 81      | 2020-11-2    |\n| 5       | 57      | 2020-11-9    |\n| 2       | 42      | 2020-12-9    |\n| 11      | 68      | 2021-1-11    |\n| 15      | 32      | 2021-1-17    |\n| 12      | 11      | 2021-1-19    |\n| 14      | 18      | 2021-1-27    |\n+---------+---------+--------------+\n```\nAcceptedRides table:\n```\n+---------+-----------+---------------+---------------+\n| ride_id | driver_id | ride_distance | ride_duration |\n+---------+-----------+---------------+---------------+\n| 10      | 10        | 63            | 38            |\n| 13      | 10        | 73            | 96            |\n| 7       | 8         | 100           | 28            |\n| 17      | 7         | 119           | 68            |\n| 20      | 1         | 121           | 92            |\n| 5       | 7         | 42            | 101           |\n| 2       | 4         | 6             | 38            |\n| 11      | 8         | 37            | 43            |\n| 15      | 8         | 108           | 82            |\n| 12      | 8         | 38            | 34            |\n| 14      | 1         | 90            | 74            |\n+--------+-----------+---------------+---------------+\n```\nResult table:\n```\n+-------+--------------------+\n| month | working_percentage |\n+-------+--------------------+\n| 1     | 0.00               |\n| 2     | 0.00               |\n| 3     | 25.00              |\n| 4     | 0.00               |\n| 5     | 0.00               |\n| 6     | 20.00              |\n| 7     | 20.00              |\n| 8     | 20.00              |\n| 9     | 0.00               |\n| 10    | 0.00               |\n| 11    | 33.33              |\n| 12    | 16.67              |\n+-------+--------------------+\n```\nBy the end of January --> two active drivers (10, 8) and no accepted rides.\nThe percentage is 0%.\nBy the end of February --> three active drivers (10, 8, 5) and no accepted rides.\nThe percentage is 0%.\nBy the end of March --> four active drivers (10, 8, 5, 7) and one accepted ride by driver (10).\nThe percentage is (1 / 4) * 100 = 25%.\nBy the end of April --> four active drivers (10, 8, 5, 7) and no accepted rides.\n The percentage is 0%.\nBy the end of May --> five active drivers (10, 8, 5, 7, 4) and no accepted rides. The percentage is 0%.\nBy the end of June --> five active drivers (10, 8, 5, 7, 4) and one accepted ride by driver (10).\nThe percentage is (1 / 5) * 100 = 20%.\nBy the end of July --> five active drivers (10, 8, 5, 7, 4) and one accepted ride by driver (8).\nThe percentage is (1 / 5) * 100 = 20%.\nBy the end of August --> five active drivers (10, 8, 5, 7, 4) and one accepted ride by driver (7)\n. The percentage is (1 / 5) * 100 = 20%.\nBy the end of Septemeber --> five active drivers (10, 8, 5, 7, 4) and no accepted rides. The percentage\nis 0%.\nBy the end of October --> six active drivers (10, 8, 5, 7, 4, 1) and no accepted rides. The percentage\nis 0%.\nBy the end of November --> six active drivers (10, 8, 5, 7, 4, 1) and two accepted rides by two different\ndrivers (1, 7). The percentage is (2 / 6) * 100 = 33.33%.\nBy the end of December --> six active drivers (10, 8, 5, 7, 4, 1) and one accepted ride by driver (4).\nThe percentage is (1 / 6) * 100 = 16.67%.",
+ "source_files": {
+  "sql": "RECURSIVE_CTE/SQL/HARD/Leetcode_27_Jan_2024_1645.sql",
+  "pandas": "RECURSIVE_CTE/PANDAS/HARD/Leetcode_14_May_2026_1645.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Drivers",
+   "py_name": "drivers_df",
+   "columns": [
+    {
+     "name": "driver_id",
+     "type": "INT"
+    },
+    {
+     "name": "join_date",
+     "type": "DATE"
+    }
+   ]
+  },
+  {
+   "sql_name": "Rides",
+   "py_name": "rides_df",
+   "columns": [
+    {
+     "name": "ride_id",
+     "type": "INT"
+    },
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "requested_at",
+     "type": "DATE"
+    }
+   ]
+  },
+  {
+   "sql_name": "AcceptedRides",
+   "py_name": "accepted_rides_df",
+   "columns": [
+    {
+     "name": "ride_id",
+     "type": "INT"
+    },
+    {
+     "name": "driver_id",
+     "type": "INT"
+    },
+    {
+     "name": "ride_distance",
+     "type": "INT"
+    },
+    {
+     "name": "ride_duration",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: drivers_df, rides_df, accepted_rides_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH RECURSIVE\n    Month AS (\n        SELECT 1 AS month\n        UNION\n        SELECT month + 1\n        FROM Month\n        WHERE month < 12\n    ),\n    S AS (\n        SELECT month, driver_id, join_date\n        FROM Month AS m\n        LEFT JOIN Drivers AS d \n        ON YEAR(d.join_date) < 2020 OR (YEAR(d.join_date) = 2020 AND MONTH(d.join_date) <= month)\n    ),\n    T AS (\n        SELECT driver_id, requested_at\n        FROM\n            Rides\n            JOIN AcceptedRides \n            USING (ride_id)\n        WHERE YEAR(requested_at) = 2020\n    )\nSELECT\n    month,\n    IFNULL(\n        ROUND(COUNT(DISTINCT t.driver_id) * 100 / COUNT(DISTINCT s.driver_id), 2),\n        0\n    ) AS working_percentage\nFROM\n    S AS s\n    LEFT JOIN T AS t\n    ON s.driver_id = t.driver_id AND s.join_date <= t.requested_at\n    AND s.month = MONTH(t.requested_at)\nGROUP BY 1;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH RECURSIVE month_generated_cte AS (\n    SELECT 1 AS month,2020 AS year\n    UNION ALL\n    SELECT month+1, 2020\n    FROM month_generated_cte\n    WHERE month < 12\n),\naccepted_ride_info AS (\n    SELECT\n        MONTH(r.requested_at) AS month,\n        COUNT(DISTINCT ar.driver_id) AS accepted_ride\n    FROM rides r \n    JOIN acceptedrides ar\n    ON r.ride_id = ar.ride_id\n    WHERE r.requested_at >= '2020-01-01' AND r.requested_at < '2021-01-01'\n    GROUP BY \n            MONTH(r.requested_at)\n),\naccepted_driver_info AS (\n    SELECT \n            mgc.month,\n            COUNT(*) AS active_drivers\n    FROM month_generated_cte mgc \n    LEFT JOIN Drivers d\n    ON d.join_date <= LAST_DAY(CONCAT(mgc.year, '-', mgc.month, '-01'))\n    GROUP BY \n            mgc.month\n)\nSELECT \n    adi.month,\n    ROUND(\n        IFNULL(ari.accepted_ride * 100.0/adi.active_drivers \n        ,0)\n    ,2) AS working_percentage\nFROM accepted_driver_info adi \nLEFT JOIN accepted_ride_info ari \nON adi.month = ari.month\nORDER BY adi.month;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# taken from other cells of the notebook\nfrom pandas.tseries.offsets import MonthEnd\nmonth_df = pd.DataFrame({\"year\" : 2020, \"month\" : np.arange(1,13)})\n\nmonth_df[\"last_date\"] = (\n    pd.to_datetime(\n        month_df[\"year\"].astype(str) + \"-\" + month_df[\"month\"].astype(str) + \"-01\"\n    ) + MonthEnd(1)\n)\n\naccepted_rides_driver_df = (\n    rides_df.merge(accepted_rides_df, on ='ride_id')\n    .loc[lambda d: (d['requested_at'] >= '2020-01-01') & (d['requested_at'] < '2021-01-01')]\n    .assign(\n        month = lambda d: d['requested_at'].dt.month\n    )\n    .groupby('month', as_index = False)['driver_id']\n    .nunique()\n    .rename(columns = {'driver_id' :'accepted_rides'})\n)\n\nactive_driver_df =(\n    month_df.merge(drivers_df, how = 'cross')\n    .loc[lambda d: d['join_date'] <= d['last_date']]\n    .groupby(\"month\", as_index= False)['driver_id']\n    .nunique()\n    .rename(columns = {'driver_id' :'active_drivers'})\n)\nfinal_df = (\n    active_driver_df.merge(accepted_rides_driver_df, how ='left', on ='month')\n    .assign(\n        working_percentage = lambda d: (d['accepted_rides'] *100.0/d['active_drivers']).round(2).fillna(0)\n    )\n    .sort_values('month')\n    [['month','working_percentage']]\n)\n\nprint(final_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH RECURSIVE months AS (\n    SELECT 1 AS month\n    UNION ALL\n    SELECT month + 1 FROM months WHERE month < 12\n),\nstats AS (\n    SELECT m.month,\n           (SELECT COUNT(*) FROM Drivers d\n            WHERE d.join_date < MAKEDATE(2020, 1) + INTERVAL m.month MONTH) AS available,\n           (SELECT COUNT(DISTINCT a.driver_id) FROM AcceptedRides a JOIN Rides r ON r.ride_id = a.ride_id\n            WHERE YEAR(r.requested_at) = 2020 AND MONTH(r.requested_at) = m.month) AS working\n    FROM months m\n)\nSELECT month, COALESCE(ROUND(100 * working / NULLIF(available, 0), 2), 0) AS working_percentage\nFROM stats\nORDER BY month",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Drivers": [
+     [
+      10,
+      "2019-12-10"
+     ],
+     [
+      8,
+      "2020-01-13"
+     ],
+     [
+      5,
+      "2020-02-16"
+     ],
+     [
+      7,
+      "2020-03-08"
+     ],
+     [
+      4,
+      "2020-05-17"
+     ],
+     [
+      1,
+      "2020-10-24"
+     ],
+     [
+      6,
+      "2021-01-05"
+     ]
+    ],
+    "Rides": [
+     [
+      6,
+      75,
+      "2019-12-09"
+     ],
+     [
+      1,
+      54,
+      "2020-02-09"
+     ],
+     [
+      10,
+      63,
+      "2020-03-04"
+     ],
+     [
+      19,
+      39,
+      "2020-04-06"
+     ],
+     [
+      3,
+      41,
+      "2020-06-03"
+     ],
+     [
+      13,
+      52,
+      "2020-06-22"
+     ],
+     [
+      7,
+      69,
+      "2020-07-16"
+     ],
+     [
+      17,
+      70,
+      "2020-08-25"
+     ],
+     [
+      20,
+      81,
+      "2020-11-02"
+     ],
+     [
+      5,
+      57,
+      "2020-11-09"
+     ],
+     [
+      2,
+      42,
+      "2020-12-09"
+     ],
+     [
+      11,
+      68,
+      "2021-01-11"
+     ],
+     [
+      15,
+      32,
+      "2021-01-17"
+     ],
+     [
+      12,
+      11,
+      "2021-01-19"
+     ],
+     [
+      14,
+      18,
+      "2021-01-27"
+     ]
+    ],
+    "AcceptedRides": [
+     [
+      10,
+      10,
+      63,
+      38
+     ],
+     [
+      13,
+      10,
+      73,
+      96
+     ],
+     [
+      7,
+      8,
+      100,
+      28
+     ],
+     [
+      17,
+      7,
+      119,
+      68
+     ],
+     [
+      20,
+      1,
+      121,
+      92
+     ],
+     [
+      5,
+      7,
+      42,
+      101
+     ],
+     [
+      2,
+      4,
+      6,
+      38
+     ],
+     [
+      11,
+      8,
+      37,
+      43
+     ],
+     [
+      15,
+      8,
+      108,
+      82
+     ],
+     [
+      12,
+      8,
+      38,
+      34
+     ],
+     [
+      14,
+      1,
+      90,
+      74
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "working_percentage"
+    ],
+    "rows": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      25
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      20
+     ],
+     [
+      7,
+      20
+     ],
+     [
+      8,
+      20
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      11,
+      33.33
+     ],
+     [
+      12,
+      16.67
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no drivers gives zero for every month",
+   "kind": "edge",
+   "data": {
+    "Drivers": [],
+    "Rides": [],
+    "AcceptedRides": []
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "working_percentage"
+    ],
+    "rows": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      11,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "driver with two rides in a month counted once",
+   "kind": "edge",
+   "data": {
+    "Drivers": [
+     [
+      1,
+      "2019-01-01"
+     ],
+     [
+      2,
+      "2019-01-01"
+     ],
+     [
+      3,
+      "2020-12-31"
+     ]
+    ],
+    "Rides": [
+     [
+      1,
+      1,
+      "2020-01-01"
+     ],
+     [
+      2,
+      1,
+      "2020-01-31"
+     ],
+     [
+      3,
+      1,
+      "2020-12-31"
+     ]
+    ],
+    "AcceptedRides": [
+     [
+      1,
+      1,
+      5,
+      5
+     ],
+     [
+      2,
+      1,
+      5,
+      5
+     ],
+     [
+      3,
+      3,
+      5,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "working_percentage"
+    ],
+    "rows": [
+     [
+      1,
+      50
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      11,
+      0
+     ],
+     [
+      12,
+      33.33
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rides from other years and unaccepted rides ignored",
+   "kind": "edge",
+   "data": {
+    "Drivers": [
+     [
+      1,
+      "2019-06-01"
+     ],
+     [
+      2,
+      "2020-07-01"
+     ],
+     [
+      3,
+      "2021-01-01"
+     ]
+    ],
+    "Rides": [
+     [
+      1,
+      1,
+      "2019-07-05"
+     ],
+     [
+      2,
+      1,
+      "2021-07-05"
+     ],
+     [
+      3,
+      1,
+      "2020-07-05"
+     ],
+     [
+      4,
+      1,
+      "2020-08-05"
+     ]
+    ],
+    "AcceptedRides": [
+     [
+      1,
+      1,
+      5,
+      5
+     ],
+     [
+      2,
+      1,
+      5,
+      5
+     ],
+     [
+      3,
+      2,
+      5,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "working_percentage"
+    ],
+    "rows": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      50
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      11,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's m1 has no ORDER BY, which the statement requires"
+ ]
+}

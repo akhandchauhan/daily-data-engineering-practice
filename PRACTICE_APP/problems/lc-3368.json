@@ -1,0 +1,227 @@
+{
+ "id": "lc-3368",
+ "number": 3368,
+ "title": "First Letter Capitalization",
+ "topic": "STRING",
+ "difficulty": "Hard",
+ "statement_md": "Table: user_content\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| content_id  | int     |\n| content_text| varchar |\n+-------------+---------+\n```\ncontent_id is the unique key for this table.\nEach row contains a unique ID and the corresponding text content.\n\nWrite a solution to transform the text in the content_text column by\napplying the following rules:\n\nConvert the first letter of each word to uppercase\nKeep all other letters in lowercase\nPreserve all existing spaces\nNote: There will be no special character in content_text.\n\nReturn the result table that includes both the original content_text and\nthe modified text where each word starts with a capital letter.\n\nThe result format is in the following example.\n\nExample:\n\nInput:\nuser_content table:\n\n```\n+------------+-----------------------------------+\n| content_id | content_text                      |\n+------------+-----------------------------------+\n| 1          | hello world of SQL                |\n| 2          | the QUICK brown fox               |\n| 3          | data science AND machine learning |\n| 4          | TOP rated programming BOOKS       |\n+------------+-----------------------------------+\n```\nOutput:\n\n```\n+------------+-----------------------------------+-----------------------------------+\n| content_id | original_text                     | converted_text                    |\n+------------+-----------------------------------+-----------------------------------+\n| 1          | hello world of SQL                | Hello World Of Sql                |\n| 2          | the QUICK brown fox               | The Quick Brown Fox               |\n| 3          | data science AND machine learning | Data Science And Machine Learning |\n| 4          | TOP rated programming BOOKS       | Top Rated Programming Books       |\n+------------+-----------------------------------+-----------------------------------+\n```\nExplanation:\n\nFor content_id = 1:\nEach word's first letter is capitalized: Hello World Of Sql\nFor content_id = 2:\nOriginal mixed-case text is transformed to title case: The Quick Brown Fox\nFor content_id = 3:\nThe word AND is converted to \"And\": \"Data Science And Machine Learning\"\nFor content_id = 4:\nHandles word TOP rated correctly: Top Rated\nConverts BOOKS from all caps to title case: Books",
+ "source_files": {
+  "sql": "STRING/SQL/HARD/Leetcode_3_May_2026_3368.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "user_content",
+   "py_name": "user_content",
+   "primary_key": [
+    "content_id"
+   ],
+   "columns": [
+    {
+     "name": "content_id",
+     "type": "INT"
+    },
+    {
+     "name": "content_text",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: user_content\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT * ,\n        SPLIT(user_content, ' ')\nFROM user_content"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH RECURSIVE walk AS (\n    SELECT content_id, content_text, 1 AS i,\n           CAST(UPPER(LEFT(content_text, 1)) AS CHAR(2000)) AS done\n    FROM user_content\n    UNION ALL\n    SELECT content_id, content_text, i + 1,\n           CONCAT(done, IF(SUBSTRING(content_text, i, 1) = ' ',\n                           UPPER(SUBSTRING(content_text, i + 1, 1)),\n                           LOWER(SUBSTRING(content_text, i + 1, 1))))\n    FROM walk\n    WHERE i < CHAR_LENGTH(content_text)\n)\nSELECT content_id, content_text AS original_text, done AS converted_text\nFROM walk\nWHERE i >= CHAR_LENGTH(content_text)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "user_content": [
+     [
+      1,
+      "hello world of SQL"
+     ],
+     [
+      2,
+      "the QUICK brown fox"
+     ],
+     [
+      3,
+      "data science AND machine learning"
+     ],
+     [
+      4,
+      "TOP rated programming BOOKS"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "content_id",
+     "original_text",
+     "converted_text"
+    ],
+    "rows": [
+     [
+      1,
+      "hello world of SQL",
+      "Hello World Of Sql"
+     ],
+     [
+      2,
+      "the QUICK brown fox",
+      "The Quick Brown Fox"
+     ],
+     [
+      4,
+      "TOP rated programming BOOKS",
+      "Top Rated Programming Books"
+     ],
+     [
+      3,
+      "data science AND machine learning",
+      "Data Science And Machine Learning"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "multiple leading and trailing spaces preserved",
+   "kind": "edge",
+   "data": {
+    "user_content": [
+     [
+      1,
+      "  hELLO   wORLD  "
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "content_id",
+     "original_text",
+     "converted_text"
+    ],
+    "rows": [
+     [
+      1,
+      "  hELLO   wORLD  ",
+      "  Hello   World  "
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single letter words",
+   "kind": "edge",
+   "data": {
+    "user_content": [
+     [
+      1,
+      "a b c"
+     ],
+     [
+      2,
+      "Z"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "content_id",
+     "original_text",
+     "converted_text"
+    ],
+    "rows": [
+     [
+      2,
+      "Z",
+      "Z"
+     ],
+     [
+      1,
+      "a b c",
+      "A B C"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "words starting with digits",
+   "kind": "edge",
+   "data": {
+    "user_content": [
+     [
+      1,
+      "3rd PLACE 2NDRUNNER up"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "content_id",
+     "original_text",
+     "converted_text"
+    ],
+    "rows": [
+     [
+      1,
+      "3rd PLACE 2NDRUNNER up",
+      "3rd Place 2ndrunner Up"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "duplicate texts keep both rows",
+   "kind": "edge",
+   "data": {
+    "user_content": [
+     [
+      1,
+      "SAME text"
+     ],
+     [
+      2,
+      "SAME text"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "content_id",
+     "original_text",
+     "converted_text"
+    ],
+    "rows": [
+     [
+      1,
+      "SAME text",
+      "Same Text"
+     ],
+     [
+      2,
+      "SAME text",
+      "Same Text"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: MySQL has no SPLIT(); the file has no working solution"
+ ]
+}

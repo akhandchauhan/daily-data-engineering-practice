@@ -1,0 +1,298 @@
+{
+ "id": "lc-3338",
+ "number": 3338,
+ "title": "Second Highest Salary II",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: employees\n```\n+------------------+---------+\n| Column Name      | Type    |\n+------------------+---------+\n| emp_id           | int     |\n| salary           | int     |\n| dept             | varchar |\n+------------------+---------+\n```\nemp_id is the unique key for this table.\nEach row of this table contains information about an employee including their ID, salary, and department.\n\nWrite a solution to find the employees who earn the second-highest salary in each department.\nIf multiple employees have the second-highest salary, include all employees with that salary.\nReturn the result table ordered by emp_id in ascending order.\n\nInput:\nemployees table:\n```\n+--------+--------+-----------+\n| emp_id | salary | dept      |\n+--------+--------+-----------+\n| 1      | 70000  | Sales     |\n| 2      | 80000  | Sales     |\n| 3      | 80000  | Sales     |\n| 4      | 90000  | Sales     |\n| 5      | 55000  | IT        |\n| 6      | 65000  | IT        |\n| 7      | 65000  | IT        |\n| 8      | 50000  | Marketing |\n| 9      | 55000  | Marketing |\n| 10     | 55000  | HR        |\n+--------+--------+-----------+\n```\nOutput:\n```\n+--------+-----------+\n| emp_id | dept      |\n+--------+-----------+\n| 2      | Sales     |\n| 3      | Sales     |\n| 5      | IT        |\n| 8      | Marketing |\n+--------+-----------+\n```\nExplanation:\nSales Department:\nHighest salary is 90000 (emp_id: 4)\nSecond-highest salary is 80000 (emp_id: 2, 3)\nBoth employees with salary 80000 are included\nIT Department:\nHighest salary is 65000 (emp_id: 6, 7)\nSecond-highest salary is 55000 (emp_id: 5)\nOnly emp_id 5 is included as they have the second-highest salary\nMarketing Department:\nHighest salary is 55000 (emp_id: 9)\nSecond-highest salary is 50000 (emp_id: 8)\nEmployee 8 is included\nHR Department:\nOnly has one employee\nNot included in the result as it has fewer than 2 employees",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_28_Feb_2026_3338.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_28_Feb_2026_3338.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "employees",
+   "py_name": "employees",
+   "columns": [
+    {
+     "name": "emp_id",
+     "type": "INT"
+    },
+    {
+     "name": "salary",
+     "type": "INT"
+    },
+    {
+     "name": "dept",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: employees\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH department_salary AS (\n    SELECT \n        emp_id,\n        dept,\n        salary,\n        DENSE_RANK() OVER(PARTITION BY dept ORDER BY salary DESC) AS department_salary_rank\n    FROM \n        employees\n)\nSELECT \n    emp_id,\n    dept\nFROM \n    department_salary\nWHERE \n    department_salary_rank = 2 \nORDER BY \n    emp_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "employee_df = employees.copy()\n\nemployee_df['dept_salary_ranking'] = (employee_df\n                                    .groupby('dept')['salary']\n                                    .rank(method='dense', ascending = False)\n                                    .astype('int')\n                    )\nemployee_df = ( employee_df\n                .query(\"dept_salary_ranking == 2\")\n                .sort_values(\"emp_id\")[['emp_id','dept']]\n              )\nprint(employee_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH department_salary AS (\n    SELECT\n        emp_id,\n        dept,\n        salary,\n        DENSE_RANK() OVER(PARTITION BY dept ORDER BY salary DESC) AS department_salary_rank\n    FROM\n        employees\n)\nSELECT\n    emp_id,\n    dept\nFROM\n    department_salary\nWHERE\n    department_salary_rank = 2\nORDER BY\n    emp_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "employees": [
+     [
+      1,
+      70000,
+      "Sales"
+     ],
+     [
+      2,
+      80000,
+      "Sales"
+     ],
+     [
+      3,
+      80000,
+      "Sales"
+     ],
+     [
+      4,
+      90000,
+      "Sales"
+     ],
+     [
+      5,
+      55000,
+      "IT"
+     ],
+     [
+      6,
+      65000,
+      "IT"
+     ],
+     [
+      7,
+      65000,
+      "IT"
+     ],
+     [
+      8,
+      50000,
+      "Marketing"
+     ],
+     [
+      9,
+      55000,
+      "Marketing"
+     ],
+     [
+      10,
+      55000,
+      "HR"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "emp_id",
+     "dept"
+    ],
+    "rows": [
+     [
+      2,
+      "Sales"
+     ],
+     [
+      3,
+      "Sales"
+     ],
+     [
+      5,
+      "IT"
+     ],
+     [
+      8,
+      "Marketing"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all salaries equal in department",
+   "kind": "edge",
+   "data": {
+    "employees": [
+     [
+      1,
+      10,
+      "A"
+     ],
+     [
+      2,
+      10,
+      "A"
+     ],
+     [
+      3,
+      20,
+      "B"
+     ],
+     [
+      4,
+      10,
+      "B"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "emp_id",
+     "dept"
+    ],
+    "rows": [
+     [
+      4,
+      "B"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "many tied for highest",
+   "kind": "edge",
+   "data": {
+    "employees": [
+     [
+      1,
+      90,
+      "A"
+     ],
+     [
+      2,
+      90,
+      "A"
+     ],
+     [
+      3,
+      90,
+      "A"
+     ],
+     [
+      4,
+      80,
+      "A"
+     ],
+     [
+      5,
+      70,
+      "A"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "emp_id",
+     "dept"
+    ],
+    "rows": [
+     [
+      4,
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ids ordered across departments",
+   "kind": "edge",
+   "data": {
+    "employees": [
+     [
+      9,
+      1,
+      "A"
+     ],
+     [
+      8,
+      2,
+      "A"
+     ],
+     [
+      1,
+      5,
+      "B"
+     ],
+     [
+      2,
+      6,
+      "B"
+     ],
+     [
+      5,
+      3,
+      "C"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "emp_id",
+     "dept"
+    ],
+    "rows": [
+     [
+      1,
+      "B"
+     ],
+     [
+      9,
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no department has a second salary",
+   "kind": "edge",
+   "data": {
+    "employees": [
+     [
+      1,
+      5,
+      "A"
+     ],
+     [
+      2,
+      5,
+      "B"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "emp_id",
+     "dept"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

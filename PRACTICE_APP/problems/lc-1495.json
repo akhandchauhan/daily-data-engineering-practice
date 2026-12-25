@@ -1,0 +1,409 @@
+{
+ "id": "lc-1495",
+ "number": 1495,
+ "title": "Friendly Movies Streamed Last Month",
+ "topic": "JOIN/INNER",
+ "difficulty": "Easy",
+ "statement_md": "Table: TVProgram\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| program_date  | date    |\n| content_id    | int     |\n| channel       | varchar |\n+---------------+---------+\n```\n(program_date, content_id) is the primary key for this table.\nThis table contains information of the programs on the TV.\ncontent_id is the id of the program in some channel on the TV.\n\nTable: Content\n```\n+------------------+---------+\n| Column Name      | Type    |\n+------------------+---------+\n| content_id       | int     |\n| title            | varchar |\n| Kids_content     | enum    |\n| content_type     | varchar |\n+------------------+---------+\n```\ncontent_id is the primary key for this table.\nKids_content is an enum that takes one of the values ('Y', 'N') where:\n'Y' means is content for kids otherwise 'N' is not content for kids.\ncontent_type is the category of the content as movies, series, etc.\n\nWrite an  SQL query to report the distinct titles of the kid-friendly movies\nstreamed in June 2020.Online movie streaming services.\n\nReturn the result table in any order.\nThe query result format is in the following example.\n\nTVProgram table:\n```\n+--------------------+--------------+-------------+\n| program_date       | content_id   | channel     |\n+--------------------+--------------+-------------+\n| 2020-06-10 08:00   | 1            | LC-Channel  |\n| 2020-05-11 12:00   | 2            | LC-Channel  |\n| 2020-05-12 12:00   | 3            | LC-Channel  |\n| 2020-05-13 14:00   | 4            | Disney Ch   |\n| 2020-06-18 14:00   | 4            | Disney Ch   |\n| 2020-07-15 16:00   | 5            | Disney Ch   |\n+--------------------+--------------+-------------+\n```\nContent table:\n```\n+------------+----------------+---------------+---------------+\n| content_id | title          | Kids_content  | content_type  |\n+------------+----------------+---------------+---------------+\n| 1          | Leetcode Movie | N             | Movies        |\n| 2          | Alg. for Kids  | Y             | Series        |\n| 3          | Database Sols  | N             | Series        |\n| 4          | Aladdin        | Y             | Movies        |\n| 5          | Cinderella     | Y             | Movies        |\n+------------+----------------+---------------+---------------+\n```\nResult table:\n```\n+--------------+\n| title        |\n+--------------+\n| Aladdin      |\n+--------------+\n```\n\"Leetcode Movie\" is not a content for kids.\n\"Alg. for Kids\" is not a movie.\n\"Database Sols\" is not a movie\n\"Alladin\" is a movie, content for kids and was streamed in June 2020.\n\"Cinderella\" was not streamed in June 2020.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/EASY/Leetcode_21_Jan_2024_1495.sql",
+  "pandas": "JOIN/INNER/PANDAS/EASY/Leetcode_6_April_2026_1495.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "TVProgram",
+   "py_name": "tv_program_df",
+   "primary_key": [
+    "program_date",
+    "content_id"
+   ],
+   "columns": [
+    {
+     "name": "program_date",
+     "type": "DATE"
+    },
+    {
+     "name": "content_id",
+     "type": "INT"
+    },
+    {
+     "name": "channel",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Content",
+   "py_name": "content_df",
+   "primary_key": [
+    "content_id"
+   ],
+   "columns": [
+    {
+     "name": "content_id",
+     "type": "INT"
+    },
+    {
+     "name": "title",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "Kids_content",
+     "type": "ENUM('Y','N')"
+    },
+    {
+     "name": "content_type",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: tv_program_df, content_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT DISTINCT title\nFROM Tvprogram tv\nLEFT JOIN Content c\nON tv.content_id = c.content_id\nWHERE Kids_content = 'Y'  \nand content_type = \"Movies\" \nand YEAR(program_date) = 2020 \nand MONTH(program_date) =6;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT DISTINCT title\nFROM TVProgram tp \nJOIN Content c \nON tp.content_id = c.content_id\nAND c.Kids_content = 'Y'\nAND c.content_type = \"Movies\" \nAND tp.program_date >= '2020-06-01'\nAND tp.program_date < '2020-07-01';"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT c.title\nFROM Content c\nJOIN TVProgram tp\n  ON tp.content_id = CAST(c.content_id AS SIGNED)\nWHERE c.Kids_content = 'Y'\n  AND c.content_type = 'Movies'\n  AND tp.program_date >= '2020-06-01'\n  AND tp.program_date < '2020-07-01'\nGROUP BY c.title;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# m1 using datetime methods\n\ndf = (\n    tv_program_df.merge(content_df, on = 'content_id')\n    .loc[lambda d: (d['program_date'].dt.year == 2020) & (d['program_date'].dt.month == 6)]\n    .query(\"content_type == 'Movies' and Kids_content == 'Y'\")\n    [['title']].drop_duplicates()\n)\n\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "final_df = (\n    tv_program_df.merge(content_df, on = 'content_id')\n    .loc[lambda d: \n        (d['program_date'] >= '2020-06-01') & \n        (d['program_date'] < '2020-07-01') &\n        (d[\"content_type\"] == 'Movies') &\n        (d['Kids_content'] == 'Y')\n        ]\n    [['title']].drop_duplicates()\n)"
+   },
+   {
+    "label": "m3",
+    "code": "# Step 1: Filter early \nfiltered_tv = tv_program_df[\n    (tv_program_df['program_date'] >= '2020-06-01') &\n    (tv_program_df['program_date'] < '2020-07-01')\n]\n\nfiltered_content = content_df[\n    (content_df['Kids_content'] == 'Y') &\n    (content_df['content_type'] == 'Movies')\n]\n\n# Step 2: Reduce columns before join\nfiltered_tv = filtered_tv[['content_id']]\nfiltered_content = filtered_content[['content_id', 'title']]\n\n# Step 3: Merge smaller datasets\ndf = filtered_tv.merge(filtered_content, on='content_id')[['title']].drop_duplicates()\n\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT DISTINCT title\nFROM Tvprogram tv\nLEFT JOIN Content c\nON tv.content_id = c.content_id\nWHERE Kids_content = 'Y'\nand content_type = \"Movies\"\nand YEAR(program_date) = 2020\nand MONTH(program_date) =6",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "TVProgram": [
+     [
+      "2020-05-11",
+      2,
+      "LC-Channel"
+     ],
+     [
+      "2020-05-12",
+      3,
+      "LC-Channel"
+     ],
+     [
+      "2020-05-13",
+      4,
+      "Disney Ch"
+     ],
+     [
+      "2020-06-10",
+      1,
+      "LC-Channel"
+     ],
+     [
+      "2020-06-18",
+      4,
+      "Disney Ch"
+     ],
+     [
+      "2020-07-15",
+      5,
+      "Disney Ch"
+     ]
+    ],
+    "Content": [
+     [
+      1,
+      "Leetcode Movie",
+      "N",
+      "Movies"
+     ],
+     [
+      2,
+      "Alg. for Kids",
+      "Y",
+      "Series"
+     ],
+     [
+      3,
+      "Database Sols",
+      "N",
+      "Series"
+     ],
+     [
+      4,
+      "Aladdin",
+      "Y",
+      "Movies"
+     ],
+     [
+      5,
+      "Cinderella",
+      "Y",
+      "Movies"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "title"
+    ],
+    "rows": [
+     [
+      "Aladdin"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "June first and last day included, neighbours excluded",
+   "kind": "edge",
+   "data": {
+    "TVProgram": [
+     [
+      "2020-05-31",
+      1,
+      "A"
+     ],
+     [
+      "2020-06-01",
+      2,
+      "A"
+     ],
+     [
+      "2020-06-30",
+      1,
+      "B"
+     ],
+     [
+      "2020-07-01",
+      2,
+      "B"
+     ]
+    ],
+    "Content": [
+     [
+      1,
+      "Aladdin",
+      "Y",
+      "Movies"
+     ],
+     [
+      2,
+      "Coco",
+      "Y",
+      "Movies"
+     ],
+     [
+      3,
+      "Heat",
+      "N",
+      "Movies"
+     ],
+     [
+      4,
+      "Bluey",
+      "Y",
+      "Series"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "title"
+    ],
+    "rows": [
+     [
+      "Coco"
+     ],
+     [
+      "Aladdin"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "title streamed twice listed once",
+   "kind": "edge",
+   "data": {
+    "TVProgram": [
+     [
+      "2020-06-02",
+      1,
+      "A"
+     ],
+     [
+      "2020-06-03",
+      1,
+      "A"
+     ]
+    ],
+    "Content": [
+     [
+      1,
+      "Aladdin",
+      "Y",
+      "Movies"
+     ],
+     [
+      2,
+      "Coco",
+      "Y",
+      "Movies"
+     ],
+     [
+      3,
+      "Heat",
+      "N",
+      "Movies"
+     ],
+     [
+      4,
+      "Bluey",
+      "Y",
+      "Series"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "title"
+    ],
+    "rows": [
+     [
+      "Aladdin"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "June of another year excluded",
+   "kind": "edge",
+   "data": {
+    "TVProgram": [
+     [
+      "2019-06-10",
+      1,
+      "A"
+     ],
+     [
+      "2021-06-10",
+      2,
+      "A"
+     ],
+     [
+      "2020-06-10",
+      3,
+      "A"
+     ],
+     [
+      "2020-06-11",
+      4,
+      "A"
+     ]
+    ],
+    "Content": [
+     [
+      1,
+      "Aladdin",
+      "Y",
+      "Movies"
+     ],
+     [
+      2,
+      "Coco",
+      "Y",
+      "Movies"
+     ],
+     [
+      3,
+      "Heat",
+      "N",
+      "Movies"
+     ],
+     [
+      4,
+      "Bluey",
+      "Y",
+      "Series"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "title"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "different contents sharing a title",
+   "kind": "edge",
+   "data": {
+    "TVProgram": [
+     [
+      "2020-06-02",
+      1,
+      "A"
+     ],
+     [
+      "2020-06-03",
+      2,
+      "A"
+     ]
+    ],
+    "Content": [
+     [
+      1,
+      "Aladdin",
+      "Y",
+      "Movies"
+     ],
+     [
+      2,
+      "Aladdin",
+      "Y",
+      "Movies"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "title"
+    ],
+    "rows": [
+     [
+      "Aladdin"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: TVProgram: 6 rows in the file, 6 in the statement; only in statement [['2020-06-10 08:00:00', 1.0, 'LC-Channel'], ['2020-05-11 12:00:00', 2.0, 'LC-Channel']], only in file [['2020-05-11', 2.0, 'LC-Channel'], ['2020-05-12', 3.0, 'LC-Channel']]",
+  "sample data differs: TVProgram: notebook DataFrame tv_program_df has other sample rows than the SQL file",
+  "Content.content_id is varchar in the original statement but int in TVProgram; made int in both, so that pandas can merge them"
+ ]
+}

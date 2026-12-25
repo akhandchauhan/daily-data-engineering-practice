@@ -1,0 +1,177 @@
+{
+ "id": "lc-2738",
+ "number": 2738,
+ "title": "Count Occurrences in Text",
+ "topic": "STRING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Files\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| file_name   | varchar |\n| content     | text    |\n+-------------+---------+\n```\nfile_name is the column with unique values of this table.\nEach row contains file_name and the content of that file.\n\nWrite a solution to find the number of files that have at least one occurrence of the words 'bull'\nand 'bear' as a standalone word, respectively, disregarding any instances where it appears without\nspace on either side (e.g. 'bullet', 'bears', 'bull.' will not be considered).\nReturn the word 'bull' and 'bear' along with the corresponding number of occurrences in any order.\nThe result format is in the following example.\n\nInput:\nFiles table:\n```\n+------------+-----------------------------------------------------------------------------------+\n| file_name  | content                                                                           |\n+------------+-----------------------------------------------------------------------------------+\n| draft1.txt | The stock exchange predicts a bull market which would make many investors happy. |\n| draft2.txt | The stock exchange predicts a bull market which would make many investors happy, |\n|            | but analysts warn of possibility of too much optimism and that in fact we are    |\n|            | awaiting a bear market.                                                          |\n| draft3.txt | The stock exchange predicts a bull market which would make many investors happy, |\n|            | but analysts warn of possibility of too much optimism and that in fact we are    |\n|            | awaiting a bear market. As always predicting the future market is an uncertain   |\n|            | game and all investors should follow their instincts and best practices.         |\n+------------+-----------------------------------------------------------------------------------+\n```\nOutput:\n```\n+------+-------+\n| word | count |\n+------+-------+\n| bull | 3     |\n| bear | 2     |\n+------+-------+\n```\nExplanation:\n- The word \"bull\" appears 1 time in each of the three drafts, so total is 3.\n- The word \"bear\" appears 1 time in draft2 and draft3, so total is 2.",
+ "source_files": {
+  "sql": "STRING/SQL/MEDIUM/Leetcode_27_Oct_2024_2738.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Files",
+   "py_name": "files",
+   "columns": [
+    {
+     "name": "file_name",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "content",
+     "type": "TEXT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: files\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT 'bull' AS word, COUNT(*) AS count\nFROM Files\nWHERE content LIKE '% bull %'\nUNION\nSELECT 'bear' AS word, COUNT(*) AS count\nFROM Files\nWHERE content LIKE '% bear %';"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT 'bull' AS word, COUNT(*) AS count\nFROM Files\nWHERE content LIKE '% bull %'\nUNION\nSELECT 'bear' AS word, COUNT(*) AS count\nFROM Files\nWHERE content LIKE '% bear %'",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Files": [
+     [
+      "draft1.txt",
+      "The stock exchange predicts a bull market which would make many investors happy."
+     ],
+     [
+      "draft2.txt",
+      "The stock exchange predicts a bull market which would make many investors happy, but analysts warn of possibility of too much optimism and that in fact we are awaiting a bear market."
+     ],
+     [
+      "final.txt",
+      "The stock exchange predicts a bull market which would make many investors happy, but analysts warn of possibility of too much optimism and that in fact we are awaiting a bear market. As always predicting the future market is an uncertain game and all investors should follow their instincts and best practices."
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "word",
+     "count"
+    ],
+    "rows": [
+     [
+      "bull",
+      3
+     ],
+     [
+      "bear",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "punctuation and longer words do not count",
+   "kind": "edge",
+   "data": {
+    "Files": [
+     [
+      "a.txt",
+      "the bullet hit two bears today"
+     ],
+     [
+      "b.txt",
+      "a bull. and a bear, appear"
+     ],
+     [
+      "c.txt",
+      "one bull and one bear here"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "word",
+     "count"
+    ],
+    "rows": [
+     [
+      "bull",
+      1
+     ],
+     [
+      "bear",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "many occurrences in one file count once",
+   "kind": "edge",
+   "data": {
+    "Files": [
+     [
+      "a.txt",
+      "a bull bull bull in the bear bear market"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "word",
+     "count"
+    ],
+    "rows": [
+     [
+      "bull",
+      1
+     ],
+     [
+      "bear",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no matches still lists both words",
+   "kind": "edge",
+   "data": {
+    "Files": [
+     [
+      "a.txt",
+      "nothing relevant here"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "word",
+     "count"
+    ],
+    "rows": [
+     [
+      "bull",
+      0
+     ],
+     [
+      "bear",
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Files: 3 rows in the file, 3 in the statement; only in statement [['draft3.txt', 'The stock exchange predicts a bull market which would make many investors happy, but analysts warn of possibility of too much optimism and that in fact we are awaiting a bear market. As always predicting the future market is an uncertain game and all investors should follow their instincts and best practices.']], only in file [['final.txt', 'The stock exchange predicts a bull market which would make many investors happy, but analysts warn of possibility of too much optimism and that in fact we are awaiting a bear market. As always predicting the future market is an uncertain game and all investors should follow their instincts and best practices.']]"
+ ]
+}

@@ -1,0 +1,160 @@
+{
+ "id": "lc-2339",
+ "number": 2339,
+ "title": "All the Matches of the League",
+ "topic": "JOIN/INNER",
+ "difficulty": "Easy",
+ "statement_md": "Table: Teams\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| team_name   | varchar |\n+-------------+---------+\n```\nteam_name is the column with unique values of this table.\nEach row of this table shows the name of a team.\n\nWrite a solution to report all the possible matches of the league.\nNote that every two teams play two matches with each other, with one\nteam being the home_team once and the other time being the away_team.\n\nReturn the result table in any order.\n\nInput:\nTeams table:\n```\n+-------------+\n| team_name   |\n+-------------+\n| Leetcode FC |\n| Ahly SC     |\n| Real Madrid |\n+-------------+\n```\nOutput:\n```\n+-------------+-------------+\n| home_team   | away_team   |\n+-------------+-------------+\n| Real Madrid | Leetcode FC |\n| Real Madrid | Ahly SC     |\n| Leetcode FC | Real Madrid |\n| Leetcode FC | Ahly SC     |\n| Ahly SC     | Real Madrid |\n| Ahly SC     | Leetcode FC |\n+-------------+-------------+\n```\nExplanation: All the matches of the league are shown in the table.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/EASY/Leetcode_18_April_2026_2339.sql",
+  "pandas": "JOIN/INNER/PANDAS/EASY/Leetcode_18_April_2026_2339.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Teams",
+   "py_name": "Teams",
+   "columns": [
+    {
+     "name": "team_name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: Teams\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n        t1.team_name AS home_team,\n        t2.team_name AS away_team\nFROM Teams t1\nCROSS JOIN Teams t2\nWHERE t1.team_name <> t2.team_name ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    Teams.merge(Teams, how = 'cross')\n    .rename(columns = {'team_name_x':'home_team', 'team_name_y':'away_team'})\n    .loc[lambda d : d['home_team'] != d['away_team']]\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n        t1.team_name AS home_team,\n        t2.team_name AS away_team\nFROM Teams t1\nCROSS JOIN Teams t2\nWHERE t1.team_name <> t2.team_name",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Teams": [
+     [
+      "Leetcode FC"
+     ],
+     [
+      "Ahly SC"
+     ],
+     [
+      "Real Madrid"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "home_team",
+     "away_team"
+    ],
+    "rows": [
+     [
+      "Real Madrid",
+      "Leetcode FC"
+     ],
+     [
+      "Ahly SC",
+      "Leetcode FC"
+     ],
+     [
+      "Real Madrid",
+      "Ahly SC"
+     ],
+     [
+      "Leetcode FC",
+      "Ahly SC"
+     ],
+     [
+      "Ahly SC",
+      "Real Madrid"
+     ],
+     [
+      "Leetcode FC",
+      "Real Madrid"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single team has no match",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      "Solo"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "home_team",
+     "away_team"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "two teams",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "home_team",
+     "away_team"
+    ],
+    "rows": [
+     [
+      "B",
+      "A"
+     ],
+     [
+      "A",
+      "B"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no teams",
+   "kind": "edge",
+   "data": {
+    "Teams": []
+   },
+   "expected": {
+    "columns": [
+     "home_team",
+     "away_team"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,302 @@
+{
+ "id": "lc-1988",
+ "number": 1988,
+ "title": "Find Cutoff Score for Each School",
+ "topic": "JOIN/CAPACITY_VS_CUM_COUNT",
+ "difficulty": "Medium",
+ "statement_md": "Table: Schools\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| school_id   | int  |\n| capacity    | int  |\n+-------------+------+\n```\nschool_id is the primary key for this table.\nThis table contains information about the capacity of some schools. The capacity is the maximum number\nof students the school can accept.\n\nTable: Exam\n```\n+---------------+------+\n| Column Name   | Type |\n+---------------+------+\n| score         | int  |\n| student_count | int  |\n+---------------+------+\n```\nscore is the primary key for this table.\nEach row in this table indicates that there are student_count students that got at least score points\nin the exam.\nThe data in this table will be logically correct, meaning a row recording a higher score will have\nthe same or smaller\nstudent_count compared to a row recording a lower score. More formally, for every two rows i and j\nin the table, if scorei > scorej then student_counti <= student_countj.\nEvery year, each school announces a minimum score requirement that a student needs to apply to it.\nThe school chooses\nthe minimum score requirement based on the exam results of all the students:\n\nThey want to ensure that even if every student meeting the requirement applies,\nthe school can accept everyone.\nThey also want to maximize the possible number of students that can apply.\nThey must use a score that is in the Exam table.\n\nWrite an  SQL query to report the minimum score requirement for each school.\nIf there are multiple score values\nsatisfying the above conditions, choose the smallest one. If the input data is not\nenough to determine the score, report -1.\nReturn the result table in any order.\nThe query result format is in the following example.\n\nExample 1:\nInput:\nSchools table:\n```\n+-----------+----------+\n| school_id | capacity |\n+-----------+----------+\n| 11        | 151      |\n| 5         | 48       |\n| 9         | 9        |\n| 10        | 99       |\n+-----------+----------+\n```\nExam table:\n```\n+-------+---------------+\n| score | student_count |\n+-------+---------------+\n| 975   | 10            |\n| 966   | 60            |\n| 844   | 76            |\n| 749   | 76            |\n| 744   | 100           |\n+-------+---------------+\n```\nOutput:\n```\n+-----------+-------+\n| school_id | score |\n+-----------+-------+\n| 5         | 975   |\n| 9         | -1    |\n| 10        | 749   |\n| 11        | 744   |\n+-----------+-------+\n```\n\nExplanation:\n- School 5: The school's capacity is 48. Choosing 975 as the min score requirement,\nthe school will get at most 10 applications, which is within capacity.\n- School 10: The school's capacity is 99. Choosing 844 or 749 as the min score requirement,\nthe school will get at most 76 applications,\nwhich is within capacity. We choose the smallest of them, which is 749.\n- School 11: The school's capacity is 151. Choosing 744 as the min score requirement,\nthe school will get at most 100 applications, which is within capacity.\n- School 9: The data given is not enough to determine the min score requirement. Choosing 975 as the m",
+ "source_files": {
+  "sql": "JOIN/CAPACITY_VS_CUM_COUNT/SQL/MEDIUM/Leetcode_7_Oct_2024_1988.sql",
+  "pandas": "JOIN/CAPACITY_VS_CUM_COUNT/PANDAS/MEDIUM/Leetcode_21_March_2025_1988.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Schools",
+   "py_name": "schools_df",
+   "primary_key": [
+    "school_id"
+   ],
+   "columns": [
+    {
+     "name": "school_id",
+     "type": "INT"
+    },
+    {
+     "name": "capacity",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Exam",
+   "py_name": "exam_df",
+   "primary_key": [
+    "score"
+   ],
+   "columns": [
+    {
+     "name": "score",
+     "type": "INT"
+    },
+    {
+     "name": "student_count",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: schools_df, exam_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "select school_id, ifnull(min(score),-1) as score\nfrom Schools \nleft join Exam\non capacity >= student_count\ngroup by school_id;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte as(\n    SELECT *,ROW_NUMBER() OVER(PARTITION BY school_id ORDER BY score) as rnk\n    FROM Schools s \n    LEFT JOIN exam e\n    ON s.capacity >= e.student_count\n)\nSELECT school_id, IFNULL(score,-1) as score\nFROM cte\nWHERE rnk = 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "merged_df = (\n    schools_df\n    .merge(exam_df, how='cross')\n    .loc[lambda d: d['student_count'] <= d['capacity']]\n    .assign(\n        max_student_count=lambda d:\n        d.groupby('school_id')['student_count'].transform('max')\n    )\n    .loc[lambda d: d['student_count'] == d['max_student_count']]\n    .groupby('school_id', as_index=False)['score']\n    .min()\n)\n\nresult = (\n    schools_df[['school_id']]\n    .merge(merged_df, on='school_id', how='left')\n    .fillna(-1)\n)\n\nresult['score'] = result['score'].astype(int)\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "select school_id, ifnull(min(score),-1) as score\nfrom Schools\nleft join Exam\non capacity >= student_count\ngroup by school_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Schools": [
+     [
+      11,
+      151
+     ],
+     [
+      5,
+      48
+     ],
+     [
+      9,
+      9
+     ],
+     [
+      10,
+      99
+     ]
+    ],
+    "Exam": [
+     [
+      975,
+      10
+     ],
+     [
+      966,
+      60
+     ],
+     [
+      844,
+      76
+     ],
+     [
+      749,
+      76
+     ],
+     [
+      744,
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "school_id",
+     "score"
+    ],
+    "rows": [
+     [
+      5,
+      975
+     ],
+     [
+      9,
+      -1
+     ],
+     [
+      10,
+      749
+     ],
+     [
+      11,
+      744
+     ]
+    ]
+   }
+  },
+  {
+   "name": "capacity equals student count",
+   "kind": "edge",
+   "data": {
+    "Schools": [
+     [
+      1,
+      50
+     ]
+    ],
+    "Exam": [
+     [
+      900,
+      50
+     ],
+     [
+      800,
+      51
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "school_id",
+     "score"
+    ],
+    "rows": [
+     [
+      1,
+      900
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no exam rows",
+   "kind": "edge",
+   "data": {
+    "Schools": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      20
+     ]
+    ],
+    "Exam": []
+   },
+   "expected": {
+    "columns": [
+     "school_id",
+     "score"
+    ],
+    "rows": [
+     [
+      1,
+      -1
+     ],
+     [
+      2,
+      -1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "zero students row fits zero capacity",
+   "kind": "edge",
+   "data": {
+    "Schools": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "Exam": [
+     [
+      1000,
+      0
+     ],
+     [
+      990,
+      3
+     ],
+     [
+      980,
+      3
+     ],
+     [
+      970,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "school_id",
+     "score"
+    ],
+    "rows": [
+     [
+      1,
+      1000
+     ],
+     [
+      2,
+      980
+     ]
+    ]
+   }
+  },
+  {
+   "name": "everyone fits so lowest score",
+   "kind": "edge",
+   "data": {
+    "Schools": [
+     [
+      1,
+      1000
+     ]
+    ],
+    "Exam": [
+     [
+      300,
+      100
+     ],
+     [
+      200,
+      200
+     ],
+     [
+      100,
+      300
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "school_id",
+     "score"
+    ],
+    "rows": [
+     [
+      1,
+      100
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

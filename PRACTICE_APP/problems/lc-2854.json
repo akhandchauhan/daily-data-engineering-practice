@@ -1,0 +1,357 @@
+{
+ "id": "lc-2854",
+ "number": 2854,
+ "title": "Rolling Average Steps",
+ "topic": "WINDOW_FUNCTION/AVERAGE",
+ "difficulty": "Medium",
+ "statement_md": "Table: Steps\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| user_id     | int  |\n| steps_count | int  |\n| steps_date  | date |\n+-------------+------+\n```\n(user_id, steps_date) is the primary key for this table.\nEach row of this table contains user_id, steps_count, and steps_date.\n\nWrite a solution to calculate 3-day rolling averages of steps for each user.\nFor each day, we calculate the average of 3 consecutive days of step\n counts ending on that day\nif available, otherwise the rolling average is not defined for it.\nOutput the user_id, steps_date, and rolling average rounded to two decimal places.\nReturn the result table ordered by user_id, steps_date in ascending order.\n\nExample 1:\nInput:\nSteps table:\n```\n+---------+-------------+------------+\n| user_id | steps_count | steps_date |\n+---------+-------------+------------+\n| 1       | 687         | 2021-09-02 |\n| 1       | 395         | 2021-09-04 |\n| 1       | 499         | 2021-09-05 |\n| 1       | 712         | 2021-09-06 |\n| 1       | 576         | 2021-09-07 |\n| 2       | 153         | 2021-09-06 |\n| 2       | 171         | 2021-09-07 |\n| 2       | 530         | 2021-09-08 |\n| 3       | 945         | 2021-09-04 |\n| 3       | 120         | 2021-09-07 |\n| 3       | 557         | 2021-09-08 |\n| 3       | 840         | 2021-09-09 |\n| 3       | 627         | 2021-09-10 |\n+---------+-------------+------------+\n```\nOutput:\n```\n+---------+------------+-----------------+\n| user_id | steps_date | rolling_average |\n+---------+------------+-----------------+\n| 1       | 2021-09-06 | 535.33          |\n| 1       | 2021-09-07 | 595.67          |\n| 2       | 2021-09-08 | 284.67          |\n| 3       | 2021-09-09 | 505.67          |\n| 3       | 2021-09-10 | 674.67          |\n+---------+------------+-----------------+\n```",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/AVERAGE/SQL/Medium/Leetcode_27_Oct_2024_2854.sql",
+  "pandas": "WINDOW_FUNCTION/AVERAGE/PANDAS/Medium/Leetcode_28_May_2026_2854.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Steps",
+   "py_name": "steps",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "steps_count",
+     "type": "INT"
+    },
+    {
+     "name": "steps_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: steps\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte2 AS (\n    SELECT user_id, steps_date,\n           ROUND(AVG(steps_count) OVER(PARTITION BY user_id \n           ORDER BY steps_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS AVG_STEPS,\n           LAG(steps_date, 2) OVER(PARTITION BY user_id \n           ORDER BY steps_date) AS two_before\n    FROM Steps\n)\nSELECT user_id, steps_date, AVG_STEPS AS rolling_average\nFROM cte2\nWHERE DATEDIFF(steps_date, two_before) = 2\nORDER BY 1, 2;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH user_info AS (\n    SELECT\n        user_id,\n        steps_count,\n        steps_date,\n        DATE_SUB(steps_date, INTERVAL\n                    ROW_NUMBER() OVER(\n                        PARTITION BY user_id\n                        ORDER BY steps_date\n                    )\n                DAY) AS streak_group\n    FROM Steps\n),\nuser_streak_info AS (\n    SELECT\n        user_id,\n        steps_count,\n        steps_date,\n        streak_group,                         \n        COUNT(*) OVER(\n            PARTITION BY user_id, streak_group\n        ) AS streak_group_count\n    FROM user_info\n),\nuser_avg_info AS (\n    SELECT\n        user_id,\n        steps_date,\n        ROW_NUMBER() OVER(\n            PARTITION BY user_id, streak_group -- rank resets per streak\n            ORDER BY steps_date\n        ) AS user_day_ranked,\n        AVG(steps_count) OVER(\n            PARTITION BY user_id, streak_group --  avg stays within streak\n            ORDER BY steps_date\n            ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n        ) AS rolling_average\n    FROM user_streak_info\n    WHERE streak_group_count >= 3\n)\nSELECT\n    user_id,\n    steps_date,\n    ROUND(rolling_average, 2) AS rolling_average\nFROM user_avg_info\nWHERE user_day_ranked >= 3\nORDER BY\n    user_id,\n    steps_date;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    steps.sort_values(['user_id', 'steps_date'])\n         .assign(\n             rolling_average = lambda d:\n             d.groupby('user_id')['steps_count']\n              .rolling(3)\n              .mean()\n              .reset_index(level=0, drop=True)\n              .round(2)\n         )\n         .dropna(subset=['rolling_average'])\n         [['user_id', 'steps_date', 'rolling_average']]\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte2 AS (\n    SELECT user_id, steps_date,\n           ROUND(AVG(steps_count) OVER(PARTITION BY user_id\n           ORDER BY steps_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS AVG_STEPS,\n           LAG(steps_date, 2) OVER(PARTITION BY user_id\n           ORDER BY steps_date) AS two_before\n    FROM Steps\n)\nSELECT user_id, steps_date, AVG_STEPS AS rolling_average\nFROM cte2\nWHERE DATEDIFF(steps_date, two_before) = 2\nORDER BY 1, 2",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Steps": [
+     [
+      1,
+      687,
+      "2021-09-02"
+     ],
+     [
+      1,
+      395,
+      "2021-09-04"
+     ],
+     [
+      1,
+      499,
+      "2021-09-05"
+     ],
+     [
+      1,
+      712,
+      "2021-09-06"
+     ],
+     [
+      1,
+      576,
+      "2021-09-07"
+     ],
+     [
+      2,
+      153,
+      "2021-09-06"
+     ],
+     [
+      2,
+      171,
+      "2021-09-07"
+     ],
+     [
+      2,
+      530,
+      "2021-09-08"
+     ],
+     [
+      3,
+      945,
+      "2021-09-04"
+     ],
+     [
+      3,
+      120,
+      "2021-09-07"
+     ],
+     [
+      3,
+      557,
+      "2021-09-08"
+     ],
+     [
+      3,
+      840,
+      "2021-09-09"
+     ],
+     [
+      3,
+      627,
+      "2021-09-10"
+     ],
+     [
+      5,
+      382,
+      "2021-09-05"
+     ],
+     [
+      6,
+      480,
+      "2021-09-01"
+     ],
+     [
+      6,
+      191,
+      "2021-09-02"
+     ],
+     [
+      6,
+      303,
+      "2021-09-05"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "steps_date",
+     "rolling_average"
+    ],
+    "rows": [
+     [
+      1,
+      "2021-09-06",
+      535.33
+     ],
+     [
+      1,
+      "2021-09-07",
+      595.67
+     ],
+     [
+      2,
+      "2021-09-08",
+      284.67
+     ],
+     [
+      3,
+      "2021-09-09",
+      505.67
+     ],
+     [
+      3,
+      "2021-09-10",
+      674.67
+     ]
+    ]
+   }
+  },
+  {
+   "name": "gap breaks the window",
+   "kind": "edge",
+   "data": {
+    "Steps": [
+     [
+      1,
+      100,
+      "2021-09-01"
+     ],
+     [
+      1,
+      200,
+      "2021-09-02"
+     ],
+     [
+      1,
+      300,
+      "2021-09-04"
+     ],
+     [
+      1,
+      400,
+      "2021-09-05"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "steps_date",
+     "rolling_average"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "window crosses month end",
+   "kind": "edge",
+   "data": {
+    "Steps": [
+     [
+      1,
+      10,
+      "2021-08-30"
+     ],
+     [
+      1,
+      20,
+      "2021-08-31"
+     ],
+     [
+      1,
+      31,
+      "2021-09-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "steps_date",
+     "rolling_average"
+    ],
+    "rows": [
+     [
+      1,
+      "2021-09-01",
+      20.33
+     ]
+    ]
+   }
+  },
+  {
+   "name": "dates belonging to different users",
+   "kind": "edge",
+   "data": {
+    "Steps": [
+     [
+      1,
+      10,
+      "2021-09-01"
+     ],
+     [
+      1,
+      20,
+      "2021-09-02"
+     ],
+     [
+      2,
+      30,
+      "2021-09-03"
+     ],
+     [
+      2,
+      40,
+      "2021-09-04"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "steps_date",
+     "rolling_average"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "rows inserted out of order",
+   "kind": "edge",
+   "data": {
+    "Steps": [
+     [
+      2,
+      9,
+      "2021-09-03"
+     ],
+     [
+      2,
+      1,
+      "2021-09-01"
+     ],
+     [
+      1,
+      4,
+      "2021-09-03"
+     ],
+     [
+      2,
+      1,
+      "2021-09-02"
+     ],
+     [
+      1,
+      5,
+      "2021-09-02"
+     ],
+     [
+      1,
+      5,
+      "2021-09-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "steps_date",
+     "rolling_average"
+    ],
+    "rows": [
+     [
+      1,
+      "2021-09-03",
+      4.67
+     ],
+     [
+      2,
+      "2021-09-03",
+      3.67
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Steps: 17 rows in the file, 13 in the statement; only in statement [], only in file [[5.0, 382.0, '2021-09-05'], [6.0, 480.0, '2021-09-01']]",
+  "sample data differs: Steps: notebook DataFrame steps has other sample rows than the SQL file"
+ ]
+}

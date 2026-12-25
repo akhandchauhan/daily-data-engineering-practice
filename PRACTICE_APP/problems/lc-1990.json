@@ -1,0 +1,363 @@
+{
+ "id": "lc-1990",
+ "number": 1990,
+ "title": "Count the Number of Experiments",
+ "topic": "JOIN/CROSS",
+ "difficulty": "Medium",
+ "statement_md": "Table: Experiments\n```\n+-----------------+------+\n| Column Name     | Type |\n+-----------------+------+\n| experiment_id   | int  |\n| platform        | enum |\n| experiment_name | enum |\n+-----------------+------+\n```\nexperiment_id is the primary key for this table.\nplatform is an enum with one of the values ('Android', 'IOS', 'Web').\nexperiment_name is an enum with one of the values ('Reading', 'Sports', 'Programming').\nThis table contains information about the ID of an experiment done with a random person,\nthe platform used to do the experiment, and the name of the experiment.\n\nWrite an  SQL query to report the number of experiments done on each of the three\nplatforms for each of the three given experiments.\nNotice that all the pairs of (platform, experiment) should be included in the output\nincluding the pairs with zero experiments.\nReturn the result table in any order.\nThe query result format is in the following example.\n\nExample 1:\nInput:\nExperiments table:\n```\n+---------------+----------+-----------------+\n| experiment_id | platform | experiment_name |\n+---------------+----------+-----------------+\n| 4             | IOS      | Programming     |\n| 13            | IOS      | Sports          |\n| 14            | Android  | Reading         |\n| 8             | Web      | Reading         |\n| 12            | Web      | Reading         |\n| 18            | Web      | Programming     |\n+---------------+----------+-----------------+\n```\nOutput:\n```\n+----------+-----------------+-----------------+\n| platform | experiment_name | num_experiments |\n+----------+-----------------+-----------------+\n| Android  | Reading         | 1               |\n| Android  | Sports          | 0               |\n| Android  | Programming     | 0               |\n| IOS      | Reading         | 0               |\n| IOS      | Sports          | 1               |\n| IOS      | Programming     | 1               |\n| Web      | Reading         | 2               |\n| Web      | Sports          | 0               |\n| Web      | Programming     | 1               |\n+----------+-----------------+-----------------+\n```\nExplanation:\nOn the platform \"Android\", we had only one \"Reading\" experiment.\nOn the platform \"IOS\", we had one \"Sports\" experiment and one \"Programming\" experiment.\nOn the platform \"Web\", we had two \"Reading\" experiments and one \"Programming\" experiment.",
+ "source_files": {
+  "sql": "JOIN/CROSS/SQL/MEDIUM/Leetcode_10_Oct_2024_1990.sql",
+  "pandas": "JOIN/CROSS/PANDAS/MEDIUM/Leetcode_24_Jan_2025_1990.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Experiments",
+   "py_name": "experiments",
+   "primary_key": [
+    "experiment_id"
+   ],
+   "columns": [
+    {
+     "name": "experiment_id",
+     "type": "INT"
+    },
+    {
+     "name": "platform",
+     "type": "ENUM('Android','IOS','Web')"
+    },
+    {
+     "name": "experiment_name",
+     "type": "ENUM('Reading','Sports','Programming')"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: experiments\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH all_combinations AS (\n    SELECT p.platform, e.experiment_name\n    FROM (SELECT DISTINCT platform FROM Experiments) p\n    CROSS JOIN (SELECT DISTINCT experiment_name FROM Experiments) e\n)\nSELECT ac.platform, \n       ac.experiment_name, \n       COALESCE(COUNT(exp.platform), 0) AS num_experiments\nFROM all_combinations ac\nLEFT JOIN Experiments exp\n    ON ac.platform = exp.platform \n    AND ac.experiment_name = exp.experiment_name\nGROUP BY ac.platform, ac.experiment_name\nORDER BY ac.platform, ac.experiment_name;\n\n\n-- most brute force m2 \nWITH cte_platform as (\nSELECT 'Android' as platform\nFROM experiments\nUNION \nSELECT 'IOS' as platform\nFROM experiments\nunion\nSELECT 'Web' as platform\nFROM experiments\n),\n exp_name as (\nSELECT 'Reading' as exp_name\nFROM experiments\nUNION \nSELECT 'Sports' \nFROM experiments\nunion\nSELECT 'Programming' \nFROM experiments\n),\ncte3 as(\nSELECT *\nFROM exp_name,cte_platform\n)\nSELECT exp_name, cte3.platform,COUNT(experiment_id) as cnt\nFROM cte3\nLEFT JOIN experiments e\nON exp_name =experiment_name and cte3.platform = e.platform \nGROUP BY 1,2;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH platform_info as (\n    SELECT 'Android' as platform\n    UNION \n    SELECT 'IOS' \n    UNION \n    SELECT 'Web'\n),\nexperiment_info as (\n    SELECT 'Reading' as experiment_name\n    UNION \n    SELECT 'Programming'\n    UNION \n    SELECT 'Sports'\n)\nSELECT pi.platform,\n       ei.experiment_name,\n       COUNT(e.experiment_id) AS num_experiments\nFROM platform_info pi\nCROSS JOIN experiment_info ei\nLEFT JOIN Experiments e \nON e.experiment_name = ei.experiment_name\nAND e.platform = pi.platform\nGROUP BY pi.platform,\n         ei.experiment_name\nORDER BY 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# taken from other cells of the notebook\nall_platform = pd.DataFrame({\n    'platform' : [\"IOS\",\"Android\",\"Web\"],\n})\nall_experiments = pd.DataFrame({\n    'experiment_name' : [\"Programming\",\"Sports\",\"Reading\"],\n})\n\nexp_platform_comb = all_platform.merge(all_experiments, how ='cross')\ndf = (exp_platform_comb.merge(experiments, how ='left', on = ['platform','experiment_name'])\n        .groupby(['platform','experiment_name'])['experiment_id']\n        .count()\n        .reset_index(name = 'num_experiments')\n)\nprint(df)\n\n\n\n# “Since all platform–experiment pairs must appear even if no data exists,\n# I first generated the full Cartesian set, left joined the experiment data, \n# and then counted non-null experiment IDs.”"
+   }
+  ]
+ },
+ "reference_sql": "SELECT p.platform, e.experiment_name, COUNT(x.experiment_id) AS num_experiments\nFROM (SELECT 'Android' AS platform UNION ALL SELECT 'IOS' UNION ALL SELECT 'Web') p\nCROSS JOIN (SELECT 'Reading' AS experiment_name UNION ALL SELECT 'Sports' UNION ALL SELECT 'Programming') e\nLEFT JOIN Experiments x ON x.platform = p.platform AND x.experiment_name = e.experiment_name\nGROUP BY p.platform, e.experiment_name",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Experiments": [
+     [
+      4,
+      "IOS",
+      "Programming"
+     ],
+     [
+      13,
+      "IOS",
+      "Sports"
+     ],
+     [
+      14,
+      "Android",
+      "Reading"
+     ],
+     [
+      8,
+      "Web",
+      "Reading"
+     ],
+     [
+      12,
+      "Web",
+      "Reading"
+     ],
+     [
+      18,
+      "Web",
+      "Programming"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "platform",
+     "experiment_name",
+     "num_experiments"
+    ],
+    "rows": [
+     [
+      "Web",
+      "Reading",
+      2
+     ],
+     [
+      "IOS",
+      "Reading",
+      0
+     ],
+     [
+      "Android",
+      "Reading",
+      1
+     ],
+     [
+      "Web",
+      "Sports",
+      0
+     ],
+     [
+      "IOS",
+      "Sports",
+      1
+     ],
+     [
+      "Android",
+      "Sports",
+      0
+     ],
+     [
+      "Web",
+      "Programming",
+      1
+     ],
+     [
+      "IOS",
+      "Programming",
+      1
+     ],
+     [
+      "Android",
+      "Programming",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "empty table still lists all nine pairs",
+   "kind": "edge",
+   "data": {
+    "Experiments": []
+   },
+   "expected": {
+    "columns": [
+     "platform",
+     "experiment_name",
+     "num_experiments"
+    ],
+    "rows": [
+     [
+      "Web",
+      "Reading",
+      0
+     ],
+     [
+      "IOS",
+      "Reading",
+      0
+     ],
+     [
+      "Android",
+      "Reading",
+      0
+     ],
+     [
+      "Web",
+      "Sports",
+      0
+     ],
+     [
+      "IOS",
+      "Sports",
+      0
+     ],
+     [
+      "Android",
+      "Sports",
+      0
+     ],
+     [
+      "Web",
+      "Programming",
+      0
+     ],
+     [
+      "IOS",
+      "Programming",
+      0
+     ],
+     [
+      "Android",
+      "Programming",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single experiment",
+   "kind": "edge",
+   "data": {
+    "Experiments": [
+     [
+      1,
+      "Web",
+      "Sports"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "platform",
+     "experiment_name",
+     "num_experiments"
+    ],
+    "rows": [
+     [
+      "Web",
+      "Reading",
+      0
+     ],
+     [
+      "IOS",
+      "Reading",
+      0
+     ],
+     [
+      "Android",
+      "Reading",
+      0
+     ],
+     [
+      "Web",
+      "Sports",
+      1
+     ],
+     [
+      "IOS",
+      "Sports",
+      0
+     ],
+     [
+      "Android",
+      "Sports",
+      0
+     ],
+     [
+      "Web",
+      "Programming",
+      0
+     ],
+     [
+      "IOS",
+      "Programming",
+      0
+     ],
+     [
+      "Android",
+      "Programming",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all experiments on one pair",
+   "kind": "edge",
+   "data": {
+    "Experiments": [
+     [
+      1,
+      "IOS",
+      "Reading"
+     ],
+     [
+      2,
+      "IOS",
+      "Reading"
+     ],
+     [
+      3,
+      "IOS",
+      "Reading"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "platform",
+     "experiment_name",
+     "num_experiments"
+    ],
+    "rows": [
+     [
+      "Web",
+      "Reading",
+      0
+     ],
+     [
+      "IOS",
+      "Reading",
+      3
+     ],
+     [
+      "Android",
+      "Reading",
+      0
+     ],
+     [
+      "Web",
+      "Sports",
+      0
+     ],
+     [
+      "IOS",
+      "Sports",
+      0
+     ],
+     [
+      "Android",
+      "Sports",
+      0
+     ],
+     [
+      "Web",
+      "Programming",
+      0
+     ],
+     [
+      "IOS",
+      "Programming",
+      0
+     ],
+     [
+      "Android",
+      "Programming",
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's first method only knows platforms and experiments that occur in the data"
+ ]
+}

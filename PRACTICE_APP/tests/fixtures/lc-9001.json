@@ -1,0 +1,291 @@
+{
+ "id": "lc-9001",
+ "number": 9001,
+ "title": "Department Top Three Salaries",
+ "topic": "FIXTURE",
+ "difficulty": "Hard",
+ "statement_md": "Find the high earners: employees with a salary in the top three unique salaries of the department.",
+ "source_files": {},
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Employee",
+   "py_name": "employee",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "salary",
+     "type": "INT"
+    },
+    {
+     "name": "departmentId",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Department",
+   "py_name": "department",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH r AS (\n  SELECT d.name AS Department, e.name AS Employee, e.salary AS Salary,\n         DENSE_RANK() OVER (PARTITION BY e.departmentId ORDER BY e.salary DESC) AS rnk\n  FROM Employee e JOIN Department d ON d.id = e.departmentId\n)\nSELECT Department, Employee, Salary FROM r WHERE rnk <= 3"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = employee.merge(department, left_on='departmentId', right_on='id', suffixes=('', '_d'))\ndf['rnk'] = df.groupby('departmentId')['salary'].rank(method='dense', ascending=False)\ndf = df[df['rnk'] <= 3][['name_d', 'name', 'salary']]\ndf.columns = ['Department', 'Employee', 'Salary']\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "def top_three_salaries(employee: pd.DataFrame, department: pd.DataFrame) -> pd.DataFrame:\n    df = employee.merge(department.rename(columns={'id': 'departmentId', 'name': 'Department'}), on='departmentId')\n    df = df[df.groupby('departmentId')['salary'].rank(method='dense', ascending=False) <= 3]\n    return df.rename(columns={'name': 'Employee', 'salary': 'Salary'})[['Department', 'Employee', 'Salary']]"
+   }
+  ]
+ },
+ "reference_sql": "WITH r AS (\n  SELECT d.name AS Department, e.name AS Employee, e.salary AS Salary,\n         DENSE_RANK() OVER (PARTITION BY e.departmentId ORDER BY e.salary DESC) AS rnk\n  FROM Employee e JOIN Department d ON d.id = e.departmentId\n)\nSELECT Department, Employee, Salary FROM r WHERE rnk <= 3",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "Joe",
+      85000,
+      1
+     ],
+     [
+      2,
+      "Henry",
+      80000,
+      2
+     ],
+     [
+      3,
+      "Sam",
+      60000,
+      2
+     ],
+     [
+      4,
+      "Max",
+      90000,
+      1
+     ],
+     [
+      5,
+      "Janet",
+      69000,
+      1
+     ],
+     [
+      6,
+      "Randy",
+      85000,
+      1
+     ],
+     [
+      7,
+      "Will",
+      70000,
+      1
+     ]
+    ],
+    "Department": [
+     [
+      1,
+      "IT"
+     ],
+     [
+      2,
+      "Sales"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "Department",
+     "Employee",
+     "Salary"
+    ],
+    "rows": [
+     [
+      "IT",
+      "Max",
+      90000
+     ],
+     [
+      "IT",
+      "Joe",
+      85000
+     ],
+     [
+      "IT",
+      "Randy",
+      85000
+     ],
+     [
+      "IT",
+      "Will",
+      70000
+     ],
+     [
+      "Sales",
+      "Henry",
+      80000
+     ],
+     [
+      "Sales",
+      "Sam",
+      60000
+     ]
+    ]
+   }
+  },
+  {
+   "name": "four people tie on the top salary",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "A",
+      10,
+      1
+     ],
+     [
+      2,
+      "B",
+      10,
+      1
+     ],
+     [
+      3,
+      "C",
+      10,
+      1
+     ],
+     [
+      4,
+      "D",
+      10,
+      1
+     ],
+     [
+      5,
+      "E",
+      9,
+      1
+     ],
+     [
+      6,
+      "F",
+      8,
+      1
+     ],
+     [
+      7,
+      "G",
+      7,
+      1
+     ]
+    ],
+    "Department": [
+     [
+      1,
+      "IT"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "Department",
+     "Employee",
+     "Salary"
+    ],
+    "rows": [
+     [
+      "IT",
+      "A",
+      10
+     ],
+     [
+      "IT",
+      "B",
+      10
+     ],
+     [
+      "IT",
+      "C",
+      10
+     ],
+     [
+      "IT",
+      "D",
+      10
+     ],
+     [
+      "IT",
+      "E",
+      9
+     ],
+     [
+      "IT",
+      "F",
+      8
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no employees",
+   "kind": "edge",
+   "data": {
+    "Employee": [],
+    "Department": [
+     [
+      1,
+      "IT"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "Department",
+     "Employee",
+     "Salary"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

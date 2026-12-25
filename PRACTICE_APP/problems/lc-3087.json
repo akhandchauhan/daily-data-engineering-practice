@@ -1,0 +1,271 @@
+{
+ "id": "lc-3087",
+ "number": 3087,
+ "title": "Find Trending Hashtags",
+ "topic": "STRING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Tweets\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| user_id     | int     |\n| tweet_id    | int     |\n| tweet_date  | date    |\n| tweet       | varchar |\n+-------------+---------+\n```\ntweet_id is the primary key (column with unique values) for this table.\nEach row of this table contains user_id, tweet_id, tweet_date and tweet.\n\nWrite a solution to find the top 3 trending hashtags in February 2024.\nEach tweet only contains one hashtag.\nReturn the result table ordered by count of hashtag, hashtag in descending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nTweets table:\n```\n+---------+----------+----------------------------------------------+------------+\n| user_id | tweet_id | tweet                                        | tweet_date |\n+---------+----------+----------------------------------------------+------------+\n| 135     | 13       | Enjoying a great start to the day! #HappyDay | 2024-02-01 |\n| 136     | 14       | Another #HappyDay with good vibes!           | 2024-02-03 |\n| 137     | 15       | Productivity peaks! #WorkLife                | 2024-02-04 |\n| 138     | 16       | Exploring new tech frontiers. #TechLife      | 2024-02-04 |\n| 139     | 17       | Gratitude for today's moments. #HappyDay     | 2024-02-05 |\n| 140     | 18       | Innovation drives us. #TechLife              | 2024-02-07 |\n| 141     | 19       | Connecting with nature's serenity. #Nature   | 2024-02-09 |\n+---------+----------+----------------------------------------------+------------+\n```\nOutput:\n```\n+-----------+--------------+\n| hashtag   | hashtag_count|\n+-----------+--------------+\n| #HappyDay | 3            |\n| #TechLife | 2            |\n| #WorkLife | 1            |\n+-----------+--------------+\n```",
+ "source_files": {
+  "sql": "STRING/SQL/MEDIUM/Leetcode_29_July_2024_3087.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Tweets",
+   "py_name": "tweets",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "tweet_id",
+     "type": "INT"
+    },
+    {
+     "name": "tweet_date",
+     "type": "DATE"
+    },
+    {
+     "name": "tweet",
+     "type": "VARCHAR(100)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: tweets\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT REGEXP_SUBSTR(tweet,'#[a-zA-Z0-9]+') as hashtag, COUNT(*) AS hashtag_count\nFROM Tweets\nWHERE DATE_FORMAT(tweet_date,'%Y-%m') ='2024-02'\nGROUP BY 1\nORDER BY 2 DESC, 1 DESC\nLIMIT 3;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT REGEXP_SUBSTR(tweet,'#[a-zA-Z0-9]+') as hashtag, COUNT(*) AS hashtag_count\nFROM Tweets\nWHERE DATE_FORMAT(tweet_date,'%Y-%m') ='2024-02'\nGROUP BY 1\nORDER BY 2 DESC, 1 DESC\nLIMIT 3",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Tweets": [
+     [
+      135,
+      13,
+      "2024-02-01",
+      "Enjoying a great start to the day. #HappyDay"
+     ],
+     [
+      136,
+      14,
+      "2024-02-03",
+      "Another #HappyDay with good "
+     ],
+     [
+      137,
+      15,
+      "2024-02-04",
+      "Productivity peaks! #WorkLife"
+     ],
+     [
+      138,
+      16,
+      "2024-02-04",
+      "Exploring new tech frontiers. #TechLife"
+     ],
+     [
+      139,
+      17,
+      "2024-02-05",
+      "Gratitude for today's moments. #HappyDay"
+     ],
+     [
+      140,
+      18,
+      "2024-02-07",
+      "Innovation drives us. #TechLife"
+     ],
+     [
+      141,
+      19,
+      "2024-02-09",
+      "Connecting with nature's serenity. #Nature"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "hashtag",
+     "hashtag_count"
+    ],
+    "rows": [
+     [
+      "#HappyDay",
+      3
+     ],
+     [
+      "#TechLife",
+      2
+     ],
+     [
+      "#WorkLife",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "february 2024 boundaries",
+   "kind": "edge",
+   "data": {
+    "Tweets": [
+     [
+      1,
+      1,
+      "2024-01-31",
+      "x #Jan"
+     ],
+     [
+      1,
+      2,
+      "2024-02-01",
+      "x #First"
+     ],
+     [
+      1,
+      3,
+      "2024-02-29",
+      "x #Leap"
+     ],
+     [
+      1,
+      4,
+      "2024-03-01",
+      "x #Mar"
+     ],
+     [
+      1,
+      5,
+      "2023-02-10",
+      "x #Old"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "hashtag",
+     "hashtag_count"
+    ],
+    "rows": [
+     [
+      "#Leap",
+      1
+     ],
+     [
+      "#First",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ties broken by hashtag descending and cut to 3",
+   "kind": "edge",
+   "data": {
+    "Tweets": [
+     [
+      1,
+      1,
+      "2024-02-02",
+      "#Apple"
+     ],
+     [
+      1,
+      2,
+      "2024-02-02",
+      "#Mango"
+     ],
+     [
+      1,
+      3,
+      "2024-02-02",
+      "#Zebra"
+     ],
+     [
+      1,
+      4,
+      "2024-02-02",
+      "#Banana"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "hashtag",
+     "hashtag_count"
+    ],
+    "rows": [
+     [
+      "#Zebra",
+      1
+     ],
+     [
+      "#Mango",
+      1
+     ],
+     [
+      "#Banana",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "hashtag in the middle followed by punctuation",
+   "kind": "edge",
+   "data": {
+    "Tweets": [
+     [
+      1,
+      1,
+      "2024-02-02",
+      "Loving #Sun, today"
+     ],
+     [
+      2,
+      2,
+      "2024-02-03",
+      "#Sun! again"
+     ],
+     [
+      3,
+      3,
+      "2024-02-04",
+      "the #Sun."
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "hashtag",
+     "hashtag_count"
+    ],
+    "rows": [
+     [
+      "#Sun",
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Tweets: 7 rows in the file, 7 in the statement; only in statement [[135.0, 13.0, '2024-02-01', 'Enjoying a great start to the day! #HappyDay'], [136.0, 14.0, '2024-02-03', 'Another #HappyDay with good vibes!']], only in file [[135.0, 13.0, '2024-02-01', 'Enjoying a great start to the day. #HappyDay'], [136.0, 14.0, '2024-02-03', 'Another #HappyDay with good']]"
+ ]
+}

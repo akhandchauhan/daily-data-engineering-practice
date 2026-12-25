@@ -1,0 +1,438 @@
+{
+ "id": "lc-3230",
+ "number": 3230,
+ "title": "Customer Purchasing Behavior Analysis",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Transactions\n```\n+------------------+---------+\n| Column Name      | Type    |\n+------------------+---------+\n| transaction_id   | int     |\n| customer_id      | int     |\n| product_id       | int     |\n| transaction_date | date    |\n| amount           | decimal |\n+------------------+---------+\n```\ntransaction_id is the unique identifier for this table.\nEach row of this table contains information about a transaction, including the\ncustomer ID, product ID, date, and amount spent.\n\nTable: Products\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| product_id  | int     |\n| category    | varchar |\n| price       | decimal |\n+-------------+---------+\n```\nproduct_id is the unique identifier for this table.\nEach row of this table contains information about a product, including its category and price.\n\nWrite a solution to analyze customer purchasing behavior. For each customer, calculate:\nThe total amount spent.\nThe number of transactions.\nThe number of unique product categories purchased.\nThe average amount spent.\nThe most frequently purchased product category (if there is a tie, choose the one with the most\nrecent transaction).\nA loyalty score defined as: (Number of transactions * 10) + (Total amount spent / 100).\nRound total_amount, avg_transaction_amount, and loyalty_score to 2 decimal places.\nReturn the result table ordered by loyalty_score in descending order, then by customer_id\nin ascending order.\nThe query result format is in the following example.\n\nExample:\nInput:\nTransactions table:\n```\n+----------------+-------------+------------+------------------+--------+\n| transaction_id | customer_id | product_id | transaction_date | amount |\n+----------------+-------------+------------+------------------+--------+\n| 1              | 101         | 1          | 2023-01-01       | 100.00 |\n| 2              | 101         | 2          | 2023-01-15       | 150.00 |\n| 3              | 102         | 1          | 2023-01-01       | 100.00 |\n| 4              | 102         | 3          | 2023-01-22       | 200.00 |\n| 5              | 101         | 3          | 2023-02-10       | 200.00 |\n+----------------+-------------+------------+------------------+--------+\n```\nProducts table\n```\n+------------+----------+--------+\n| product_id | category | price  |\n+------------+----------+--------+\n| 1          | A        | 100.00 |\n| 2          | B        | 150.00 |\n| 3          | C        | 200.00 |\n+------------+----------+--------+\n```\nOutput:\n```\n+-------------+--------------+-------------------+-------------------+------------------------+--------------+---------------+\n| customer_id | total_amount | transaction_count | unique_categories | avg_transaction_amount | top_category | loyalty_score |\n+-------------+--------------+-------------------+-------------------+------------------------+--------------+---------------+\n| 101         | 450.00       | 3                 | 3                 | 150.00                 | C            | 34.50         |\n| 102         | 300.00       | 2                 | 2                 | 150.00                 | C            | 23.00         |\n+-------------+--------------+-------------------+-------------------+------------------------+--------------+---------------+\n```\nExplanation:\nFor customer 101:\nTotal amount spent: 100.00 + 150.00 + 200.00 = 450.00\nNumber of transactions: 3\nUnique categories: A, B, C (3 categories)\nAverage transaction amount: 450.00 / 3 = 150.00\nTop category: C (Customer 101 made 1 purchase each in categories A, B, and C.\nSince the count is the same for all categories, we choose the most recent transaction,\nwhich is category C on 2023-02-10)\nLoyalty score: (3 * 10) + (450.00 / 100) = 34.50\nFor customer 102:\nTotal amount spent: 100.00 + 200.00 = 300.00\nNumber of transactions: 2\nUnique categories: A, C (2 categories)\nAverage transaction amount: 300.00 / 2 = 150.00\nTop category: C (Customer 102 made 1 purchase each in categories A and C. Since the\ncount is the same for both categories, we choose the most recent transaction, which is\ncategory C on 2023-01-22)\nLoyalty score: (2 * 10) + (300.00 / 100) = 23.00\nNote: The output is ordered by loyalty_score in descending order, then by customer_id in\nascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_28_Feb_2025_3230.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_16_Dec_2026_3230.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Transactions",
+   "py_name": "transactions",
+   "columns": [
+    {
+     "name": "transaction_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "transaction_date",
+     "type": "DATE"
+    },
+    {
+     "name": "amount",
+     "type": "DECIMAL(10,2)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Products",
+   "py_name": "products",
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "category",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "price",
+     "type": "DECIMAL(10,2)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: transactions, products\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- improve: SUM(price) -> SUM(t.amount), price is the list price, amount is what was spent (201: 330.00 vs 300.00)\n-- improve: COUNT(DISTINCT t.product_id) counts products, not categories -> COUNT(DISTINCT p.category) (201: 3 vs 2)\n-- improve: rnk orders by transaction_date only, ignores category frequency -> ORDER BY COUNT(*) DESC, MAX(transaction_date) DESC per category (201: B vs A)\n-- improve: total_amount unrounded, unnamed COUNT col, SELECT * leaks rnk/category, no ORDER BY loyalty_score DESC, customer_id\nWITH rnk_cte as(\n    SELECT customer_id,\n           category, \n           ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY transaction_date DESC) AS rnk\n    FROM transactions t \n    JOIN Products p \n    ON t.product_id = p.product_id\n),\nagg_cte as(\n    SELECT customer_id ,\n        SUM(price) as total_amount ,\n        COUNT(transaction_id),\n        COUNT(DISTINCT t.product_id) as unique_categories ,\n        ROUND(SUM(price)/COUNT(transaction_id), 2) AS avg_transaction_amount ,\n        ROUND((COUNT(transaction_id) * 10) + (SUM(price) / 100), 2) as loyality_score\n    FROM transactions t \n    JOIN Products p \n    ON t.product_id = p.product_id\n    GROUP BY customer_id\n)\nSELECT *\nFROM agg_cte \nJOIN rnk_cte\nUSING (customer_id)\nWHERE rnk =1 ;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte AS (\n    SELECT t.*, p.category, COUNT(*) OVER(PARTITION BY customer_id, category) AS cnt\n    FROM Transactions AS t\n    LEFT JOIN Products AS p\n    ON t.product_id = p.product_id\n),\ncte2 AS (\n    SELECT *, ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY cnt DESC, transaction_date DESC) \n    AS rnk\n    FROM cte\n)\nSELECT customer_id, ROUND(SUM(amount),2) AS total_amount, COUNT(transaction_id) AS transaction_count,\nCOUNT(DISTINCT category) AS unique_categories, ROUND(SUM(amount)/COUNT(transaction_id),2) AS \navg_transaction_amount, MAX(CASE WHEN rnk = 1 THEN category ELSE NULL END) AS top_category,\nROUND((COUNT(transaction_id) * 10) + (SUM(amount)/100),2) AS loyalty_score\nFROM cte2\nGROUP BY customer_id\nORDER BY loyalty_score DESC, customer_id;"
+   },
+   {
+    "label": "m3",
+    "code": "-- improve: RANK() -> ROW_NUMBER(), a tie on count and date returns the customer twice (202 returned 2 rows)\nWITH joined_data AS (\n    SELECT t.customer_id,t.transaction_id,t.transaction_date,t.amount, p.category\n    FROM Transactions t\n    JOIN Products p \n    ON t.product_id = p.product_id\n),\ncustomer_summary AS (\n    SELECT \n        customer_id, ROUND(SUM(amount), 2) AS total_amount,\n        COUNT(*) AS transaction_count, COUNT(DISTINCT category) AS unique_categories,\n        ROUND(AVG(amount), 2) AS avg_transaction_amount,\n        ROUND((COUNT(*) * 10) + (SUM(amount) / 100), 2) AS loyalty_score\n    FROM joined_data\n    GROUP BY customer_id\n),\ncategory_rank AS (\n    SELECT customer_id, category,COUNT(*) AS category_count,\n        MAX(transaction_date) AS last_transaction_date,\n        RANK() OVER (\n            PARTITION BY customer_id \n            ORDER BY COUNT(*) DESC, MAX(transaction_date) DESC\n        ) AS rnk\n    FROM joined_data\n    GROUP BY customer_id, category\n),\ntop_categories AS (\n    SELECT customer_id, category AS top_category\n    FROM category_rank\n    WHERE rnk = 1\n)\nSELECT \n    cs.customer_id,cs.total_amount,cs.transaction_count,cs.unique_categories,\n    cs.avg_transaction_amount,tc.top_category,cs.loyalty_score\nFROM customer_summary cs\nJOIN top_categories tc \nON cs.customer_id = tc.customer_id\nORDER BY cs.loyalty_score DESC, cs.customer_id ASC;"
+   },
+   {
+    "label": "m4",
+    "code": "-- m4 16 Dec, 2026\nWITH customer_agg_info AS (\n    SELECT\n        t.customer_id,\n        SUM(t.amount) AS total_amount,\n        COUNT(t.transaction_id) AS transaction_count,\n        COUNT(DISTINCT p.category) AS unique_categories,\n        AVG(t.amount) AS avg_transaction_amount,\n        COUNT(t.transaction_id)*10+(SUM(t.amount)/100) AS loyalty_score\n    FROM \n        Transactions t\n    JOIN \n        products p\n    ON \n        p.product_id=t.product_id\n    GROUP BY \n        t.customer_id\n),\ncustomer_product_info AS (\nSELECT\n    t.customer_id,\n    p.category,\n    ROW_NUMBER() OVER(\n        PARTITION BY t.customer_id\n        ORDER BY COUNT(*) DESC,\n        MAX(t.transaction_date) DESC\n    ) AS customer_category_rank\n    FROM \n        Transactions t\n    JOIN \n        products p\n    ON \n        p.product_id=t.product_id\n    GROUP BY \n        t.customer_id,\n        p.category\n)\nSELECT\n    cai.customer_id,\n    ROUND(cai.total_amount, 2) AS total_amount,\n    cai.transaction_count,\n    cai.unique_categories,\n    ROUND(cai.avg_transaction_amount, 2) AS avg_transaction_amount,\n    cpi.category AS top_category,\n    ROUND(cai.loyalty_score, 2) AS loyalty_score\nFROM \n    customer_agg_info cai\nJOIN \n    customer_product_info cpi\nON \n    cai.customer_id=cpi.customer_id\nWHERE \n    cpi.customer_category_rank=1\nORDER BY \n    loyalty_score DESC,\n    customer_id ;"
+   },
+   {
+    "label": "m5",
+    "code": "-- m5 claude solution (MySQL only: GROUP_CONCAT breaks if a category contains a comma)\nWITH cat AS (\n    SELECT\n        t.customer_id,\n        p.category,\n        COUNT(*) AS cnt,\n        MAX(t.transaction_date) AS last_dt,\n        SUM(t.amount) AS amt\n    FROM\n        Transactions t\n    JOIN\n        Products p\n    ON\n        p.product_id = t.product_id\n    GROUP BY\n        t.customer_id,\n        p.category\n)\nSELECT\n    customer_id,\n    ROUND(SUM(amt), 2) AS total_amount,\n    SUM(cnt) AS transaction_count,\n    COUNT(*) AS unique_categories,\n    ROUND(SUM(amt) / SUM(cnt), 2) AS avg_transaction_amount,\n    SUBSTRING_INDEX(\n        GROUP_CONCAT(category ORDER BY cnt DESC, last_dt DESC),\n        ',', 1\n    ) AS top_category,\n    ROUND(SUM(cnt) * 10 + SUM(amt) / 100, 2) AS loyalty_score\nFROM\n    cat\nGROUP BY\n    customer_id\nORDER BY\n    loyalty_score DESC,\n    customer_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# improve: avg_transaction_amount .round(2) on a float mean is half-even on ties -> mean + 1e-9 before round (204: 2.01 vs expected 2.02)\n# improve: loyalty_score .round(2) has the same tie issue -> (... + 1e-9).round(2) (total 2.50, 1 txn: 10.02 vs expected 10.03)\n# improve: result keeps the merge index (0,3,2,1 order) -> add .reset_index(drop=True) before the column list\ntransactions['transaction_date'] = pd.to_datetime(transactions['transaction_date'])\n\nmerged_df = (\n    transactions.merge(products, how='inner', on='product_id')\n    .groupby(\"customer_id\", as_index=False).agg(\n        total_amount=('amount', 'sum'),\n        transaction_count=('transaction_id', 'count'),\n        unique_categories=('category', 'nunique'),\n        avg_transaction_amount=('amount', 'mean')   \n    )\n)\n\nproduct_categories_df = (\n    transactions.merge(products, how='inner', on='product_id')\n    .groupby(['customer_id','category'], as_index=False).agg(\n        product_cnt=('transaction_id','count'),\n        max_transaction_dt=('transaction_date','max')\n    )\n    .sort_values(['product_cnt', 'max_transaction_dt'], ascending=[False, False])\n    .assign(\n        product_rank = lambda d: d.groupby(\"customer_id\").cumcount()+1\n    )\n    .loc[lambda d: d['product_rank']==1]\n    .rename(columns ={'category':'top_category'})\n    [['customer_id', 'top_category']]\n)\n\nproduct_customer_df = (\n    product_categories_df.merge(merged_df, how='inner', on='customer_id')\n    .assign(\n        loyalty_score = lambda d: ((d['transaction_count']*10)+(d['total_amount']/100)).round(2)\n    )\n    .round({'total_amount':2, 'avg_transaction_amount':2})\n    .sort_values(by=['loyalty_score', 'customer_id'], ascending=[False, True])\n    [['customer_id', 'total_amount', 'transaction_count', 'unique_categories', 'avg_transaction_amount', 'top_category', 'loyalty_score']]\n    \n)\nprint(product_customer_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte AS (\n    SELECT t.*, p.category, COUNT(*) OVER(PARTITION BY customer_id, category) AS cnt\n    FROM Transactions AS t\n    LEFT JOIN Products AS p\n    ON t.product_id = p.product_id\n),\ncte2 AS (\n    SELECT *, ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY cnt DESC, transaction_date DESC)\n    AS rnk\n    FROM cte\n)\nSELECT customer_id, ROUND(SUM(amount),2) AS total_amount, COUNT(transaction_id) AS transaction_count,\nCOUNT(DISTINCT category) AS unique_categories, ROUND(SUM(amount)/COUNT(transaction_id),2) AS\navg_transaction_amount, MAX(CASE WHEN rnk = 1 THEN category ELSE NULL END) AS top_category,\nROUND((COUNT(transaction_id) * 10) + (SUM(amount)/100),2) AS loyalty_score\nFROM cte2\nGROUP BY customer_id\nORDER BY loyalty_score DESC, customer_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      101,
+      1,
+      "2023-01-01",
+      100
+     ],
+     [
+      2,
+      101,
+      2,
+      "2023-01-15",
+      150
+     ],
+     [
+      3,
+      102,
+      1,
+      "2023-01-01",
+      100
+     ],
+     [
+      4,
+      102,
+      3,
+      "2023-01-22",
+      200
+     ],
+     [
+      5,
+      101,
+      3,
+      "2023-02-10",
+      200
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "A",
+      100
+     ],
+     [
+      2,
+      "B",
+      150
+     ],
+     [
+      3,
+      "C",
+      200
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "total_amount",
+     "transaction_count",
+     "unique_categories",
+     "avg_transaction_amount",
+     "top_category",
+     "loyalty_score"
+    ],
+    "rows": [
+     [
+      101,
+      450,
+      3,
+      3,
+      150,
+      "C",
+      34.5
+     ],
+     [
+      102,
+      300,
+      2,
+      2,
+      150,
+      "C",
+      23
+     ]
+    ]
+   }
+  },
+  {
+   "name": "most frequent category beats most recent",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      1,
+      1,
+      "2023-01-01",
+      10
+     ],
+     [
+      2,
+      1,
+      1,
+      "2023-01-02",
+      10
+     ],
+     [
+      3,
+      1,
+      2,
+      "2023-03-01",
+      10
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "A",
+      1
+     ],
+     [
+      2,
+      "B",
+      1
+     ],
+     [
+      3,
+      "C",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "total_amount",
+     "transaction_count",
+     "unique_categories",
+     "avg_transaction_amount",
+     "top_category",
+     "loyalty_score"
+    ],
+    "rows": [
+     [
+      1,
+      30,
+      3,
+      2,
+      10,
+      "A",
+      30.3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "category tie uses latest transaction",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      1,
+      1,
+      "2023-01-01",
+      10
+     ],
+     [
+      2,
+      1,
+      1,
+      "2023-05-01",
+      10
+     ],
+     [
+      3,
+      1,
+      2,
+      "2023-02-01",
+      10
+     ],
+     [
+      4,
+      1,
+      2,
+      "2023-03-01",
+      10
+     ],
+     [
+      5,
+      1,
+      3,
+      "2023-06-01",
+      10
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "A",
+      1
+     ],
+     [
+      2,
+      "B",
+      1
+     ],
+     [
+      3,
+      "C",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "total_amount",
+     "transaction_count",
+     "unique_categories",
+     "avg_transaction_amount",
+     "top_category",
+     "loyalty_score"
+    ],
+    "rows": [
+     [
+      1,
+      50,
+      5,
+      3,
+      10,
+      "A",
+      50.5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal loyalty score ordered by customer id and rounding",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      9,
+      1,
+      "2023-01-01",
+      10.01
+     ],
+     [
+      2,
+      9,
+      2,
+      "2023-01-02",
+      10.0
+     ],
+     [
+      3,
+      9,
+      3,
+      "2023-01-03",
+      10.0
+     ],
+     [
+      4,
+      3,
+      1,
+      "2023-01-01",
+      10.01
+     ],
+     [
+      5,
+      3,
+      1,
+      "2023-01-02",
+      10.0
+     ],
+     [
+      6,
+      3,
+      1,
+      "2023-01-03",
+      10.0
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "A",
+      1
+     ],
+     [
+      2,
+      "B",
+      1
+     ],
+     [
+      3,
+      "C",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "total_amount",
+     "transaction_count",
+     "unique_categories",
+     "avg_transaction_amount",
+     "top_category",
+     "loyalty_score"
+    ],
+    "rows": [
+     [
+      3,
+      30.01,
+      3,
+      1,
+      10,
+      "A",
+      30.3
+     ],
+     [
+      9,
+      30.01,
+      3,
+      3,
+      10,
+      "C",
+      30.3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

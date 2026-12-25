@@ -1,0 +1,402 @@
+{
+ "id": "lc-1384",
+ "number": 1384,
+ "title": "Total Sales Amount by Year",
+ "topic": "RECURSIVE_CTE",
+ "difficulty": "Hard",
+ "statement_md": "Table: Product\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| product_id    | int     |\n| product_name  | varchar |\n+---------------+---------+\n```\nproduct_id is the primary key for this table.\nproduct_name is the name of the product.\n\nTable: Sales\n```\n+---------------------+---------+\n| Column Name         | Type    |\n+---------------------+---------+\n| product_id          | int     |\n| period_start        | date    |\n| period_end          | date    |\n| average_daily_sales | int     |\n+---------------------+---------+\n```\nproduct_id is the primary key for this table.\nperiod_start and period_end indicates the start and end date for sales period,\nboth dates are inclusive.\nThe average_daily_sales column holds the average daily sales amount of the\nitems for the period.\n\nWrite an SQL query to report the Total sales amount of each item for each year,\nwith corresponding product name, product_id, product_name and report_year.\nDates of the sales years are between 2018 to 2020. Return the result\ntable ordered by product_id  and report_year.\n\nProduct table:\n```\n+------------+--------------+\n| product_id | product_name |\n+------------+--------------+\n| 1          | LC Phone     |\n| 2          | LC T-Shirt   |\n| 3          | LC Keychain  |\n+------------+--------------+\n```\nSales table:\n```\n+------------+--------------+-------------+---------------------+\n| product_id | period_start | period_end  | average_daily_sales |\n+------------+--------------+-------------+---------------------+\n| 1          | 2019-01-25   | 2019-02-28  | 100                 |\n| 2          | 2018-12-01   | 2020-01-01  | 10                  |\n| 3          | 2019-12-01   | 2020-01-31  | 1                   |\n+------------+--------------+-------------+---------------------+\n```\nResult table:\n```\n+------------+--------------+-------------+--------------+\n| product_id | product_name | report_year | total_amount |\n+------------+--------------+-------------+--------------+\n| 1          | LC Phone     |    2019     | 3500         |\n| 2          | LC T-Shirt   |    2018     | 310          |\n| 2          | LC T-Shirt   |    2019     | 3650         |\n| 2          | LC T-Shirt   |    2020     | 10           |\n| 3          | LC Keychain  |    2019     | 31           |\n| 3          | LC Keychain  |    2020     | 31           |\n+------------+--------------+-------------+--------------+\n```\nLC Phone was sold for the period of 2019-01-25 to 2019-02-28, and there\nare 35 days for this period. Total amount 35*100 = 3500.\nLC T-shirt was sold for the period of 2018-12-01 to 2020-01-01,\nand there are 31, 365, 1 days for years 2018, 2019 and 2020 respectively.\nLC Keychain was sold for the period of 2019-12-01 to 2020-01-31, and there\nare 31, 31 days for years 2019 and 2020 respectively.",
+ "source_files": {
+  "sql": "RECURSIVE_CTE/SQL/HARD/Leetcode_27_May_2025_1384.sql",
+  "pandas": "RECURSIVE_CTE/PANDAS/HARD/Leetcode_20_April_2026_1384.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Product",
+   "py_name": "product",
+   "primary_key": [
+    "product_id"
+   ],
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_name",
+     "type": "VARCHAR(100)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Sales",
+   "py_name": "sales",
+   "primary_key": [
+    "product_id",
+    "period_start",
+    "period_end"
+   ],
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "period_start",
+     "type": "DATE"
+    },
+    {
+     "name": "period_end",
+     "type": "DATE"
+    },
+    {
+     "name": "average_daily_sales",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: product, sales\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "-- m1 not working = dont consider in evaluation\nWITH RECURSIVE cte as(\n    SELECT product_id, year(period_start) as first_year,year(period_end) as last_year\n    FROM Sales\n    UNION ALL\n    SELECT product_id, first_year+1,last_year\n    FROM cte\n    WHERE first_year < last_year\n)\nSELECT c.product_id, p.product_name,c.first_year as report_year,\n    DATEDIFF(period_end,period_start) * average_daily_sales\nFROM cte as c \nJOIN Product as p \nON c.product_id = p.product_id\nJOIN sales as s \nON c.product_id = s.product_id;"
+   },
+   {
+    "label": "m2",
+    "code": "-- m2 ankit bansal\nWITH RECURSIVE cte AS (\n    SELECT \n        product_id,\n        period_start AS curr_date,\n        period_end\n    FROM sales\n    UNION ALL\n    SELECT \n        product_id,\n        DATE_ADD(curr_date, INTERVAL 1 DAY),\n        period_end\n    FROM cte\n    WHERE curr_date < period_end\n)\nSELECT\n    p.product_id,\n    p.product_name,\n    YEAR(c.curr_date) AS reporting_year,\n    SUM(s.average_daily_sales) AS total_amount\n\nFROM Product p \nLEFT JOIN cte c \n    ON p.product_id = c.product_id\nLEFT JOIN sales s \n    ON s.product_id = c.product_id\n   AND c.curr_date BETWEEN s.period_start AND s.period_end\nGROUP BY \n    p.product_id,\n    p.product_name,\n    YEAR(c.curr_date)\nORDER BY \n    p.product_id,\n    reporting_year;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH RECURSIVE product_cte AS (\n    SELECT \n        product_id,\n        YEAR(period_start) AS start_year,\n        YEAR(period_end) AS end_year\n    FROM Sales\n    UNION ALL \n    SELECT \n        product_id, \n        start_year + 1,\n        end_year\n    FROM product_cte \n    WHERE start_year < end_year\n)\nSELECT \n    p.product_id,\n    p.product_name,\n    pc.start_year AS report_year,\n    s.average_daily_sales * \n    CASE \n        -- same year\n        WHEN pc.start_year = YEAR(s.period_start) \n         AND pc.start_year = YEAR(s.period_end)\n        THEN DATEDIFF(s.period_end, s.period_start) + 1\n        -- first year\n        WHEN pc.start_year = YEAR(s.period_start)\n        THEN DATEDIFF(\n                STR_TO_DATE(CONCAT(pc.start_year,'-12-31'), '%Y-%m-%d'),\n                s.period_start\n             ) + 1\n        -- middle year\n        WHEN pc.start_year != YEAR(s.period_start) \n         AND pc.start_year != YEAR(s.period_end)\n        THEN \n            CASE \n                WHEN (pc.start_year % 4 = 0 AND pc.start_year % 100 != 0) \n                     OR (pc.start_year % 400 = 0)\n                THEN 366\n                ELSE 365\n            END\n        -- last year\n        WHEN pc.start_year = YEAR(s.period_end)\n        THEN DATEDIFF(\n                s.period_end,\n                STR_TO_DATE(CONCAT(pc.start_year,'-01-01'), '%Y-%m-%d')\n             ) + 1\n    END AS total_amount\nFROM Product p \nLEFT JOIN product_cte pc \n    ON p.product_id = pc.product_id\nLEFT JOIN Sales s\n    ON p.product_id = s.product_id\nORDER BY p.product_id,\n         pc.start_year;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH RECURSIVE years AS (\n    SELECT product_id,\n           YEAR(period_start) AS yr,\n           YEAR(period_end) AS end_yr,\n           period_start,\n           period_end,\n           average_daily_sales\n    FROM Sales\n    UNION ALL\n    SELECT product_id,\n           yr + 1,\n           end_yr,\n           period_start,\n           period_end,\n           average_daily_sales\n    FROM years\n    WHERE yr < end_yr\n)\nSELECT \n    y.product_id,\n    p.product_name,\n    y.yr AS report_year,\n    (\n        DATEDIFF(\n            LEAST(y.period_end, STR_TO_DATE(CONCAT(y.yr,'-12-31'), '%Y-%m-%d')),\n            GREATEST(y.period_start, STR_TO_DATE(CONCAT(y.yr,'-01-01'), '%Y-%m-%d'))\n        ) + 1\n    ) * y.average_daily_sales AS total_amount\n\nFROM years y\nJOIN Product p\nON y.product_id = p.product_id\nORDER BY y.product_id, report_year;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# m1 chatgpt sol\n\n# Merge product name\ndf = sales.merge(product, on=\"product_id\")\n\nresult = []\n\nfor _, row in df.iterrows():\n    start = row['period_start']\n    end = row['period_end']\n    \n    for year in range(start.year, end.year + 1):\n        \n        # year boundaries\n        year_start = pd.Timestamp(f\"{year}-01-01\")\n        year_end = pd.Timestamp(f\"{year}-12-31\")\n        \n        # overlap range\n        actual_start = max(start, year_start)\n        actual_end = min(end, year_end)\n        \n        # compute days\n        days = (actual_end - actual_start).days + 1\n        \n        total = days * row['average_daily_sales']\n        \n        result.append([\n            row['product_id'],\n            row['product_name'],\n            year,\n            total\n        ])\n# Final DataFrame\nres_df = pd.DataFrame(result, columns=[\n    \"product_id\", \"product_name\", \"report_year\", \"total_amount\"\n])\n\nres_df = res_df.sort_values([\"product_id\", \"report_year\"])\n\nprint(res_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH RECURSIVE years AS (\n    SELECT product_id, period_start, period_end, average_daily_sales, YEAR(period_start) AS y\n    FROM Sales\n    UNION ALL\n    SELECT product_id, period_start, period_end, average_daily_sales, y + 1\n    FROM years\n    WHERE y < YEAR(period_end)\n)\nSELECT p.product_id, p.product_name, y.y AS report_year,\n       SUM((DATEDIFF(LEAST(y.period_end, MAKEDATE(y.y + 1, 1) - INTERVAL 1 DAY),\n                     GREATEST(y.period_start, MAKEDATE(y.y, 1))) + 1) * y.average_daily_sales) AS total_amount\nFROM years y\nJOIN Product p ON p.product_id = y.product_id\nGROUP BY p.product_id, p.product_name, y.y\nORDER BY p.product_id, report_year",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Product": [
+     [
+      1,
+      "LC Phone"
+     ],
+     [
+      2,
+      "LC T-Shirt"
+     ],
+     [
+      3,
+      "LC Keychain"
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      "2019-01-25",
+      "2019-02-28",
+      100
+     ],
+     [
+      2,
+      "2018-12-01",
+      "2020-01-01",
+      10
+     ],
+     [
+      3,
+      "2019-12-01",
+      "2020-01-31",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "product_name",
+     "report_year",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      1,
+      "LC Phone",
+      2019,
+      3500
+     ],
+     [
+      2,
+      "LC T-Shirt",
+      2018,
+      310
+     ],
+     [
+      2,
+      "LC T-Shirt",
+      2019,
+      3650
+     ],
+     [
+      2,
+      "LC T-Shirt",
+      2020,
+      10
+     ],
+     [
+      3,
+      "LC Keychain",
+      2019,
+      31
+     ],
+     [
+      3,
+      "LC Keychain",
+      2020,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single day periods on year boundaries",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "P1"
+     ],
+     [
+      2,
+      "P2"
+     ],
+     [
+      3,
+      "P3"
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      "2018-12-31",
+      "2018-12-31",
+      5
+     ],
+     [
+      2,
+      "2019-01-01",
+      "2019-01-01",
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "product_name",
+     "report_year",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      1,
+      "P1",
+      2018,
+      5
+     ],
+     [
+      2,
+      "P2",
+      2019,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "two day period across new year",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "P1"
+     ],
+     [
+      2,
+      "P2"
+     ],
+     [
+      3,
+      "P3"
+     ]
+    ],
+    "Sales": [
+     [
+      3,
+      "2019-12-31",
+      "2020-01-01",
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "product_name",
+     "report_year",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      3,
+      "P3",
+      2019,
+      4
+     ],
+     [
+      3,
+      "P3",
+      2020,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "leap year 2020 has 366 days",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "P1"
+     ],
+     [
+      2,
+      "P2"
+     ],
+     [
+      3,
+      "P3"
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      "2020-01-01",
+      "2020-12-31",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "product_name",
+     "report_year",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      1,
+      "P1",
+      2020,
+      366
+     ]
+    ]
+   }
+  },
+  {
+   "name": "whole range with products listed in order",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "P1"
+     ],
+     [
+      2,
+      "P2"
+     ],
+     [
+      3,
+      "P3"
+     ]
+    ],
+    "Sales": [
+     [
+      3,
+      "2018-01-01",
+      "2020-12-31",
+      2
+     ],
+     [
+      1,
+      "2019-06-15",
+      "2019-06-20",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "product_name",
+     "report_year",
+     "total_amount"
+    ],
+    "rows": [
+     [
+      1,
+      "P1",
+      2019,
+      60
+     ],
+     [
+      3,
+      "P3",
+      2018,
+      730
+     ],
+     [
+      3,
+      "P3",
+      2019,
+      730
+     ],
+     [
+      3,
+      "P3",
+      2020,
+      732
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's methods return a NULL year for a product without sales, or need more than the sample to be right",
+  "Sales.period_start is varchar in the original statement and SQL file; made a date like period_end, as in the notebook"
+ ]
+}

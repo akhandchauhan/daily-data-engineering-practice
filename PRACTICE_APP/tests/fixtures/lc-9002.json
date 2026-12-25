@@ -1,0 +1,161 @@
+{
+ "id": "lc-9002",
+ "number": 9002,
+ "title": "Bonus Below 1000",
+ "topic": "FIXTURE",
+ "difficulty": "Easy",
+ "statement_md": "Report the name and bonus of each employee with a bonus less than 1000 or none.",
+ "source_files": {},
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Employee",
+   "py_name": "employee",
+   "columns": [
+    {
+     "name": "empId",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "bonus",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT name, bonus FROM Employee WHERE bonus < 1000 OR bonus IS NULL"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "employee[(employee['bonus'] < 1000) | employee['bonus'].isna()][['name', 'bonus']]"
+   }
+  ]
+ },
+ "reference_sql": "SELECT name, bonus FROM Employee WHERE bonus < 1000 OR bonus IS NULL",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "John",
+      500
+     ],
+     [
+      2,
+      "Dan",
+      null
+     ],
+     [
+      3,
+      "Brad",
+      1000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "name",
+     "bonus"
+    ],
+    "rows": [
+     [
+      "John",
+      500
+     ],
+     [
+      "Dan",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all bonuses are NULL",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "A",
+      null
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "name",
+     "bonus"
+    ],
+    "rows": [
+     [
+      "A",
+      null
+     ],
+     [
+      null,
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no NULL at all",
+   "kind": "edge",
+   "data": {
+    "Employee": [
+     [
+      1,
+      "A",
+      0
+     ],
+     [
+      2,
+      "B",
+      999
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "name",
+     "bonus"
+    ],
+    "rows": [
+     [
+      "A",
+      0
+     ],
+     [
+      "B",
+      999
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

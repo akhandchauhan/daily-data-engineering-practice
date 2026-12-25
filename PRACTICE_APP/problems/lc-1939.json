@@ -1,0 +1,359 @@
+{
+ "id": "lc-1939",
+ "number": 1939,
+ "title": "Users That Actively Request Confirmation Messages",
+ "topic": "JOIN/INNER",
+ "difficulty": "Easy",
+ "statement_md": "Table: Signups\n```\n+----------------+----------+\n| Column Name    | Type     |\n+----------------+----------+\n| user_id        | int      |\n| time_stamp     | datetime |\n+----------------+----------+\n```\nuser_id is the column with unique values for this table.\nEach row contains information about the signup time for the user with ID user_id.\n\nTable: Confirmations\n```\n+---------------+----------+\n| Column Name    | Type     |\n+----------------+----------+\n| user_id        | int      |\n| time_stamp     | datetime |\n| action         | ENUM     |\n+----------------+----------+\n```\n(user_id, time_stamp) is the primary key (combination of columns with unique values) for this table.\nuser_id is a foreign key (reference column) to the Signups table.\naction is an ENUM (category) of the type ('confirmed', 'timeout')\nEach row of this table indicates that the user with ID user_id requested a confirmation message at\ntime_stamp and that confirmation message was either confirmed ('confirmed') or expired without confirming ('timeout').\n\nWrite a solution to find the IDs of the users that requested a confirmation message twice within a 24-hour window.\nTwo messages exactly 24 hours apart are considered to be within the window. The action does not affect the answer,\nonly the request time.\n\nInput:\nSignups table:\n```\n+---------+---------------------+\n| user_id | time_stamp          |\n+---------+---------------------+\n| 3       | 2020-03-21 10:16:13 |\n| 7       | 2020-01-04 13:57:59 |\n| 2       | 2020-07-29 23:09:44 |\n| 6       | 2020-12-09 10:39:37 |\n+---------+---------------------+\n```\nConfirmations table:\n```\n+---------+---------------------+-----------+\n| user_id | time_stamp          | action    |\n+---------+---------------------+-----------+\n| 3       | 2021-01-06 03:30:46 | timeout   |\n| 3       | 2021-01-06 03:37:45 | timeout   |\n| 7       | 2021-06-12 11:57:29 | confirmed |\n| 7       | 2021-06-13 11:57:30 | confirmed |\n| 2       | 2021-01-22 00:00:00 | confirmed |\n| 2       | 2021-01-23 00:00:00 | timeout   |\n| 6       | 2021-10-23 14:14:14 | confirmed |\n| 6       | 2021-10-24 14:14:13 | timeout   |\n+---------+---------------------+-----------+\n```\nOutput:\n```\n+---------+\n| user_id |\n+---------+\n| 2       |\n| 3       |\n| 6       |\n+---------+\n```\nExplanation:\nUser 2 requested two messages within exactly 24 hours of each other, so we include them.\nUser 3 requested two messages within 6 minutes and 59 seconds of each other, so we include them.\nUser 6 requested two messages within 23 hours, 59 minutes, and 59 seconds of each other, so we include them.\nUser 7 requested two messages within 24 hours and 1 second of each other, so we exclude them from the answer.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/EASY/Leetcode_18_April_2026_1939.sql",
+  "pandas": "JOIN/INNER/PANDAS/EASY/Leetcode_18_April_2026_1939.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Signups",
+   "py_name": "signups",
+   "primary_key": [
+    "user_id"
+   ],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "time_stamp",
+     "type": "DATETIME"
+    }
+   ]
+  },
+  {
+   "sql_name": "Confirmations",
+   "py_name": "confirmations",
+   "primary_key": [
+    "user_id",
+    "time_stamp"
+   ],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "time_stamp",
+     "type": "DATETIME"
+    },
+    {
+     "name": "action",
+     "type": "ENUM('confirmed','timeout')"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: signups, confirmations\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH user_info AS (\n    SELECT \n            user_id,\n            time_stamp,\n            LEAD(time_stamp) OVER(\n                PARTITION BY user_id\n                ORDER BY time_stamp\n            ) AS next_timestamp\n    FROM Confirmations\n)\nSELECT DISTINCT user_id\nFROM user_info \nWHERE TIMESTAMPDIFF(second, time_stamp, next_timestamp) <= (60 * 60 *24) ;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT DISTINCT c1.user_id\nFROM Confirmations c1 \nJOIN Confirmations c2 \nON c1.user_id = c2.user_id\nAND c1.time_stamp < c2.time_stamp\nWHERE TIMESTAMPDIFF(second, c1.time_stamp, c2.time_stamp) <= (60 * 60 *24) ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = confirmations.copy()\ndf = df.sort_values([['user_id','time_stamp']])\ndf['next_time_stamp'] = df.groupby('user_id')['time_stamp'].shift(-1)\ndf = (\n    df[(df['next_time_stamp'] - df['time_stamp']).dt.total_seconds() <= 86400]\n    [['user_id']]\n    .drop_duplicates()\n)\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df1 = confirmations.copy()\ndf1 = (\n    df1.merge(df1, how = 'cross')\n    .loc[lambda d: (d['user_id_x'] == d['user_id_y']) & \n         (d['time_stamp_y'] > d['time_stamp_x']) &\n         ((d['time_stamp_y'] - d['time_stamp_x']).dt.total_seconds() <= 86400)\n        ]\n    .rename(columns = {'user_id_x':'user_id'})\n    [['user_id']]\n    .drop_duplicates()\n)\n\nprint(df1)"
+   }
+  ]
+ },
+ "reference_sql": "WITH user_info AS (\n    SELECT\n            user_id,\n            time_stamp,\n            LEAD(time_stamp) OVER(\n                PARTITION BY user_id\n                ORDER BY time_stamp\n            ) AS next_timestamp\n    FROM Confirmations\n)\nSELECT DISTINCT user_id\nFROM user_info\nWHERE TIMESTAMPDIFF(second, time_stamp, next_timestamp) <= (60 * 60 *24)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Signups": [
+     [
+      3,
+      "2020-03-21 10:16:13"
+     ],
+     [
+      7,
+      "2020-01-04 13:57:59"
+     ],
+     [
+      2,
+      "2020-07-29 23:09:44"
+     ],
+     [
+      6,
+      "2020-12-09 10:39:37"
+     ]
+    ],
+    "Confirmations": [
+     [
+      3,
+      "2021-01-06 03:30:46",
+      "timeout"
+     ],
+     [
+      3,
+      "2021-01-06 03:37:45",
+      "timeout"
+     ],
+     [
+      7,
+      "2021-06-12 11:57:29",
+      "confirmed"
+     ],
+     [
+      7,
+      "2021-06-13 11:57:30",
+      "confirmed"
+     ],
+     [
+      2,
+      "2021-01-22 00:00:00",
+      "confirmed"
+     ],
+     [
+      2,
+      "2021-01-23 00:00:00",
+      "timeout"
+     ],
+     [
+      6,
+      "2021-10-23 14:14:14",
+      "confirmed"
+     ],
+     [
+      6,
+      "2021-10-24 14:14:13",
+      "timeout"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "name": "close requests are not adjacent in insert order",
+   "kind": "edge",
+   "data": {
+    "Signups": [
+     [
+      1,
+      "2020-01-01 00:00:00"
+     ],
+     [
+      2,
+      "2020-01-01 00:00:00"
+     ],
+     [
+      3,
+      "2020-01-01 00:00:00"
+     ]
+    ],
+    "Confirmations": [
+     [
+      1,
+      "2021-01-01 00:00:00",
+      "timeout"
+     ],
+     [
+      1,
+      "2021-03-01 00:00:00",
+      "timeout"
+     ],
+     [
+      1,
+      "2021-01-01 12:00:00",
+      "timeout"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "three close requests listed once",
+   "kind": "edge",
+   "data": {
+    "Signups": [
+     [
+      1,
+      "2020-01-01 00:00:00"
+     ],
+     [
+      2,
+      "2020-01-01 00:00:00"
+     ],
+     [
+      3,
+      "2020-01-01 00:00:00"
+     ]
+    ],
+    "Confirmations": [
+     [
+      2,
+      "2021-01-01 00:00:00",
+      "timeout"
+     ],
+     [
+      2,
+      "2021-01-01 01:00:00",
+      "confirmed"
+     ],
+     [
+      2,
+      "2021-01-01 02:00:00",
+      "timeout"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "other users requests do not count",
+   "kind": "edge",
+   "data": {
+    "Signups": [
+     [
+      1,
+      "2020-01-01 00:00:00"
+     ],
+     [
+      2,
+      "2020-01-01 00:00:00"
+     ],
+     [
+      3,
+      "2020-01-01 00:00:00"
+     ]
+    ],
+    "Confirmations": [
+     [
+      1,
+      "2021-01-01 00:00:00",
+      "timeout"
+     ],
+     [
+      2,
+      "2021-01-01 00:00:01",
+      "timeout"
+     ],
+     [
+      3,
+      "2021-01-01 00:00:02",
+      "timeout"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "window crosses midnight and year",
+   "kind": "edge",
+   "data": {
+    "Signups": [
+     [
+      1,
+      "2020-01-01 00:00:00"
+     ],
+     [
+      2,
+      "2020-01-01 00:00:00"
+     ],
+     [
+      3,
+      "2020-01-01 00:00:00"
+     ]
+    ],
+    "Confirmations": [
+     [
+      3,
+      "2020-12-31 23:59:59",
+      "timeout"
+     ],
+     [
+      3,
+      "2021-01-01 23:59:59",
+      "timeout"
+     ],
+     [
+      1,
+      "2020-12-31 00:00:00",
+      "timeout"
+     ],
+     [
+      1,
+      "2021-01-01 00:00:01",
+      "timeout"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "no notebook DataFrame with the columns of Signups; py_name is signups"
+ ]
+}

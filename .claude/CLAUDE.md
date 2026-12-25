@@ -92,6 +92,17 @@ DB_CONFIG = {"host": "localhost", "port": 3306, "user": "root", "password": "asd
 
 Days completed: 01–03. Thread map: Days 01–05 Connection & Setup → 06–12 Cursors & SELECT → 13–18 CRUD + Safe Writes → 19–22 Transactions → 23–26 Context Managers + Streaming → 27–30 Batch Inserts + Capstone.
 
+### PRACTICE_APP
+
+Local LeetCode-style runner for the SQL and pandas problems (stdlib Python server, MySQL, pandas). `python PRACTICE_APP/server.py` -> http://localhost:8000. Contract: `PRACTICE_APP/SPEC.md`; usage: `PRACTICE_APP/README.md`.
+
+- `problems/<id>.json` is generated from the `.sql` / `.ipynb` files. After adding or changing a solution file: `python PRACTICE_APP/tools/import_problems.py`, then `python PRACTICE_APP/tools/build_expected.py --all` (edge tests are kept).
+- Never hand-write a test's `expected`; `build_expected.py` fills it from `reference_sql`.
+- `tools/check_problem.py <id>` runs the saved solutions against all tests.
+- SQL runs as the restricted MySQL user `lc_runner` in throwaway `lc_run_*` schemas (one-time: `tools/setup_db.py`).
+- Gitignored, never commit: `config.json`, `data/` (progress, submissions, notes).
+- Tests: `python -m unittest discover -s tests` from `PRACTICE_APP/`.
+
 ## Running Python files (curriculum only)
 
 `PYTHON_MYSQL_DE_V2/` stays as `.py` because it runs from the terminal:

@@ -1,0 +1,225 @@
+{
+ "id": "lc-2159",
+ "number": 2159,
+ "title": "Order Two Columns Independently",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Data\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| first_col   | int  |\n| second_col  | int  |\n+-------------+------+\n```\nThere is no primary key for this table and it may contain duplicates.\n\nWrite an SQL query to independently:\norder first_col in ascending order.\norder second_col in descending order.\nThe query result format is in the following example.\n\nExample 1:\nInput:\nData table:\n```\n+-----------+------------+\n| first_col | second_col |\n+-----------+------------+\n| 4         | 2          |\n| 2         | 3          |\n| 3         | 1          |\n| 1         | 4          |\n+-----------+------------+\n```\nOutput:\n```\n+-----------+------------+\n| first_col | second_col |\n+-----------+------------+\n| 1         | 4          |\n| 2         | 3          |\n| 3         | 2          |\n| 4         | 1          |\n```",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_19_Dec_2024_2159.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_27_March_2025_2159.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Data",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "first_col",
+     "type": "INT"
+    },
+    {
+     "name": "second_col",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte1 AS (\n    SELECT \n        first_col, \n        ROW_NUMBER() OVER (ORDER BY first_col) AS rnk1\n    FROM Data\n),\ncte2 AS (\n    SELECT \n        second_col, \n        ROW_NUMBER() OVER (ORDER BY second_col DESC) AS rnk2\n    FROM Data\n)\nSELECT \n    cte1.first_col, \n    cte2.second_col\nFROM cte1\nJOIN cte2\nON cte1.rnk1 = cte2.rnk2;"
+   },
+   {
+    "label": "m2 (marked wrong in the file)",
+    "code": "-- m2 = wrong query\n\nWITH data_ranking AS (\n    SELECT \n            first_col,\n            second_col,\n            ROW_NUMBER() OVER(ORDER BY first_col) AS first_ranking,\n            ROW_NUMBER() OVER(ORDER BY second_col DESC) AS second_ranking\n    FROM Data \n)\nSELECT first_col,\n        second_col\nFROM data_ranking\nORDER BY first_ranking,\n         second_ranking ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df_first = (\n    df[['first_col']]\n    .sort_values('first_col')\n    .reset_index(drop=True)\n)\n\ndf_first['row_num'] = range(1, len(df_first) + 1)\n\ndf_second = (\n    df[['second_col']]\n    .sort_values('second_col', ascending=False)\n    .reset_index(drop=True)\n)\n\ndf_second['row_num'] = range(1, len(df_second) + 1)\n\nresult = (\n    df_first\n    .merge(df_second, on='row_num')\n    .drop(columns='row_num')\n)\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte1 AS (\n    SELECT\n        first_col,\n        ROW_NUMBER() OVER (ORDER BY first_col) AS rnk1\n    FROM Data\n),\ncte2 AS (\n    SELECT\n        second_col,\n        ROW_NUMBER() OVER (ORDER BY second_col DESC) AS rnk2\n    FROM Data\n)\nSELECT\n    cte1.first_col,\n    cte2.second_col\nFROM cte1\nJOIN cte2\nON cte1.rnk1 = cte2.rnk2\nORDER BY cte1.rnk1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Data": [
+     [
+      4,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      1,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "first_col",
+     "second_col"
+    ],
+    "rows": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "duplicate values are kept",
+   "kind": "edge",
+   "data": {
+    "Data": [
+     [
+      5,
+      5
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      1,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "first_col",
+     "second_col"
+    ],
+    "rows": [
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single row",
+   "kind": "edge",
+   "data": {
+    "Data": [
+     [
+      7,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "first_col",
+     "second_col"
+    ],
+    "rows": [
+     [
+      7,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "negative and multi digit values",
+   "kind": "edge",
+   "data": {
+    "Data": [
+     [
+      10,
+      -5
+     ],
+     [
+      -2,
+      100
+     ],
+     [
+      9,
+      9
+     ],
+     [
+      100,
+      -50
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "first_col",
+     "second_col"
+    ],
+    "rows": [
+     [
+      -2,
+      100
+     ],
+     [
+      9,
+      9
+     ],
+     [
+      10,
+      -5
+     ],
+     [
+      100,
+      -50
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

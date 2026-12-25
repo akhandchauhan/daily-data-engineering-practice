@@ -1,0 +1,294 @@
+{
+ "id": "lc-3089",
+ "number": 3089,
+ "title": "Find Bursty Behavior",
+ "topic": "WINDOW_FUNCTION/CONTINUOUS_FINDING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Posts\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| post_id     | int     |\n| user_id     | int     |\n| post_date   | date    |\n+-------------+---------+\n```\npost_id is the primary key (column with unique values) for this table.\nEach row of this table contains post_id, user_id, and post_date.\n\nWrite a solution to find users who demonstrate bursty behavior in their\nposting patterns during February 2024. Bursty behavior is defined as any\nperiod of 7 consecutive days where a user's posting frequency is at\nleast twice to their average weekly posting frequency for February 2024.\n\nNote: Only include the dates from February 1 to February 28 in your analysis,\nwhich means you should count February as having exactly 4 weeks.\n\nReturn the result table orderd by user_id in ascending order.\n\nPosts table:\n```\n+---------+---------+------------+\n| post_id | user_id | post_date  |\n+---------+---------+------------+\n| 1       | 1       | 2024-02-27 |\n| 2       | 5       | 2024-02-06 |\n| 3       | 3       | 2024-02-25 |\n| 4       | 3       | 2024-02-14 |\n| 5       | 3       | 2024-02-06 |\n| 6       | 2       | 2024-02-25 |\n+---------+---------+------------+\n```\nOutput:\n\n```\n+---------+----------------+------------------+\n| user_id | max_7day_posts | avg_weekly_posts |\n+---------+----------------+------------------+\n| 1       | 1              | 0.2500           |\n| 2       | 1              | 0.2500           |\n| 5       | 1              | 0.2500           |\n+---------+----------------+------------------+\n```\nExplanation:\n\nUser 1: Made only 1 post in February, resulting in an average of 0.25\nposts per week and a max of 1 post in any 7-day period.\nUser 2: Also made just 1 post, with the same average and max 7-day posting\n frequency as User 1.\nUser 5: Like Users 1 and 2, User 5 made only 1 post throughout February,\nleading to the same average and max 7-day posting metrics.\nUser 3: Although User 3 made more posts than the others (3 posts), they\ndid not reach twice the average weekly posts in their consecutive 7-day\n window, so they are not listed in the output.\n\nNote: Output table is ordered by user_id in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/CONTINUOUS_FINDING/SQL/MEDIUM/Leetcode_4_May_2026_3089.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Posts",
+   "py_name": "posts",
+   "primary_key": [
+    "post_id"
+   ],
+   "columns": [
+    {
+     "name": "post_id",
+     "type": "INT"
+    },
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "post_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: posts\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n    post_id,\n    user_id,\n    post_date,\n    FLOOR((DAY(post_date) - 1) / 7) + 1 AS week_no,\n    ROW_NUMBER() OVER(\n        PARTITION BY user_id, FLOOR((DAY(post_date) - 1) / 7) + 1\n        ORDER BY post_date\n    ) AS user_ranked\nFROM Posts\nWHERE post_date >= '2024-02-01' AND\npost_date < '2024-03-01';"
+   },
+   {
+    "label": "m2",
+    "code": "WITH user_post_info AS (\n    SELECT\n        user_id,\n        WEEK(post_date) AS post_date,\n        COUNT(*) AS post_count,\n        MAX(COUNT(*)) OVER(PARTITION BY user_id) AS max_7day_posts\n    FROM Posts\n    WHERE \n        post_date >= '2024-02-01'\n        AND post_date < '2024-03-01'\n    GROUP BY \n        user_id,\n        WEEK(post_date)\n)"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH feb AS (\n    SELECT post_id, user_id, post_date\n    FROM Posts\n    WHERE post_date BETWEEN '2024-02-01' AND '2024-02-28'\n),\nwin AS (\n    SELECT user_id,\n           COUNT(*) OVER (PARTITION BY user_id ORDER BY post_date\n                          RANGE BETWEEN CURRENT ROW AND INTERVAL 6 DAY FOLLOWING) AS in_7_days,\n           COUNT(*) OVER (PARTITION BY user_id) / 4 AS weekly\n    FROM feb\n)\nSELECT user_id, MAX(in_7_days) AS max_7day_posts, MAX(weekly) AS avg_weekly_posts\nFROM win\nGROUP BY user_id\nHAVING max_7day_posts >= 2 * avg_weekly_posts\nORDER BY user_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Posts": [
+     [
+      1,
+      1,
+      "2024-02-27"
+     ],
+     [
+      2,
+      5,
+      "2024-02-06"
+     ],
+     [
+      3,
+      3,
+      "2024-02-25"
+     ],
+     [
+      4,
+      3,
+      "2024-02-14"
+     ],
+     [
+      5,
+      3,
+      "2024-02-06"
+     ],
+     [
+      6,
+      2,
+      "2024-02-25"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "max_7day_posts",
+     "avg_weekly_posts"
+    ],
+    "rows": [
+     [
+      1,
+      1,
+      0.25
+     ],
+     [
+      2,
+      1,
+      0.25
+     ],
+     [
+      5,
+      1,
+      0.25
+     ]
+    ]
+   }
+  },
+  {
+   "name": "seven day window is inclusive",
+   "kind": "edge",
+   "data": {
+    "Posts": [
+     [
+      1,
+      1,
+      "2024-02-01"
+     ],
+     [
+      2,
+      1,
+      "2024-02-07"
+     ],
+     [
+      3,
+      1,
+      "2024-02-15"
+     ],
+     [
+      4,
+      1,
+      "2024-02-22"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "max_7day_posts",
+     "avg_weekly_posts"
+    ],
+    "rows": [
+     [
+      1,
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "eight days apart is not one window",
+   "kind": "edge",
+   "data": {
+    "Posts": [
+     [
+      1,
+      2,
+      "2024-02-01"
+     ],
+     [
+      2,
+      2,
+      "2024-02-09"
+     ],
+     [
+      3,
+      2,
+      "2024-02-17"
+     ],
+     [
+      4,
+      2,
+      "2024-02-25"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "max_7day_posts",
+     "avg_weekly_posts"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "posts on february 29 and outside february ignored",
+   "kind": "edge",
+   "data": {
+    "Posts": [
+     [
+      1,
+      3,
+      "2024-01-31"
+     ],
+     [
+      2,
+      3,
+      "2024-02-28"
+     ],
+     [
+      3,
+      3,
+      "2024-02-29"
+     ],
+     [
+      4,
+      3,
+      "2024-03-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "max_7day_posts",
+     "avg_weekly_posts"
+    ],
+    "rows": [
+     [
+      3,
+      1,
+      0.25
+     ]
+    ]
+   }
+  },
+  {
+   "name": "several posts on one day",
+   "kind": "edge",
+   "data": {
+    "Posts": [
+     [
+      1,
+      4,
+      "2024-02-10"
+     ],
+     [
+      2,
+      4,
+      "2024-02-10"
+     ],
+     [
+      3,
+      4,
+      "2024-02-10"
+     ],
+     [
+      4,
+      1,
+      "2024-02-05"
+     ],
+     [
+      5,
+      1,
+      "2024-02-05"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "max_7day_posts",
+     "avg_weekly_posts"
+    ],
+    "rows": [
+     [
+      1,
+      2,
+      0.5
+     ],
+     [
+      4,
+      3,
+      0.75
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file has no complete solution"
+ ]
+}

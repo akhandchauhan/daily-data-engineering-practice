@@ -1,0 +1,340 @@
+{
+ "id": "lc-1097",
+ "number": 1097,
+ "title": "Game Play Analysis V",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Activity\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| player_id    | int     |\n| device_id    | int     |\n| event_date   | date    |\n| games_played | int     |\n+--------------+---------+\n```\n(player_id, event_date) is the primary key (combination of columns with unique\nvalues) of this table.\nThis table shows the activity of players of some games.\nEach row is a record of a player who logged in and played a number of\ngames (possibly 0) before logging out on someday using some device.\n\nThe install date of a player is the first login day of that player.\n\nWe define day one retention of some date x to be the number of players whose\ninstall date is x and they logged back in on the day right after x,\ndivided by the number of players whose install date is x, rounded to 2 decimal places.\n\nWrite a solution to report for each install date, the number of players that\ninstalled the game on that day, and the day one retention.\nReturn the result table in any order.\nThe result format is in the following example.\n\nInput:\nActivity table:\n```\n+-----------+-----------+------------+--------------+\n| player_id | device_id | event_date | games_played |\n+-----------+-----------+------------+--------------+\n| 1         | 2         | 2016-03-01 | 5            |\n| 1         | 2         | 2016-03-02 | 6            |\n| 2         | 3         | 2017-06-25 | 1            |\n| 3         | 1         | 2016-03-01 | 0            |\n| 3         | 4         | 2016-07-03 | 5            |\n+-----------+-----------+------------+--------------+\n```\n\nOutput:\n```\n+------------+----------+----------------+\n| install_dt | installs | Day1_retention |\n+------------+----------+----------------+\n| 2016-03-01 | 2        | 0.50           |\n| 2017-06-25 | 1        | 0.00           |\n+------------+----------+----------------+\n```\nExplanation:\nPlayer 1 and 3 installed the game on 2016-03-01 but only player 1 logged back\nin on 2016-03-02 so the day 1 retention of 2016-03-01 is 1 / 2 = 0.50\nPlayer 2 installed the game on 2017-06-25 but didn't log back in on 2017-06-26\nso the day 1 retention of 2017-06-25 is 0 / 1 = 0.00",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_5_Nov_2024_1097.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Activity",
+   "py_name": "activity",
+   "columns": [
+    {
+     "name": "player_id",
+     "type": "INT"
+    },
+    {
+     "name": "device_id",
+     "type": "INT"
+    },
+    {
+     "name": "event_date",
+     "type": "DATE"
+    },
+    {
+     "name": "games_played",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: activity\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "alt",
+    "code": "-- Most elegant solution\n\nWITH cte AS (\n    SELECT \n        player_id,\n        event_date,\n        ROW_NUMBER() OVER (\n            PARTITION BY player_id \n            ORDER BY event_date\n        ) AS rnk,\n        LEAD(event_date) OVER (\n            PARTITION BY player_id \n            ORDER BY event_date\n        ) AS next_date\n    FROM Activity\n)\nSELECT \n    event_date AS install_dt,\n    COUNT(*) AS installs,\n    ROUND(\n        SUM(next_date = DATE_ADD(event_date, INTERVAL 1 DAY)) / \n        COUNT(*),\n        2\n    ) AS Day1_retention\nFROM cte\nWHERE rnk = 1\nGROUP BY event_date;"
+   },
+   {
+    "label": "m1",
+    "code": "WITH T AS (\n        SELECT player_id, event_date, \n        MIN(event_date) OVER (PARTITION BY player_id) AS install_dt\n        FROM Activity\n    )\nSELECT install_dt, \n       COUNT(DISTINCT player_id) AS installs,\n       ROUND(\n        COUNT(DISTINCT CASE \n            WHEN DATEDIFF(event_date, install_dt) = 1 \n            THEN player_id \n        END) \n        / COUNT(DISTINCT player_id),\n        2\n    ) AS day1_retention \nFROM T\nGROUP BY 1;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte as (\n    SELECT *, \n    LEAD(event_date) OVER(PARTITION BY player_id ORDER BY event_date) as nxt_day,\n    MIN(event_date) OVER(PARTITION BY player_id) as install_dt\nFROM Activity\n)\nSELECT install_dt,\nCOUNT(*) AS installs,\nIFNULL(ROUND(\n        SUM(nxt_day = DATE_ADD(install_dt, INTERVAL 1 DAY)) / COUNT(*),\n        2\n    ),0.00) AS Day1_retention\nFROM cte\nWHERE event_date = install_dt\nGROUP BY install_dt;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH cte AS (\n    SELECT *,\n           DENSE_RANK() OVER (PARTITION BY player_id ORDER BY event_date) AS rnk,\n           LEAD(event_date, 1) OVER (PARTITION BY player_id ORDER BY event_date) AS nxt_login\n    FROM Activity\n)\nSELECT event_date AS install_dt,\n       COUNT(*) AS installs,\n       ROUND(SUM(CASE WHEN DATEDIFF(nxt_login, event_date) = 1 THEN 1 ELSE 0 END) / COUNT(*), 2) AS Day1_retention\nFROM cte\nWHERE rnk = 1\nGROUP BY event_date;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH cte as(\n    SELECT *, \n        MIN(event_date) OVER(PARTITION BY player_id) as install_dt,\n        DATE_ADD(event_date, interval 1 day) as nxt_dt,\n        LEAD(event_date) OVER(PARTITION BY player_id ORDER BY event_date) as lead_day\n    FROM Activity\n),cte2 as(\n    SELECT *\n    FROM cte \n    WHERE event_date = install_dt and lead_day = nxt_dt\n)\nSELECT c.install_dt,COUNT(DISTINCT c.player_id) as installs,\nSUM(IF(c.player_id = c2.player_id and c.event_date = c2.event_date,1,0))/COUNT(DISTINCT c.player_id) as Day1_retention\nFROM cte c \nLEFT JOIN cte2 c2\nON c.player_id= c2.player_id\nGROUP BY c.install_dt;"
+   },
+   {
+    "label": "m5",
+    "code": "WITH player_activity_ranked AS (\n    SELECT\n        player_id,\n        event_date,\n        ROW_NUMBER() OVER(\n            PARTITION BY player_id\n            ORDER BY event_date \n        ) AS activity_ranked\n    FROM Activity\n)\nSELECT\n        par.event_date AS install_dt,\n        COUNT(par.player_id) AS installs,\n        ROUND(COALESCE(\n            COUNT(par.event_date)/\n            NULLIF(COUNT(a.event_date),0)\n        ,0),2) AS Day1_retention\nFROM player_activity_ranked par\nLEFT JOIN activity a \nON par.player_id = a.player_id\nAND DATE_ADD(par.event_date,interval 1 day) = a.event_date\nWHERE par.activity_ranked = 1\nGROUP BY par.event_date;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH T AS (\n        SELECT player_id, event_date,\n        MIN(event_date) OVER (PARTITION BY player_id) AS install_dt\n        FROM Activity\n    )\nSELECT install_dt,\n       COUNT(DISTINCT player_id) AS installs,\n       ROUND(\n        COUNT(DISTINCT CASE\n            WHEN DATEDIFF(event_date, install_dt) = 1\n            THEN player_id\n        END)\n        / COUNT(DISTINCT player_id),\n        2\n    ) AS day1_retention\nFROM T\nGROUP BY 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Activity": [
+     [
+      1,
+      2,
+      "2016-03-01",
+      5
+     ],
+     [
+      1,
+      2,
+      "2016-03-02",
+      6
+     ],
+     [
+      2,
+      3,
+      "2017-06-25",
+      1
+     ],
+     [
+      3,
+      1,
+      "2016-03-01",
+      0
+     ],
+     [
+      3,
+      4,
+      "2018-07-03",
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "install_dt",
+     "installs",
+     "day1_retention"
+    ],
+    "rows": [
+     [
+      "2016-03-01",
+      2,
+      0.5
+     ],
+     [
+      "2017-06-25",
+      1,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "return two days later is not day one retention",
+   "kind": "edge",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2016-03-01",
+      1
+     ],
+     [
+      1,
+      1,
+      "2016-03-03",
+      1
+     ],
+     [
+      2,
+      1,
+      "2016-03-01",
+      0
+     ],
+     [
+      2,
+      1,
+      "2016-03-02",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "install_dt",
+     "installs",
+     "day1_retention"
+    ],
+    "rows": [
+     [
+      "2016-03-01",
+      2,
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "consecutive login days after install do not count for that date",
+   "kind": "edge",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2016-03-01",
+      1
+     ],
+     [
+      1,
+      1,
+      "2016-03-05",
+      1
+     ],
+     [
+      1,
+      1,
+      "2016-03-06",
+      1
+     ],
+     [
+      2,
+      2,
+      "2016-03-05",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "install_dt",
+     "installs",
+     "day1_retention"
+    ],
+    "rows": [
+     [
+      "2016-03-01",
+      1,
+      0
+     ],
+     [
+      "2016-03-05",
+      1,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "next day across month and leap year boundary",
+   "kind": "edge",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2016-02-28",
+      1
+     ],
+     [
+      1,
+      1,
+      "2016-02-29",
+      1
+     ],
+     [
+      2,
+      1,
+      "2016-12-31",
+      1
+     ],
+     [
+      2,
+      1,
+      "2017-01-01",
+      1
+     ],
+     [
+      3,
+      1,
+      "2016-12-31",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "install_dt",
+     "installs",
+     "day1_retention"
+    ],
+    "rows": [
+     [
+      "2016-02-28",
+      1,
+      1
+     ],
+     [
+      "2016-12-31",
+      2,
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rounding to two decimals",
+   "kind": "edge",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2018-05-01",
+      1
+     ],
+     [
+      1,
+      1,
+      "2018-05-02",
+      1
+     ],
+     [
+      2,
+      1,
+      "2018-05-01",
+      1
+     ],
+     [
+      2,
+      1,
+      "2018-05-02",
+      1
+     ],
+     [
+      3,
+      1,
+      "2018-05-01",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "install_dt",
+     "installs",
+     "day1_retention"
+    ],
+    "rows": [
+     [
+      "2018-05-01",
+      3,
+      0.67
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Activity: 5 rows in the file, 5 in the statement; only in statement [[3.0, 4.0, '2016-07-03', 5.0]], only in file [[3.0, 4.0, '2018-07-03', 5.0]]"
+ ]
+}

@@ -1,0 +1,221 @@
+{
+ "id": "lc-2989",
+ "number": 2989,
+ "title": "Class Performance",
+ "topic": "MISC",
+ "difficulty": "Medium",
+ "statement_md": "Table: Scores\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| student_id   | int     |\n| student_name | varchar |\n| assignment1  | int     |\n| assignment2  | int     |\n| assignment3  | int     |\n+--------------+---------+\n```\nstudent_id is column of unique values for this table.\nThis table contains student_id, student_name, assignment1, assignment2, and assignment3.\n\nWrite a solution to calculate the difference in the total score (sum of all 3 assignments)\nbetween the highest score obtained by students and the lowest score obtained by them.\n\nReturn the result table in any order.\n\nExample 1:\n\nInput:\nScores table:\n```\n+------------+--------------+-------------+-------------+-------------+\n| student_id | student_name | assignment1 | assignment2 | assignment3 |\n+------------+--------------+-------------+-------------+-------------+\n| 309        | Owen         | 88          | 47          | 87          |\n| 321        | Claire       | 98          | 95          | 37          |\n| 338        | Julian       | 100         | 64          | 43          |\n| 423        | Peyton       | 60          | 44          | 47          |\n| 896        | David        | 32          | 37          | 50          |\n| 235        | Camila       | 31          | 53          | 69          |\n+------------+--------------+-------------+-------------+-------------+\n```\nOutput\n```\n+---------------------+\n| difference_in_score |\n+---------------------+\n| 111                 |\n+---------------------+\n```\nExplanation\n- student_id 309 has a total score of 88 + 47 + 87 = 222.\n- student_id 321 has a total score of 98 + 95 + 37 = 230.\n- student_id 338 has a total score of 100 + 64 + 43 = 207.\n- student_id 423 has a total score of 60 + 44 + 47 = 151.\n- student_id 896 has a total score of 32 + 37 + 50 = 119.\n- student_id 235 has a total score of 31 + 53 + 69 = 153.\nstudent_id 321 has the highest score of 230, while student_id 896 has the lowest score\nof 119. Therefore, the difference between them is 111.",
+ "source_files": {
+  "sql": "MISC/SQL/MEDIUM/Leetcode_23_July_2024_2989.sql",
+  "pandas": "MISC/PANDAS/MEDIUM/Leetcode_12_May_2026_2989.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Scores",
+   "py_name": "scores_df",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "student_name",
+     "type": "VARCHAR(40)"
+    },
+    {
+     "name": "assignment1",
+     "type": "INT"
+    },
+    {
+     "name": "assignment2",
+     "type": "INT"
+    },
+    {
+     "name": "assignment3",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: scores_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n    MAX(assignment1 + assignment2 + assignment3) - \n    MIN(assignment1 + assignment2 + assignment3) AS difference_in_score\nFROM Scores;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "scores = scores_df.copy()\nscores['total_scores'] = scores['assignment1'] + scores['assignment2'] +scores['assignment3'] \n\nmax_difference_in_score = max(scores['total_scores']) - min(scores['total_scores'])\n\nresult = pd.DataFrame({'max_difference_in_score' :[max_difference_in_score]})\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    MAX(assignment1 + assignment2 + assignment3) -\n    MIN(assignment1 + assignment2 + assignment3) AS difference_in_score\nFROM Scores",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Scores": [
+     [
+      309,
+      "Owen",
+      88,
+      47,
+      87
+     ],
+     [
+      321,
+      "Claire",
+      98,
+      95,
+      37
+     ],
+     [
+      338,
+      "Julian",
+      100,
+      64,
+      43
+     ],
+     [
+      423,
+      "Peyton",
+      60,
+      44,
+      47
+     ],
+     [
+      896,
+      "David",
+      32,
+      37,
+      50
+     ],
+     [
+      235,
+      "Camila",
+      31,
+      53,
+      69
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "difference_in_score"
+    ],
+    "rows": [
+     [
+      111
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single student",
+   "kind": "edge",
+   "data": {
+    "Scores": [
+     [
+      1,
+      "A",
+      10,
+      20,
+      30
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "difference_in_score"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all totals equal",
+   "kind": "edge",
+   "data": {
+    "Scores": [
+     [
+      1,
+      "A",
+      10,
+      20,
+      30
+     ],
+     [
+      2,
+      "B",
+      30,
+      20,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "difference_in_score"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "total differs from per assignment spread",
+   "kind": "edge",
+   "data": {
+    "Scores": [
+     [
+      1,
+      "A",
+      100,
+      0,
+      0
+     ],
+     [
+      2,
+      "B",
+      0,
+      100,
+      0
+     ],
+     [
+      3,
+      "C",
+      50,
+      50,
+      50
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "difference_in_score"
+    ],
+    "rows": [
+     [
+      50
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

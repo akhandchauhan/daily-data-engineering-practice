@@ -1,0 +1,270 @@
+{
+ "id": "lc-1069",
+ "number": 1069,
+ "title": "Product Sales Analysis II",
+ "topic": "GROUPBY",
+ "difficulty": "Easy",
+ "statement_md": "Table: Sales\n```\n+-------------+-------+\n| Column Name | Type  |\n+-------------+-------+\n| sale_id     | int   |\n| product_id  | int   |\n| year        | int   |\n| quantity    | int   |\n| price       | int   |\n+-------------+-------+\n```\n(sale_id, year) is the primary key (combination of columns with unique values) of\nthis table.\nproduct_id is a foreign key (reference column) to Product table.\nEach row of this table shows a sale on the product product_id in a certain year.\nNote that the price is per unit.\n\nTable: Product\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| product_id   | int     |\n| product_name | varchar |\n+--------------+---------+\n```\nproduct_id is the primary key (column with unique values) of this table.\nEach row of this table indicates the product name of each product.\n\nWrite a solution that reports the total quantity sold for every product id.\nReturn the resulting table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nSales table:\n```\n+---------+------------+------+----------+-------+\n| sale_id | product_id | year | quantity | price |\n+---------+------------+------+----------+-------+\n| 1       | 100        | 2008 | 10       | 5000  |\n| 2       | 100        | 2009 | 12       | 5000  |\n| 7       | 200        | 2011 | 15       | 9000  |\n+---------+------------+------+----------+-------+\n```\nProduct table:\n```\n+------------+--------------+\n| product_id | product_name |\n+------------+--------------+\n| 100        | Nokia        |\n| 200        | Apple        |\n| 300        | Samsung      |\n+------------+--------------+\n```\nOutput:\n```\n+--------------+----------------+\n| product_id   | total_quantity |\n+--------------+----------------+\n| 100          | 22             |\n| 200          | 15             |\n+--------------+----------------+\n```",
+ "source_files": {
+  "sql": "GROUPBY/SQL/EASY/Leetcode_17_Sept_2025_1069.sql",
+  "pandas": "GROUPBY/PANDAS/EASY/Leetcode_8_April_2026_1069.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Product",
+   "py_name": "product",
+   "primary_key": [
+    "product_id"
+   ],
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_name",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Sales",
+   "py_name": "df",
+   "primary_key": [
+    "sale_id",
+    "year"
+   ],
+   "columns": [
+    {
+     "name": "sale_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "year",
+     "type": "INT"
+    },
+    {
+     "name": "quantity",
+     "type": "INT"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: product, df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n    product_id,\n    SUM(quantity) AS total_quantity\nFROM \n    Sales\nGROUP BY\n    product_id ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# improve: .sum() returns 0 for an all-NULL group where SQL SUM gives NULL; use .sum(min_count=1) to match\nresult = (\n    df.groupby('product_id', as_index=False)['quantity']\n    .sum()\n    .rename(columns={'quantity':'total_quantity'})\n) \nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    product_id,\n    SUM(quantity) AS total_quantity\nFROM\n    Sales\nGROUP BY\n    product_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Product": [
+     [
+      100,
+      "Nokia"
+     ],
+     [
+      200,
+      "Apple"
+     ],
+     [
+      300,
+      "Samsung"
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      100,
+      2008,
+      10,
+      5000
+     ],
+     [
+      2,
+      100,
+      2009,
+      12,
+      5000
+     ],
+     [
+      7,
+      200,
+      2011,
+      15,
+      9000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "total_quantity"
+    ],
+    "rows": [
+     [
+      100,
+      22
+     ],
+     [
+      200,
+      15
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal quantities are both counted",
+   "kind": "edge",
+   "data": {
+    "Sales": [
+     [
+      1,
+      1,
+      2008,
+      5,
+      10
+     ],
+     [
+      2,
+      1,
+      2009,
+      5,
+      10
+     ],
+     [
+      3,
+      2,
+      2008,
+      7,
+      3
+     ]
+    ],
+    "Product": [
+     [
+      1,
+      "N"
+     ],
+     [
+      2,
+      "A"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "total_quantity"
+    ],
+    "rows": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "quantity is summed regardless of price",
+   "kind": "edge",
+   "data": {
+    "Sales": [
+     [
+      1,
+      1,
+      2008,
+      3,
+      100
+     ],
+     [
+      1,
+      1,
+      2009,
+      4,
+      1
+     ]
+    ],
+    "Product": [
+     [
+      1,
+      "N"
+     ],
+     [
+      2,
+      "A"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "total_quantity"
+    ],
+    "rows": [
+     [
+      1,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no sales",
+   "kind": "edge",
+   "data": {
+    "Sales": [],
+    "Product": [
+     [
+      1,
+      "N"
+     ],
+     [
+      2,
+      "A"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "total_quantity"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": [
+  "no notebook DataFrame with the columns of Product; py_name is product"
+ ]
+}

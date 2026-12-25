@@ -1,0 +1,366 @@
+{
+ "id": "lc-3236",
+ "number": 3236,
+ "title": "CEO Subordinate Hierarchy",
+ "topic": "RECURSIVE_CTE",
+ "difficulty": "Hard",
+ "statement_md": "Table: Employees\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| employee_id   | int     |\n| employee_name | varchar |\n| manager_id    | int     |\n| salary        | int     |\n+---------------+---------+\n```\nemployee_id is the unique identifier for this table.\nmanager_id is the employee_id of the employee's manager. The CEO has a NULL manager_id.\n\nWrite a solution to find subordinates of the CEO (both direct and indirect), along with their level\nin the hierarchy and their salary difference from the CEO.\nReturn the result ordered by hierarchy_level ascending, then by subordinate_id ascending.\n\nExample:\nInput:\nEmployees table:\n```\n+-------------+---------------+------------+---------+\n| employee_id | employee_name | manager_id | salary  |\n+-------------+---------------+------------+---------+\n| 1           | Alice         | NULL       | 150000  |\n| 2           | Bob           | 1          | 120000  |\n| 3           | Charlie       | 1          | 110000  |\n| 4           | David         | 2          | 105000  |\n| 5           | Eve           | 2          | 100000  |\n| 6           | Frank         | 3          | 95000   |\n| 7           | Grace         | 3          | 98000   |\n| 8           | Helen         | 5          | 90000   |\n+-------------+---------------+------------+---------+\n```\nOutput:\n```\n+----------------+------------------+-----------------+-------------------+\n| subordinate_id | subordinate_name | hierarchy_level | salary_difference |\n+----------------+------------------+-----------------+-------------------+\n| 2              | Bob              | 1               | -30000            |\n| 3              | Charlie          | 1               | -40000            |\n| 4              | David            | 2               | -45000            |\n| 5              | Eve              | 2               | -50000            |\n| 6              | Frank            | 2               | -55000            |\n| 7              | Grace            | 2               | -52000            |\n| 8              | Helen            | 3               | -60000            |\n+----------------+------------------+-----------------+-------------------+\n```",
+ "source_files": {
+  "sql": "RECURSIVE_CTE/SQL/HARD/Leetcode_11_Nov_2025_3236.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Employees",
+   "py_name": "employees",
+   "columns": [
+    {
+     "name": "employee_id",
+     "type": "INT"
+    },
+    {
+     "name": "employee_name",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "manager_id",
+     "type": "INT"
+    },
+    {
+     "name": "salary",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: employees\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH RECURSIVE cte AS (\n    SELECT employee_id, employee_name, salary AS ceo_salary, salary, 0 AS hierarchy_level\n    FROM Employees\n    WHERE manager_id IS NULL\n    UNION ALL\n    SELECT e.employee_id, e.employee_name, c.ceo_salary, e.salary, c.hierarchy_level + 1 AS hierarchy_level\n    FROM Employees AS e\n    INNER JOIN cte AS c\n    ON e.manager_id = c.employee_id\n)\nSELECT employee_id AS subordinate_id,\n       employee_name AS subordinate_name,\n       hierarchy_level,\n       salary - ceo_salary AS salary_difference\nFROM cte\nWHERE hierarchy_level > 0\nORDER BY hierarchy_level, subordinate_id;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH RECURSIVE cte AS (\n    SELECT employee_id, employee_name, salary AS ceo_salary, salary, 0 AS hierarchy_level\n    FROM Employees\n    WHERE manager_id IS NULL\n    UNION ALL\n    SELECT e.employee_id, e.employee_name, c.ceo_salary, e.salary, c.hierarchy_level + 1 AS hierarchy_level\n    FROM Employees AS e\n    INNER JOIN cte AS c\n    ON e.manager_id = c.employee_id\n)\nSELECT employee_id AS subordinate_id,\n       employee_name AS subordinate_name,\n       hierarchy_level,\n       salary - ceo_salary AS salary_difference\nFROM cte\nWHERE hierarchy_level > 0\nORDER BY hierarchy_level, subordinate_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Employees": [
+     [
+      1,
+      "Alice",
+      null,
+      150000
+     ],
+     [
+      2,
+      "Bob",
+      1,
+      120000
+     ],
+     [
+      3,
+      "Charlie",
+      1,
+      110000
+     ],
+     [
+      4,
+      "David",
+      2,
+      105000
+     ],
+     [
+      5,
+      "Eve",
+      2,
+      100000
+     ],
+     [
+      6,
+      "Frank",
+      3,
+      95000
+     ],
+     [
+      7,
+      "Grace",
+      3,
+      98000
+     ],
+     [
+      8,
+      "Helen",
+      5,
+      90000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "subordinate_id",
+     "subordinate_name",
+     "hierarchy_level",
+     "salary_difference"
+    ],
+    "rows": [
+     [
+      2,
+      "Bob",
+      1,
+      -30000
+     ],
+     [
+      3,
+      "Charlie",
+      1,
+      -40000
+     ],
+     [
+      4,
+      "David",
+      2,
+      -45000
+     ],
+     [
+      5,
+      "Eve",
+      2,
+      -50000
+     ],
+     [
+      6,
+      "Frank",
+      2,
+      -55000
+     ],
+     [
+      7,
+      "Grace",
+      2,
+      -52000
+     ],
+     [
+      8,
+      "Helen",
+      3,
+      -60000
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only the ceo",
+   "kind": "edge",
+   "data": {
+    "Employees": [
+     [
+      1,
+      "Boss",
+      null,
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "subordinate_id",
+     "subordinate_name",
+     "hierarchy_level",
+     "salary_difference"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "deep chain",
+   "kind": "edge",
+   "data": {
+    "Employees": [
+     [
+      10,
+      "C",
+      null,
+      500
+     ],
+     [
+      9,
+      "B",
+      10,
+      400
+     ],
+     [
+      8,
+      "A",
+      9,
+      300
+     ],
+     [
+      7,
+      "Z",
+      8,
+      200
+     ],
+     [
+      6,
+      "Y",
+      7,
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "subordinate_id",
+     "subordinate_name",
+     "hierarchy_level",
+     "salary_difference"
+    ],
+    "rows": [
+     [
+      9,
+      "B",
+      1,
+      -100
+     ],
+     [
+      8,
+      "A",
+      2,
+      -200
+     ],
+     [
+      7,
+      "Z",
+      3,
+      -300
+     ],
+     [
+      6,
+      "Y",
+      4,
+      -400
+     ]
+    ]
+   }
+  },
+  {
+   "name": "subordinate earns more than ceo",
+   "kind": "edge",
+   "data": {
+    "Employees": [
+     [
+      5,
+      "Boss",
+      null,
+      100
+     ],
+     [
+      1,
+      "Rich",
+      5,
+      300
+     ],
+     [
+      2,
+      "Same",
+      1,
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "subordinate_id",
+     "subordinate_name",
+     "hierarchy_level",
+     "salary_difference"
+    ],
+    "rows": [
+     [
+      1,
+      "Rich",
+      1,
+      200
+     ],
+     [
+      2,
+      "Same",
+      2,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "level ordered before id",
+   "kind": "edge",
+   "data": {
+    "Employees": [
+     [
+      1,
+      "Boss",
+      null,
+      100
+     ],
+     [
+      9,
+      "M",
+      1,
+      90
+     ],
+     [
+      2,
+      "N",
+      9,
+      80
+     ],
+     [
+      3,
+      "O",
+      1,
+      70
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "subordinate_id",
+     "subordinate_name",
+     "hierarchy_level",
+     "salary_difference"
+    ],
+    "rows": [
+     [
+      3,
+      "O",
+      1,
+      -30
+     ],
+     [
+      9,
+      "M",
+      1,
+      -10
+     ],
+     [
+      2,
+      "N",
+      2,
+      -20
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

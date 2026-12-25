@@ -1,0 +1,643 @@
+{
+ "id": "lc-2051",
+ "number": 2051,
+ "title": "The Category of Each Member in the Store",
+ "topic": "CASE WHEN",
+ "difficulty": "Medium",
+ "statement_md": "Table: Members\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| member_id   | int     |\n| name        | varchar |\n+-------------+---------+\n```\nmember_id is the primary key column for this table.\nEach row of this table indicates the name and the ID of a member.\n\nTable: Visits\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| visit_id    | int  |\n| member_id   | int  |\n| visit_date  | date |\n+-------------+------+\n```\nvisit_id is the primary key column for this table.\nmember_id is a foreign key to member_id from the Members table.\nEach row of this table contains information about the date of a visit to the store\nand the member who visited it.\n\nTable: Purchases\n```\n+----------------+------+\n| Column Name    | Type |\n+----------------+------+\n| visit_id       | int  |\n| charged_amount | int  |\n+----------------+------+\n```\nvisit_id is the primary key column for this table.\nvisit_id is a foreign key to visit_id from the Visits table.\nEach row of this table contains information about the amount charged in a visit to the store.\nA store wants to categorize its members. There are three tiers:\n\n\"Diamond\": if the conversion rate is greater than or equal to 80.\n\"Gold\": if the conversion rate is greater than or equal to 50 and less than 80.\n\"Silver\": if the conversion rate is less than 50.\n\"Bronze\": if the member never visited the store.\nThe conversion rate of a member is\n(100 * total number of purchases for the member) / total number of visits for the member.\n\nWrite an  SQL query to report the id, the name, and the category of each member.\nReturn the result table in any order.\nThe query result format is in the following example.\n\nExample 1:\nInput:\nMembers table:\n```\n+-----------+---------+\n| member_id | name    |\n+-----------+---------+\n| 9         | Alice   |\n| 11        | Bob     |\n| 3         | Winston |\n| 8         | Hercy   |\n| 1         | Narihan |\n+-----------+---------+\n```\nVisits table:\n```\n+----------+-----------+------------+\n| visit_id | member_id | visit_date |\n+----------+-----------+------------+\n| 22       | 11        | 2021-10-28 |\n| 16       | 11        | 2021-01-12 |\n| 18       | 9         | 2021-12-10 |\n| 19       | 3         | 2021-10-19 |\n| 12       | 11        | 2021-03-01 |\n| 17       | 8         | 2021-05-07 |\n| 21       | 9         | 2021-05-12 |\n+----------+-----------+------------+\n```\nPurchases table:\n```\n+----------+----------------+\n| visit_id | charged_amount |\n+----------+----------------+\n| 12       | 2000           |\n| 18       | 9000           |\n| 17       | 7000           |\n+----------+----------------+\n```\nOutput:\n```\n+-----------+---------+----------+\n| member_id | name    | category |\n+-----------+---------+----------+\n| 1         | Narihan | Bronze   |\n| 3         | Winston | Silver   |\n| 8         | Hercy   | Diamond  |\n| 9         | Alice   | Gold     |\n| 11        | Bob     | Silver   |\n+-----------+---------+----------+\n```\nExplanation:\n- User Narihan with id = 1 did not make any visits to the store. She gets a Bronze category.\n- User Winston with id = 3 visited the store one time and did not purchase anything.\nThe conversion rate = (100 * 0) / 1 = 0. He gets a Silver category.\n- User Hercy with id = 8 visited the store one time and purchased one time.\nThe conversion rate = (100 * 1) / 1 = 1. He gets a Diamond category.\n- User Alice with id = 9 visited the store two times and purchased one time.\nThe conversion rate = (100 * 1) / 2 = 50. She gets a Gold category.\n- User Bob with id = 11 visited the store three times and purchased one time.\nThe conversion rate = (100 * 1\n\n\"Diamond\": if the conversion rate is greater than or equal to 80.\n\"Gold\": if the conversion rate is greater than or equal to 50 and less than 80.\n\"Silver\": if the conversion rate is less than 50.\n\"Bronze\": if the member never visited the store.",
+ "source_files": {
+  "sql": "CASE WHEN/SQL/MEDIUM/Leetcode_6_Oct_2024_2051.sql",
+  "pandas": "CASE WHEN/PANDAS/MEDIUM/Leetcode_20_March_2025_2051.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Members",
+   "py_name": "members",
+   "primary_key": [
+    "member_id"
+   ],
+   "columns": [
+    {
+     "name": "member_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Visits",
+   "py_name": "visits",
+   "primary_key": [
+    "visit_id"
+   ],
+   "columns": [
+    {
+     "name": "visit_id",
+     "type": "INT"
+    },
+    {
+     "name": "member_id",
+     "type": "INT"
+    },
+    {
+     "name": "visit_date",
+     "type": "DATE"
+    }
+   ]
+  },
+  {
+   "sql_name": "Purchases",
+   "py_name": "purchases",
+   "primary_key": [
+    "visit_id"
+   ],
+   "columns": [
+    {
+     "name": "visit_id",
+     "type": "INT"
+    },
+    {
+     "name": "charged_amount",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: members, visits, purchases\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "-- not working\nWITH cte as(\nSELECT  m.member_id,name,SUM(CASE WHEN v.visit_id  IS NOT NULL THEN 1 ELSE 0 END) AS total_visit,\nSUM(CASE WHEN  p.visit_id IS NOT NULL THEN 1 ELSE 0 END) AS purchase_visit\nFROM Members m\nLEFT JOIN Visits v\nON m.member_id=v.member_id\nLEFT JOIN Purchases p\nON v.visit_id=p.visit_id\nGROUP BY m.member_id,name\n)\nSELECT member_id,name,CASE WHEN total_visit=0 THEN 'Bronze' WHEN COUNT(total_visit)>=1 AND purchase_visit=0 THEN 'Silver' \nWHEN (100 * purchase_visit)/total_visit>=50 and (100 * purchase_visit)/total_visit <80 THEN 'Gold' \nWHEN (100 * purchase_visit)/total_visit>80 THEN 'Diamond' end as Category\nFROM cte\nGROUP BY 1,2;"
+   },
+   {
+    "label": "m2",
+    "code": "-- M2 WHICH IS WORKING\n\nWITH cte AS (\n    SELECT  m.member_id,m.name, COUNT(v.visit_id) AS total_visit, \n        COUNT(p.visit_id) AS purchase_visit\n    FROM Members m\n    LEFT JOIN Visits v ON m.member_id = v.member_id\n    LEFT JOIN Purchases p ON v.visit_id = p.visit_id\n    GROUP BY m.member_id, m.name\n)\nSELECT \n    member_id,\n    name,\n    CASE \n        WHEN total_visit = 0 THEN 'Bronze'\n        WHEN (100 * purchase_visit) / total_visit >= 80 THEN 'Diamond'\n        WHEN (100 * purchase_visit) / total_visit >= 50 THEN 'Gold'\n        ELSE 'Silver'\n    END AS Category\nFROM cte;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH cte as(\nSELECT m.member_id,m.name,COUNT(charged_amount) as purchase_cnt, COUNT(v.visit_id) as visit_cnt\nFROM  Members as m\nLEFT JOIN Visits as v\nON m.member_id = v.member_id\nLEFT JOIN Purchases as p\nON p.visit_id = v.visit_id\nGROUP BY 1\n)\nSELECT member_id,name,\nCASE  WHEN visit_cnt = 0 THEN 'Bronze'\n    WHEN (100*purchase_cnt)/visit_cnt >= 80 THEN 'Diamond'\n    WHEN (100*purchase_cnt)/visit_cnt < 80 and (100*purchase_cnt)/visit_cnt >= 50 THEN 'Gold'\n    WHEN (100*purchase_cnt)/visit_cnt < 50 THEN 'Silver'\nEND AS category\nFROM cte;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH member_info as (\nSELECT \n       m.member_id,\n       name,\n       COUNT(p.visit_id) as purchase_cnt,\n       COUNT(v.visit_id) as visit_cnt,\n       COUNT(p.visit_id)/COUNT(v.visit_id) as conversion\nFROM members m \nLEFT JOIN visits v \nON m.member_id = v.member_id \nLEFT JOIN purchases p \nON p.visit_id = v.visit_id\nGROUP BY m.member_id,\n         name\n)\nSELECT member_id,\n       name,\n       CASE\n    WHEN visit_cnt = 0 THEN 'bronze'\n    WHEN conversion >= 0.80 THEN 'Diamond'\n    WHEN conversion >= 0.50 THEN 'Gold'\n    ELSE 'Silver'\nEND AS category\n\nFROM member_info;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "member_merged_df = (\n     members.merge(visits, how = 'left',  on ='member_id')\n    .merge(purchases, how = 'left', on  = 'visit_id')\n)\n\nmember_agg_df = (\n        member_merged_df.groupby(['member_id','name'], as_index= False)\n        .agg(\n            visit_count = ('visit_id','count'),\n            purchase_count = ('charged_amount','count')\n        )\n        .assign(\n            conversion_rate = lambda d: np.where(d['visit_count'] == 0,0,d['purchase_count']*100.0/d['visit_count']),\n            category = lambda d: np.select(\n                [d['conversion_rate'] >= 80, \n                              (d['conversion_rate']>= 50) & (d['conversion_rate'] < 80)\n                              ,d['visit_count'] == 0\n                ],\n                ['Diamond','Gold','Bronze'],\n                default = 'Silver'\n            )\n        )\n        [['member_id','name','category']]        \n)\nprint(member_agg_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte AS (\n    SELECT  m.member_id,m.name, COUNT(v.visit_id) AS total_visit,\n        COUNT(p.visit_id) AS purchase_visit\n    FROM Members m\n    LEFT JOIN Visits v ON m.member_id = v.member_id\n    LEFT JOIN Purchases p ON v.visit_id = p.visit_id\n    GROUP BY m.member_id, m.name\n)\nSELECT\n    member_id,\n    name,\n    CASE\n        WHEN total_visit = 0 THEN 'Bronze'\n        WHEN (100 * purchase_visit) / total_visit >= 80 THEN 'Diamond'\n        WHEN (100 * purchase_visit) / total_visit >= 50 THEN 'Gold'\n        ELSE 'Silver'\n    END AS Category\nFROM cte",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Members": [
+     [
+      9,
+      "Alice"
+     ],
+     [
+      11,
+      "Bob"
+     ],
+     [
+      3,
+      "Winston"
+     ],
+     [
+      8,
+      "Hercy"
+     ],
+     [
+      1,
+      "Narihan"
+     ]
+    ],
+    "Visits": [
+     [
+      22,
+      11,
+      "2021-10-28"
+     ],
+     [
+      16,
+      11,
+      "2021-01-12"
+     ],
+     [
+      18,
+      9,
+      "2021-12-10"
+     ],
+     [
+      19,
+      3,
+      "2021-10-19"
+     ],
+     [
+      12,
+      11,
+      "2021-03-01"
+     ],
+     [
+      17,
+      8,
+      "2021-05-07"
+     ],
+     [
+      21,
+      9,
+      "2021-05-12"
+     ]
+    ],
+    "Purchases": [
+     [
+      12,
+      2000
+     ],
+     [
+      18,
+      9000
+     ],
+     [
+      17,
+      7000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "member_id",
+     "name",
+     "Category"
+    ],
+    "rows": [
+     [
+      1,
+      "Narihan",
+      "Bronze"
+     ],
+     [
+      3,
+      "Winston",
+      "Silver"
+     ],
+     [
+      8,
+      "Hercy",
+      "Diamond"
+     ],
+     [
+      9,
+      "Alice",
+      "Gold"
+     ],
+     [
+      11,
+      "Bob",
+      "Silver"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "exact 80 and 50 boundaries",
+   "kind": "edge",
+   "data": {
+    "Members": [
+     [
+      1,
+      "a"
+     ],
+     [
+      2,
+      "b"
+     ],
+     [
+      3,
+      "c"
+     ],
+     [
+      4,
+      "d"
+     ]
+    ],
+    "Visits": [
+     [
+      10,
+      1,
+      "2021-01-01"
+     ],
+     [
+      11,
+      1,
+      "2021-01-01"
+     ],
+     [
+      12,
+      1,
+      "2021-01-01"
+     ],
+     [
+      13,
+      1,
+      "2021-01-01"
+     ],
+     [
+      14,
+      1,
+      "2021-01-01"
+     ],
+     [
+      20,
+      2,
+      "2021-01-01"
+     ],
+     [
+      21,
+      2,
+      "2021-01-01"
+     ]
+    ],
+    "Purchases": [
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      1
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      20,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "member_id",
+     "name",
+     "Category"
+    ],
+    "rows": [
+     [
+      1,
+      "a",
+      "Diamond"
+     ],
+     [
+      2,
+      "b",
+      "Gold"
+     ],
+     [
+      3,
+      "c",
+      "Bronze"
+     ],
+     [
+      4,
+      "d",
+      "Bronze"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "just below boundaries",
+   "kind": "edge",
+   "data": {
+    "Members": [
+     [
+      1,
+      "a"
+     ],
+     [
+      2,
+      "b"
+     ],
+     [
+      3,
+      "c"
+     ],
+     [
+      4,
+      "d"
+     ]
+    ],
+    "Visits": [
+     [
+      10,
+      1,
+      "2021-01-01"
+     ],
+     [
+      11,
+      1,
+      "2021-01-01"
+     ],
+     [
+      12,
+      1,
+      "2021-01-01"
+     ],
+     [
+      13,
+      1,
+      "2021-01-01"
+     ],
+     [
+      14,
+      1,
+      "2021-01-01"
+     ],
+     [
+      15,
+      1,
+      "2021-01-01"
+     ],
+     [
+      16,
+      1,
+      "2021-01-01"
+     ],
+     [
+      17,
+      1,
+      "2021-01-01"
+     ],
+     [
+      18,
+      1,
+      "2021-01-01"
+     ],
+     [
+      20,
+      2,
+      "2021-01-01"
+     ],
+     [
+      21,
+      2,
+      "2021-01-01"
+     ],
+     [
+      22,
+      2,
+      "2021-01-01"
+     ],
+     [
+      23,
+      2,
+      "2021-01-01"
+     ],
+     [
+      24,
+      2,
+      "2021-01-01"
+     ],
+     [
+      25,
+      2,
+      "2021-01-01"
+     ],
+     [
+      26,
+      2,
+      "2021-01-01"
+     ],
+     [
+      27,
+      2,
+      "2021-01-01"
+     ],
+     [
+      28,
+      2,
+      "2021-01-01"
+     ]
+    ],
+    "Purchases": [
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      1
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      14,
+      1
+     ],
+     [
+      15,
+      1
+     ],
+     [
+      16,
+      1
+     ],
+     [
+      20,
+      1
+     ],
+     [
+      21,
+      1
+     ],
+     [
+      22,
+      1
+     ],
+     [
+      23,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "member_id",
+     "name",
+     "Category"
+    ],
+    "rows": [
+     [
+      1,
+      "a",
+      "Gold"
+     ],
+     [
+      2,
+      "b",
+      "Silver"
+     ],
+     [
+      3,
+      "c",
+      "Bronze"
+     ],
+     [
+      4,
+      "d",
+      "Bronze"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no visits at all",
+   "kind": "edge",
+   "data": {
+    "Members": [
+     [
+      1,
+      "a"
+     ],
+     [
+      2,
+      "b"
+     ],
+     [
+      3,
+      "c"
+     ],
+     [
+      4,
+      "d"
+     ]
+    ],
+    "Visits": [],
+    "Purchases": []
+   },
+   "expected": {
+    "columns": [
+     "member_id",
+     "name",
+     "Category"
+    ],
+    "rows": [
+     [
+      1,
+      "a",
+      "Bronze"
+     ],
+     [
+      2,
+      "b",
+      "Bronze"
+     ],
+     [
+      3,
+      "c",
+      "Bronze"
+     ],
+     [
+      4,
+      "d",
+      "Bronze"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "zero amount purchase still counts",
+   "kind": "edge",
+   "data": {
+    "Members": [
+     [
+      1,
+      "a"
+     ],
+     [
+      2,
+      "b"
+     ],
+     [
+      3,
+      "c"
+     ],
+     [
+      4,
+      "d"
+     ]
+    ],
+    "Visits": [
+     [
+      30,
+      3,
+      "2021-01-01"
+     ]
+    ],
+    "Purchases": [
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "member_id",
+     "name",
+     "Category"
+    ],
+    "rows": [
+     [
+      1,
+      "a",
+      "Bronze"
+     ],
+     [
+      2,
+      "b",
+      "Bronze"
+     ],
+     [
+      3,
+      "c",
+      "Diamond"
+     ],
+     [
+      4,
+      "d",
+      "Bronze"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

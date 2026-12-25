@@ -1,0 +1,325 @@
+{
+ "id": "lc-2004",
+ "number": 2004,
+ "title": "The Number of Seniors and Juniors to Join the Company",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Candidates\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| employee_id | int  |\n| experience  | enum |\n| salary      | int  |\n+-------------+------+\n```\nemployee_id is the primary key column for this table.\nexperience is an enum with one of the values ('Senior', 'Junior').\nEach row of this table indicates the id of a candidate, their monthly salary, and their experience.\nA company wants to hire new employees. The budget of the company for the salaries is $70000.\nThe company's criteria for hiring are:\nHiring the largest number of seniors.\nAfter hiring the maximum number of seniors, use the remaining budget to hire the largest number of juniors.\n\nWrite an SQL query to find the number of seniors and juniors hired under the mentioned criteria.\nReturn the result table in any order.\nThe query result format is in the following example.\n\nExample 1:\nInput:\nCandidates table:\n```\n+-------------+------------+--------+\n| employee_id | experience | salary |\n+-------------+------------+--------+\n| 1           | Junior     | 10000  |\n| 9           | Junior     | 10000  |\n| 2           | Senior     | 20000  |\n| 11          | Senior     | 20000  |\n| 13          | Senior     | 50000  |\n| 4           | Junior     | 40000  |\n+-------------+------------+--------+\n```\nOutput:\n```\n+------------+---------------------+\n| experience | accepted_candidates |\n+------------+---------------------+\n| Senior     | 2                   |\n| Junior     | 2                   |\n+------------+---------------------+\n```\nExplanation:\nWe can hire 2 seniors with IDs (2, 11). Since the budget is $70000 and the sum of their salaries is $40000,\nwe still have $30000 but they are not enough to hire the senior candidate with ID 13.\nWe can hire 2 juniors with IDs (1, 9). Since the remaining budget is $30000 and the sum of their salaries\nis $20000, we still have $10000 but they are not enough to hire the junior candidate with ID 4.\nExample 2:\nInput:\nCandidates table:\n```\n+-------------+------------+--------+\n| employee_id | experience | salary |\n+-------------+------------+--------+\n| 1           | Junior     | 10000  |\n| 9           | Junior     | 10000  |\n| 2           | Senior     | 80000  |\n| 11          | Senior     | 80000  |\n| 13          | Senior     | 80000  |\n| 4           | Junior     | 40000  |\n+-------------+------------+--------+\n```\nOutput:\n```\n+------------+---------------------+\n| experience | accepted_candidates |\n+------------+---------------------+\n| Senior     | 0                   |\n| Junior     | 3                   |\n+------------+---------------------+\n```\nExplanation:\nWe cannot hire any seniors with the current budget as we need at least $80000 to hire one senior.\nWe can hire all three juniors with the remaining budget.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_29_Oct_2024_2004.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_22_Jan_2025_2004.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Candidates",
+   "py_name": "candidates",
+   "primary_key": [
+    "employee_id"
+   ],
+   "columns": [
+    {
+     "name": "employee_id",
+     "type": "INT"
+    },
+    {
+     "name": "experience",
+     "type": "ENUM('Senior','Junior')"
+    },
+    {
+     "name": "salary",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: candidates\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT *,SUM(salary) OVER(PARTITION BY experience ORDER BY salary) as cum_sum\n    FROM Candidates\n    ),\n    cte2 as(\n    SELECT 'Senior' as experience,\n    IFNULL(COUNT(employee_id),0) as accept_cand\n    FROM cte\n    WHERE experience='Senior'\n    AND cum_sum <= 70000\n)\nSELECT *\nFROM cte2\nUNION \nSELECT 'Junior' as experience,\nIFNULL(COUNT(employee_id),0) as accept_cand\nFROM cte\nWHERE experience='Junior'\nAND cum_sum <= 70000 -IFNULL((SELECT max(cum_sum) FROM cte2),0);"
+   },
+   {
+    "label": "m2 (marked wrong in the file)",
+    "code": "-- m2  = not working my sol\nWITH cte as(\n    SELECT *, \nSUM(salary) OVER(PARTITION BY experience ORDER BY salary ROWS BETWEEN UNBOUNDED PRECEDING and current row) as cum_sum\nFROM Candidates\n),cte2 as(\nSELECT *,RANK() OVER(PARTITION BY experience ORDER BY cum_sum) as rnk\nFROM cte\n),cte3 as(\nSELECT *,max(cum_sum) OVER(PARTITION BY experience) as maxi\nFROM cte2\nWHERE cum_sum < 70000 \n)\nSELECT *\nFROM cte3\nWHERE experience = 'Junior' and \ncum_sum + (SELECT maxi FROM cte3 where experience =' Senior') < 70000;"
+   },
+   {
+    "label": "m3",
+    "code": "-- m3 =easy way\nWITH s AS (\n    SELECT employee_id,\n        SUM(salary) OVER (ORDER BY salary) AS cur\n    FROM Candidates\n    WHERE experience = 'Senior'\n),\nj AS (\n    SELECT \n        employee_id,\n        IFNULL(\n            (SELECT MAX(cur) FROM s WHERE cur <= 70000), 0) + SUM(salary) OVER (ORDER BY salary) AS cur\n    FROM Candidates\n    WHERE experience = 'Junior'\n)\nSELECT \n    'Senior' AS experience,\n    COUNT(employee_id) AS accepted_candidates\nFROM s\nWHERE cur <= 70000\nUNION ALL\nSELECT \n    'Junior' AS experience,\n    COUNT(employee_id) AS accepted_candidates\nFROM j\nWHERE cur <= 70000;"
+   },
+   {
+    "label": "m4",
+    "code": "-- - m4 agian i attempted\nWITH senior as (\n    SELECT *, sum(salary) OVER(order by salary ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as cum_sum\nFROM Candidates \nWHERE experience = 'Senior'\n),\njunior as (\n    SELECT *,(SELECT MAX(cum_sum) FROM senior where cum_sum < 70000) + \n    sum(salary) OVER(order by salary ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as cum_sum_junior\n    FROM Candidates\n    WHERE experience = 'Junior'\n)\nSELECT 'Senior' as experience,IFNULL(COUNT(salary),0) as accepted_candidates\nFROM senior \nWHERE cum_sum < 70000\nUNION \nSELECT 'junior',COUNT(salary) \nFROM junior\nWHERE cum_sum_junior < 70000;"
+   },
+   {
+    "label": "m5",
+    "code": "-- m5 22 Jan 2026\n\nWITH salary_info as (\n    SELECT *,\n        SUM(salary) OVER(PARTITION BY experience ORDER BY salary ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as cum_sum\n    FROM Candidates\n),\nsenior_exp as (\n    SELECT 'Senior' as experience,\n            COALESCE(MAX(cum_sum), 0) AS senior_spent,\n            COUNT(employee_id) as senior_cnt\n    FROM salary_info\n    WHERE experience = 'Senior' AND cum_sum <= 70000\n)\nSELECT experience, IFNULL(senior_cnt,0) as accepted_candidates\nFROM senior_exp\nUNION ALL \nSELECT 'junior', IFNULL(COUNT(employee_id), 0) as accepted_candidates\nFROM salary_info \nWHERE experience = 'Junior'  AND cum_sum <= (\n          SELECT 70000 - senior_spent\n          FROM senior_exp\n      );"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "candidates = candidates.sort_values(by = ['experience','salary'])\ncandidates['running_total'] = candidates.groupby('experience')['salary'].cumsum() \nsenior_candidate = (candidates.query('experience == \"Senior\" and running_total <= 70000')\n                               .groupby('experience')\n                               .agg(\n                                   senior_sal_allot = ('salary','sum'),\n                                   accepted_candidates = ('employee_id','count')\n                               )\n                               .reset_index()\n                               .fillna(0)                    \n)\nsenior_sal = senior_candidate['senior_sal_allot'].sum()\nsenior_candidate = senior_candidate[['experience','accepted_candidates']]\njunior_candidate = (candidates[(candidates['experience'] == \"Junior\") & (candidates['running_total'] <= (70000 - senior_sal))]\n                               .groupby('experience')\n                               .agg(\n                                   senior_sal_allot = ('salary','sum'),\n                                   accepted_candidates = ('employee_id','count')\n                               )\n                               .reset_index()\n                               .fillna(0)\n                               [['experience','accepted_candidates']]\n)\ndf = pd.concat([senior_candidate,junior_candidate])\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "import pandas as pd\n\nBUDGET = 70000\n\n\n# ---------- Seniors ----------\nseniors = (\n    candidates[candidates[\"experience\"] == \"Senior\"]\n    .sort_values(\"salary\")\n)\n\nseniors[\"running_total\"] = seniors[\"salary\"].cumsum()\n\nsenior_hired = seniors[seniors[\"running_total\"] <= BUDGET]\n\nsenior_count = len(senior_hired)\nsenior_spent = senior_hired[\"salary\"].sum()\n\n# ---------- Juniors ----------\nremaining_budget = BUDGET - senior_spent\n\njuniors = (\n    candidates[candidates[\"experience\"] == \"Junior\"]\n    .sort_values(\"salary\")\n)\n\njuniors[\"running_total\"] = juniors[\"salary\"].cumsum()\n\njunior_hired = juniors[juniors[\"running_total\"] <= remaining_budget]\n\njunior_count = len(junior_hired)\n\n# ---------- Result ----------\nresult = pd.DataFrame({\n    \"experience\": [\"Senior\", \"Junior\"],\n    \"accepted_candidates\": [senior_count, junior_count]\n})\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cum AS (\n    SELECT experience, SUM(salary) OVER (PARTITION BY experience ORDER BY salary, employee_id) AS total\n    FROM Candidates\n),\nsenior AS (\n    SELECT COUNT(*) AS cnt, COALESCE(MAX(total), 0) AS spent\n    FROM cum\n    WHERE experience = 'Senior' AND total <= 70000\n)\nSELECT 'Senior' AS experience, cnt AS accepted_candidates\nFROM senior\nUNION ALL\nSELECT 'Junior', COUNT(*)\nFROM cum\nWHERE experience = 'Junior' AND total <= 70000 - (SELECT spent FROM senior)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Junior",
+      10000
+     ],
+     [
+      9,
+      "Junior",
+      10000
+     ],
+     [
+      2,
+      "Senior",
+      20000
+     ],
+     [
+      11,
+      "Senior",
+      20000
+     ],
+     [
+      13,
+      "Senior",
+      50000
+     ],
+     [
+      4,
+      "Junior",
+      40000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "experience",
+     "accepted_candidates"
+    ],
+    "rows": [
+     [
+      "Senior",
+      2
+     ],
+     [
+      "Junior",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal salaries only some fit",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Senior",
+      30000
+     ],
+     [
+      2,
+      "Senior",
+      30000
+     ],
+     [
+      3,
+      "Senior",
+      30000
+     ],
+     [
+      4,
+      "Junior",
+      5000
+     ],
+     [
+      5,
+      "Junior",
+      5000
+     ],
+     [
+      6,
+      "Junior",
+      5000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "experience",
+     "accepted_candidates"
+    ],
+    "rows": [
+     [
+      "Senior",
+      2
+     ],
+     [
+      "Junior",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "budget used exactly by seniors",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Senior",
+      35000
+     ],
+     [
+      2,
+      "Senior",
+      35000
+     ],
+     [
+      3,
+      "Junior",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "experience",
+     "accepted_candidates"
+    ],
+    "rows": [
+     [
+      "Senior",
+      2
+     ],
+     [
+      "Junior",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no seniors juniors fill exact budget",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Junior",
+      40000
+     ],
+     [
+      2,
+      "Junior",
+      30000
+     ],
+     [
+      3,
+      "Junior",
+      1000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "experience",
+     "accepted_candidates"
+    ],
+    "rows": [
+     [
+      "Senior",
+      0
+     ],
+     [
+      "Junior",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no candidates",
+   "kind": "edge",
+   "data": {
+    "Candidates": []
+   },
+   "expected": {
+    "columns": [
+     "experience",
+     "accepted_candidates"
+    ],
+    "rows": [
+     [
+      "Senior",
+      0
+     ],
+     [
+      "Junior",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no juniors",
+   "kind": "edge",
+   "data": {
+    "Candidates": [
+     [
+      1,
+      "Senior",
+      10000
+     ],
+     [
+      2,
+      "Senior",
+      70000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "experience",
+     "accepted_candidates"
+    ],
+    "rows": [
+     [
+      "Senior",
+      1
+     ],
+     [
+      "Junior",
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's methods add candidates with equal salaries as one block"
+ ]
+}

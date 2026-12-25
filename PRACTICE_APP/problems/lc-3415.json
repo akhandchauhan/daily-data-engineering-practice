@@ -1,0 +1,239 @@
+{
+ "id": "lc-3415",
+ "number": 3415,
+ "title": "Find Products with Three Consecutive Digits",
+ "topic": "STRING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Products\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| product_id  | int     |\n| name        | varchar |\n+-------------+---------+\n```\nproduct_id is the unique key for this table.\nEach row of this table contains the ID and name of a product.\n\nWrite a solution to find all products whose names contain a sequence of exactly three digits in a row.\nReturn the result table ordered by product_id in ascending order.\nThe result format is in the following example.\n\nExample:\nInput:\nproducts table:\n```\n+-------------+--------------------+\n| product_id  | name               |\n+-------------+--------------------+\n| 1           | ABC123XYZ          |\n| 2           | A12B34C            |\n| 3           | Product56789       |\n| 4           | NoDigitsHere       |\n| 5           | 789Product         |\n| 6           | Item003Description |\n| 7           | Product12X34       |\n+-------------+--------------------+\n```\nOutput:\n```\n+-------------+--------------------+\n| product_id  | name               |\n+-------------+--------------------+\n| 1           | ABC123XYZ          |\n| 5           | 789Product         |\n| 6           | Item003Description |\n+-------------+--------------------+\n```\nExplanation:\nProduct 1: ABC123XYZ contains the digits 123.\nProduct 5: 789Product contains the digits 789.\nProduct 6: Item003Description contains 003, which is exactly three digits.\nNote:\nResults are ordered by product_id in ascending order.\nOnly products with exactly three consecutive digits in their names are included in the result.",
+ "source_files": {
+  "sql": "STRING/SQL/MEDIUM/Leetcode_4_Feb_2025_3415.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Products",
+   "py_name": "products",
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: products\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT product_id, name\nFROM Products\nWHERE name REGEXP '(^|[^0-9])[0-9]{3}([^0-9]|$)'\nORDER BY 1;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT product_id, name\nFROM Products\nWHERE name REGEXP '(^|[^0-9])[0-9]{3}([^0-9]|$)'\nORDER BY 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Products": [
+     [
+      1,
+      "ABC123XYZ"
+     ],
+     [
+      2,
+      "A12B34C"
+     ],
+     [
+      3,
+      "Product56789"
+     ],
+     [
+      4,
+      "NoDigitsHere"
+     ],
+     [
+      5,
+      "789Product"
+     ],
+     [
+      6,
+      "Item003Description"
+     ],
+     [
+      7,
+      "Product12X34"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "name"
+    ],
+    "rows": [
+     [
+      1,
+      "ABC123XYZ"
+     ],
+     [
+      5,
+      "789Product"
+     ],
+     [
+      6,
+      "Item003Description"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "four digits are excluded",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      "a1234b"
+     ],
+     [
+      2,
+      "1234"
+     ],
+     [
+      3,
+      "123"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "name"
+    ],
+    "rows": [
+     [
+      3,
+      "123"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "qualifying group beside a longer one",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      "12345x678"
+     ],
+     [
+      2,
+      "111-2222"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "name"
+    ],
+    "rows": [
+     [
+      1,
+      "12345x678"
+     ],
+     [
+      2,
+      "111-2222"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "digits split by separators",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      "1-2-3"
+     ],
+     [
+      2,
+      "12 3"
+     ],
+     [
+      3,
+      "ab12"
+     ],
+     [
+      4,
+      "x 456 y"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "name"
+    ],
+    "rows": [
+     [
+      4,
+      "x 456 y"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "result ordered by product id",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      9,
+      "zz900"
+     ],
+     [
+      2,
+      "007bond"
+     ],
+     [
+      5,
+      "none"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "name"
+    ],
+    "rows": [
+     [
+      2,
+      "007bond"
+     ],
+     [
+      9,
+      "zz900"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

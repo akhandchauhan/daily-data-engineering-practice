@@ -1,0 +1,221 @@
+{
+ "id": "lc-571",
+ "number": 571,
+ "title": "Find Median Given Frequency of Numbers",
+ "topic": "RECURSIVE_CTE",
+ "difficulty": "Hard",
+ "statement_md": "Table: Numbers\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| num         | int  |\n| frequency   | int  |\n+-------------+------+\n```\nnum is the primary key (column with unique values) for this table.\nEach row of this table shows the frequency of a number in the database.\nThe median is the value separating the higher half from the lower half of a data sample.\n\nWrite a solution to report the median of all the numbers in the database after decompressing\nthe Numbers table. Round the median to one decimal point.\n\nNumbers table:\n```\n+-----+-----------+\n| num | frequency |\n+-----+-----------+\n| 0   | 7         |\n| 1   | 1         |\n| 2   | 3         |\n| 3   | 1         |\n+-----+-----------+\n```\nOutput:\n```\n+--------+\n| median |\n+--------+\n| 0.0    |\n+--------+\n```\nExplanation:\nIf we decompress the Numbers table, we will get [0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 3],\nso the median is (0 + 0) / 2 = 0.",
+ "source_files": {
+  "sql": "RECURSIVE_CTE/SQL/HARD/Leetcode_13_Feb_2024_571.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Numbers",
+   "py_name": "numbers",
+   "columns": [
+    {
+     "name": "num",
+     "type": "INT"
+    },
+    {
+     "name": "frequency",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: numbers\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH RECURSIVE cte AS (\n    SELECT num, frequency FROM Numbers\n    UNION ALL\n    SELECT num, frequency - 1\n    FROM cte\n    WHERE frequency > 1\n),\ncte2 AS (\n    SELECT num, ROW_NUMBER() OVER (ORDER BY num) AS rnk,\n           COUNT(*) OVER () AS total_count\n    FROM cte\n)\nSELECT num\nFROM cte2\nWHERE rnk = (total_count + 1) / 2 OR\n      (total_count % 2 = 0 AND rnk = (total_count / 2) + 1);"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH t AS (\n    SELECT num, frequency,\n           SUM(frequency) OVER (ORDER BY num) AS upto,\n           SUM(frequency) OVER () AS total\n    FROM Numbers\n)\nSELECT ROUND(AVG(num), 1) AS median\nFROM t\nWHERE frequency > 0\n  AND upto >= total / 2\n  AND upto - frequency <= total / 2",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Numbers": [
+     [
+      0,
+      7
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "median"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "median is average of two different numbers",
+   "kind": "edge",
+   "data": {
+    "Numbers": [
+     [
+      1,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "median"
+    ],
+    "rows": [
+     [
+      2.5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "odd total picks middle value",
+   "kind": "edge",
+   "data": {
+    "Numbers": [
+     [
+      10,
+      1
+     ],
+     [
+      -5,
+      1
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "median"
+    ],
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "weighted by frequency not distinct values",
+   "kind": "edge",
+   "data": {
+    "Numbers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "median"
+    ],
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single number",
+   "kind": "edge",
+   "data": {
+    "Numbers": [
+     [
+      7,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "median"
+    ],
+    "rows": [
+     [
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "halves split with a gap rounded to one decimal",
+   "kind": "edge",
+   "data": {
+    "Numbers": [
+     [
+      -3,
+      3
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      5,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "median"
+    ],
+    "rows": [
+     [
+      2.5
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's query names the column num and depends on expanding every number"
+ ]
+}

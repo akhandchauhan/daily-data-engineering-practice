@@ -1,0 +1,134 @@
+{
+ "id": "lc-9003",
+ "number": 9003,
+ "title": "Average Rating by Product",
+ "topic": "FIXTURE",
+ "difficulty": "Medium",
+ "statement_md": "Return the average rating per product ordered by avg_rating descending, then product.",
+ "source_files": {},
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Reviews",
+   "py_name": "reviews",
+   "columns": [
+    {
+     "name": "product",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "name": "rating",
+     "type": "DECIMAL(4,2)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT product, ROUND(AVG(rating), 2) AS avg_rating FROM Reviews GROUP BY product ORDER BY avg_rating DESC, product"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "r = reviews.groupby('product', as_index=False)['rating'].mean().round(2)\nr = r.rename(columns={'rating': 'avg_rating'})\nprint(r.sort_values(['avg_rating', 'product'], ascending=[False, True]))"
+   }
+  ]
+ },
+ "reference_sql": "SELECT product, ROUND(AVG(rating), 2) AS avg_rating FROM Reviews GROUP BY product ORDER BY avg_rating DESC, product",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Reviews": [
+     [
+      "pen",
+      4
+     ],
+     [
+      "pen",
+      3.5
+     ],
+     [
+      "ink",
+      5
+     ],
+     [
+      "cap",
+      1.25
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product",
+     "avg_rating"
+    ],
+    "rows": [
+     [
+      "ink",
+      5
+     ],
+     [
+      "pen",
+      3.75
+     ],
+     [
+      "cap",
+      1.25
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ties are broken by product",
+   "kind": "edge",
+   "data": {
+    "Reviews": [
+     [
+      "b",
+      2
+     ],
+     [
+      "a",
+      2
+     ],
+     [
+      "c",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product",
+     "avg_rating"
+    ],
+    "rows": [
+     [
+      "c",
+      3
+     ],
+     [
+      "a",
+      2
+     ],
+     [
+      "b",
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

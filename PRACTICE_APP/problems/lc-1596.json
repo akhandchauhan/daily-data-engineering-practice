@@ -1,0 +1,486 @@
+{
+ "id": "lc-1596",
+ "number": 1596,
+ "title": "The Most Frequently Ordered Products for Each Customer",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Medium",
+ "statement_md": "Table: Customers\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| customer_id   | int     |\n| name          | varchar |\n+---------------+---------+\n```\ncustomer_id is the primary key for this table.\nThis table contains information about the customers.\n\nTable: Orders\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| order_id      | int     |\n| order_date    | date    |\n| customer_id   | int     |\n| product_id    | int     |\n+---------------+---------+\n```\norder_id is the primary key for this table.\nThis table contains information about the orders made by customer_id.\nNo customer will order the same product more than once in a single day.\n\nTable: Products\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| product_id    | int     |\n| product_name  | varchar |\n| price         | int     |\n+---------------+---------+\n```\nproduct_id is the primary key for this table.\nThis table contains information about the products.\n\nWrite an  SQL query to find the most frequently ordered product(s) for each customer.\n\nThe result table should have the product_id and product_name for each customer_id who\nordered at least one order. Return the result table in any order.\nThe query result format is in the following example:\n\nCustomers\n```\n+-------------+-------+\n| customer_id | name  |\n+-------------+-------+\n| 1           | Alice |\n| 2           | Bob   |\n| 3           | Tom   |\n| 4           | Jerry |\n| 5           | John  |\n+-------------+-------+\n```\nOrders\n```\n+----------+------------+-------------+------------+\n| order_id | order_date | customer_id | product_id |\n+----------+------------+-------------+------------+\n| 1        | 2020-07-31 | 1           | 1          |\n| 2        | 2020-07-30 | 2           | 2          |\n| 3        | 2020-08-29 | 3           | 3          |\n| 4        | 2020-07-29 | 4           | 1          |\n| 5        | 2020-06-10 | 1           | 2          |\n| 6        | 2020-08-01 | 2           | 1          |\n| 7        | 2020-08-01 | 3           | 3          |\n| 8        | 2020-08-03 | 1           | 2          |\n| 9        | 2020-08-07 | 2           | 3          |\n| 10       | 2020-07-15 | 1           | 2          |\n+----------+------------+-------------+------------+\n```\n\nProducts\n```\n+------------+--------------+-------+\n| product_id | product_name | price |\n+------------+--------------+-------+\n| 1          | keyboard     | 120   |\n| 2          | mouse        | 80    |\n| 3          | screen       | 600   |\n| 4          | hard disk    | 450   |\n+------------+--------------+-------+\n```\nResult table:\n```\n+-------------+------------+--------------+\n| customer_id | product_id | product_name |\n+-------------+------------+--------------+\n| 1           | 2          | mouse        |\n| 2           | 1          | keyboard     |\n| 2           | 2          | mouse        |\n| 2           | 3          | screen       |\n| 3           | 3          | screen       |\n| 4           | 1          | keyboard     |\n+-------------+------------+--------------+\n```\nAlice (customer 1) ordered the mouse three times and the keyboard one time, so the mouse is\nthe most frquently ordered product for them.\nBob (customer 2) ordered the keyboard, the mouse, and the screen one time, so those are the\nmost frquently ordered products for them.\nTom (customer 3) only ordered the screen (two times), so that is the most frquently ordered\nproduct for them.\nJerry (customer 4) only ordered the keyboard (one time), so that is the most frquently ordered\nproduct for them.\nJohn (customer 5) did not order anything, so we do not include them in the result table.",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/MEDIUM/Leetcode_27_Sept_2024_1596.sql",
+  "pandas": "JOIN/LEFT/PANDAS/MEDIUM/Leetcode_7_March_2025_1596.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Customers",
+   "py_name": "customers_df",
+   "primary_key": [
+    "customer_id"
+   ],
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Products",
+   "py_name": "products_df",
+   "primary_key": [
+    "product_id"
+   ],
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_name",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Orders",
+   "py_name": "orders_df",
+   "primary_key": [
+    "order_id"
+   ],
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "order_date",
+     "type": "DATE"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: customers_df, products_df, orders_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- improve: LEFT JOIN -> INNER JOIN, FK guarantees a product match; explicit columns instead of SELECT * in cte2\nWITH cte AS\n(\n    SELECT customer_id, product_id, COUNT(*) AS num_ordered \n    FROM Orders\n    GROUP BY customer_id, product_id\n),\ncte2 AS (\nSELECT *, \n    FIRST_VALUE(num_ordered) OVER(PARTITION BY customer_id ORDER BY num_ordered DESC) AS most_frequent \n    FROM cte\n)\nSELECT c.customer_id, c.product_id, p.product_name \nFROM cte2 c\nLEFT JOIN Products p\nON c.product_id = p.product_id\nWHERE c.num_ordered = c.most_frequent ;"
+   },
+   {
+    "label": "m2",
+    "code": "-- improve: window runs on raw order rows; GROUP BY customer_id, product_id first and the DISTINCT goes away\nWITH cte as(\nSELECT *,COUNT(product_id) OVER(PARTITION BY customer_id, product_id) as cnt\nFROM  Orders o\nLEFT JOIN products p\nUSING (product_id)\n),cte2 as(\nSELECT customer_id,product_id, product_name,cnt,MAX(cnt) OVER(PARTITION BY customer_id) as maxi\nFROM cte\n)\nSELECT DISTINCT customer_id,product_id,product_name\nFROM cte2\nWHERE maxi = cnt;"
+   },
+   {
+    "label": "m3",
+    "code": "-- improve: best of the five (one aggregate + one rank); only nit: LEFT JOIN -> INNER JOIN\nSELECT customer_id, T.product_id, product_name\nFROM(\n    SELECT customer_id, product_id,\n    RANK() OVER(PARTITION BY customer_id ORDER BY COUNT(*) DESC ) AS RK\n    FROM Orders o\n    GROUP BY customer_id, product_id\n) T\nLEFT JOIN Products p \non p.product_id = T.product_id\nWHERE RK=1;"
+   },
+   {
+    "label": "m4",
+    "code": "-- improve: order_info is scanned twice (main query + IN subquery)\n-- improve: ordinal GROUP BY 1,2 / ORDER BY 1 are fragile; ORDER BY not needed - problem says \"any order\"\nWITH order_info as (\n    SELECT customer_id,product_id,COUNT(product_id) as product_cnt\n    FROM orders o \n    GROUP BY 1,2\n)\nSELECT oi.customer_id,oi.product_id,p.product_name\nFROM order_info oi \nJOIN Products p \nON oi.product_id = p.product_id\nWHERE (customer_id,product_cnt) IN (SELECT customer_id,max(product_cnt) FROM order_info group by 1)\nORDER BY 1;"
+   },
+   {
+    "label": "m5",
+    "code": "-- improve: aggregate Orders before joining Products so product_name drops out of the GROUP BY\nWITH customer_info AS (\n    SELECT \n        o.customer_id,\n        p.product_id,\n        p.product_name,\n        COUNT(o.order_id) AS order_count,\n        DENSE_RANK() OVER(\n                PARTITION BY o.customer_id \n                ORDER BY COUNT(o.order_id) DESC\n            ) AS customer_product_order_ranked\n    FROM Orders o \n    JOIN Products p\n    ON p.product_id=o.product_id\n    GROUP BY \n        o.customer_id,\n        p.product_id,\n        p.product_name\n)\nSELECT\n    customer_id,\n    product_id,\n    product_name\nFROM customer_info\nWHERE customer_product_order_ranked = 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# improve: df.groupby('customer_id')['cnt'].transform('max') replaces the df_max build + merge\ndf = orders_df.groupby(['customer_id','product_id'])['order_id'].count().reset_index().rename(columns = {'order_id':'cnt'})\ndf_max = df.groupby('customer_id')['cnt'].max().reset_index().rename(columns = {'cnt':'max_cnt'})\ndf = pd.merge(df,df_max, how ='inner', on ='customer_id')\ndf = df[df['cnt'] == df['max_cnt']]\ndf = pd.merge(df,products_df,  how='inner',on ='product_id')\ndf = df[['customer_id','product_id','product_name']]\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "#m2 - 30 Nov, 2026\n# improve: merge runs on every order row - aggregate orders_df by customer_id, product_id first, merge products_df after\n# improve: .loc[mask][cols] -> .loc[mask, cols], one indexing step instead of two\nmerged_df = orders_df.merge(products_df, on='product_id')\nagg_df = merged_df.groupby(['customer_id', 'product_id', 'product_name'], as_index=False)['order_id'].count ().rename(columns = {'order_id':'order_count'})\nagg_df['customer_order_ranked'] = agg_df.groupby('customer_id')['order_count'].rank(method = 'dense', ascending = False)\nagg_df = agg_df.loc[lambda d: d['customer_order_ranked']== 1][['customer_id', 'product_id', 'product_name']]\nprint(agg_df)"
+   },
+   {
+    "label": "m1 [Leetcode_7_March_2025_1596_1831]",
+    "code": "# df = pd.merge(customers_df, orders_df, how = 'inner', on ='customer_id')\n# df = df.groupby(['customer_id','product_id'])['name'].count().reset_index().rename(columns = {'name':'cnt'})\n# df_max = df.groupby('customer_id')['cnt'].max().reset_index().rename(columns = {'cnt':'max_cnt'})\n# df = pd.merge(df,df_max, how ='inner', on ='customer_id')\n# df = df[df['cnt'] == df['max_cnt']]\n# df = pd.merge(df,products_df,  how='inner',on ='product_id')\n# df = df[['customer_id','product_id','product_name']]\n# print(df)\n\norders_df = pd.merge(customers_df, orders_df, how = 'inner', on ='customer_id')\norders_df['cnt'] = orders_df.groupby(['customer_id','product_id'])['product_id'].transform('size')\norders_df['cnt_rnk'] = orders_df.groupby('customer_id')['cnt'].rank(method= 'dense',ascending=False)\ndf = pd.merge(orders_df,products_df,on ='product_id',how ='left')\ndf = df.query('cnt_rnk == 1')[['customer_id','product_id','product_name']].drop_duplicates()\n# print(orders_df)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte AS\n(\n    SELECT customer_id, product_id, COUNT(*) AS num_ordered\n    FROM Orders\n    GROUP BY customer_id, product_id\n),\ncte2 AS (\nSELECT *,\n    FIRST_VALUE(num_ordered) OVER(PARTITION BY customer_id ORDER BY num_ordered DESC) AS most_frequent\n    FROM cte\n)\nSELECT c.customer_id, c.product_id, p.product_name\nFROM cte2 c\nLEFT JOIN Products p\nON c.product_id = p.product_id\nWHERE c.num_ordered = c.most_frequent",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "Alice"
+     ],
+     [
+      2,
+      "Bob"
+     ],
+     [
+      3,
+      "Tom"
+     ],
+     [
+      4,
+      "Jerry"
+     ],
+     [
+      5,
+      "John"
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "keyboard",
+      120
+     ],
+     [
+      2,
+      "mouse",
+      80
+     ],
+     [
+      3,
+      "screen",
+      600
+     ],
+     [
+      4,
+      "hard disk",
+      450
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-07-31",
+      1,
+      1
+     ],
+     [
+      2,
+      "2020-07-30",
+      2,
+      2
+     ],
+     [
+      3,
+      "2020-08-29",
+      3,
+      3
+     ],
+     [
+      4,
+      "2020-07-29",
+      4,
+      1
+     ],
+     [
+      5,
+      "2020-06-10",
+      1,
+      2
+     ],
+     [
+      6,
+      "2020-08-01",
+      2,
+      1
+     ],
+     [
+      7,
+      "2020-08-01",
+      3,
+      3
+     ],
+     [
+      8,
+      "2020-08-03",
+      1,
+      2
+     ],
+     [
+      9,
+      "2020-08-07",
+      2,
+      3
+     ],
+     [
+      10,
+      "2020-07-15",
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "product_id",
+     "product_name"
+    ],
+    "rows": [
+     [
+      1,
+      2,
+      "mouse"
+     ],
+     [
+      2,
+      2,
+      "mouse"
+     ],
+     [
+      2,
+      1,
+      "keyboard"
+     ],
+     [
+      2,
+      3,
+      "screen"
+     ],
+     [
+      3,
+      3,
+      "screen"
+     ],
+     [
+      4,
+      1,
+      "keyboard"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all products tied",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "kb",
+      1
+     ],
+     [
+      2,
+      "ms",
+      1
+     ],
+     [
+      3,
+      "sc",
+      1
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-01-01",
+      1,
+      1
+     ],
+     [
+      2,
+      "2020-01-02",
+      1,
+      2
+     ],
+     [
+      3,
+      "2020-01-03",
+      1,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "product_id",
+     "product_name"
+    ],
+    "rows": [
+     [
+      1,
+      1,
+      "kb"
+     ],
+     [
+      1,
+      2,
+      "ms"
+     ],
+     [
+      1,
+      3,
+      "sc"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no orders",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "kb",
+      1
+     ],
+     [
+      2,
+      "ms",
+      1
+     ],
+     [
+      3,
+      "sc",
+      1
+     ]
+    ],
+    "Orders": []
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "product_id",
+     "product_name"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "most frequent differs per customer",
+   "kind": "edge",
+   "data": {
+    "Customers": [
+     [
+      1,
+      "A"
+     ],
+     [
+      2,
+      "B"
+     ]
+    ],
+    "Products": [
+     [
+      1,
+      "kb",
+      1
+     ],
+     [
+      2,
+      "ms",
+      1
+     ],
+     [
+      3,
+      "sc",
+      1
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      "2020-01-01",
+      1,
+      1
+     ],
+     [
+      2,
+      "2020-01-02",
+      1,
+      1
+     ],
+     [
+      3,
+      "2020-01-03",
+      1,
+      1
+     ],
+     [
+      4,
+      "2020-01-01",
+      2,
+      2
+     ],
+     [
+      5,
+      "2020-01-02",
+      2,
+      2
+     ],
+     [
+      6,
+      "2020-01-03",
+      2,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "customer_id",
+     "product_id",
+     "product_name"
+    ],
+    "rows": [
+     [
+      1,
+      1,
+      "kb"
+     ],
+     [
+      2,
+      2,
+      "ms"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

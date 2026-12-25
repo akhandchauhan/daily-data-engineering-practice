@@ -1,0 +1,231 @@
+{
+ "id": "lc-2238",
+ "number": 2238,
+ "title": "Number of Times a Driver Was a Passenger",
+ "topic": "JOIN/INNER",
+ "difficulty": "Medium",
+ "statement_md": "Table: Rides\n```\n+--------------+------+\n| Column Name  | Type |\n+--------------+------+\n| ride_id      | int  |\n| driver_id    | int  |\n| passenger_id | int  |\n+--------------+------+\n```\nride_id is the primary key for this table.\nEach row of this table contains the ID of the driver and the ID of the passenger that rode\nin ride_id. Note that driver_id != passenger_id.\n\nWrite an  SQL query to report the ID of each driver and the number of\n times they were a passenger.\n\nReturn the result table in any order.\n\nRides table:\n```\n+---------+-----------+--------------+\n| ride_id | driver_id | passenger_id |\n+---------+-----------+--------------+\n| 1       | 7         | 1            |\n| 2       | 7         | 2            |\n| 3       | 11        | 1            |\n| 4       | 11        | 7            |\n| 5       | 11        | 7            |\n| 6       | 11        | 3            |\n+---------+-----------+--------------+\n```\nOutput:\n```\n+-----------+-----+\n| driver_id | cnt |\n+-----------+-----+\n| 7         | 2   |\n| 11        | 0   |\n+-----------+-----+\n```\nExplanation:\nThere are two drivers in all the given rides: 7 and 11.\nThe driver with ID = 7 was a passenger two times.\nThe driver with ID = 11 was never a passenger.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/MEDIUM/Leetcode_10_May_2026_2238.sql",
+  "pandas": "JOIN/INNER/PANDAS/MEDIUM/Leetcode_11_March_2025_2238.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Rides",
+   "py_name": "rides",
+   "primary_key": [
+    "ride_id"
+   ],
+   "columns": [
+    {
+     "name": "ride_id",
+     "type": "INT"
+    },
+    {
+     "name": "driver_id",
+     "type": "INT"
+    },
+    {
+     "name": "passenger_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: rides\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH driver_info AS (\n    SELECT\n        passenger_id AS driver_id,\n        COUNT(*) AS cnt\n    FROM Rides\n    GROUP BY \n            passenger_id\n),\nall_driver_info AS (\n    SELECT \n            DISTINCT driver_id\n    FROM Rides\n)\nSELECT \n    adi.driver_id,\n    COALESCE(cnt, 0) AS cnt\nFROM all_driver_info adi \nLEFT JOIN driver_info di \nON adi.driver_id = di.driver_id ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = rides.copy()\ndf = df['driver_id'].drop_duplicates()\ndf = pd.DataFrame(df)\ndf = df.merge(rides,left_on ='driver_id',right_on='passenger_id',how ='left')\ndf = df.groupby('driver_id_x').size().reset_index(name='cnt').rename(columns = {'driver_id_x':'driver_id'})\n\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "driver_df = rides[['driver_id']].drop_duplicates()\n\npassenger_counts = (\n    rides.groupby('passenger_id', as_index=False)\n    .size()\n    .rename(columns={\n        'passenger_id':'driver_id',\n        'size':'cnt'\n    })\n)\n\ndf = (\n    driver_df\n    .merge(passenger_counts, on='driver_id', how='left')\n    .fillna({'cnt':0})\n    .astype({'cnt':'int'})\n)"
+   }
+  ]
+ },
+ "reference_sql": "WITH driver_info AS (\n    SELECT\n        passenger_id AS driver_id,\n        COUNT(*) AS cnt\n    FROM Rides\n    GROUP BY\n            passenger_id\n),\nall_driver_info AS (\n    SELECT\n            DISTINCT driver_id\n    FROM Rides\n)\nSELECT\n    adi.driver_id,\n    COALESCE(cnt, 0) AS cnt\nFROM all_driver_info adi\nLEFT JOIN driver_info di\nON adi.driver_id = di.driver_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Rides": [
+     [
+      1,
+      7,
+      1
+     ],
+     [
+      2,
+      7,
+      2
+     ],
+     [
+      3,
+      11,
+      1
+     ],
+     [
+      4,
+      11,
+      7
+     ],
+     [
+      5,
+      11,
+      7
+     ],
+     [
+      6,
+      11,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "driver_id",
+     "cnt"
+    ],
+    "rows": [
+     [
+      7,
+      2
+     ],
+     [
+      11,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "passenger who never drove is excluded",
+   "kind": "edge",
+   "data": {
+    "Rides": [
+     [
+      1,
+      1,
+      9
+     ],
+     [
+      2,
+      2,
+      9
+     ],
+     [
+      3,
+      2,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "driver_id",
+     "cnt"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single ride",
+   "kind": "edge",
+   "data": {
+    "Rides": [
+     [
+      1,
+      4,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "driver_id",
+     "cnt"
+    ],
+    "rows": [
+     [
+      4,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "drivers swap roles repeatedly",
+   "kind": "edge",
+   "data": {
+    "Rides": [
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      2,
+      2,
+      1
+     ],
+     [
+      3,
+      1,
+      2
+     ],
+     [
+      4,
+      2,
+      1
+     ],
+     [
+      5,
+      2,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "driver_id",
+     "cnt"
+    ],
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

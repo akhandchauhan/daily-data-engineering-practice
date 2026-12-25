@@ -1,0 +1,423 @@
+{
+ "id": "lc-1412",
+ "number": 1412,
+ "title": "Find the Quiet Students in All Exams",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Student\n```\n+---------------------+---------+\n| Column Name         | Type    |\n+---------------------+---------+\n| student_id          | int     |\n| student_name        | varchar |\n+---------------------+---------+\n```\nstudent_id is the primary key for this table.\nstudent_name is the name of the student.\n\nTable: Exam\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| exam_id       | int     |\n| student_id    | int     |\n| score         | int     |\n+---------------+---------+\n```\n(exam_id, student_id) is the primary key for this table.\nStudent with student_id got score points in exam with id exam_id.\n\nA \"quite\" student is the one who took at least one exam and didn't score neither\nthe high score nor the low score.\n\nWrite an SQL query to report the students (student_id, student_name) being \"quiet\"\nin ALL exams.\n\nDon't return the student who has never taken any exam. Return the result table ordered by student_id.\n\nStudent table:\n```\n+-------------+---------------+\n| student_id  | student_name  |\n+-------------+---------------+\n| 1           | Daniel        |\n| 2           | Jade          |\n| 3           | Stella        |\n| 4           | Jonathan      |\n| 5           | Will          |\n+-------------+---------------+\n```\n\nExam table:\n```\n+------------+--------------+-----------+\n| exam_id    | student_id   | score     |\n+------------+--------------+-----------+\n| 10         |     1        |    70     |\n| 10         |     2        |    80     |\n| 10         |     3        |    90     |\n| 20         |     1        |    80     |\n| 30         |     1        |    70     |\n| 30         |     3        |    80     |\n| 30         |     4        |    90     |\n| 40         |     1        |    60     |\n| 40         |     2        |    70     |\n| 40         |     4        |    80     |\n+------------+--------------+-----------+\n```\n\nResult table:\n```\n+-------------+---------------+\n| student_id  | student_name  |\n+-------------+---------------+\n| 2           | Jade          |\n+-------------+---------------+\n```\n\nFor exam 1: Student 1 and 3 hold the lowest and high score respectively.\nFor exam 2: Student 1 hold both highest and lowest score.\nFor exam 3 and 4: Studnet 1 and 4 hold the lowest and high score respectively.\nStudent 2 and 5 have never got the highest or lowest in any of the exam.\nSince student 5 is not taking any exam, he is excluded from the result.\nSo, we only return the information of Student 2.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_31_March_2026_1412.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_31_March_2026_1412.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Student",
+   "py_name": "student_df",
+   "primary_key": [
+    "student_id"
+   ],
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "student_name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Exam",
+   "py_name": "exam_df",
+   "columns": [
+    {
+     "name": "exam_id",
+     "type": "INT"
+    },
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "score",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: student_df, exam_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH exam_score_info AS (\n    SELECT \n            exam_id,\n            MIN(score) AS min_score,\n            MAX(score) AS max_score\n    FROM Exam \n    GROUP BY exam_id\n)\nSELECT \n        s.student_id,\n        s.student_name\nFROM exam e \nJOIN student s \nON e.student_id = s.student_id\nLEFT JOIN exam_score_info esi_min\nON e.exam_id = esi_min.exam_id\nAND e.score = esi_min.min_score\nLEFT JOIN exam_score_info esi_max\nON e.exam_id = esi_max.exam_id\nAND e.score = esi_max.max_score\nGROUP BY \n        s.student_id,\n        s.student_name\nHAVING COUNT(esi_min.exam_id) = 0\nAND COUNT(esi_max.exam_id) = 0\nORDER BY s.student_id;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH exam_score AS (\n    SELECT \n            s.student_id,\n            s.student_name,\n            e.exam_id,\n            e.score,\n            MIN(e.score) OVER(PARTITION BY e.exam_id) AS min_score,\n            MAX(e.score) OVER(PARTITION BY e.exam_id) AS max_score\n    FROM student s \n    JOIN exam e \n    ON s.student_id = e.student_id\n)\nSELECT\n        student_id,\n        student_name\nFROM exam_score \nGROUP BY student_id,\n         student_name\nHAVING COUNT(CASE WHEN score = min_score THEN 1 END) = 0\nAND COUNT(CASE WHEN score = max_score THEN 1 END) = 0\nORDER BY student_id;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH all_scores AS (\n    SELECT \n        exam_id,\n        MIN(score) AS min_score,\n        MAX(score) AS max_score\n    FROM Exam\n    GROUP BY exam_id\n)\nSELECT e.student_id\nFROM Exam e\nJOIN all_scores a \n    ON e.exam_id = a.exam_id\nGROUP BY e.student_id\nHAVING MAX(\n    CASE \n        WHEN e.score = a.min_score OR e.score = a.max_score \n        THEN 1 \n        ELSE 0 \n    END\n) = 0;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df_merged = (\n    student_df.merge(exam_df,on ='student_id')\n    .groupby(['exam_id'], as_index = False)\n    .agg(\n        max_score = ('score','max'),\n        min_score = ('score','min')\n    )\n)\n\nfinal = (\n    df_merged.merge(exam_df, on ='exam_id')\n    .assign(\n        max_score_flag=lambda d: (d['score'] == d['max_score']).astype(int),\n        min_score_flag=lambda d: (d['score'] == d['min_score']).astype(int)\n    )\n    .groupby('student_id', as_index = False)\n    .agg(\n        max_score_count = ('max_score_flag','sum'),\n        min_score_count = ('min_score_flag','sum')\n    )\n    .loc[lambda d: (d['max_score_count'] == 0) & (d['min_score_count'] == 0)]\n    [['student_id']]\n    .merge(student_df, on = 'student_id')\n    .reset_index(drop = True)\n    .sort_values(['student_id'])\n)\n\nprint(final)"
+   },
+   {
+    "label": "m2",
+    "code": "import numpy as np\n\nfinal2 = (\n    exam_df.assign(\n        max_score=lambda d: d.groupby('exam_id')['score'].transform('max'),\n        min_score=lambda d: d.groupby('exam_id')['score'].transform('min'),\n        max_score_flag=lambda d: np.where(d['score'] == d['max_score'],1,0),\n        min_score_flag=lambda d: np.where(d['score'] == d['min_score'],1,0)\n    )\n    .groupby('student_id', as_index = False)\n    .agg(\n        max_score_count = ('max_score_flag','sum'),\n        min_score_count = ('min_score_flag','sum')\n    )\n    .loc[lambda d: (d['max_score_count'] == 0) & (d['min_score_count'] == 0)]\n    [['student_id']]\n    .merge(student_df, on = 'student_id')\n    .reset_index(drop = True)\n    .sort_values(['student_id'])\n)\n\nprint(final2)"
+   },
+   {
+    "label": "m3",
+    "code": "import numpy as np\n\nfinal3 = (\n    exam_df.assign(\n        max_score = lambda d: d.groupby('exam_id')['score'].transform('max'),\n        min_score = lambda d: d.groupby('exam_id')['score'].transform('min'),\n        flag = lambda d: np.where((d['max_score'] == d['score']) | (d['min_score'] == d['score']),1,0)\n    )\n    .groupby('student_id', as_index = False)\n    .agg(\n        score_count = ('flag','max')\n    )\n    .loc[lambda d: (d['score_count'] == 0)]\n    [['student_id']]\n    .merge(student_df, on = 'student_id')\n    .reset_index(drop = True)\n    .sort_values(['student_id'])\n)\n\nprint(final3)"
+   }
+  ]
+ },
+ "reference_sql": "WITH exam_score_info AS (\n    SELECT\n            exam_id,\n            MIN(score) AS min_score,\n            MAX(score) AS max_score\n    FROM Exam\n    GROUP BY exam_id\n)\nSELECT\n        s.student_id,\n        s.student_name\nFROM exam e\nJOIN student s\nON e.student_id = s.student_id\nLEFT JOIN exam_score_info esi_min\nON e.exam_id = esi_min.exam_id\nAND e.score = esi_min.min_score\nLEFT JOIN exam_score_info esi_max\nON e.exam_id = esi_max.exam_id\nAND e.score = esi_max.max_score\nGROUP BY\n        s.student_id,\n        s.student_name\nHAVING COUNT(esi_min.exam_id) = 0\nAND COUNT(esi_max.exam_id) = 0\nORDER BY s.student_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Student": [
+     [
+      1,
+      "Daniel"
+     ],
+     [
+      2,
+      "Jade"
+     ],
+     [
+      3,
+      "Stella"
+     ],
+     [
+      4,
+      "Jonathan"
+     ],
+     [
+      5,
+      "Will"
+     ]
+    ],
+    "Exam": [
+     [
+      10,
+      1,
+      70
+     ],
+     [
+      10,
+      2,
+      80
+     ],
+     [
+      10,
+      3,
+      90
+     ],
+     [
+      20,
+      1,
+      80
+     ],
+     [
+      30,
+      1,
+      70
+     ],
+     [
+      30,
+      3,
+      80
+     ],
+     [
+      30,
+      4,
+      90
+     ],
+     [
+      40,
+      1,
+      60
+     ],
+     [
+      40,
+      2,
+      70
+     ],
+     [
+      40,
+      4,
+      80
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id",
+     "student_name"
+    ],
+    "rows": [
+     [
+      2,
+      "Jade"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "tie for high score is not quiet",
+   "kind": "edge",
+   "data": {
+    "Student": [
+     [
+      1,
+      "Ann"
+     ],
+     [
+      2,
+      "Ben"
+     ],
+     [
+      3,
+      "Cat"
+     ],
+     [
+      4,
+      "Dan"
+     ]
+    ],
+    "Exam": [
+     [
+      10,
+      1,
+      90
+     ],
+     [
+      10,
+      2,
+      90
+     ],
+     [
+      10,
+      3,
+      70
+     ],
+     [
+      10,
+      4,
+      50
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id",
+     "student_name"
+    ],
+    "rows": [
+     [
+      3,
+      "Cat"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "only one taker is both high and low",
+   "kind": "edge",
+   "data": {
+    "Student": [
+     [
+      1,
+      "Ann"
+     ],
+     [
+      2,
+      "Ben"
+     ],
+     [
+      3,
+      "Cat"
+     ],
+     [
+      4,
+      "Dan"
+     ]
+    ],
+    "Exam": [
+     [
+      10,
+      1,
+      80
+     ],
+     [
+      20,
+      2,
+      50
+     ],
+     [
+      20,
+      3,
+      60
+     ],
+     [
+      20,
+      4,
+      70
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id",
+     "student_name"
+    ],
+    "rows": [
+     [
+      3,
+      "Cat"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "quiet in one exam but top in another",
+   "kind": "edge",
+   "data": {
+    "Student": [
+     [
+      1,
+      "Ann"
+     ],
+     [
+      2,
+      "Ben"
+     ],
+     [
+      3,
+      "Cat"
+     ],
+     [
+      4,
+      "Dan"
+     ]
+    ],
+    "Exam": [
+     [
+      10,
+      1,
+      50
+     ],
+     [
+      10,
+      2,
+      60
+     ],
+     [
+      10,
+      3,
+      70
+     ],
+     [
+      20,
+      2,
+      90
+     ],
+     [
+      20,
+      3,
+      80
+     ],
+     [
+      20,
+      4,
+      70
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id",
+     "student_name"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "result ordered by id not insertion",
+   "kind": "edge",
+   "data": {
+    "Student": [
+     [
+      5,
+      "Eve"
+     ],
+     [
+      3,
+      "Cat"
+     ],
+     [
+      1,
+      "Ann"
+     ],
+     [
+      9,
+      "Zed"
+     ]
+    ],
+    "Exam": [
+     [
+      1,
+      9,
+      100
+     ],
+     [
+      1,
+      5,
+      50
+     ],
+     [
+      1,
+      3,
+      60
+     ],
+     [
+      1,
+      1,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id",
+     "student_name"
+    ],
+    "rows": [
+     [
+      3,
+      "Cat"
+     ],
+     [
+      5,
+      "Eve"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

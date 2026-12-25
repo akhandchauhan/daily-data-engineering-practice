@@ -1,0 +1,257 @@
+{
+ "id": "lc-1285",
+ "number": 1285,
+ "title": "Find the Start and End Number of Continuous Ranges",
+ "topic": "WINDOW_FUNCTION/CONTINUOUS_FINDING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Logs\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| log_id        | int     |\n+---------------+---------+\n```\nlog_id is the column of unique values for this table.\nEach row of this table contains the ID in a log Table.\n\nWrite a solution to find the start and end number of continuous ranges in the table Logs.\nReturn the result table ordered by start_id.\nThe result format is in the following example.\n\nExample 1:\nInput:\nLogs table:\n```\n+------------+\n| log_id     |\n+------------+\n| 1          |\n| 2          |\n| 3          |\n| 7          |\n| 8          |\n| 10         |\n+------------+\n```\nOutput:\n```\n+------------+--------------+\n| start_id   | end_id       |\n+------------+--------------+\n| 1          | 3            |\n| 7          | 8            |\n| 10         | 10           |\n+------------+--------------+\n```\nExplanation:\nThe result table should contain all ranges in table Logs.\nFrom 1 to 3 is contained in the table.\nFrom 4 to 6 is missing in the table\nFrom 7 to 8 is contained in the table.\nNumber 9 is missing from the table.\nNumber 10 is contained in the table.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/CONTINUOUS_FINDING/SQL/MEDIUM/Leetcode_25_Sept_2024_1285.sql",
+  "pandas": "WINDOW_FUNCTION/CONTINUOUS_FINDING/PANDAS/MEDIUM/Leetcode_5_March_2025_1285.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Logs",
+   "py_name": "df",
+   "primary_key": [
+    "log_id"
+   ],
+   "columns": [
+    {
+     "name": "log_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "with cte as(\n    SELECT log_id, log_id - ROW_NUMBER() OVER(order by log_id) as rnk\n    FROM Logs\n)\nSELECT Min(log_id) as start_id, Max(log_id) as end_id\nFROM cte\nGROUP BY rnk\nORDER BY start_id;"
+   },
+   {
+    "label": "m2",
+    "code": "-- m2 claude over engineered solution\nSELECT \n    MIN(a.log_id) AS start_id,\n    MAX(a.log_id) AS end_id\nFROM Logs a\nLEFT JOIN Logs b ON a.log_id = b.log_id + 1\nLEFT JOIN Logs c ON a.log_id = c.log_id - 1\nWHERE b.log_id IS NULL  -- Start of a range (no previous consecutive)\n   OR c.log_id IS NULL  -- End of a range (no next consecutive)\n   OR (b.log_id IS NOT NULL AND c.log_id IS NOT NULL)\nGROUP BY a.log_id - \n    (SELECT COUNT(*) FROM Logs WHERE log_id <= a.log_id)\nORDER BY start_id;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT \n    MIN(log_id) AS start_id,\n    MAX(log_id) AS end_id\nFROM Logs\nGROUP BY log_id - (SELECT COUNT(*) FROM Logs l2 WHERE l2.log_id <= Logs.log_id)\nORDER BY start_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = df.sort_values('log_id').reset_index(drop=True)\ndf['rank'] = range(1, len(df) + 1)\ndf['diff'] = df['log_id']  - df['rank']\ndf = df.groupby('diff').agg(\n    start_id = ('log_id','min'),\n    end_id = ('log_id','max')\n)\ndf = df.sort_values(by='start_id')[['start_id', 'end_id']]\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "#m2 somewhat tricky and misaligned\ndf['diff'] = df['log_id'] - df['log_id'].rank(ascending=True)\n\n# Step 2: Group by the identifier and compute start and end of each range\ndf = df.groupby('diff')['log_id'].agg(['min', 'max']).reset_index()\ndf = df.rename(columns={'min': 'start_id', 'max': 'end_id'})\n\n# Step 4: Sort by 'start_id' and select the required columns\ndf = df.sort_values(by='start_id')[['start_id', 'end_id']]\n\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT MIN(log_id) AS start_id, MAX(log_id) AS end_id\nFROM (\n    SELECT log_id, log_id - CAST(ROW_NUMBER() OVER (ORDER BY log_id) AS SIGNED) AS grp\n    FROM Logs\n) t\nGROUP BY grp\nORDER BY start_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Logs": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      7
+     ],
+     [
+      8
+     ],
+     [
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "start_id",
+     "end_id"
+    ],
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      10,
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single id",
+   "kind": "edge",
+   "data": {
+    "Logs": [
+     [
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "start_id",
+     "end_id"
+    ],
+    "rows": [
+     [
+      5,
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all isolated ids inserted unordered",
+   "kind": "edge",
+   "data": {
+    "Logs": [
+     [
+      9
+     ],
+     [
+      1
+     ],
+     [
+      5
+     ],
+     [
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "start_id",
+     "end_id"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      9,
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "name": "pairs separated by single-id gaps starting at one",
+   "kind": "edge",
+   "data": {
+    "Logs": [
+     [
+      5
+     ],
+     [
+      1
+     ],
+     [
+      4
+     ],
+     [
+      2
+     ],
+     [
+      7
+     ],
+     [
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "start_id",
+     "end_id"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      7,
+      8
+     ]
+    ]
+   }
+  },
+  {
+   "name": "one continuous range",
+   "kind": "edge",
+   "data": {
+    "Logs": [
+     [
+      12
+     ],
+     [
+      10
+     ],
+     [
+      11
+     ],
+     [
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "start_id",
+     "end_id"
+    ],
+    "rows": [
+     [
+      10,
+      13
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: ROW_NUMBER() is unsigned, so the file's m1 errors for log_id below 1"
+ ]
+}

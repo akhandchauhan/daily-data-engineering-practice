@@ -1,0 +1,305 @@
+{
+ "id": "ankit-023",
+ "number": 23,
+ "title": "Covid Cases",
+ "topic": "WINDOW_FUNCTION/CONTINUOUS_FINDING",
+ "difficulty": "Medium",
+ "statement_md": "find cities where covid cases are increasing continuosly",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/CONTINUOUS_FINDING/SQL/MEDIUM/Ankit_13_June_2026_023_Covid_Cases.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "covid",
+   "py_name": "covid",
+   "columns": [
+    {
+     "name": "city",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "days",
+     "type": "DATE"
+    },
+    {
+     "name": "cases",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: covid\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH city_ranked AS (\n    SELECT\n        city,\n        CAST(\n            RANK() OVER(               -- ✓ correct: chronological rank per city\n                PARTITION BY city\n                ORDER BY days\n        ) AS SIGNED) -                 -- ❌ CAST unnecessary; RANK() returns signed BIGINT in MySQL 8.0\n        CAST( RANK() OVER(             -- ❌ second full window scan; one LAG() achieves same in a single pass\n                PARTITION BY city\n                ORDER BY cases         -- ❌ NULLs in `cases` sort first (ASC), giving them RANK 1 and producing diff=0 — silent false positive\n        ) AS SIGNED) AS diff\n    FROM covid\n)\nSELECT\n     city\nFROM city_ranked\nGROUP BY\n        city\nHAVING\n    COUNT(distinct diff) = 1           -- ✓ elegant: all rows must share the same rank delta\n    AND MAX(diff) = 0;                 -- ❌ single-row city (diff=0, count=1) passes this — no COUNT(*) > 1 guard"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT city\nFROM (\n    SELECT city, cases, LAG(cases) OVER (PARTITION BY city ORDER BY days) AS prev_cases,\n           ROW_NUMBER() OVER (PARTITION BY city ORDER BY days) AS rn\n    FROM covid\n) t\nGROUP BY city\nHAVING COUNT(*) > 1\n   AND SUM(rn > 1 AND COALESCE(cases <= prev_cases, 1)) = 0",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "covid": [
+     [
+      "DELHI",
+      "2022-01-01",
+      100
+     ],
+     [
+      "DELHI",
+      "2022-01-02",
+      200
+     ],
+     [
+      "DELHI",
+      "2022-01-03",
+      300
+     ],
+     [
+      "MUMBAI",
+      "2022-01-01",
+      100
+     ],
+     [
+      "MUMBAI",
+      "2022-01-02",
+      100
+     ],
+     [
+      "MUMBAI",
+      "2022-01-03",
+      300
+     ],
+     [
+      "CHENNAI",
+      "2022-01-01",
+      100
+     ],
+     [
+      "CHENNAI",
+      "2022-01-02",
+      200
+     ],
+     [
+      "CHENNAI",
+      "2022-01-03",
+      150
+     ],
+     [
+      "BANGALORE",
+      "2022-01-01",
+      100
+     ],
+     [
+      "BANGALORE",
+      "2022-01-02",
+      300
+     ],
+     [
+      "BANGALORE",
+      "2022-01-03",
+      200
+     ],
+     [
+      "BANGALORE",
+      "2022-01-04",
+      400
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city"
+    ],
+    "rows": [
+     [
+      "DELHI"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "flat day breaks the increase",
+   "kind": "edge",
+   "data": {
+    "covid": [
+     [
+      "A",
+      "2020-01-01",
+      5
+     ],
+     [
+      "A",
+      "2020-01-02",
+      5
+     ],
+     [
+      "A",
+      "2020-01-03",
+      8
+     ],
+     [
+      "B",
+      "2020-01-01",
+      1
+     ],
+     [
+      "B",
+      "2020-01-02",
+      2
+     ],
+     [
+      "B",
+      "2020-01-03",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city"
+    ],
+    "rows": [
+     [
+      "B"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "days inserted out of order",
+   "kind": "edge",
+   "data": {
+    "covid": [
+     [
+      "A",
+      "2020-01-03",
+      30
+     ],
+     [
+      "A",
+      "2020-01-01",
+      10
+     ],
+     [
+      "A",
+      "2020-01-02",
+      20
+     ],
+     [
+      "B",
+      "2020-01-03",
+      10
+     ],
+     [
+      "B",
+      "2020-01-01",
+      30
+     ],
+     [
+      "B",
+      "2020-01-02",
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city"
+    ],
+    "rows": [
+     [
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single drop in the middle",
+   "kind": "edge",
+   "data": {
+    "covid": [
+     [
+      "A",
+      "2020-01-01",
+      1
+     ],
+     [
+      "A",
+      "2020-01-02",
+      10
+     ],
+     [
+      "A",
+      "2020-01-03",
+      9
+     ],
+     [
+      "A",
+      "2020-01-04",
+      20
+     ],
+     [
+      "B",
+      "2020-01-01",
+      7
+     ],
+     [
+      "B",
+      "2020-01-02",
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city"
+    ],
+    "rows": [
+     [
+      "B"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no city qualifies",
+   "kind": "edge",
+   "data": {
+    "covid": [
+     [
+      "A",
+      "2020-01-01",
+      9
+     ],
+     [
+      "A",
+      "2020-01-02",
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": [
+  "no sample result table parsed",
+  "reference written by importer: the file's m1 accepts a city with a single day and NULL cases"
+ ]
+}

@@ -1,0 +1,298 @@
+{
+ "id": "lc-1193",
+ "number": 1193,
+ "title": "Monthly Transactions I",
+ "topic": "DATE_TIME",
+ "difficulty": "Medium",
+ "statement_md": "Table: Transactions\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| id            | int     |\n| country       | varchar |\n| state         | enum    |\n| amount        | int     |\n| trans_date    | date    |\n+---------------+---------+\n```\nid is the primary key of this table.\nThe table has information about incoming transactions.\nThe state column is an enum of type [\"approved\", \"declined\"].\n\nWrite an SQL query to find for each month and country, the number of transactions\nand their total amount, the number of approved transactions and their total amount.\nReturn the result table in any order.\nThe query result format is in the following example.\n\nExample 1:\nInput:\nTransactions table:\n```\n+------+---------+----------+--------+------------+\n| id   | country | state    | amount | trans_date |\n+------+---------+----------+--------+------------+\n| 121  | US      | approved | 1000   | 2018-12-18 |\n| 122  | US      | declined | 2000   | 2018-12-19 |\n| 123  | US      | approved | 2000   | 2019-01-01 |\n| 124  | DE      | approved | 2000   | 2019-01-07 |\n+------+---------+----------+--------+------------+\n```\nOutput:\n```\n+----------+---------+-------------+----------------+--------------------+-----------------------+\n| month    | country | trans_count | approved_count | trans_total_amount | approved_total_amount |\n+----------+---------+-------------+----------------+--------------------+-----------------------+\n| 2018-12  | US      | 2           | 1              | 3000               | 1000                  |\n| 2019-01  | US      | 1           | 1              | 2000               | 2000                  |\n| 2019-01  | DE      | 1           | 1              | 2000               | 2000                  |\n+----------+---------+-------------+----------------+--------------------+-----------------------+\n```",
+ "source_files": {
+  "sql": "DATE_TIME/SQL/MEDIUM/Leetcode_3_Oct_2024_1193.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Transactions",
+   "py_name": "transactions",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "country",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "state",
+     "type": "ENUM('approved','declined')"
+    },
+    {
+     "name": "amount",
+     "type": "INT"
+    },
+    {
+     "name": "trans_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: transactions\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT DATE_FORMAT(trans_date,'%Y-%m') as month, country, COUNT(*) as trans_count,\n       SUM(IF(state='approved',1,0)) as approved_count,\n       SUM(amount) AS trans_total_amount,\n       SUM(IF(state='approved',amount,0)) as approved_total_amount\nFROM Transactions\nGROUP BY DATE_FORMAT(trans_date,'%Y-%m'), country;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT DATE_FORMAT(trans_date,'%Y-%m') as month, country, COUNT(*) as trans_count,\n       SUM(IF(state='approved',1,0)) as approved_count,\n       SUM(amount) AS trans_total_amount,\n       SUM(IF(state='approved',amount,0)) as approved_total_amount\nFROM Transactions\nGROUP BY DATE_FORMAT(trans_date,'%Y-%m'), country",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Transactions": [
+     [
+      121,
+      "US",
+      "approved",
+      1000,
+      "2018-12-18"
+     ],
+     [
+      122,
+      "US",
+      "declined",
+      2000,
+      "2018-12-19"
+     ],
+     [
+      123,
+      "US",
+      "approved",
+      2000,
+      "2019-01-01"
+     ],
+     [
+      124,
+      "DE",
+      "approved",
+      2000,
+      "2019-01-07"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "country",
+     "trans_count",
+     "approved_count",
+     "trans_total_amount",
+     "approved_total_amount"
+    ],
+    "rows": [
+     [
+      "2018-12",
+      "US",
+      2,
+      1,
+      3000,
+      1000
+     ],
+     [
+      "2019-01",
+      "US",
+      1,
+      1,
+      2000,
+      2000
+     ],
+     [
+      "2019-01",
+      "DE",
+      1,
+      1,
+      2000,
+      2000
+     ]
+    ]
+   }
+  },
+  {
+   "name": "month with only declined transactions",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      "US",
+      "declined",
+      100,
+      "2019-03-01"
+     ],
+     [
+      2,
+      "US",
+      "declined",
+      200,
+      "2019-03-31"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "country",
+     "trans_count",
+     "approved_count",
+     "trans_total_amount",
+     "approved_total_amount"
+    ],
+    "rows": [
+     [
+      "2019-03",
+      "US",
+      2,
+      0,
+      300,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same month in different years",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      "US",
+      "approved",
+      100,
+      "2018-01-15"
+     ],
+     [
+      2,
+      "US",
+      "approved",
+      200,
+      "2019-01-15"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "country",
+     "trans_count",
+     "approved_count",
+     "trans_total_amount",
+     "approved_total_amount"
+    ],
+    "rows": [
+     [
+      "2018-01",
+      "US",
+      1,
+      1,
+      100,
+      100
+     ],
+     [
+      "2019-01",
+      "US",
+      1,
+      1,
+      200,
+      200
+     ]
+    ]
+   }
+  },
+  {
+   "name": "month boundary and several countries",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      "US",
+      "approved",
+      10,
+      "2019-01-31"
+     ],
+     [
+      2,
+      "US",
+      "declined",
+      20,
+      "2019-02-01"
+     ],
+     [
+      3,
+      "DE",
+      "approved",
+      30,
+      "2019-02-01"
+     ],
+     [
+      4,
+      "US",
+      "approved",
+      20,
+      "2019-02-28"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "month",
+     "country",
+     "trans_count",
+     "approved_count",
+     "trans_total_amount",
+     "approved_total_amount"
+    ],
+    "rows": [
+     [
+      "2019-01",
+      "US",
+      1,
+      1,
+      10,
+      10
+     ],
+     [
+      "2019-02",
+      "US",
+      2,
+      1,
+      40,
+      20
+     ],
+     [
+      "2019-02",
+      "DE",
+      1,
+      1,
+      30,
+      30
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

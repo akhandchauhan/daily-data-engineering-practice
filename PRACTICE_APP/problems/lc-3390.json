@@ -1,0 +1,352 @@
+{
+ "id": "lc-3390",
+ "number": 3390,
+ "title": "Longest Team Pass Streak",
+ "topic": "WINDOW_FUNCTION/CONTINUOUS_FINDING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Teams\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| player_id   | int     |\n| team_name   | varchar |\n+-------------+---------+\n```\nplayer_id is the unique key for this table.\nEach row contains the unique identifier for player -- and the name of one of the teams participating in -- that match.\n\nTable: Passes\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| pass_from   | int     |\n| time_stamp  | varchar |\n| pass_to     | int     |\n+-------------+---------+\n```\n(pass_from, time_stamp) is the unique key for this table.\npass_from is a foreign key to player_id from Teams table.\nEach row represents a pass made during a match, time_stamp represents the time in minutes (00:00-90:00) when the pass was made,\npass_to is the player_id of the player receiving the pass.\n\nWrite a solution to find the longest successful pass streak for each team during the match. The rules are as follows:\n\nA successful pass streak is defined as consecutive passes where:\nBoth the pass_from and pass_to players belong to the same team\nA streak breaks when either:\nThe pass is intercepted (received by a player from the opposing team)\nReturn the result table ordered by team_name in ascending order.\n\nInput:\n\nTeams table:\n```\n+-----------+-----------+\n| player_id | team_name |\n+-----------+-----------+\n| 1         | Arsenal   |\n| 2         | Arsenal   |\n| 3         | Arsenal   |\n| 4         | Arsenal   |\n| 5         | Chelsea   |\n| 6         | Chelsea   |\n| 7         | Chelsea   |\n| 8         | Chelsea   |\n+-----------+-----------+\n```\n\nPasses table:\n```\n+-----------+------------+---------+\n| pass_from | time_stamp | pass_to |\n+-----------+------------+---------+\n| 1         | 00:05      | 2       |\n| 2         | 00:07      | 3       |\n| 3         | 00:08      | 4       |\n| 4         | 00:10      | 5       |\n| 6         | 00:15      | 7       |\n| 7         | 00:17      | 8       |\n| 8         | 00:20      | 6       |\n| 6         | 00:22      | 5       |\n| 1         | 00:25      | 2       |\n| 2         | 00:27      | 3       |\n+-----------+------------+---------+\n```\nOutput:\n\n```\n+-----------+----------------+\n| team_name | longest_streak |\n+-----------+----------------+\n| Arsenal   | 3              |\n| Chelsea   | 4              |\n+-----------+----------------+\n```\nExplanation:\n\nArsenal's streaks:\n  First streak: 3 passes (1 -> 2 -> 3 -> 4) ended when player 4 passed to Chelsea's player 5\n  Second streak: 2 passes (1 -> 2 -> 3)\n  Longest streak = 3\nChelsea's streaks:\n  First streak: 4 passes (6 -> 7 -> 8 -> 6 -> 5)\n  Longest streak = 4",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/CONTINUOUS_FINDING/SQL/HARD/Leetcode_27_May_2026_3390.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Teams",
+   "py_name": "teams",
+   "columns": [
+    {
+     "name": "player_id",
+     "type": "INT"
+    },
+    {
+     "name": "team_name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Passes",
+   "py_name": "passes",
+   "columns": [
+    {
+     "name": "pass_from",
+     "type": "INT"
+    },
+    {
+     "name": "time_stamp",
+     "type": "VARCHAR(5)"
+    },
+    {
+     "name": "pass_to",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: teams, passes\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH\n    passes_with_team AS (\n        SELECT\n            p.time_stamp,\n            CASE\n                WHEN t_from.team_name = t_to.team_name THEN t_from.team_name\n                ELSE NULL\n            END AS success_team,\n            ROW_NUMBER() OVER (\n                ORDER BY p.time_stamp\n            ) AS rn\n        FROM\n            Passes p\n            JOIN Teams t_from ON p.pass_from = t_from.player_id\n            JOIN Teams t_to ON p.pass_to = t_to.player_id\n    ),\n    streak_groups AS (\n        SELECT success_team, rn, ROW_NUMBER() OVER (\n                PARTITION BY\n                    success_team\n                ORDER BY time_stamp\n            ) AS grp_rn\n        FROM passes_with_team\n        WHERE\n            success_team IS NOT NULL\n    ),\n    islands AS (\n        SELECT\n            success_team,\n            rn - grp_rn AS island_id,\n            COUNT(*) AS streak_length\n        FROM streak_groups\n        GROUP BY\n            success_team,\n            rn - grp_rn\n    )\nSELECT\n    success_team AS team_name,\n    MAX(streak_length) AS longest_streak\nFROM islands\nGROUP BY\n    success_team\nORDER BY team_name;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "WITH\n    passes_with_team AS (\n        SELECT\n            p.time_stamp,\n            CASE\n                WHEN t_from.team_name = t_to.team_name THEN t_from.team_name\n                ELSE NULL\n            END AS success_team,\n            ROW_NUMBER() OVER (\n                ORDER BY p.time_stamp\n            ) AS rn\n        FROM\n            Passes p\n            JOIN Teams t_from ON p.pass_from = t_from.player_id\n            JOIN Teams t_to ON p.pass_to = t_to.player_id\n    ),\n    streak_groups AS (\n        SELECT success_team, rn, ROW_NUMBER() OVER (\n                PARTITION BY\n                    success_team\n                ORDER BY time_stamp\n            ) AS grp_rn\n        FROM passes_with_team\n        WHERE\n            success_team IS NOT NULL\n    ),\n    islands AS (\n        SELECT\n            success_team,\n            rn - grp_rn AS island_id,\n            COUNT(*) AS streak_length\n        FROM streak_groups\n        GROUP BY\n            success_team,\n            rn - grp_rn\n    )\nSELECT\n    success_team AS team_name,\n    MAX(streak_length) AS longest_streak\nFROM islands\nGROUP BY\n    success_team\nORDER BY team_name",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Arsenal"
+     ],
+     [
+      2,
+      "Arsenal"
+     ],
+     [
+      3,
+      "Arsenal"
+     ],
+     [
+      4,
+      "Arsenal"
+     ],
+     [
+      5,
+      "Chelsea"
+     ],
+     [
+      6,
+      "Chelsea"
+     ],
+     [
+      7,
+      "Chelsea"
+     ],
+     [
+      8,
+      "Chelsea"
+     ]
+    ],
+    "Passes": [
+     [
+      1,
+      "00:05",
+      2
+     ],
+     [
+      2,
+      "00:07",
+      3
+     ],
+     [
+      3,
+      "00:08",
+      4
+     ],
+     [
+      4,
+      "00:10",
+      5
+     ],
+     [
+      6,
+      "00:15",
+      7
+     ],
+     [
+      7,
+      "00:17",
+      8
+     ],
+     [
+      8,
+      "00:20",
+      6
+     ],
+     [
+      6,
+      "00:22",
+      5
+     ],
+     [
+      1,
+      "00:25",
+      2
+     ],
+     [
+      2,
+      "00:27",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "longest_streak"
+    ],
+    "rows": [
+     [
+      "Arsenal",
+      3
+     ],
+     [
+      "Chelsea",
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "interception splits the streak",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Ars"
+     ],
+     [
+      2,
+      "Ars"
+     ],
+     [
+      3,
+      "Che"
+     ],
+     [
+      4,
+      "Che"
+     ]
+    ],
+    "Passes": [
+     [
+      1,
+      "00:01",
+      2
+     ],
+     [
+      2,
+      "00:02",
+      1
+     ],
+     [
+      1,
+      "00:03",
+      3
+     ],
+     [
+      3,
+      "00:04",
+      1
+     ],
+     [
+      1,
+      "00:05",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "longest_streak"
+    ],
+    "rows": [
+     [
+      "Ars",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rows stored out of time order",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Ars"
+     ],
+     [
+      2,
+      "Ars"
+     ],
+     [
+      3,
+      "Che"
+     ],
+     [
+      4,
+      "Che"
+     ]
+    ],
+    "Passes": [
+     [
+      1,
+      "10:00",
+      2
+     ],
+     [
+      2,
+      "02:00",
+      3
+     ],
+     [
+      1,
+      "01:00",
+      2
+     ],
+     [
+      3,
+      "05:00",
+      1
+     ],
+     [
+      2,
+      "11:00",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "longest_streak"
+    ],
+    "rows": [
+     [
+      "Ars",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "team with no successful pass is absent",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Ars"
+     ],
+     [
+      2,
+      "Ars"
+     ],
+     [
+      3,
+      "Che"
+     ],
+     [
+      4,
+      "Che"
+     ]
+    ],
+    "Passes": [
+     [
+      1,
+      "00:01",
+      2
+     ],
+     [
+      2,
+      "00:02",
+      3
+     ],
+     [
+      3,
+      "00:03",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "longest_streak"
+    ],
+    "rows": [
+     [
+      "Ars",
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

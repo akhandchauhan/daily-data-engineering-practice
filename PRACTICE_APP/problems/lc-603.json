@@ -1,0 +1,265 @@
+{
+ "id": "lc-603",
+ "number": 603,
+ "title": "Consecutive Available Seats",
+ "topic": "WINDOW_FUNCTION/LAG_LEAD",
+ "difficulty": "Easy",
+ "statement_md": "Table: Cinema\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| seat_id     | int  |\n| free        | bool |\n+-------------+------+\n```\nseat_id is an auto-increment column for this table.\nEach row of this table indicates whether the ith seat is free or not.\n1 means free while 0 means occupied.\n\nFind all the consecutive available seats in the cinema.\nReturn the result table ordered by seat_id in ascending order.\n\nThe test cases are generated so that more than two seats are consecutively available.\n\nThe result format is in the following example.\n\nExample 1:\n\nInput:\nCinema table:\n```\n+---------+------+\n| seat_id | free |\n+---------+------+\n| 1       | 1    |\n| 2       | 0    |\n| 3       | 1    |\n| 4       | 1    |\n| 5       | 1    |\n+---------+------+\n```\nOutput:\n```\n+---------+\n| seat_id |\n+---------+\n| 3       |\n| 4       |\n| 5       |\n+---------+\n```",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/LAG_LEAD/SQL/Easy/Leetcode_3_May_2026_603.sql",
+  "pandas": "WINDOW_FUNCTION/LAG_LEAD/PANDAS/Easy/Leetcode_3_May_2026_603.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Cinema",
+   "py_name": "cinema",
+   "primary_key": [
+    "seat_id"
+   ],
+   "columns": [
+    {
+     "name": "seat_id",
+     "type": "INT"
+    },
+    {
+     "name": "free",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: cinema\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "-- m1 not correct \nWITH seat_info AS (\n    SELECT \n        seat_id,\n        free,\n        LEAD(free,1,1) OVER(ORDER BY seat_id) AS next\n    FROM Cinema\n)\nSELECT seat_id\nFROM seat_info \nWHERE free = 1 \nAND next = 1\nORDER BY seat_id;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT seat_id\nFROM (\n    SELECT \n        seat_id,\n        free,\n        LAG(free) OVER(ORDER BY seat_id) AS prev,\n        LEAD(free) OVER(ORDER BY seat_id) AS next\n    FROM Cinema\n) t\nWHERE free = 1 \nAND (prev = 1 OR next = 1)\nORDER BY seat_id;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT DISTINCT c1.seat_id\nFROM Cinema c1\nJOIN Cinema c2\nON ABS(c1.seat_id - c2.seat_id) = 1\nWHERE c1.free = 1 AND c2.free = 1\nORDER BY c1.seat_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "cinema_df = cinema.copy()\n\ncinema_df = cinema_df.sort_values('seat_id')\ncinema_df['next'] = cinema_df['free'].shift(-1)\ncinema_df['prev'] = cinema_df['free'].shift(1)\n\ncinema_df = cinema_df[(cinema_df['free'] == 1) &\n                     ((cinema_df['next'] == 1) | (cinema_df['prev'] == 1))\n                    ][['seat_id']].sort_values('seat_id')\nprint(cinema_df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT seat_id\nFROM (\n    SELECT\n        seat_id,\n        free,\n        LAG(free) OVER(ORDER BY seat_id) AS prev,\n        LEAD(free) OVER(ORDER BY seat_id) AS next\n    FROM Cinema\n) t\nWHERE free = 1\nAND (prev = 1 OR next = 1)\nORDER BY seat_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Cinema": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seat_id"
+    ],
+    "rows": [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "isolated free seats give empty result",
+   "kind": "edge",
+   "data": {
+    "Cinema": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seat_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "two separate blocks",
+   "kind": "edge",
+   "data": {
+    "Cinema": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seat_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all seats free",
+   "kind": "edge",
+   "data": {
+    "Cinema": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seat_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all occupied",
+   "kind": "edge",
+   "data": {
+    "Cinema": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "seat_id"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

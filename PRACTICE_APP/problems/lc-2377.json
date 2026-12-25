@@ -1,0 +1,301 @@
+{
+ "id": "lc-2377",
+ "number": 2377,
+ "title": "Sort the Olympic Table",
+ "topic": "MISC",
+ "difficulty": "Easy",
+ "statement_md": "Table: Olympic\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| country       | varchar |\n| gold_medals   | int     |\n| silver_medals | int     |\n| bronze_medals | int     |\n+---------------+---------+\n```\ncountry is the primary key for this table.\nEach row in this table shows a country name and the number of gold, silver, and\nbronze medals it won in the Olympic games.\n\nThe Olympic table is sorted according to the following rules:\n\nThe country with more gold medals comes first.\nIf there is a tie in the gold medals, the country with more silver medals comes first.\nIf there is a tie in the silver medals, the country with more bronze medals comes first.\nIf there is a tie in the bronze medals, the countries with the tie are sorted in\nascending order lexicographically.\n\nWrite an  SQL query to sort the Olympic table\n\nInput:\nOlympic table:\n```\n+-------------+-------------+---------------+---------------+\n| country     | gold_medals | silver_medals | bronze_medals |\n+-------------+-------------+---------------+---------------+\n| China       | 10          | 10            | 20            |\n| South Sudan | 0           | 0             | 1             |\n| USA         | 10          | 10            | 20            |\n| Israel      | 2           | 2             | 3             |\n| Egypt       | 2           | 2             | 2             |\n+-------------+-------------+---------------+---------------+\n```\nOutput:\n```\n+-------------+-------------+---------------+---------------+\n| country     | gold_medals | silver_medals | bronze_medals |\n+-------------+-------------+---------------+---------------+\n| China       | 10          | 10            | 20            |\n| USA         | 10          | 10            | 20            |\n| Israel      | 2           | 2             | 3             |\n| Egypt       | 2           | 2             | 2             |\n| South Sudan | 0           | 0             | 1             |\n+-------------+-------------+---------------+---------------+\n```\nExplanation:\nThe tie between China and USA is broken by their lexicographical names. Since\n\"China\" is lexicographically smaller than \"USA\", it comes first.\nIsrael comes before Egypt because it has more bronze medals.",
+ "source_files": {
+  "sql": "MISC/SQL/EASY/Leetcode_2_Aug_2024_2377.sql",
+  "pandas": "MISC/PANDAS/EASY/Leetcode_11_May_2026_2377.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Olympic",
+   "py_name": "olympic_df",
+   "columns": [
+    {
+     "name": "country",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "gold_medals",
+     "type": "INT"
+    },
+    {
+     "name": "silver_medals",
+     "type": "INT"
+    },
+    {
+     "name": "bronze_medals",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: olympic_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n    country, \n    gold_medals, \n    silver_medals, \n    bronze_medals\nFROM Olympic\nORDER BY gold_medals desc, \n         silver_medals desc,\n         bronze_medals desc, \n         country;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = olympic_df.sort_values(by = ['gold_medals','silver_medals','bronze_medals','country'],\n                            ascending= [False, False, False, True])\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    country,\n    gold_medals,\n    silver_medals,\n    bronze_medals\nFROM Olympic\nORDER BY gold_medals desc,\n         silver_medals desc,\n         bronze_medals desc,\n         country",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Olympic": [
+     [
+      "China",
+      10,
+      10,
+      20
+     ],
+     [
+      "South Sudan",
+      0,
+      0,
+      1
+     ],
+     [
+      "USA",
+      10,
+      10,
+      20
+     ],
+     [
+      "Israel",
+      2,
+      2,
+      3
+     ],
+     [
+      "Egypt",
+      2,
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country",
+     "gold_medals",
+     "silver_medals",
+     "bronze_medals"
+    ],
+    "rows": [
+     [
+      "China",
+      10,
+      10,
+      20
+     ],
+     [
+      "USA",
+      10,
+      10,
+      20
+     ],
+     [
+      "Israel",
+      2,
+      2,
+      3
+     ],
+     [
+      "Egypt",
+      2,
+      2,
+      2
+     ],
+     [
+      "South Sudan",
+      0,
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "silver decides when gold ties",
+   "kind": "edge",
+   "data": {
+    "Olympic": [
+     [
+      "A",
+      1,
+      0,
+      9
+     ],
+     [
+      "B",
+      1,
+      2,
+      0
+     ],
+     [
+      "C",
+      0,
+      9,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country",
+     "gold_medals",
+     "silver_medals",
+     "bronze_medals"
+    ],
+    "rows": [
+     [
+      "B",
+      1,
+      2,
+      0
+     ],
+     [
+      "A",
+      1,
+      0,
+      9
+     ],
+     [
+      "C",
+      0,
+      9,
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "name": "full tie sorted by country",
+   "kind": "edge",
+   "data": {
+    "Olympic": [
+     [
+      "Peru",
+      1,
+      1,
+      1
+     ],
+     [
+      "Chad",
+      1,
+      1,
+      1
+     ],
+     [
+      "Mali",
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country",
+     "gold_medals",
+     "silver_medals",
+     "bronze_medals"
+    ],
+    "rows": [
+     [
+      "Chad",
+      1,
+      1,
+      1
+     ],
+     [
+      "Mali",
+      1,
+      1,
+      1
+     ],
+     [
+      "Peru",
+      1,
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all zero medals and single winner",
+   "kind": "edge",
+   "data": {
+    "Olympic": [
+     [
+      "Zambia",
+      0,
+      0,
+      0
+     ],
+     [
+      "Yemen",
+      0,
+      0,
+      0
+     ],
+     [
+      "Togo",
+      0,
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country",
+     "gold_medals",
+     "silver_medals",
+     "bronze_medals"
+    ],
+    "rows": [
+     [
+      "Togo",
+      0,
+      0,
+      1
+     ],
+     [
+      "Yemen",
+      0,
+      0,
+      0
+     ],
+     [
+      "Zambia",
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

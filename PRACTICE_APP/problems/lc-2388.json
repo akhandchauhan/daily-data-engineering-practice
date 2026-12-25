@@ -1,0 +1,315 @@
+{
+ "id": "lc-2388",
+ "number": 2388,
+ "title": "Change Null Values in a Table to the Previous Value",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: CoffeeShop\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| id          | int     |\n| drink       | varchar |\n+-------------+---------+\n```\nid is the primary key (column with unique values) for this table.\nEach row in this table shows the order id and the name of the drink ordered. Some drink rows are nulls.\n\nWrite a solution to replace the null values of the drink with the name of the\ndrink of the previous row that is not null. It is guaranteed that the drink on the\nfirst row of the table is not null.\n\nReturn the result table in the same order as the input.\nThe result format is shown in the following example.\n\nExample 1:\nInput:\nCoffeeShop table:\n```\n+----+-------------------+\n| id | drink             |\n+----+-------------------+\n| 9  | Rum and Coke      |\n| 6  | null              |\n| 7  | null              |\n| 3  | St Germain Spritz |\n| 1  | Orange Margarita  |\n| 2  | null              |\n+----+-------------------+\n```\nOutput:\n```\n+----+-------------------+\n| id | drink             |\n+----+-------------------+\n| 9  | Rum and Coke      |\n| 6  | Rum and Coke      |\n| 7  | Rum and Coke      |\n| 3  | St Germain Spritz |\n| 1  | Orange Margarita  |\n| 2  | Orange Margarita  |\n+----+-------------------+\n```\n\nExplanation:\nFor ID 6, the previous value that is not null is from ID 9. We replace the null with \"Rum and Coke\".\nFor ID 7, the previous value that is not null is from ID 9. We replace the null with \"Rum and Coke;.\nFor ID 2, the previous value that is not null is from ID 1. We replace the null with \"Orange Margarita\".\nNote that the rows in the output are the same as in the input.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_19_Feb_2025_2388.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_1_March_2026_2388.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "CoffeeShop",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "drink",
+     "type": "VARCHAR(20)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- improve: final SELECT has no ORDER BY; \"previous row\" = scan order, which only equals insertion order because the table has no PK (add a PK and it breaks, see review)\n-- improve: pin output order with ORDER BY rk on the final SELECT\nWITH S AS (\n        SELECT *, ROW_NUMBER() OVER () AS rk\n        FROM CoffeeShop\n    ),\n    T AS (\n        SELECT *,\n            SUM(CASE WHEN drink IS NULL THEN 0 ELSE 1 END) OVER (ORDER BY rk) AS gid\n        FROM S\n    )\nSELECT id,\n        MAX(drink) OVER (PARTITION BY gid ORDER BY rk) AS drink\nFROM T\nORDER BY rk;"
+   },
+   {
+    "label": "m2",
+    "code": "-- m2 @ - User-defined variable\nDELIMITER $$\nCREATE FUNCTION fill_prev(d VARCHAR(20)) RETURNS VARCHAR(20)\n    NOT DETERMINISTIC  -- same input can give different output (result depends on @cur), so MySQL must not cache or assume it\n    NO SQL             -- body has no SQL statements that read or write table data (only SET and RETURN)\nBEGIN\n    IF d IS NOT NULL THEN\n        SET @cur = d;\n    END IF;\n    RETURN @cur;\nEND$$\nDELIMITER ;\n\nSET @cur = NULL;\nSELECT id, fill_prev(drink) AS drink\nFROM CoffeeShop;"
+   },
+   {
+    "label": "m3",
+    "code": "-- improve: ROWS frame with no ORDER BY and no rk column leaves row order implicit; m1 materialises it with ROW_NUMBER() OVER (), so prefer m1's shape\n-- improve: SUM(CASE WHEN drink IS NULL THEN 0 ELSE 1 END) == COUNT(drink)\n-- m3 14 Dec, 2026\nWITH coffee_info AS (\n    SELECT\n        id,\n        drink,\n        SUM(CASE WHEN drink IS NULL THEN 0 ELSE 1 END) OVER(\n                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) \n        AS is_null\n    FROM coffeeshop \n)\nSELECT\n    id,\n    MAX(drink) OVER(PARTITION BY is_null) AS drink\nFROM coffee_info ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# m1 14 Dec, 2026\n# improve: df['rank'] is never used (sum_part comes from cumsum), drop it\n# improve: fillna('') + transform('max') -> transform('first'), skips NaN so no placeholder; a group with no real drink gives '' not NaN\ndf['rank'] = range(1, len(df) + 1)\ndf['sumi'] = np.where(df['drink'].isnull(),0,1)\ndf['sum_part'] = df['sumi'].cumsum()\ndf['drink'] = df['drink'].fillna('')\ndf['drink'] = df.groupby('sum_part')['drink'].transform('max')\ndf = df[['id','drink']]\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df['drink'] = df['drink'].ffill()\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH S AS (\n        SELECT *, ROW_NUMBER() OVER () AS rk\n        FROM CoffeeShop\n    ),\n    T AS (\n        SELECT *,\n            SUM(CASE WHEN drink IS NULL THEN 0 ELSE 1 END) OVER (ORDER BY rk) AS gid\n        FROM S\n    )\nSELECT id,\n        MAX(drink) OVER (PARTITION BY gid ORDER BY rk) AS drink\nFROM T\nORDER BY rk",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "CoffeeShop": [
+     [
+      9,
+      "Rum and Coke"
+     ],
+     [
+      6,
+      null
+     ],
+     [
+      7,
+      null
+     ],
+     [
+      3,
+      "St Germain Spritz"
+     ],
+     [
+      1,
+      "Orange Margarita"
+     ],
+     [
+      2,
+      null
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "drink"
+    ],
+    "rows": [
+     [
+      9,
+      "Rum and Coke"
+     ],
+     [
+      6,
+      "Rum and Coke"
+     ],
+     [
+      7,
+      "Rum and Coke"
+     ],
+     [
+      3,
+      "St Germain Spritz"
+     ],
+     [
+      1,
+      "Orange Margarita"
+     ],
+     [
+      2,
+      "Orange Margarita"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no nulls keeps input order",
+   "kind": "edge",
+   "data": {
+    "CoffeeShop": [
+     [
+      3,
+      "Tea"
+     ],
+     [
+      1,
+      "Latte"
+     ],
+     [
+      2,
+      "Mocha"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "drink"
+    ],
+    "rows": [
+     [
+      3,
+      "Tea"
+     ],
+     [
+      1,
+      "Latte"
+     ],
+     [
+      2,
+      "Mocha"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "long run of nulls until the end",
+   "kind": "edge",
+   "data": {
+    "CoffeeShop": [
+     [
+      5,
+      "Tea"
+     ],
+     [
+      4,
+      null
+     ],
+     [
+      3,
+      null
+     ],
+     [
+      2,
+      null
+     ],
+     [
+      1,
+      null
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "drink"
+    ],
+    "rows": [
+     [
+      5,
+      "Tea"
+     ],
+     [
+      4,
+      "Tea"
+     ],
+     [
+      3,
+      "Tea"
+     ],
+     [
+      2,
+      "Tea"
+     ],
+     [
+      1,
+      "Tea"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "alternating nulls with ascending ids reversed by name",
+   "kind": "edge",
+   "data": {
+    "CoffeeShop": [
+     [
+      10,
+      "Zed"
+     ],
+     [
+      2,
+      null
+     ],
+     [
+      8,
+      "Ale"
+     ],
+     [
+      1,
+      null
+     ],
+     [
+      9,
+      "Mocha"
+     ],
+     [
+      3,
+      null
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "drink"
+    ],
+    "rows": [
+     [
+      10,
+      "Zed"
+     ],
+     [
+      2,
+      "Zed"
+     ],
+     [
+      8,
+      "Ale"
+     ],
+     [
+      1,
+      "Ale"
+     ],
+     [
+      9,
+      "Mocha"
+     ],
+     [
+      3,
+      "Mocha"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single row",
+   "kind": "edge",
+   "data": {
+    "CoffeeShop": [
+     [
+      1,
+      "Tea"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "id",
+     "drink"
+    ],
+    "rows": [
+     [
+      1,
+      "Tea"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "the answer depends on the row order of the table (order of the rows in the test data)"
+ ]
+}

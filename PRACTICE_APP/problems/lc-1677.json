@@ -1,0 +1,359 @@
+{
+ "id": "lc-1677",
+ "number": 1677,
+ "title": "Product's Worth Over Invoices",
+ "topic": "JOIN/INNER",
+ "difficulty": "Easy",
+ "statement_md": "Table: Product\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| product_id  | int     |\n| name        | varchar |\n+-------------+---------+\n```\nproduct_id is the primary key for this table.\nThis table contains the ID and the name of the product. The name consists of\nonly lowercase English letters. No two products have the same name.\n\nTable: Invoice\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| invoice_id  | int  |\n| product_id  | int  |\n| rest        | int  |\n| paid        | int  |\n| canceled    | int  |\n| refunded    | int  |\n+-------------+------+\n```\ninvoice_id is the primary key for this table and the id of this invoice.\nproduct_id is the id of the product for this invoice.\nrest is the amount left to pay for this invoice.\npaid is the amount paid for this invoice.\ncanceled is the amount canceled for this invoice.\nrefunded is the amount refunded for this invoice.\n\nWrite an SQL query that will, for all products, return each product name with\ntotal amount due, paid, canceled, and refunded across all invoices.\nReturn the result table ordered by product_name.\nThe query result format is in the following example:\n\nProduct table:\n```\n+------------+-------+\n| product_id | name  |\n+------------+-------+\n| 0          | ham   |\n| 1          | bacon |\n+------------+-------+\n```\nInvoice table:\n```\n+------------+------------+------+------+----------+----------+\n| invoice_id | product_id | rest | paid | canceled | refunded |\n+------------+------------+------+------+----------+----------+\n| 23         | 0          | 2    | 0    | 5        | 0        |\n| 12         | 0          | 0    | 4    | 0        | 3        |\n| 1          | 1          | 1    | 1    | 0        | 1        |\n| 2          | 1          | 1    | 0    | 1        | 1        |\n| 3          | 1          | 0    | 1    | 1        | 1        |\n| 4          | 1          | 1    | 1    | 1        | 0        |\n+------------+------------+------+------+----------+----------+\n```\nResult table:\n```\n+-------+------+------+----------+----------+\n| name  | rest | paid | canceled | refunded |\n+-------+------+------+----------+----------+\n| bacon | 3    | 3    | 3        | 3        |\n| ham   | 2    | 4    | 5        | 3        |\n+-------+------+------+----------+----------+\n```\n- The amount of money left to pay for bacon is 1 + 1 + 0 + 1 = 3\n- The amount of money paid for bacon is 1 + 0 + 1 + 1 = 3\n- The amount of money canceled for bacon is 0 + 1 + 1 + 1 = 3\n- The amount of money refunded for bacon is 1 + 1 + 1 + 0 = 3\n- The amount of money left to pay for ham is 2 + 0 = 2\n- The amount of money paid for ham is 0 + 4 = 4\n- The amount of money canceled for ham is 5 + 0 = 5\n- The amount of money refunded for ham is 0 + 3 = 3",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/EASY/Leetcode_23_Jan_2024_1677.sql",
+  "pandas": "JOIN/INNER/PANDAS/EASY/Leetcode_18_April_2026_1677.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Product",
+   "py_name": "product",
+   "primary_key": [
+    "product_id"
+   ],
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Invoice",
+   "py_name": "invoice",
+   "primary_key": [
+    "invoice_id"
+   ],
+   "columns": [
+    {
+     "name": "invoice_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "rest",
+     "type": "INT"
+    },
+    {
+     "name": "paid",
+     "type": "INT"
+    },
+    {
+     "name": "canceled",
+     "type": "INT"
+    },
+    {
+     "name": "refunded",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: product, invoice\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n     p.name,\n     COALESCE(SUM(i.rest),0) AS rest,\n     COALESCE(SUM(i.paid),0) AS paid,\n     COALESCE(SUM(i.canceled),0) AS canceled,\n     COALESCE(SUM(i.refunded),0) AS refunded\nFROM Product p \nLEFT JOIN Invoice i \nON p.product_id = i.product_id\nGROUP BY p.name \nORDER BY p.name;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    product.merge(invoice, how = 'left', on = 'product_id')\n    .groupby('name', as_index = False)\n    .agg(\n        rest = ('rest','sum'),\n        paid = ('paid','sum'),\n        canceled = ('canceled','sum'),\n        refunded = ('refunded','sum')\n    )\n    .fillna(0)\n    .sort_values('name')\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n     p.name,\n     COALESCE(SUM(i.rest),0) AS rest,\n     COALESCE(SUM(i.paid),0) AS paid,\n     COALESCE(SUM(i.canceled),0) AS canceled,\n     COALESCE(SUM(i.refunded),0) AS refunded\nFROM Product p\nLEFT JOIN Invoice i\nON p.product_id = i.product_id\nGROUP BY p.name\nORDER BY p.name",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Product": [
+     [
+      0,
+      "ham"
+     ],
+     [
+      1,
+      "bacon"
+     ]
+    ],
+    "Invoice": [
+     [
+      23,
+      0,
+      2,
+      0,
+      5,
+      0
+     ],
+     [
+      12,
+      0,
+      0,
+      4,
+      0,
+      3
+     ],
+     [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      2,
+      1,
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      3,
+      1,
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      4,
+      1,
+      1,
+      1,
+      1,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "name",
+     "rest",
+     "paid",
+     "canceled",
+     "refunded"
+    ],
+    "rows": [
+     [
+      "bacon",
+      3,
+      3,
+      3,
+      3
+     ],
+     [
+      "ham",
+      2,
+      4,
+      5,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "product without invoices shows zeros",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      0,
+      "ham"
+     ],
+     [
+      1,
+      "bacon"
+     ]
+    ],
+    "Invoice": [
+     [
+      1,
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "name",
+     "rest",
+     "paid",
+     "canceled",
+     "refunded"
+    ],
+    "rows": [
+     [
+      "bacon",
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      "ham",
+      1,
+      2,
+      3,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no invoices at all",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "zeta"
+     ],
+     [
+      2,
+      "alpha"
+     ]
+    ],
+    "Invoice": []
+   },
+   "expected": {
+    "columns": [
+     "name",
+     "rest",
+     "paid",
+     "canceled",
+     "refunded"
+    ],
+    "rows": [
+     [
+      "alpha",
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      "zeta",
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "output sorted by name not id",
+   "kind": "edge",
+   "data": {
+    "Product": [
+     [
+      1,
+      "c"
+     ],
+     [
+      2,
+      "a"
+     ],
+     [
+      3,
+      "b"
+     ]
+    ],
+    "Invoice": [
+     [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      2,
+      2,
+      2,
+      0,
+      0,
+      0
+     ],
+     [
+      3,
+      3,
+      3,
+      0,
+      0,
+      0
+     ],
+     [
+      4,
+      3,
+      3,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "name",
+     "rest",
+     "paid",
+     "canceled",
+     "refunded"
+    ],
+    "rows": [
+     [
+      "a",
+      2,
+      0,
+      0,
+      0
+     ],
+     [
+      "b",
+      6,
+      0,
+      0,
+      0
+     ],
+     [
+      "c",
+      1,
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

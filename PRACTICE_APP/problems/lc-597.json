@@ -1,0 +1,290 @@
+{
+ "id": "lc-597",
+ "number": 597,
+ "title": "Friend Requests I Overall Acceptance Rate",
+ "topic": "FRIENDSHIP",
+ "difficulty": "Easy",
+ "statement_md": "Table: FriendRequest\n```\n+----------------+---------+\n| Column Name    | Type    |\n+----------------+---------+\n| sender_id      | int     |\n| send_to_id     | int     |\n| request_date   | date    |\n+----------------+---------+\n```\nThis table may contain duplicates (In other words, there is no primary key for this table\nin SQL).This table contains the ID of the user who sent the request, the ID of the user\n who received the request, and the date of the request.\n\nTable: RequestAccepted\n```\n+----------------+---------+\n| Column Name    | Type    |\n+----------------+---------+\n| requester_id   | int     |\n| accepter_id    | int     |\n| accept_date    | date    |\n+----------------+---------+\n```\nThis table may contain duplicates (In other words, there is no primary key for this table in SQL).\nThis table contains the ID of the user who sent the request, the ID of the user who\nreceived the request, and the date when the request was accepted.\n\nFind the overall acceptance rate of requests, which is the number of acceptance\ndivided by the number of requests. Return the answer rounded to 2 decimals places.\n\nNote that:\nThe accepted requests are not necessarily from the table friend_request. In this case,\n Count the total  accepted requests (no matter whether they are in the original requests),\nand divide it by the number of  requests to get the acceptance rate.\n\nIt is possible that a sender sends multiple requests to the same receiver, and a request\ncould be accepted more than once. In this case, the ‘duplicated’ requests or acceptances\nare only counted once.\nIf there are no requests at all, you should return 0.00 as the accept_rate.\n\nFriendRequest table:\n```\n+-----------+------------+--------------+\n| sender_id | send_to_id | request_date |\n+-----------+------------+--------------+\n| 1         | 2          | 2016/06/01   |\n| 1         | 3          | 2016/06/01   |\n| 1         | 4          | 2016/06/01   |\n| 2         | 3          | 2016/06/02   |\n| 3         | 4          | 2016/06/09   |\n+-----------+------------+--------------+\n```\nRequestAccepted table:\n```\n+--------------+-------------+-------------+\n| requester_id | accepter_id | accept_date |\n+--------------+-------------+-------------+\n| 1            | 2           | 2016/06/03  |\n| 1            | 3           | 2016/06/08  |\n| 2            | 3           | 2016/06/08  |\n| 3            | 4           | 2016/06/09  |\n| 3            | 4           | 2016/06/10  |\n+--------------+-------------+-------------+\n```\nOutput:\n```\n+-------------+\n| accept_rate |\n+-------------+\n| 0.8         |\n+-------------+\n```\nExplanation:\nThere are 4 unique accepted requests, and there are 5 requests in total. So the rate is 0.80.\nFollow up:\nCould you find the acceptance rate for every month?\nCould you find the cumulative acceptance rate for every day?",
+ "source_files": {
+  "sql": "FRIENDSHIP/SQL/EASY/Leetcode_21_Sept_2024_597.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "FriendRequest",
+   "py_name": "friend_request",
+   "columns": [
+    {
+     "name": "sender_id",
+     "type": "INT"
+    },
+    {
+     "name": "send_to_id",
+     "type": "INT"
+    },
+    {
+     "name": "request_date",
+     "type": "DATE"
+    }
+   ]
+  },
+  {
+   "sql_name": "RequestAccepted",
+   "py_name": "request_accepted",
+   "columns": [
+    {
+     "name": "requester_id",
+     "type": "INT"
+    },
+    {
+     "name": "accepter_id",
+     "type": "INT"
+    },
+    {
+     "name": "accept_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: friend_request, request_accepted\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n    ROUND(IFNULL((SELECT COUNT(DISTINCT requester_id, accepter_id) FROM RequestAccepted) / \n        (SELECT COUNT(DISTINCT sender_id, send_to_id) FROM FriendRequest),0),2) AS accept_rate;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte as(\n    SELECT requester_id,accepter_id\n    FROM requestaccepted\n    GROUP BY requester_id, accepter_id\n)\nSELECT COUNT(requester_id)/(SELECT COUNT(sender_id) FROM FriendRequest) as accept_rate\nFROM cte;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH accept_info AS (\n    SELECT COUNT(*) AS unique_accepted_requests\n    FROM (\n        SELECT COUNT(*) AS cnt\n        FROM RequestAccepted\n        GROUP BY requester_id,\n                accepter_id \n    ) A\n),\nrequest_info AS (\n    SELECT COUNT(*) AS request_count\n    FROM FriendRequest\n)\nSELECT \n        COALESCE(\n            ROUND(\n                     unique_accepted_requests/request_count\n                     ,2)\n            ,0.00) AS accept_rate\nFROM request_info \nCROSS JOIN accept_info;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT\n    ROUND(IFNULL((SELECT COUNT(DISTINCT requester_id, accepter_id) FROM RequestAccepted) /\n        (SELECT COUNT(DISTINCT sender_id, send_to_id) FROM FriendRequest),0),2) AS accept_rate",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "FriendRequest": [
+     [
+      1,
+      2,
+      "2016-06-01"
+     ],
+     [
+      1,
+      3,
+      "2016-06-01"
+     ],
+     [
+      1,
+      4,
+      "2016-06-01"
+     ],
+     [
+      2,
+      3,
+      "2016-06-02"
+     ],
+     [
+      3,
+      4,
+      "2016-06-09"
+     ]
+    ],
+    "RequestAccepted": [
+     [
+      1,
+      2,
+      "2016-06-03"
+     ],
+     [
+      1,
+      3,
+      "2016-06-08"
+     ],
+     [
+      2,
+      3,
+      "2016-06-08"
+     ],
+     [
+      3,
+      4,
+      "2016-06-09"
+     ],
+     [
+      3,
+      4,
+      "2016-06-10"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "accept_rate"
+    ],
+    "rows": [
+     [
+      0.8
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no requests returns zero",
+   "kind": "edge",
+   "data": {
+    "FriendRequest": [],
+    "RequestAccepted": [
+     [
+      1,
+      2,
+      "2016-06-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "accept_rate"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no acceptances",
+   "kind": "edge",
+   "data": {
+    "FriendRequest": [
+     [
+      1,
+      2,
+      "2016-06-01"
+     ],
+     [
+      2,
+      3,
+      "2016-06-01"
+     ]
+    ],
+    "RequestAccepted": []
+   },
+   "expected": {
+    "columns": [
+     "accept_rate"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "duplicate requests counted once",
+   "kind": "edge",
+   "data": {
+    "FriendRequest": [
+     [
+      1,
+      2,
+      "2016-06-01"
+     ],
+     [
+      1,
+      2,
+      "2016-06-02"
+     ],
+     [
+      1,
+      3,
+      "2016-06-01"
+     ],
+     [
+      2,
+      3,
+      "2016-06-01"
+     ]
+    ],
+    "RequestAccepted": [
+     [
+      1,
+      2,
+      "2016-06-01"
+     ],
+     [
+      1,
+      2,
+      "2016-06-05"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "accept_rate"
+    ],
+    "rows": [
+     [
+      0.33
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rate above one and reversed pair distinct",
+   "kind": "edge",
+   "data": {
+    "FriendRequest": [
+     [
+      1,
+      2,
+      "2016-06-01"
+     ]
+    ],
+    "RequestAccepted": [
+     [
+      1,
+      2,
+      "2016-06-01"
+     ],
+     [
+      2,
+      1,
+      "2016-06-01"
+     ],
+     [
+      3,
+      4,
+      "2016-06-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "accept_rate"
+    ],
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

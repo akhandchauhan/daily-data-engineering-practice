@@ -1,0 +1,213 @@
+{
+ "id": "lc-2082",
+ "number": 2082,
+ "title": "The Number of Rich Customers",
+ "topic": "WHERE",
+ "difficulty": "Easy",
+ "statement_md": "Table: Store\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| bill_id     | int  |\n| customer_id | int  |\n| amount      | int  |\n+-------------+------+\n```\nbill_id is the primary key for this table.\nEach row contains information about the amount of one bill and the customer associated with it.\n\nWrite an  SQL query to report the number of customers who had at least one bill\nwith an amount strictly greater than 500.\n\nExample 1:\nInput:\nStore table:\n```\n+---------+-------------+--------+\n| bill_id | customer_id | amount |\n+---------+-------------+--------+\n| 6       | 1           | 549    |\n| 8       | 1           | 834    |\n| 4       | 2           | 394    |\n| 11      | 3           | 657    |\n| 13      | 3           | 257    |\n+---------+-------------+--------+\n```\nOutput:\n```\n+------------+\n| rich_count |\n+------------+\n| 2          |\n+------------+\n```\nExplanation:\nCustomer 1 has two bills with amounts strictly greater than 500.\nCustomer 2 does not have any bills with an amount strictly greater than 500.\nCustomer 3 has one bill with an amount strictly greater than 500.",
+ "source_files": {
+  "sql": "WHERE/SQL/EASY/Leetcode_25_March_2026_2082.sql",
+  "pandas": "WHERE/PANDAS/EASY/Leetcode_25_March_2026_2082.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Store",
+   "py_name": "df2",
+   "primary_key": [
+    "bill_id"
+   ],
+   "columns": [
+    {
+     "name": "bill_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "amount",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df2\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n    COUNT(DISTINCT customer_id) AS rich_count\nFROM store\nWHERE amount> 500;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "rich_count = df2.query('amount > 500')['customer_id'].nunique()\nresult_df = pd.DataFrame({'rich_count': [rich_count]})\nprint(result_df)"
+   },
+   {
+    "label": "m2",
+    "code": "# improve: drop_duplicates().count() == nunique(), m1's form is shorter\ncustomer_cnt = (\n    df2.loc[lambda d: d['amount']>500]\n    ['customer_id'].drop_duplicates()\n    .count()\n)\nrich_cust_df = pd.DataFrame({'rich_count':[customer_cnt]})\nprint(rich_cust_df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    COUNT(DISTINCT customer_id) AS rich_count\nFROM store\nWHERE amount> 500",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Store": [
+     [
+      6,
+      1,
+      549
+     ],
+     [
+      8,
+      1,
+      834
+     ],
+     [
+      4,
+      2,
+      394
+     ],
+     [
+      11,
+      3,
+      657
+     ],
+     [
+      13,
+      3,
+      257
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "rich_count"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "exactly 500 is not rich",
+   "kind": "edge",
+   "data": {
+    "Store": [
+     [
+      1,
+      1,
+      500
+     ],
+     [
+      2,
+      2,
+      501
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "rich_count"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no rich customers returns zero",
+   "kind": "edge",
+   "data": {
+    "Store": [
+     [
+      1,
+      1,
+      10
+     ],
+     [
+      2,
+      2,
+      500
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "rich_count"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "empty store returns zero",
+   "kind": "edge",
+   "data": {
+    "Store": []
+   },
+   "expected": {
+    "columns": [
+     "rich_count"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "many big bills from one customer",
+   "kind": "edge",
+   "data": {
+    "Store": [
+     [
+      1,
+      5,
+      900
+     ],
+     [
+      2,
+      5,
+      901
+     ],
+     [
+      3,
+      5,
+      902
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "rich_count"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

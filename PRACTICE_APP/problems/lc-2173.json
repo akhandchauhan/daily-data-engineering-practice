@@ -1,0 +1,312 @@
+{
+ "id": "lc-2173",
+ "number": 2173,
+ "title": "Longest Winning Streak",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Matches\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| player_id   | int  |\n| match_day   | date |\n| result      | enum |\n+-------------+------+\n```\n(player_id, match_day) is the primary key for this table.\nEach row of this table contains the ID of a player, the day of the match they\nplayed, and the result of that match.\nThe result column is an ENUM type of ('Win', 'Draw', 'Lose').\nThe winning streak of a player is the number of consecutive wins uninterrupted\n by draws or losses.\n\nWrite an  SQL query to count the longest winning streak for each player.\nReturn the result table in any order.\n\nInput:\nMatches table:\n```\n+-----------+------------+--------+\n| player_id | match_day  | result |\n+-----------+------------+--------+\n| 1         | 2022-01-17 | Win    |\n| 1         | 2022-01-18 | Win    |\n| 1         | 2022-01-25 | Win    |\n| 1         | 2022-01-31 | Draw   |\n| 1         | 2022-02-08 | Win    |\n| 2         | 2022-02-06 | Lose   |\n| 2         | 2022-02-08 | Lose   |\n| 3         | 2022-03-30 | Win    |\n+-----------+------------+--------+\n```\n\nOutput:\n```\n+-----------+----------------+\n| player_id | longest_streak |\n+-----------+----------------+\n| 1         | 3              |\n| 2         | 0              |\n| 3         | 1              |\n+-----------+----------------+\n```\nExplanation:\nPlayer 1:\nFrom 2022-01-17 to 2022-01-25, player 1 won 3 consecutive matches.\nOn 2022-01-31, player 1 had a draw.\nOn 2022-02-08, player 1 won a match.\nThe longest winning streak was 3 matches.\nPlayer 2:\nFrom 2022-02-06 to 2022-02-08, player 2 lost 2 consecutive matches.\nThe longest winning streak was 0 matches.\nPlayer 3:\nOn 2022-03-30, player 3 won a match.\nThe longest winning streak was 1 match.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_2_Nov_2024_2173.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_30_April_2026_2173.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Matches",
+   "py_name": "matches",
+   "columns": [
+    {
+     "name": "player_id",
+     "type": "INT"
+    },
+    {
+     "name": "match_day",
+     "type": "DATE"
+    },
+    {
+     "name": "result",
+     "type": "ENUM('Win','Draw','Lose')"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: matches\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH S AS (\n        SELECT *,\n            row_number() OVER (PARTITION BY player_id ORDER BY match_day) - \n            row_number() OVER (PARTITION BY player_id, result ORDER BY match_day) AS rk\n        FROM Matches\n    ),\n    T AS (\n        SELECT player_id, sum(result = 'Win') AS s\n        FROM S\n        GROUP BY player_id, rk\n    )\nSELECT player_id, max(s) AS longest_streak\nFROM T\nGROUP BY player_id;"
+   },
+   {
+    "label": "m2",
+    "code": "-- EXPLANATION OF ABOVE QUERY\nWITH S AS (\n        SELECT *,\n            row_number() OVER (PARTITION BY player_id \n                                ORDER BY match_day) AS match_seq, \n-- since the days of match are not consecutive,we need to give rank to give them a sequence \n            row_number() OVER (PARTITION BY player_id, result \n                              ORDER BY match_day) AS result_seq\n        FROM Matches\n ),\n ranked AS (\n    SELECT player_id,\n           (match_seq - result_seq) AS diff,\n           COUNT(*) AS streak,\n           ROW_NUMBER() OVER(PARTITION BY player_id\n                            ORDER BY COUNT(*) DESC\n            ) AS rnk\n    FROM s\n    WHERE result = 'Win'\n    GROUP BY player_id,\n             (match_seq - result_seq)\n ),\n match_info AS (\n SELECT DISTINCT player_id\n FROM matches\n )\n SELECT \n      mi.player_id,\n      IFNULL(cte2.streak,0) AS streak\n FROM match_info mi \n LEFT JOIN ranked cte2\n ON mi.player_id = cte2.player_id\n AND rnk = 1;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "match_df = matches.copy()\n\nmatch_df = match_df.sort_values(['player_id','match_day'])\n\nmatch_df['overall_seq'] = match_df.groupby('player_id').cumcount()+1\nmatch_df['result_seq'] = match_df.groupby(['player_id','result']).cumcount() + 1\n\nmatch_df['diff'] = match_df['overall_seq'] - match_df['result_seq']\n\nmatch_df = (\n            match_df[match_df['result'] == 'Win']\n            .groupby(['player_id','diff'], as_index = False)\n            .size()\n            .assign(\n                rank = lambda d: \n                    (d.sort_values(['player_id','size'], ascending = [True, False]))\n                    .groupby('player_id').cumcount() + 1\n            )\n            .loc[lambda d: d['rank'] == 1]\n            [['player_id','size']]\n            .rename(columns = {'size':'longest_streak'})\n)\n\nall_players_df = matches[['player_id']].drop_duplicates()\n\ndf_merged = (\n    all_players_df.merge(match_df, how = 'left', on ='player_id')\n    .fillna(0)\n)\nprint(df_merged)"
+   }
+  ]
+ },
+ "reference_sql": "WITH S AS (\n        SELECT *,\n            row_number() OVER (PARTITION BY player_id ORDER BY match_day) -\n            row_number() OVER (PARTITION BY player_id, result ORDER BY match_day) AS rk\n        FROM Matches\n    ),\n    T AS (\n        SELECT player_id, sum(result = 'Win') AS s\n        FROM S\n        GROUP BY player_id, rk\n    )\nSELECT player_id, max(s) AS longest_streak\nFROM T\nGROUP BY player_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Matches": [
+     [
+      1,
+      "2022-01-17",
+      "Win"
+     ],
+     [
+      1,
+      "2022-01-18",
+      "Win"
+     ],
+     [
+      1,
+      "2022-01-25",
+      "Win"
+     ],
+     [
+      1,
+      "2022-01-31",
+      "Draw"
+     ],
+     [
+      1,
+      "2022-02-08",
+      "Win"
+     ],
+     [
+      2,
+      "2022-02-06",
+      "Lose"
+     ],
+     [
+      2,
+      "2022-02-08",
+      "Lose"
+     ],
+     [
+      3,
+      "2022-03-30",
+      "Win"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "longest_streak"
+    ],
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "streak broken by loss and longest is last",
+   "kind": "edge",
+   "data": {
+    "Matches": [
+     [
+      1,
+      "2022-01-01",
+      "Win"
+     ],
+     [
+      1,
+      "2022-01-02",
+      "Lose"
+     ],
+     [
+      1,
+      "2022-01-03",
+      "Win"
+     ],
+     [
+      1,
+      "2022-01-04",
+      "Win"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "longest_streak"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rows out of date order",
+   "kind": "edge",
+   "data": {
+    "Matches": [
+     [
+      1,
+      "2022-01-05",
+      "Win"
+     ],
+     [
+      1,
+      "2022-01-01",
+      "Win"
+     ],
+     [
+      1,
+      "2022-01-03",
+      "Draw"
+     ],
+     [
+      1,
+      "2022-01-02",
+      "Win"
+     ],
+     [
+      1,
+      "2022-01-04",
+      "Win"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "longest_streak"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "interleaved results and players",
+   "kind": "edge",
+   "data": {
+    "Matches": [
+     [
+      1,
+      "2022-01-01",
+      "Draw"
+     ],
+     [
+      1,
+      "2022-01-02",
+      "Win"
+     ],
+     [
+      1,
+      "2022-01-03",
+      "Lose"
+     ],
+     [
+      1,
+      "2022-01-04",
+      "Win"
+     ],
+     [
+      1,
+      "2022-01-05",
+      "Draw"
+     ],
+     [
+      1,
+      "2022-01-06",
+      "Win"
+     ],
+     [
+      2,
+      "2022-01-01",
+      "Win"
+     ],
+     [
+      2,
+      "2022-01-02",
+      "Win"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "longest_streak"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no wins at all",
+   "kind": "edge",
+   "data": {
+    "Matches": [
+     [
+      1,
+      "2022-01-01",
+      "Draw"
+     ],
+     [
+      2,
+      "2022-01-01",
+      "Lose"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "longest_streak"
+    ],
+    "rows": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

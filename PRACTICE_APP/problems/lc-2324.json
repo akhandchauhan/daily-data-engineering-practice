@@ -1,0 +1,381 @@
+{
+ "id": "lc-2324",
+ "number": 2324,
+ "title": "Product Sales Analysis IV",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Sales\n```\n+-------------+-------+\n| Column Name | Type  |\n+-------------+-------+\n| sale_id     | int   |\n| product_id  | int   |\n| user_id     | int   |\n| quantity    | int   |\n+-------------+-------+\n```\nsale_id contains unique values.\nproduct_id is a foreign key (reference column) to Product table.\nEach row of this table shows the ID of the product and the quantity\npurchased by a user.\n\nTable: Product\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| product_id  | int  |\n| price       | int  |\n+-------------+------+\n```\nproduct_id contains unique values.\nEach row of this table indicates the price of each product.\n\nWrite a solution that reports for each user the product id on which the\nuser spent the most money. In case the same user spent the most money on\ntwo or more products, report all of them.\nReturn the resulting table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nSales table:\n```\n+---------+------------+---------+----------+\n| sale_id | product_id | user_id | quantity |\n+---------+------------+---------+----------+\n| 1       | 1          | 101     | 10       |\n| 2       | 3          | 101     | 7        |\n| 3       | 1          | 102     | 9        |\n| 4       | 2          | 102     | 6        |\n| 5       | 3          | 102     | 10       |\n| 6       | 1          | 102     | 6        |\n+---------+------------+---------+----------+\n```\nProduct table:\n```\n+------------+-------+\n| product_id | price |\n+------------+-------+\n| 1          | 10    |\n| 2          | 25    |\n| 3          | 15    |\n+------------+-------+\n```\nOutput:\n```\n+---------+------------+\n| user_id | product_id |\n+---------+------------+\n| 101     | 3          |\n| 102     | 1          |\n| 102     | 2          |\n| 102     | 3          |\n+---------+------------+\n```\nExplanation:\nUser 101:\n    - Spent 10 * 10 = 100 on product 1.\n    - Spent 7 * 15 = 105 on product 3.\nUser 101 spent the most money on product 3.\nUser 102:\n    - Spent (9 + 6) * 10 = 150 on product 1.\n    - Spent 6 * 25 = 150 on product 2.\n    - Spent 10 * 15 = 150 on product 3.\nUser 102 spent the most money on products 1, 2, and 3.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_20_Dec_2024_2324.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_29_March_2025_2324_1555.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Product",
+   "py_name": "product_df",
+   "primary_key": [
+    "product_id"
+   ],
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Sales",
+   "py_name": "sales_df",
+   "primary_key": [
+    "sale_id"
+   ],
+   "columns": [
+    {
+     "name": "sale_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "quantity",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: product_df, sales_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH T AS (\n        SELECT user_id, product_id,\n            RANK() OVER (PARTITION BY user_id\n                ORDER BY SUM(quantity * price) DESC\n            ) AS rk\n        FROM\n            Sales\n            JOIN Product USING (product_id)\n        GROUP BY 1, 2\n    )\nSELECT user_id, product_id\nFROM T\nWHERE rk = 1;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH user_spending_info AS (\nSELECT \n        s.user_id,\n        s.product_id,\n        DENSE_RANK() OVER(PARTITION BY s.user_id ORDER BY SUM(s.quantity * p.price) DESC) AS spend_rank\nFROM Sales s \nJOIN Product p \nON s.product_id = p.product_id\nGROUP BY s.user_id,\n         s.product_id\n)\nSELECT \n        user_id,\n        product_id\nFROM user_spending_info\nWHERE spend_rank = 1;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH user_spending_info AS (\n    SELECT \n            s.user_id,\n            s.product_id,\n            SUM(s.quantity * p.price) AS amount_spend\n    FROM Sales s \n    JOIN Product p \n    ON s.product_id = p.product_id\n    GROUP BY s.user_id,\n            s.product_id\n),\nuser_spending_ranked AS (\n    SELECT \n            user_id,\n            product_id,\n            DENSE_RANK() OVER(PARTITION BY user_id ORDER BY amount_spend DESC) AS spend_rank\n    FROM user_spending_info\n)\nSELECT \n        user_id,\n        product_id\nFROM user_spending_ranked\nWHERE spend_rank = 1;"
+   },
+   {
+    "label": "m4",
+    "code": "-- m4 Using Max\nWITH user_spending_info AS (\n    SELECT \n            s.user_id,\n            s.product_id,\n            SUM(s.quantity * p.price) AS amount_spend\n    FROM Sales s \n    JOIN Product p \n    ON s.product_id = p.product_id\n    GROUP BY s.user_id,\n            s.product_id\n),\nuser_spending_ranked AS (\n    SELECT \n            user_id,\n            MAX(amount_spend) AS max_amount_spend\n    FROM user_spending_info\n    GROUP BY user_id\n)\nSELECT \n        usi.user_id,\n        usi.product_id\nFROM user_spending_info usi\nJOIN user_spending_ranked usr \nON usr.user_id = usi.user_id\nAND usi.amount_spend = max_amount_spend;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m3",
+    "code": "sales_product_df = (\n             sales_df\n            .merge(product_df, on = 'product_id')\n            .assign(amount = lambda x: x['quantity']*x['price'])\n            .groupby(['user_id','product_id'], as_index = False)['amount']\n            .sum()\n            .rename(columns = {'amount':'total_amount'})\n            .assign(product_ranked = lambda x: x.groupby('user_id')['total_amount']\n                                    .rank(method = 'dense', ascending = False)\n                                    .astype(int)\n            )\n            .query(\"product_ranked == 1\")\n            .reset_index(drop=True)\n            [['user_id','product_id']]\n                     \n)\n\nprint(sales_product_df)"
+   },
+   {
+    "label": "m4",
+    "code": "df = (\n    sales_df\n    .merge(product_df, on='product_id')\n    .assign(amount=lambda x: x['quantity'] * x['price'])\n    .groupby(['user_id','product_id'], as_index=False)['amount']\n    .sum()\n)\n\ndf = df[df['amount'] == df.groupby('user_id')['amount'].transform('max')]\n\nresult = df[['user_id','product_id']]"
+   }
+  ]
+ },
+ "reference_sql": "WITH T AS (\n        SELECT user_id, product_id,\n            RANK() OVER (PARTITION BY user_id\n                ORDER BY SUM(quantity * price) DESC\n            ) AS rk\n        FROM\n            Sales\n            JOIN Product USING (product_id)\n        GROUP BY 1, 2\n    )\nSELECT user_id, product_id\nFROM T\nWHERE rk = 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Product": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      25
+     ],
+     [
+      3,
+      15
+     ]
+    ],
+    "Sales": [
+     [
+      1,
+      1,
+      101,
+      10
+     ],
+     [
+      2,
+      3,
+      101,
+      7
+     ],
+     [
+      3,
+      1,
+      102,
+      9
+     ],
+     [
+      4,
+      2,
+      102,
+      6
+     ],
+     [
+      5,
+      3,
+      102,
+      10
+     ],
+     [
+      6,
+      1,
+      102,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "product_id"
+    ],
+    "rows": [
+     [
+      101,
+      3
+     ],
+     [
+      102,
+      1
+     ],
+     [
+      102,
+      2
+     ],
+     [
+      102,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "money not quantity decides",
+   "kind": "edge",
+   "data": {
+    "Sales": [
+     [
+      1,
+      1,
+      1,
+      10
+     ],
+     [
+      2,
+      2,
+      1,
+      2
+     ]
+    ],
+    "Product": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "product_id"
+    ],
+    "rows": [
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "spending summed over repeated purchases",
+   "kind": "edge",
+   "data": {
+    "Sales": [
+     [
+      1,
+      1,
+      1,
+      3
+     ],
+     [
+      2,
+      1,
+      1,
+      3
+     ],
+     [
+      3,
+      2,
+      1,
+      5
+     ]
+    ],
+    "Product": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "product_id"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "tie only within one user",
+   "kind": "edge",
+   "data": {
+    "Sales": [
+     [
+      1,
+      1,
+      1,
+      2
+     ],
+     [
+      2,
+      2,
+      1,
+      1
+     ],
+     [
+      3,
+      1,
+      2,
+      1
+     ],
+     [
+      4,
+      2,
+      2,
+      1
+     ]
+    ],
+    "Product": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "product_id"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single sale per user",
+   "kind": "edge",
+   "data": {
+    "Sales": [
+     [
+      1,
+      1,
+      5,
+      1
+     ],
+     [
+      2,
+      2,
+      6,
+      1
+     ]
+    ],
+    "Product": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      99
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "product_id"
+    ],
+    "rows": [
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

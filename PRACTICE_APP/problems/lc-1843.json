@@ -1,0 +1,481 @@
+{
+ "id": "lc-1843",
+ "number": 1843,
+ "title": "Suspicious Bank Accounts",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Medium",
+ "statement_md": "Table: Accounts\n```\n+----------------+------+\n| Column Name    | Type |\n+----------------+------+\n| account_id     | int  |\n| max_income     | int  |\n+----------------+------+\n```\naccount_id is the primary key for this table.\nEach row contains information about the maximum monthly income for one bank account.\n\nTable: Transactions\n```\n+----------------+----------+\n| Column Name    | Type     |\n+----------------+----------+\n| transaction_id | int      |\n| account_id     | int      |\n| type           | ENUM     |\n| amount         | int      |\n| day            | datetime |\n+----------------+----------+\n```\ntransaction_id is the primary key for this table.\nEach row contains information about one transaction.\ntype is ENUM ('Creditor','Debtor') where 'Creditor' means the user deposited money into their account and\n'Debtor' means the user withdrew money from their account.\namount is the amount of money depositied/withdrawn during the transaction.\n\nWrite an  SQL query to report the IDs of all suspicious bank accounts.\n\nA bank account is suspicious if the total income exceeds the max_income for this account\nfor two or more consecutive months. The total income of an account in some month is\nthe sum of all its deposits in that month (i.e., transactions of the type 'Creditor').\nReturn the result table in ascending order by transaction_id.\n\nAccounts table:\n```\n+------------+------------+\n| account_id | max_income |\n+------------+------------+\n| 3          | 21000      |\n| 4          | 10400      |\n+------------+------------+\n```\n\nTransactions table:\n```\n+----------------+------------+----------+--------+---------------------+\n| transaction_id | account_id | type     | amount | day                 |\n+----------------+------------+----------+--------+---------------------+\n| 2              | 3          | Creditor | 107100 | 2021-06-02 11:38:14 |\n| 4              | 4          | Creditor | 10400  | 2021-06-20 12:39:18 |\n| 11             | 4          | Debtor   | 58800  | 2021-07-23 12:41:55 |\n| 1              | 4          | Creditor | 49300  | 2021-05-03 16:11:04 |\n| 15             | 3          | Debtor   | 75500  | 2021-05-23 14:40:20 |\n| 10             | 3          | Creditor | 102100 | 2021-06-15 10:37:16 |\n| 14             | 4          | Creditor | 56300  | 2021-07-21 12:12:25 |\n| 19             | 4          | Debtor   | 101100 | 2021-05-09 15:21:49 |\n| 8              | 3          | Creditor | 64900  | 2021-07-26 15:09:56 |\n| 7              | 3          | Creditor | 90900  | 2021-06-14 11:23:07 |\n+----------------+------------+----------+--------+---------------------+\n```\n\nResult table:\n```\n+------------+\n| account_id |\n+------------+\n| 3          |\n+------------+\n```\n\nFor account 3:\n- In 6-2021, the user had an income of 107100 + 102100 + 90900 = 300100.\n- In 7-2021, the user had an income of 64900.\nWe can see that the income exceeded the max income of 21000 for two consecutive months, so we include 3 in the result table.\n\nFor account 4:\n- In 5-2021, the user had an income of 49300.\n- In 6-2021, the user had an income of 10400.\n- In 7-2021, the user had an income of 56300.\nWe can see that the income exceeded the max income in May and July, but not in June.\nSince the account did not exceed the max income for two consecutive months, we do not include it in the result table.",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/MEDIUM/Leetcode_16_Oct_2024_1843.sql",
+  "pandas": "JOIN/LEFT/PANDAS/MEDIUM/Leetcode_1_April_2025_1843.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Accounts",
+   "py_name": "accounts",
+   "columns": [
+    {
+     "name": "account_id",
+     "type": "INT"
+    },
+    {
+     "name": "max_income",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Transactions",
+   "py_name": "transactions",
+   "columns": [
+    {
+     "name": "transaction_id",
+     "type": "INT"
+    },
+    {
+     "name": "account_id",
+     "type": "INT"
+    },
+    {
+     "name": "type",
+     "type": "ENUM('Creditor','Debtor')"
+    },
+    {
+     "name": "amount",
+     "type": "INT"
+    },
+    {
+     "name": "day",
+     "type": "DATETIME"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: accounts, transactions\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1 (marked wrong in the file)",
+    "code": "-- - wrong answer\nWITH cte as(\nSELECT account_id,YEAR(day) AS yr,month(day) as mo,SUM(IF(type='Debitor',-amount,amount)) as curr_balance\nFROM Transactions\nGROUP BY account_id,YEAR(day),month(day)\n)\nSELECT a.account_id,\nFROM Accounts a\nLEFT JOIN cte c\nON a.account_id=c.account_id\nWHERE curr_balance > max_income;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH user_transaction_history as (\n    SELECT a.account_id,\n        a.max_income,\n        DATE_FORMAT(day,'%Y-%m-01') AS trans_mth,\n        SUM(amount) as credited_amt\n    FROM Accounts a \n    JOIN Transactions t \n    ON a.account_id = t.account_id\n    WHERE t.type = 'Creditor'\n    GROUP BY a.account_id,\n            a.max_income,\n            DATE_FORMAT(day,'%Y-%m-01')\n),\nconsecutive_mth_info as (\n    SELECT account_id,\n        trans_mth,\n        LEAD(trans_mth) OVER (PARTITION BY account_id ORDER BY trans_mth) AS nxt_mth\n    FROM user_transaction_history\n    WHERE credited_amt > max_income\n)\nSELECT DISTINCT account_id\nFROM consecutive_mth_info\nWHERE TIMESTAMPDIFF(month, trans_mth,nxt_mth) = 1\nORDER BY 1\n;"
+   },
+   {
+    "label": "m3",
+    "code": "-- improve: self-join runs before the max_income filter, so every month pair is built; filter credited_amt > max_income inside the CTE first (like m2)\n-- m3 5 Dec,2026\nWITH account_credit_info AS(\n    SELECT\n        account_id,\n        DATE_FORMAT(day, '%Y-%m-01') AS transaction_month,\n        SUM(amount) AS total_amount\n    FROM Transactions\n    WHERE\n        type = 'Creditor'\n    GROUP BY \n        account_id,\n        DATE_FORMAT(day, '%Y-%m-01')\n),\nfull_account_info AS (\n    SELECT \n        aci.account_id,\n        aci.total_amount,\n        aci_next.total_amount AS next_total_amount \n    FROM account_credit_info aci\n    JOIN account_credit_info aci_next\n    ON aci.account_id = aci_next.account_id\n    AND TIMESTAMPDIFF(MONTH, aci.transaction_month, aci_next.transaction_month) = 1\n    -- wrong (kept for learning): misses Dec -> Jan, because MONTH(Jan) = 1 but MONTH(Dec)+1 = 13, and the YEAR check also fails\n    -- AND MONTH(aci_next.transaction_month) = MONTH(aci.transaction_month)+1\n    -- AND YEAR(aci_next.transaction_month) = YEAR(aci.transaction_month)\n)\nSELECT \n    DISTINCT a.account_id\nFROM full_account_info fai\nJOIN Accounts a\nON a.account_id = fai.account_id\nWHERE \n    fai.total_amount > a.max_income\n    AND fai.next_total_amount > a.max_income\nORDER BY \n    account_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "print(accounts)\nprint(transactions)\n\n# improve: islands run over existing rows only, so a month with no Creditor row is skipped and Jan + Mar look consecutive (false positive); check month gap == 1 (e.g. month + 1 == next month)\ntransactions['month'] = transactions['day'].dt.to_period('M')\ncredits = transactions[transactions['type'] == 'Creditor']\nmonthly_totals = credits.groupby(['account_id', 'month'])['amount'].sum().reset_index()\n\nmerged = pd.merge(monthly_totals, accounts, on='account_id')\nmerged['exceeds'] = merged['amount'] > merged['max_income']\n\nmerged = merged.sort_values(['account_id', 'month'])\nmerged['group'] = (merged['exceeds'] != merged['exceeds'].shift()).cumsum()\nconsecutive = merged[merged['exceeds']].groupby(['account_id', 'group']).size().reset_index(name='count')\nsuspicious = consecutive[consecutive['count'] >= 2]['account_id'].unique()\n\nresult = pd.DataFrame({'account_id': suspicious})\nprint(result)"
+   },
+   {
+    "label": "m2",
+    "code": "# taken from other cells of the notebook\ntransactions['month'] = transactions['day'].dt.to_period('M')\n\n# improve: str(Series) turns the whole column into one text blob, build the month per row with .dt.strftime('%Y-%m-01') or .dt.to_period('M')\n# improve: groupby('account') is a typo for 'account_id' (KeyError)\n# improve: string - string raises TypeError, use to_period('M') and compare month + 1 == next_month\ntransactions['day'] = pd.to_datetime(transactions['day'])\ntransactions['date_format'] = str(transactions['day'].dt.year) + '-' + str(transactions['day'].dt.month) + '-' + str('-01')\nprint(transactions)\ndf = (  \n        accounts.merge(transactions,on = 'account_id')\n        .query(\"type == 'Creditor'\")\n        .groupby(['account_id','max_income','date_format'])['amount']\n        .sum()\n        .reset_index(name = 'Credited_total')\n        .query(\"Credited_total > max_income\")\n)\ndf['nxt_date_format'] = df.groupby('account')['date_format'].shift(-1)\ndf = df[df['nxt_date_format'] - df['date_format'] == 1]\ndf = df[['account_id']].drop_duplicates().sort_values(by='account_id')\nprint(df)"
+   },
+   {
+    "label": "m3",
+    "code": "result = (\n    transactions\n        .assign(\n            day=lambda d: pd.to_datetime(d['day']),\n            month=lambda d: d['day'].dt.to_period('M').dt.to_timestamp()\n        )\n        .query(\"type == 'Creditor'\")\n        .groupby(['account_id', 'month'], as_index=False)\n        .agg(amount=('amount', 'sum'))\n        .merge(accounts, on='account_id')\n        .query(\"amount > max_income\")\n        .assign(\n            month_num=lambda d: d['month'].dt.year * 12 + d['month'].dt.month,\n            prev_month_num=lambda d: d.groupby('account_id')['month_num'].shift()\n        )\n        .query(\"month_num - prev_month_num == 1\")\n        [['account_id']]\n        .drop_duplicates()\n        .sort_values('account_id')\n)\n\nprint(result)"
+   },
+   {
+    "label": "m4",
+    "code": "df = (\n    transactions.loc[lambda d: d['type'] == 'Creditor']\n    .merge(accounts, how='inner', on ='account_id')\n    .assign(month=lambda d: d['day'].dt.to_period('M')) \n    .groupby(['account_id', 'month', 'max_income'], as_index=False)['amount']\n    .sum()\n    .rename(columns={'amount':'total_amount'})\n    .loc[lambda d: d['total_amount']>d['max_income']]\n    .assign(\n        next_month = lambda d: d.groupby('account_id')['month'].shift(-1)\n    )\n    .loc[lambda d: d['month'] + 1 == d['next_month']]\n    [['account_id']].drop_duplicates()\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH user_transaction_history as (\n    SELECT a.account_id,\n        a.max_income,\n        DATE_FORMAT(day,'%Y-%m-01') AS trans_mth,\n        SUM(amount) as credited_amt\n    FROM Accounts a\n    JOIN Transactions t\n    ON a.account_id = t.account_id\n    WHERE t.type = 'Creditor'\n    GROUP BY a.account_id,\n            a.max_income,\n            DATE_FORMAT(day,'%Y-%m-01')\n),\nconsecutive_mth_info as (\n    SELECT account_id,\n        trans_mth,\n        LEAD(trans_mth) OVER (PARTITION BY account_id ORDER BY trans_mth) AS nxt_mth\n    FROM user_transaction_history\n    WHERE credited_amt > max_income\n)\nSELECT DISTINCT account_id\nFROM consecutive_mth_info\nWHERE TIMESTAMPDIFF(month, trans_mth,nxt_mth) = 1\nORDER BY 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Accounts": [
+     [
+      3,
+      21000
+     ],
+     [
+      4,
+      10400
+     ]
+    ],
+    "Transactions": [
+     [
+      2,
+      3,
+      "Creditor",
+      107100,
+      "2021-06-02 11:38:14"
+     ],
+     [
+      4,
+      4,
+      "Creditor",
+      10400,
+      "2021-06-20 12:39:18"
+     ],
+     [
+      11,
+      4,
+      "Debtor",
+      58800,
+      "2021-07-23 12:41:55"
+     ],
+     [
+      1,
+      4,
+      "Creditor",
+      49300,
+      "2021-05-03 16:11:04"
+     ],
+     [
+      15,
+      3,
+      "Debtor",
+      75500,
+      "2021-05-23 14:40:20"
+     ],
+     [
+      10,
+      3,
+      "Creditor",
+      102100,
+      "2021-06-15 10:37:16"
+     ],
+     [
+      14,
+      4,
+      "Creditor",
+      56300,
+      "2021-07-21 12:12:25"
+     ],
+     [
+      19,
+      4,
+      "Debtor",
+      101100,
+      "2021-05-09 15:21:49"
+     ],
+     [
+      8,
+      3,
+      "Creditor",
+      64900,
+      "2021-07-26 15:09:56"
+     ],
+     [
+      7,
+      3,
+      "Creditor",
+      90900,
+      "2021-06-14 11:23:07"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "account_id"
+    ],
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "income equal to max does not exceed",
+   "kind": "edge",
+   "data": {
+    "Accounts": [
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      100
+     ]
+    ],
+    "Transactions": [
+     [
+      1,
+      1,
+      "Creditor",
+      100,
+      "2021-01-05 10:00:00"
+     ],
+     [
+      2,
+      1,
+      "Creditor",
+      100,
+      "2021-02-05 10:00:00"
+     ],
+     [
+      3,
+      2,
+      "Creditor",
+      101,
+      "2021-01-05 10:00:00"
+     ],
+     [
+      4,
+      2,
+      "Creditor",
+      101,
+      "2021-02-05 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "account_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "consecutive months across year boundary",
+   "kind": "edge",
+   "data": {
+    "Accounts": [
+     [
+      1,
+      100
+     ]
+    ],
+    "Transactions": [
+     [
+      1,
+      1,
+      "Creditor",
+      200,
+      "2020-12-31 10:00:00"
+     ],
+     [
+      2,
+      1,
+      "Creditor",
+      200,
+      "2021-01-01 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "account_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same month number in different years is not consecutive",
+   "kind": "edge",
+   "data": {
+    "Accounts": [
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      100
+     ]
+    ],
+    "Transactions": [
+     [
+      1,
+      1,
+      "Creditor",
+      200,
+      "2020-03-01 10:00:00"
+     ],
+     [
+      2,
+      1,
+      "Creditor",
+      200,
+      "2021-04-01 10:00:00"
+     ],
+     [
+      3,
+      2,
+      "Creditor",
+      200,
+      "2021-03-01 10:00:00"
+     ],
+     [
+      4,
+      2,
+      "Creditor",
+      200,
+      "2021-05-01 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "account_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "monthly sum of deposits, withdrawals ignored",
+   "kind": "edge",
+   "data": {
+    "Accounts": [
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      100
+     ]
+    ],
+    "Transactions": [
+     [
+      1,
+      1,
+      "Creditor",
+      60,
+      "2021-01-01 10:00:00"
+     ],
+     [
+      2,
+      1,
+      "Creditor",
+      60,
+      "2021-01-20 10:00:00"
+     ],
+     [
+      3,
+      1,
+      "Creditor",
+      60,
+      "2021-02-01 10:00:00"
+     ],
+     [
+      4,
+      1,
+      "Creditor",
+      60,
+      "2021-02-20 10:00:00"
+     ],
+     [
+      5,
+      2,
+      "Creditor",
+      150,
+      "2021-01-01 10:00:00"
+     ],
+     [
+      6,
+      2,
+      "Debtor",
+      500,
+      "2021-02-01 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "account_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "three consecutive months reports account once",
+   "kind": "edge",
+   "data": {
+    "Accounts": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      10
+     ]
+    ],
+    "Transactions": [
+     [
+      1,
+      2,
+      "Creditor",
+      20,
+      "2021-01-01 10:00:00"
+     ],
+     [
+      2,
+      2,
+      "Creditor",
+      20,
+      "2021-02-01 10:00:00"
+     ],
+     [
+      3,
+      2,
+      "Creditor",
+      20,
+      "2021-03-01 10:00:00"
+     ],
+     [
+      4,
+      1,
+      "Creditor",
+      20,
+      "2021-07-01 10:00:00"
+     ],
+     [
+      5,
+      1,
+      "Creditor",
+      20,
+      "2021-08-01 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "account_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "the SQL file declares ENUM('creditor','debtor'); spelled Creditor/Debtor as in the statement and the notebook"
+ ]
+}

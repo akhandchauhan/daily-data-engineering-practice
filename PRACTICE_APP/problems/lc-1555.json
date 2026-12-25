@@ -1,0 +1,440 @@
+{
+ "id": "lc-1555",
+ "number": 1555,
+ "title": "Bank Account Summary",
+ "topic": "UNION",
+ "difficulty": "Medium",
+ "statement_md": "Table: Users\n\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| user_id      | int     |\n| user_name    | varchar |\n| credit       | int     |\n+--------------+---------+\n```\nuser_id is the primary key for this table.\nEach row of this table contains the current credit information for each user.\n\nTable: Transaction\n\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| trans_id      | int     |\n| paid_by       | int     |\n| paid_to       | int     |\n| amount        | int     |\n| transacted_on | date    |\n+---------------+---------+\n```\ntrans_id is the primary key for this table.\nEach row of this table contains the information about the transaction in the bank.\nUser with id (paid_by) transfer money to user with id (paid_to).\n\nLeetcode Bank (LCB) helps its coders in making virtual payments. Our bank records\nall transactions in the table Transaction, we want to find out the current balance of\nall users and check wheter they have breached their credit limit (If their current\ncredit is less than 0).\n\nWrite an  SQL query to report.SQL database courses\n\nuser_id\nuser_name\ncredit, current balance after performing transactions.\ncredit_limit_breached, check credit_limit (\"Yes\" or \"No\")\nReturn the result table in any order.\n\nThe query result format is in the following example.\n\nUsers table:\n```\n+------------+--------------+-------------+\n| user_id    | user_name    | credit      |\n+------------+--------------+-------------+\n| 1          | Moustafa     | 100         |\n| 2          | Jonathan     | 200         |\n| 3          | Winston      | 10000       |\n| 4          | Luis         | 800         |\n+------------+--------------+-------------+\n```\n\nTransaction table:\n```\n+------------+------------+------------+----------+---------------+\n| trans_id   | paid_by    | paid_to    | amount   | transacted_on |\n+------------+------------+------------+----------+---------------+\n| 1          | 1          | 3          | 400      | 2020-08-01    |\n| 2          | 3          | 2          | 500      | 2020-08-02    |\n| 3          | 2          | 1          | 200      | 2020-08-03    |\n+------------+------------+------------+----------+---------------+\n```\n\nResult table:\n```\n+------------+------------+------------+-----------------------+\n| user_id    | user_name  | credit     | credit_limit_breached |\n+------------+------------+------------+-----------------------+\n| 1          | Moustafa   | -100       | Yes                   |\n| 2          | Jonathan   | 500        | No                    |\n| 3          | Winston    | 9900       | No                    |\n| 4          | Luis       | 800        | No                    |\n+------------+------------+------------+-----------------------+\n```\nMoustafa paid $400 on \"2020-08-01\" and received $200 on \"2020-08-03\",\ncredit (100 -400 +200) = -$100\nJonathan received $500 on \"2020-08-02\" and paid $200 on \"2020-08-08\",\ncredit (200 +500 -200) = $500\nWinston received $400 on \"2020-08-01\" and paid $500 on \"2020-08-03\",\ncredit (10000 +400 -500) = $9900\nLuis didn't received any transfer, credit = $800",
+ "source_files": {
+  "sql": "UNION/SQL/MEDIUM/Leetcode_20_Dec_2024_1555.sql",
+  "pandas": "UNION/PANDAS/MEDIUM/Leetcode_29_March_2025_1555.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Users",
+   "py_name": "users_df",
+   "primary_key": [
+    "user_id"
+   ],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "user_name",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "credit",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Transaction",
+   "py_name": "transactions_df",
+   "primary_key": [
+    "trans_id"
+   ],
+   "columns": [
+    {
+     "name": "trans_id",
+     "type": "INT"
+    },
+    {
+     "name": "paid_by",
+     "type": "INT"
+    },
+    {
+     "name": "paid_to",
+     "type": "INT"
+    },
+    {
+     "name": "amount",
+     "type": "INT"
+    },
+    {
+     "name": "transacted_on",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: users_df, transactions_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT  u.user_id, u.user_name,\n    u.credit + COALESCE(SUM(IF(t.paid_by = u.user_id, -t.amount, \n    IF(t.paid_to = u.user_id, t.amount, 0))), 0) AS credit,\n    IF(u.credit + COALESCE(SUM(IF(t.paid_by = u.user_id, -t.amount, \n    IF(t.paid_to = u.user_id, t.amount, 0))), 0) < 0, 'Yes', 'No') AS credit_limit_breached\nFROM Users u\nLEFT JOIN Transaction t \nON u.user_id = t.paid_by OR u.user_id = t.paid_to\nGROUP BY u.user_id, u.user_name, u.credit;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH user_info AS (\n    SELECT\n        paid_by AS user_id,\n        -amount AS amount\n    FROM Transaction\n    UNION ALL\n    SELECT\n        paid_to,\n        amount\n    FROM Transaction\n),\nagg_info AS (\n    SELECT \n        user_id,\n        SUM(amount) AS amount\n    FROM user_info \n    GROUP BY \n            user_id\n)\nSELECT \n        u.user_id,\n        u.user_name,\n        u.credit + IFNULL(ai.amount,0) AS credit,\n        CASE WHEN \n                u.credit + IFNULL(ai.amount,0) < 0 THEN 'Yes'\n                ELSE 'No'\n        END AS credit_limit_breached\nFROM users u \nLEFT JOIN agg_info ai \nON u.user_id = ai.user_id"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "outgoing = transactions_df[['paid_by', 'amount']].copy()\noutgoing['amount'] = -outgoing['amount']\nincoming = transactions_df[['paid_to', 'amount']].rename(columns={'paid_to': 'paid_by'})\n\nall_transactions = pd.concat([outgoing, incoming])\ntransaction_totals = all_transactions.groupby('paid_by', as_index=False)['amount'].sum()\n\nresult = pd.merge(users_df, transaction_totals, left_on='user_id', right_on='paid_by', how='left')\nresult['amount'] = result['amount'].fillna(0)\nresult['credit'] = result['credit'] + result['amount']\nresult['credit_limit_breached'] = result['credit'].apply(lambda x: 'Yes' if x < 0 else 'No')\n\nresult = result[['user_id', 'user_name', 'credit', 'credit_limit_breached']]\n\nprint(result)"
+   },
+   {
+    "label": "m2",
+    "code": "transactions_df = transactions_df.copy()\n\npaid_by_trans = (\n                transactions_df[['paid_by','amount']]\n                .assign(\n                    amount = lambda d: - d['amount']\n                )\n                .rename(columns = {'paid_by' :'user_id'})\n)\n\npaid_to_trans = transactions_df[['paid_to','amount']].rename(columns = {'paid_to':'user_id'})\n\n\ntrans_df = pd.concat([paid_by_trans, paid_to_trans])\n\ntrans_agg_df = (\n    trans_df.groupby(\"user_id\", as_index= False)['amount']\n    .sum()\n)\n\nprint(trans_agg_df)\ndf_merged = (\n    users_df.merge(trans_agg_df,how ='left', on = 'user_id')\n    .assign(\n        amount=lambda d: d['amount'].fillna(0),\n        credit=lambda d: d['credit'] + d['amount'],\n        credit_limit_breached=lambda d: np.where(\n            d['credit'] < 0,\n            'Yes',\n            'No'\n        )\n    )\n    [['user_id','user_name','credit','credit_limit_breached']]\n)\nprint(df_merged)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT  u.user_id, u.user_name,\n    u.credit + COALESCE(SUM(IF(t.paid_to = u.user_id, t.amount, 0) - IF(t.paid_by = u.user_id, t.amount, 0)), 0) AS credit,\n    IF(u.credit + COALESCE(SUM(IF(t.paid_to = u.user_id, t.amount, 0) - IF(t.paid_by = u.user_id, t.amount, 0)), 0) < 0, 'Yes', 'No') AS credit_limit_breached\nFROM Users u\nLEFT JOIN Transaction t\nON u.user_id = t.paid_by OR u.user_id = t.paid_to\nGROUP BY u.user_id, u.user_name, u.credit",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Users": [
+     [
+      1,
+      "Moustafa",
+      100
+     ],
+     [
+      2,
+      "Jonathan",
+      200
+     ],
+     [
+      3,
+      "Winston",
+      10000
+     ],
+     [
+      4,
+      "Luis",
+      800
+     ]
+    ],
+    "Transaction": [
+     [
+      1,
+      1,
+      3,
+      400,
+      "2020-08-01"
+     ],
+     [
+      2,
+      3,
+      2,
+      500,
+      "2020-08-02"
+     ],
+     [
+      3,
+      2,
+      1,
+      200,
+      "2020-08-03"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "user_name",
+     "credit",
+     "credit_limit_breached"
+    ],
+    "rows": [
+     [
+      1,
+      "Moustafa",
+      -100,
+      "Yes"
+     ],
+     [
+      2,
+      "Jonathan",
+      500,
+      "No"
+     ],
+     [
+      3,
+      "Winston",
+      9900,
+      "No"
+     ],
+     [
+      4,
+      "Luis",
+      800,
+      "No"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no transactions",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      1,
+      "A",
+      100
+     ],
+     [
+      2,
+      "B",
+      50
+     ],
+     [
+      3,
+      "C",
+      0
+     ]
+    ],
+    "Transaction": []
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "user_name",
+     "credit",
+     "credit_limit_breached"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      100,
+      "No"
+     ],
+     [
+      2,
+      "B",
+      50,
+      "No"
+     ],
+     [
+      3,
+      "C",
+      0,
+      "No"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "balance exactly zero is not breached",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      1,
+      "A",
+      100
+     ],
+     [
+      2,
+      "B",
+      50
+     ],
+     [
+      3,
+      "C",
+      0
+     ]
+    ],
+    "Transaction": [
+     [
+      1,
+      1,
+      2,
+      100,
+      "2020-08-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "user_name",
+     "credit",
+     "credit_limit_breached"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      0,
+      "No"
+     ],
+     [
+      2,
+      "B",
+      150,
+      "No"
+     ],
+     [
+      3,
+      "C",
+      0,
+      "No"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "several payments and receipts per user",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      1,
+      "A",
+      100
+     ],
+     [
+      2,
+      "B",
+      50
+     ],
+     [
+      3,
+      "C",
+      0
+     ]
+    ],
+    "Transaction": [
+     [
+      1,
+      1,
+      2,
+      60,
+      "2020-08-01"
+     ],
+     [
+      2,
+      1,
+      2,
+      60,
+      "2020-08-01"
+     ],
+     [
+      3,
+      2,
+      1,
+      10,
+      "2020-08-01"
+     ],
+     [
+      4,
+      2,
+      3,
+      5,
+      "2020-08-01"
+     ],
+     [
+      5,
+      3,
+      1,
+      5,
+      "2020-08-01"
+     ],
+     [
+      6,
+      3,
+      2,
+      1,
+      "2020-08-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "user_name",
+     "credit",
+     "credit_limit_breached"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      -5,
+      "Yes"
+     ],
+     [
+      2,
+      "B",
+      156,
+      "No"
+     ],
+     [
+      3,
+      "C",
+      -1,
+      "Yes"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "negative starting credit restored",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      1,
+      "A",
+      -20
+     ],
+     [
+      2,
+      "B",
+      100
+     ]
+    ],
+    "Transaction": [
+     [
+      1,
+      2,
+      1,
+      30,
+      "2020-08-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "user_name",
+     "credit",
+     "credit_limit_breached"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      10,
+      "No"
+     ],
+     [
+      2,
+      "B",
+      70,
+      "No"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "the statement's example said 9990 for Winston (10000 + 400 - 500 = 9900); corrected in the statement"
+ ]
+}

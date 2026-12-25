@@ -1,0 +1,769 @@
+{
+ "id": "lc-3188",
+ "number": 3188,
+ "title": "Find Top Scoring Students II",
+ "topic": "JOIN/INNER",
+ "difficulty": "Medium",
+ "statement_md": "Table: students\n```\n+-------------+----------+\n| Column Name | Type     |\n+-------------+----------+\n| student_id  | int      |\n| name        | varchar  |\n| major       | varchar  |\n+-------------+----------+\n```\nstudent_id is the primary key for this table.\n\nTable: courses\n```\n+-------------+-------------------+\n| Column Name | Type              |\n+-------------+-------------------+\n| course_id   | int               |\n| name        | varchar           |\n| credits     | int               |\n| major       | varchar           |\n| mandatory   | enum('yes','no')  |\n+-------------+-------------------+\n```\ncourse_id is the primary key for this table.\n\nTable: enrollments\n```\n+-------------+----------+\n| Column Name | Type     |\n+-------------+----------+\n| student_id  | int      |\n| course_id   | int      |\n| semester    | varchar  |\n| grade       | varchar  |\n| GPA         | decimal  |\n+-------------+----------+\n```\n(student_id, course_id, semester) is the primary key for this table.\n\nWrite a solution to find the students who meet the following criteria:\nHave taken all mandatory courses and at least two elective courses offered\nin their major.\nAchieved a grade of A in all mandatory courses and at least B in elective courses.\nMaintained an average GPA of at least 2.5 across all their courses.\nReturn the result ordered by student_id in ascending order.\n\nstudents table:\n```\n+------------+------------------+------------------+\n| student_id | name             | major            |\n+------------+------------------+------------------+\n| 1          | Alice            | Computer Science |\n| 2          | Bob              | Computer Science |\n| 3          | Charlie          | Mathematics      |\n| 4          | David            | Mathematics      |\n+------------+------------------+------------------+\n```\n\ncourses table:\n```\n+-----------+-------------------+---------+------------------+----------+\n| course_id | name              | credits | major            | mandatory|\n+-----------+-------------------+---------+------------------+----------+\n| 101       | Algorithms        | 3       | Computer Science | yes      |\n| 102       | Data Structures   | 3       | Computer Science | yes      |\n| 103       | Calculus          | 4       | Mathematics      | yes      |\n| 104       | Linear Algebra    | 4       | Mathematics      | yes      |\n| 105       | Machine Learning  | 3       | Computer Science | no       |\n| 106       | Probability       | 3       | Mathematics      | no       |\n| 107       | Operating Systems | 3       | Computer Science | no       |\n| 108       | Statistics        | 3       | Mathematics      | no       |\n+-----------+-------------------+---------+------------------+----------+\n```\n\nenrollments table:\n\n```\n+------------+-----------+-------------+-------+-----+\n| student_id | course_id | semester    | grade | GPA |\n+------------+-----------+-------------+-------+-----+\n| 1          | 101       | Fall 2023   | A     | 4.0 |\n| 1          | 102       | Spring 2023 | A     | 4.0 |\n| 1          | 105       | Spring 2023 | A     | 4.0 |\n| 1          | 107       | Fall 2023   | B     | 3.5 |\n| 2          | 101       | Fall 2023   | A     | 4.0 |\n| 2          | 102       | Spring 2023 | B     | 3.0 |\n| 3          | 103       | Fall 2023   | A     | 4.0 |\n| 3          | 104       | Spring 2023 | A     | 4.0 |\n| 3          | 106       | Spring 2023 | A     | 4.0 |\n| 3          | 108       | Fall 2023   | B     | 3.5 |\n| 4          | 103       | Fall 2023   | B     | 3.0 |\n| 4          | 104       | Spring 2023 | B     | 3.0 |\n+------------+-----------+-------------+-------+-----+\n```\n\nOutput:\n\n```\n+------------+\n| student_id |\n+------------+\n| 1          |\n| 3          |\n+------------+\n```\n\nExplanation:\n\nAlice (student_id 1) is a Computer Science major and has taken both Algorithms\nand Data Structures, receiving an A in both. She has also taken Machine Learning\n and Operating Systems as electives, receiving an A and B respectively.\nBob (student_id 2) is a Computer Science major but did not receive an A in\nall required courses.\nCharlie (student_id 3) is a Mathematics major and has taken both Calculus\nand Linear Algebra, receiving an A in both. He has also taken Probability\nand Statistics as electives, receiving an A and B respectively.\nDavid (student_id 4) is a Mathematics major but did not receive an A in\nall required courses.\nNote: Output table is ordered by student_id in ascending order.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/MEDIUM/Leetcode_11_Nov_2025_3188.sql",
+  "pandas": "JOIN/INNER/PANDAS/MEDIUM/Leetcode_11_Nov_2025_3188.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "students",
+   "py_name": "students",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "major",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  },
+  {
+   "sql_name": "courses",
+   "py_name": "courses",
+   "columns": [
+    {
+     "name": "course_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "credits",
+     "type": "INT"
+    },
+    {
+     "name": "major",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "mandatory",
+     "type": "ENUM('yes','no')"
+    }
+   ]
+  },
+  {
+   "sql_name": "enrollments",
+   "py_name": "enrollments",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "course_id",
+     "type": "INT"
+    },
+    {
+     "name": "semester",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "grade",
+     "type": "VARCHAR(10)"
+    },
+    {
+     "name": "GPA",
+     "type": "DECIMAL(3,2)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: students, courses, enrollments\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH T AS (\n    SELECT student_id\n    FROM enrollments\n    GROUP BY 1\n    HAVING AVG(GPA) >= 2.5\n)\nSELECT student_id\nFROM T\n    JOIN students USING (student_id)\n    JOIN courses USING (major)\n    LEFT JOIN enrollments USING (student_id, course_id)\nGROUP BY 1\nHAVING\n    SUM(mandatory = 'yes' AND grade = 'A') = SUM(mandatory = 'yes')\n    AND SUM(mandatory = 'no' AND grade IS NOT NULL) = SUM(mandatory = 'no' AND grade IN ('A', 'B'))\n    AND SUM(mandatory = 'no' AND grade IS NOT NULL) >= 2\nORDER BY 1;"
+   },
+   {
+    "label": "m2 (marked wrong in the file)",
+    "code": "-- BUG: non_mandatory_course_count only counts electives with grade A or B.\n-- The condition non_mandatory_course_count >= 2 only checks that at least 2 electives\n-- have A/B — it does NOT verify that ALL taken electives have grade >= B.\n-- Edge case: student takes 3 electives (A, B, C) → non_mandatory_course_count = 2,\n-- passes the >= 2 check, but should fail because C violates \"at least B in elective courses\".\n-- Fix: also assert elec_ab = elec_total (see m3).\nWITH student_course_info AS (\n    SELECT \n        s.student_id,\n        s.major,\n        COUNT(CASE \n                    WHEN s.major = c.major \n                    AND c.mandatory = 'yes' \n                    AND e.grade = 'A'\n                THEN 1 \n            END) AS mandatory_course_count,\n        COUNT(CASE \n                    WHEN s.major = c.major \n                    AND c.mandatory = 'no' \n                    AND e.grade IN ('A', 'B')\n                THEN 1 \n            END) AS non_mandatory_course_count,\n        AVG(e.gpa) AS avg_gpa\n    FROM students s \n    JOIN enrollments e \n    ON s.student_id = e.student_id\n    JOIN courses c\n    ON c.course_id = e.course_id \n    GROUP BY \n            s.student_id,\n            s.major\n),\nmandatory_course_info AS (\n    SELECT \n        major,\n        COUNT(course_id) AS mandatory_course_count\n    FROM courses  \n    WHERE mandatory = 'yes'\n    GROUP BY major\n)\nSELECT \n    sci.student_id\nFROM student_course_info sci \nJOIN mandatory_course_info mci \nON sci.major = mci.major\nWHERE \n    sci.avg_gpa >=2.5\n    AND sci.non_mandatory_course_count >= 2\n    AND sci.mandatory_course_count = mci.mandatory_course_count\nORDER BY\n        sci.student_id;"
+   },
+   {
+    "label": "m3",
+    "code": "-- m3 (fixed m2: adds elec_ab = elec_total guard to enforce ALL taken electives have >= B)\nWITH student_course_info AS (\n    SELECT\n        s.student_id,\n        s.major,\n        AVG(e.gpa) AS avg_gpa,\n        SUM(c.major = s.major AND c.mandatory = 'yes' AND e.grade = 'A') AS mand_a,\n        SUM(c.major = s.major AND c.mandatory = 'no' AND e.grade IN ('A', 'B')) AS elec_ab,\n        SUM(c.major = s.major AND c.mandatory = 'no') AS elec_total\n    FROM students s\n    JOIN enrollments e ON s.student_id = e.student_id\n    JOIN courses c ON c.course_id = e.course_id\n    GROUP BY s.student_id, s.major\n),\nmandatory_course_info AS (\n    SELECT\n        major,\n        COUNT(*) AS total_mand\n    FROM courses\n    WHERE mandatory = 'yes'\n    GROUP BY major\n)\nSELECT sci.student_id\nFROM student_course_info sci\nJOIN mandatory_course_info mci ON sci.major = mci.major\nWHERE\n    sci.avg_gpa >= 2.5\n    AND sci.mand_a = mci.total_mand\n    AND sci.elec_ab = sci.elec_total\n    AND sci.elec_total >= 2\nORDER BY sci.student_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df_merged = (\n    students.merge(enrollments, on = 'student_id')\n    .merge(courses, on = 'course_id')\n    .assign(\n        mandatory_course_flag = lambda d: np.where(\n                                    (d['grade'] == 'A') & \n                                    (d['mandatory'] == 'yes') & \n                                    (d['major_x'] == d['major_y']),1,0\n        ),\n        elective_ab = lambda d: np.where(\n                                    (d['grade'].isin(['A','B'])) & \n                                    (d['mandatory'] == 'no') & \n                                    (d['major_x'] == d['major_y']),1,0\n        ),\n        elective_total = lambda d: np.where(\n                                    (d['mandatory'] == 'no') & \n                                    (d['major_x'] == d['major_y']),1,0\n        )\n    )\n    .groupby(['student_id','major_x'], as_index= False)\n    .agg(\n        avg_gpa = ('GPA','mean'),\n        mandatory_courses_count = ('mandatory_course_flag','sum'),\n        elective_ab_count = ('elective_ab','sum'),\n        elective_total = ('elective_total','sum')\n    )\n    .rename(columns = {'major_x':'major'})\n    .loc[lambda d: (d['avg_gpa'] >= 2.5) &\n                    (d['elective_ab_count'] == d['elective_total']) &\n                     (d['elective_total'] >= 2)\n        ]\n)\n\nfinal_df = (\n    courses[courses['mandatory'] == 'yes']\n    .groupby('major', as_index = False)['course_id']\n    .count()\n    .rename(columns = {'course_id':'actual_mandatory_course_count'})\n    .merge(df_merged, on = 'major')\n    .loc[lambda d: d['actual_mandatory_course_count'] == d['mandatory_courses_count']]\n    [['student_id']]\n    .sort_values('student_id')\n)\nprint(final_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH T AS (\n    SELECT student_id\n    FROM enrollments\n    GROUP BY 1\n    HAVING AVG(GPA) >= 2.5\n)\nSELECT student_id\nFROM T\n    JOIN students USING (student_id)\n    JOIN courses USING (major)\n    LEFT JOIN enrollments USING (student_id, course_id)\nGROUP BY 1\nHAVING\n    SUM(mandatory = 'yes' AND grade = 'A') = SUM(mandatory = 'yes')\n    AND SUM(mandatory = 'no' AND grade IS NOT NULL) = SUM(mandatory = 'no' AND grade IN ('A', 'B'))\n    AND COUNT(DISTINCT IF(mandatory = 'no' AND grade IS NOT NULL, course_id, NULL)) >= 2\nORDER BY 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "students": [
+     [
+      1,
+      "Alice",
+      "Computer Science"
+     ],
+     [
+      2,
+      "Bob",
+      "Computer Science"
+     ],
+     [
+      3,
+      "Charlie",
+      "Mathematics"
+     ],
+     [
+      4,
+      "David",
+      "Mathematics"
+     ]
+    ],
+    "courses": [
+     [
+      101,
+      "Algorithms",
+      3,
+      "Computer Science",
+      "yes"
+     ],
+     [
+      102,
+      "Data Structures",
+      3,
+      "Computer Science",
+      "yes"
+     ],
+     [
+      103,
+      "Calculus",
+      4,
+      "Mathematics",
+      "yes"
+     ],
+     [
+      104,
+      "Linear Algebra",
+      4,
+      "Mathematics",
+      "yes"
+     ],
+     [
+      105,
+      "Machine Learning",
+      3,
+      "Computer Science",
+      "no"
+     ],
+     [
+      106,
+      "Probability",
+      3,
+      "Mathematics",
+      "no"
+     ],
+     [
+      107,
+      "Operating Systems",
+      3,
+      "Computer Science",
+      "no"
+     ],
+     [
+      108,
+      "Statistics",
+      3,
+      "Mathematics",
+      "no"
+     ]
+    ],
+    "enrollments": [
+     [
+      1,
+      101,
+      "Fall 2023",
+      "A",
+      4
+     ],
+     [
+      1,
+      102,
+      "Spring 2023",
+      "A",
+      4
+     ],
+     [
+      1,
+      105,
+      "Spring 2023",
+      "A",
+      4
+     ],
+     [
+      1,
+      107,
+      "Fall 2023",
+      "B",
+      3.5
+     ],
+     [
+      2,
+      101,
+      "Fall 2023",
+      "A",
+      4
+     ],
+     [
+      2,
+      102,
+      "Spring 2023",
+      "B",
+      3
+     ],
+     [
+      3,
+      103,
+      "Fall 2023",
+      "A",
+      4
+     ],
+     [
+      3,
+      104,
+      "Spring 2023",
+      "A",
+      4
+     ],
+     [
+      3,
+      106,
+      "Spring 2023",
+      "A",
+      4
+     ],
+     [
+      3,
+      108,
+      "Fall 2023",
+      "B",
+      3.5
+     ],
+     [
+      4,
+      103,
+      "Fall 2023",
+      "B",
+      3
+     ],
+     [
+      4,
+      104,
+      "Spring 2023",
+      "B",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same elective twice is not two electives",
+   "kind": "edge",
+   "data": {
+    "students": [
+     [
+      1,
+      "A",
+      "CS"
+     ],
+     [
+      2,
+      "B",
+      "Math"
+     ]
+    ],
+    "courses": [
+     [
+      1,
+      "m",
+      3,
+      "CS",
+      "yes"
+     ],
+     [
+      2,
+      "e1",
+      3,
+      "CS",
+      "no"
+     ],
+     [
+      3,
+      "e2",
+      3,
+      "CS",
+      "no"
+     ],
+     [
+      4,
+      "mm",
+      3,
+      "Math",
+      "yes"
+     ],
+     [
+      5,
+      "me1",
+      3,
+      "Math",
+      "no"
+     ],
+     [
+      6,
+      "me2",
+      3,
+      "Math",
+      "no"
+     ]
+    ],
+    "enrollments": [
+     [
+      1,
+      1,
+      "Fall 2023",
+      "A",
+      4.0
+     ],
+     [
+      1,
+      2,
+      "Fall 2023",
+      "A",
+      4.0
+     ],
+     [
+      1,
+      2,
+      "Spring 2023",
+      "A",
+      4.0
+     ],
+     [
+      2,
+      4,
+      "Fall 2023",
+      "A",
+      4.0
+     ],
+     [
+      2,
+      5,
+      "Fall 2023",
+      "A",
+      4.0
+     ],
+     [
+      2,
+      6,
+      "Fall 2023",
+      "B",
+      3.0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "average gpa exactly and just below threshold",
+   "kind": "edge",
+   "data": {
+    "students": [
+     [
+      1,
+      "A",
+      "CS"
+     ],
+     [
+      2,
+      "B",
+      "Math"
+     ]
+    ],
+    "courses": [
+     [
+      1,
+      "m",
+      3,
+      "CS",
+      "yes"
+     ],
+     [
+      2,
+      "e1",
+      3,
+      "CS",
+      "no"
+     ],
+     [
+      3,
+      "e2",
+      3,
+      "CS",
+      "no"
+     ],
+     [
+      4,
+      "mm",
+      3,
+      "Math",
+      "yes"
+     ],
+     [
+      5,
+      "me1",
+      3,
+      "Math",
+      "no"
+     ],
+     [
+      6,
+      "me2",
+      3,
+      "Math",
+      "no"
+     ]
+    ],
+    "enrollments": [
+     [
+      1,
+      1,
+      "Fall 2023",
+      "A",
+      2.5
+     ],
+     [
+      1,
+      2,
+      "Fall 2023",
+      "B",
+      2.5
+     ],
+     [
+      1,
+      3,
+      "Fall 2023",
+      "B",
+      2.5
+     ],
+     [
+      2,
+      4,
+      "Fall 2023",
+      "A",
+      2.5
+     ],
+     [
+      2,
+      5,
+      "Fall 2023",
+      "B",
+      2.5
+     ],
+     [
+      2,
+      6,
+      "Fall 2023",
+      "B",
+      2.49
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "low elective grade or missing mandatory",
+   "kind": "edge",
+   "data": {
+    "students": [
+     [
+      1,
+      "A",
+      "CS"
+     ],
+     [
+      2,
+      "B",
+      "Math"
+     ]
+    ],
+    "courses": [
+     [
+      1,
+      "m",
+      3,
+      "CS",
+      "yes"
+     ],
+     [
+      2,
+      "e1",
+      3,
+      "CS",
+      "no"
+     ],
+     [
+      3,
+      "e2",
+      3,
+      "CS",
+      "no"
+     ],
+     [
+      4,
+      "mm",
+      3,
+      "Math",
+      "yes"
+     ],
+     [
+      5,
+      "me1",
+      3,
+      "Math",
+      "no"
+     ],
+     [
+      6,
+      "me2",
+      3,
+      "Math",
+      "no"
+     ]
+    ],
+    "enrollments": [
+     [
+      1,
+      1,
+      "Fall 2023",
+      "A",
+      4.0
+     ],
+     [
+      1,
+      2,
+      "Fall 2023",
+      "A",
+      4.0
+     ],
+     [
+      1,
+      3,
+      "Fall 2023",
+      "C",
+      4.0
+     ],
+     [
+      2,
+      5,
+      "Fall 2023",
+      "A",
+      4.0
+     ],
+     [
+      2,
+      6,
+      "Fall 2023",
+      "A",
+      4.0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "low gpa in another major course lowers average",
+   "kind": "edge",
+   "data": {
+    "students": [
+     [
+      1,
+      "A",
+      "CS"
+     ],
+     [
+      2,
+      "B",
+      "Math"
+     ]
+    ],
+    "courses": [
+     [
+      1,
+      "m",
+      3,
+      "CS",
+      "yes"
+     ],
+     [
+      2,
+      "e1",
+      3,
+      "CS",
+      "no"
+     ],
+     [
+      3,
+      "e2",
+      3,
+      "CS",
+      "no"
+     ],
+     [
+      4,
+      "mm",
+      3,
+      "Math",
+      "yes"
+     ],
+     [
+      5,
+      "me1",
+      3,
+      "Math",
+      "no"
+     ],
+     [
+      6,
+      "me2",
+      3,
+      "Math",
+      "no"
+     ]
+    ],
+    "enrollments": [
+     [
+      1,
+      1,
+      "Fall 2023",
+      "A",
+      3.0
+     ],
+     [
+      1,
+      2,
+      "Fall 2023",
+      "A",
+      3.0
+     ],
+     [
+      1,
+      3,
+      "Fall 2023",
+      "A",
+      3.0
+     ],
+     [
+      1,
+      5,
+      "Fall 2023",
+      "C",
+      0.0
+     ],
+     [
+      2,
+      4,
+      "Fall 2023",
+      "A",
+      4.0
+     ],
+     [
+      2,
+      5,
+      "Fall 2023",
+      "A",
+      4.0
+     ],
+     [
+      2,
+      6,
+      "Fall 2023",
+      "A",
+      4.0
+     ],
+     [
+      2,
+      2,
+      "Fall 2023",
+      "C",
+      2.0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

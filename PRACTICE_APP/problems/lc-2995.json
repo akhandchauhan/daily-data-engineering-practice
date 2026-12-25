@@ -1,0 +1,344 @@
+{
+ "id": "lc-2995",
+ "number": 2995,
+ "title": "Viewers Turned Streamers",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Sessions\n```\n+---------------+----------+\n| Column Name   | Type     |\n+---------------+----------+\n| user_id       | int      |\n| session_start | datetime |\n| session_end   | datetime |\n| session_id    | int      |\n| session_type  | enum     |\n+---------------+----------+\n```\nsession_id is column of unique values for this table.\nsession_type is an ENUM (category) type of (Viewer, Streamer).\nThis table contains user id, session start, session end, session id and session type.\n\nWrite a solution to find the number of streaming sessions for users whose first session\nwas as a viewer.\nReturn the result table ordered by count of streaming sessions, user_id in descending\norder.\n\nInput:\nSessions table:\n```\n+---------+---------------------+---------------------+------------+--------------+\n| user_id | session_start       | session_end         | session_id | session_type |\n+---------+---------------------+---------------------+------------+--------------+\n| 101     | 2023-11-06 13:53:42 | 2023-11-06 14:05:42 | 375        | Viewer       |\n| 101     | 2023-11-22 16:45:21 | 2023-11-22 20:39:21 | 594        | Streamer     |\n| 102     | 2023-11-16 13:23:09 | 2023-11-16 16:10:09 | 777        | Streamer     |\n| 102     | 2023-11-17 13:23:09 | 2023-11-17 16:10:09 | 778        | Streamer     |\n| 101     | 2023-11-20 07:16:06 | 2023-11-20 08:33:06 | 315        | Streamer     |\n| 104     | 2023-11-27 03:10:49 | 2023-11-27 03:30:49 | 797        | Viewer       |\n| 103     | 2023-11-27 03:10:49 | 2023-11-27 03:30:49 | 798        | Streamer     |\n+---------+---------------------+---------------------+------------+--------------+\n```\nOutput:\n```\n+---------+----------------+\n| user_id | sessions_count |\n+---------+----------------+\n| 101     | 2              |\n+---------+----------------+\n```\nExplanation\n- user_id 101, initiated their initial session as a viewer on 2023-11-06 at 13:53:42,\nfollowed by two subsequent sessions as a Streamer, the count will be 2.\n- user_id 102, although there are two sessions, the initial session was as a Streamer,\nso this user will be excluded.\n- user_id 103 participated in only one session, which was as a Streamer, hence,\nit won't be considered.\n- User_id 104 commenced their first session as a viewer but didn't have any\nsubsequent sessions, therefore, they won't be included in the final count.\nOutput table is ordered by sessions count and user_id in descending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_10_Feb_2025_2995.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_11_April_2026_2995.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Sessions",
+   "py_name": "sessions",
+   "primary_key": [
+    "session_id"
+   ],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "session_start",
+     "type": "DATETIME"
+    },
+    {
+     "name": "session_end",
+     "type": "DATETIME"
+    },
+    {
+     "name": "session_id",
+     "type": "INT"
+    },
+    {
+     "name": "session_type",
+     "type": "ENUM('Viewer','Streamer')"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: sessions\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\nSELECT *,ROW_NUMBER() OVER(PARTITION BY user_id order by session_start) as rnk,\nSUM((IF(session_type='Streamer',1,0))) OVER(PARTITION BY user_id) as sum_ses\nFROM Sessions\n)\nSELECT user_id,sum_ses as sessions_count\nFROM cte\nWHERE rnk = 1 \nAND session_type ='Viewer'\nand sum_ses > 0\nORDER BY sessions_count DESC, user_id DESC;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte as(\nSELECT *,\n    ROW_NUMBER() OVER(PARTITION BY user_id order by session_start) as rnk\nFROM Sessions\n)\nSELECT user_id, COUNT(*) AS sessions_count\nFROM cte\nWHERE user_id IN (\n    SELECT user_id\n    FROM cte\n    WHERE rnk = 1\n    AND session_type = 'Viewer'\n)\nAND session_type = 'Streamer'\nGROUP BY user_id\nORDER BY sessions_count DESC, user_id DESC;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH session_info AS (\n    SELECT \n            user_id,\n            session_type,\n            ROW_NUMBER() OVER(\n                PARTITION BY user_id\n                ORDER BY session_start\n            ) AS session_ranked,\n            COUNT(CASE WHEN session_type = 'Streamer' THEN 1 END) OVER(\n                PARTITION BY user_id\n            ) AS sessions_count      \n    FROM Sessions\n)\nSELECT \n        user_id,\n        sessions_count\nFROM session_info\nWHERE session_ranked = 1\nAND session_type = 'Viewer'\nAND sessions_count > 0\nORDER BY \n        sessions_count DESC,\n        user_id DESC;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH session_ranked AS (\nSELECT \n        user_id,\n        session_type,\n        ROW_NUMBER() OVER(\n            PARTITION BY user_id\n            ORDER BY session_start\n        ) AS session_ranked     \n    FROM Sessions \n),\nsession_count_info AS (\n    SELECT \n        user_id,\n        COUNT(session_type) AS sessions_count\n    FROM Sessions\n    WHERE session_type = 'Streamer'\n    GROUP BY user_id\n)\nSELECT \n        sr.user_id,\n        sci.sessions_count\nFROM session_ranked sr \nJOIN session_count_info sci \nON sr.user_id = sci.user_id\nAND sci.sessions_count > 0\nAND sr.session_type = 'Viewer'\nAND sr.session_ranked = 1\nORDER BY \n        sci.sessions_count DESC,\n        sr.user_id DESC;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    sessions\n    .sort_values(by = ['user_id','session_start'])\n    .assign(\n        user_rank = lambda d: d.groupby('user_id')['session_start']\n                                .cumcount()+1,\n        # sessions_count = lambda d: d.query(\"session_type == 'Streamer' \")\n        #                              .groupby('user_id')['user_id']\n        #                              .transform('count')\n        #                              .fillna(0) # having na problem\n        sessions_count = lambda d: (\n                (d['session_type'] == 'Streamer')\n                .groupby(d['user_id'])\n                .transform('sum')\n        )\n    )\n    .loc[lambda d: (d['sessions_count'] >0) & \n                   (d['session_type'] == 'Viewer') & \n                   (d['user_rank'] == 1)\n        ,\n        ['user_id','sessions_count']\n        ]\n    .sort_values(by = ['sessions_count','user_id'], ascending= [False, False])\n)\n\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\nSELECT *,ROW_NUMBER() OVER(PARTITION BY user_id order by session_start) as rnk,\nSUM((IF(session_type='Streamer',1,0))) OVER(PARTITION BY user_id) as sum_ses\nFROM Sessions\n)\nSELECT user_id,sum_ses as sessions_count\nFROM cte\nWHERE rnk = 1\nAND session_type ='Viewer'\nand sum_ses > 0\nORDER BY sessions_count DESC, user_id DESC",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Sessions": [
+     [
+      101,
+      "2023-11-06 13:53:42",
+      "2023-11-06 14:05:42",
+      375,
+      "Viewer"
+     ],
+     [
+      101,
+      "2023-11-22 16:45:21",
+      "2023-11-22 20:39:21",
+      594,
+      "Streamer"
+     ],
+     [
+      102,
+      "2023-11-16 13:23:09",
+      "2023-11-16 16:10:09",
+      777,
+      "Streamer"
+     ],
+     [
+      102,
+      "2023-11-17 13:23:09",
+      "2023-11-17 16:10:09",
+      778,
+      "Streamer"
+     ],
+     [
+      101,
+      "2023-11-20 07:16:06",
+      "2023-11-20 08:33:06",
+      315,
+      "Streamer"
+     ],
+     [
+      104,
+      "2023-11-27 03:10:49",
+      "2023-11-27 03:30:49",
+      797,
+      "Viewer"
+     ],
+     [
+      103,
+      "2023-11-27 03:10:49",
+      "2023-11-27 03:30:49",
+      798,
+      "Streamer"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "sessions_count"
+    ],
+    "rows": [
+     [
+      101,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ties ordered by user id descending",
+   "kind": "edge",
+   "data": {
+    "Sessions": [
+     [
+      1,
+      "2023-01-01 01:00:00",
+      "2023-01-01 23:59:59",
+      1,
+      "Viewer"
+     ],
+     [
+      1,
+      "2023-01-02 01:00:00",
+      "2023-01-02 23:59:59",
+      2,
+      "Streamer"
+     ],
+     [
+      9,
+      "2023-01-01 01:00:00",
+      "2023-01-01 23:59:59",
+      3,
+      "Viewer"
+     ],
+     [
+      9,
+      "2023-01-02 01:00:00",
+      "2023-01-02 23:59:59",
+      4,
+      "Streamer"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "sessions_count"
+    ],
+    "rows": [
+     [
+      9,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "first session decided by time not session id",
+   "kind": "edge",
+   "data": {
+    "Sessions": [
+     [
+      1,
+      "2023-01-05 01:00:00",
+      "2023-01-05 23:59:59",
+      1,
+      "Viewer"
+     ],
+     [
+      1,
+      "2023-01-01 01:00:00",
+      "2023-01-01 23:59:59",
+      2,
+      "Streamer"
+     ],
+     [
+      2,
+      "2023-01-05 01:00:00",
+      "2023-01-05 23:59:59",
+      3,
+      "Streamer"
+     ],
+     [
+      2,
+      "2023-01-01 01:00:00",
+      "2023-01-01 23:59:59",
+      4,
+      "Viewer"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "sessions_count"
+    ],
+    "rows": [
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "viewer only users are excluded",
+   "kind": "edge",
+   "data": {
+    "Sessions": [
+     [
+      1,
+      "2023-01-01 01:00:00",
+      "2023-01-01 23:59:59",
+      1,
+      "Viewer"
+     ],
+     [
+      1,
+      "2023-01-02 01:00:00",
+      "2023-01-02 23:59:59",
+      2,
+      "Viewer"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "sessions_count"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "count outranks user id",
+   "kind": "edge",
+   "data": {
+    "Sessions": [
+     [
+      5,
+      "2023-01-01 01:00:00",
+      "2023-01-01 23:59:59",
+      1,
+      "Viewer"
+     ],
+     [
+      5,
+      "2023-01-02 01:00:00",
+      "2023-01-02 23:59:59",
+      2,
+      "Streamer"
+     ],
+     [
+      3,
+      "2023-01-01 01:00:00",
+      "2023-01-01 23:59:59",
+      3,
+      "Viewer"
+     ],
+     [
+      3,
+      "2023-01-02 01:00:00",
+      "2023-01-02 23:59:59",
+      4,
+      "Streamer"
+     ],
+     [
+      3,
+      "2023-01-03 01:00:00",
+      "2023-01-03 23:59:59",
+      5,
+      "Viewer"
+     ],
+     [
+      3,
+      "2023-01-04 01:00:00",
+      "2023-01-04 23:59:59",
+      6,
+      "Streamer"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "sessions_count"
+    ],
+    "rows": [
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

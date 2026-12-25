@@ -1,0 +1,376 @@
+{
+ "id": "lc-3384",
+ "number": 3384,
+ "title": "Team Dominance by Pass Success",
+ "topic": "JOIN/INNER",
+ "difficulty": "Hard",
+ "statement_md": "Table: Teams\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| player_id   | int     |\n| team_name   | varchar |\n+-------------+---------+\n```\nplayer_id is the unique key for this table.\nEach row contains the unique identifier for player and the name of one of\nthe teams participating in that match.\n\nTable: Passes\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| pass_from   | int     |\n| time_stamp  | varchar |\n| pass_to     | int     |\n+-------------+---------+\n```\n(pass_from, time_stamp) is the primary key for this table.\npass_from is a foreign key to player_id from Teams table.\n\nEach row represents a pass made during a match, time_stamp represents the time in\nminutes (00:00-90:00) when the pass was made,\npass_to is the player_id of the player receiving the pass.\n\nWrite a solution to calculate the dominance score for each team in both\nhalves of the match. The rules are as follows:\n\nA match is divided into two halves: first half (00:00-45:00 minutes) and second\nhalf (45:01-90:00 minutes)\n\nThe dominance score is calculated based on successful and intercepted passes:\nWhen pass_to is a player from the same team: +1 point\nWhen pass_to is a player from the opposing team (interception): -1 point\nA higher dominance score indicates better passing performance\n\nReturn the result table ordered by team_name and half_number in ascending order.\n\nTeams table:\n```\n+------------+-----------+\n| player_id  | team_name |\n+------------+-----------+\n| 1          | Arsenal   |\n| 2          | Arsenal   |\n| 3          | Arsenal   |\n| 4          | Chelsea   |\n| 5          | Chelsea   |\n| 6          | Chelsea   |\n+------------+-----------+\n```\nPasses table:\n```\n+-----------+------------+---------+\n| pass_from | time_stamp | pass_to |\n+-----------+------------+---------+\n| 1         | 00:15      | 2       |\n| 2         | 00:45      | 3       |\n| 3         | 01:15      | 1       |\n| 4         | 00:30      | 1       |\n| 2         | 46:00      | 3       |\n| 3         | 46:15      | 4       |\n| 1         | 46:45      | 2       |\n| 5         | 46:30      | 6       |\n+-----------+------------+---------+\n```\nOutput:\n```\n+-----------+-------------+-----------+\n| team_name | half_number | dominance |\n+-----------+-------------+-----------+\n| Arsenal   | 1           | 3         |\n| Arsenal   | 2           | 1         |\n| Chelsea   | 1           | -1        |\n| Chelsea   | 2           | 1         |\n+-----------+-------------+-----------+\n```",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/HARD/Leetcode_27_Jan_2024_3384.sql",
+  "pandas": "JOIN/INNER/PANDAS/HARD/Leetcode_2_May_2026_3384.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Teams",
+   "py_name": "teams",
+   "primary_key": [
+    "player_id"
+   ],
+   "columns": [
+    {
+     "name": "player_id",
+     "type": "INT"
+    },
+    {
+     "name": "team_name",
+     "type": "VARCHAR(50)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Passes",
+   "py_name": "passes",
+   "primary_key": [
+    "pass_from",
+    "time_stamp"
+   ],
+   "columns": [
+    {
+     "name": "pass_from",
+     "type": "INT"
+    },
+    {
+     "name": "time_stamp",
+     "type": "VARCHAR(5)"
+    },
+    {
+     "name": "pass_to",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: teams, passes\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\n    SELECT *\nFROM Teams t\n JOIN Passes p\nON t.player_id = p.pass_from\n)\n,cte2 as(\n SELECT c.team_name,IFNULL((IF(c.team_name=t.team_name,1,-1)),0) as pt, \n IF(time_stamp<='45:00',1,2) as time_st\n FROM cte c \n  JOIN Teams t\n ON c.pass_to = t.player_id\n ORDER BY c.player_id,time_stamp\n )\n SELECT team_name,time_st as half_number, SUM(pt)  as dominance\n FROM cte2\n GROUP BY 1,2;"
+   },
+   {
+    "label": "m2",
+    "code": "-- m2 same as m3\nSELECT \n    t_pass_from.team_name,\n    CASE \n        WHEN  CAST(CONCAT(\"00:\",p.time_stamp) AS TIME) >= \"00:00:00\" AND  \n        CAST(CONCAT(\"00:\",p.time_stamp) AS TIME) <= \"00:45:00\" THEN 1 \n\n        WHEN  CAST(CONCAT(\"00:\",p.time_stamp) AS TIME) > \"00:45:00\" THEN 2\n    END AS half_number,\n    SUM(\n        CASE \n            WHEN t_pass_from.team_name <> t_pass_to.team_name THEN -1\n            ELSE 1 \n        END \n    ) AS dominance\nFROM Passes p \nJOIN Teams t_pass_from\nON p.pass_from = t_pass_from.player_id\nJOIN Teams t_pass_to\nON p.pass_to = t_pass_to.player_id\nGROUP BY \n     t_pass_from.team_name,\n     half_number\nORDER BY 1,2 ;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT \n    t1.team_name,\n    CASE WHEN p.time_stamp <= '45:00' THEN 1 ELSE 2 END AS half_number,\n    SUM(CASE WHEN t1.team_name = t2.team_name THEN 1 ELSE -1 END) AS dominance\nFROM Passes p\nJOIN Teams t1 ON p.pass_from = t1.player_id\nJOIN Teams t2 ON p.pass_to = t2.player_id\nGROUP BY t1.team_name, half_number\nORDER BY t1.team_name, half_number;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df_merged = (\n    passes\n    .assign(time_stamp = pd.to_timedelta(\"00:\" + passes[\"time_stamp\"]))\n    .merge(teams, left_on='pass_from', right_on='player_id', suffixes=(\"_from\",\"_from\"))\n    .merge(teams, left_on='pass_to', right_on='player_id', suffixes=(\"_from\",\"_to\"))\n    .assign(\n        half_number = lambda d: np.where(\n            d['time_stamp'] <= pd.to_timedelta(\"00:45:00\"),1, 2),\n        dominance = lambda d: np.where(d['team_name_from'] != d['team_name_to'],-1,1)\n    )\n    .groupby(['team_name_from','half_number'], as_index= False)['dominance']\n    .sum()\n    .rename(columns = {'team_name_from':'team_name'})\n)\nprint(df_merged)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT f.team_name,\n       IF(p.time_stamp <= '45:00', 1, 2) AS half_number,\n       SUM(IF(f.team_name = t.team_name, 1, -1)) AS dominance\nFROM Passes p\nJOIN Teams f ON f.player_id = p.pass_from\nJOIN Teams t ON t.player_id = p.pass_to\nGROUP BY f.team_name, half_number\nORDER BY f.team_name, half_number",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Arsenal"
+     ],
+     [
+      2,
+      "Arsenal"
+     ],
+     [
+      3,
+      "Arsenal"
+     ],
+     [
+      4,
+      "Chelsea"
+     ],
+     [
+      5,
+      "Chelsea"
+     ],
+     [
+      6,
+      "Chelsea"
+     ]
+    ],
+    "Passes": [
+     [
+      1,
+      "00:15",
+      2
+     ],
+     [
+      2,
+      "00:45",
+      3
+     ],
+     [
+      3,
+      "01:15",
+      1
+     ],
+     [
+      4,
+      "00:30",
+      1
+     ],
+     [
+      2,
+      "46:00",
+      3
+     ],
+     [
+      3,
+      "46:15",
+      4
+     ],
+     [
+      1,
+      "46:45",
+      2
+     ],
+     [
+      5,
+      "46:30",
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "half_number",
+     "dominance"
+    ],
+    "rows": [
+     [
+      "Arsenal",
+      1,
+      3
+     ],
+     [
+      "Arsenal",
+      2,
+      1
+     ],
+     [
+      "Chelsea",
+      1,
+      -1
+     ],
+     [
+      "Chelsea",
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "half time boundary",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Ars"
+     ],
+     [
+      2,
+      "Ars"
+     ],
+     [
+      3,
+      "Che"
+     ],
+     [
+      4,
+      "Che"
+     ]
+    ],
+    "Passes": [
+     [
+      1,
+      "45:00",
+      2
+     ],
+     [
+      1,
+      "45:01",
+      2
+     ],
+     [
+      3,
+      "00:00",
+      4
+     ],
+     [
+      3,
+      "90:00",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "half_number",
+     "dominance"
+    ],
+    "rows": [
+     [
+      "Ars",
+      1,
+      1
+     ],
+     [
+      "Ars",
+      2,
+      1
+     ],
+     [
+      "Che",
+      1,
+      1
+     ],
+     [
+      "Che",
+      2,
+      -1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "minutes above fifty nine",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Ars"
+     ],
+     [
+      2,
+      "Ars"
+     ],
+     [
+      3,
+      "Che"
+     ],
+     [
+      4,
+      "Che"
+     ]
+    ],
+    "Passes": [
+     [
+      1,
+      "09:00",
+      2
+     ],
+     [
+      1,
+      "60:00",
+      2
+     ],
+     [
+      1,
+      "89:59",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "half_number",
+     "dominance"
+    ],
+    "rows": [
+     [
+      "Ars",
+      1,
+      1
+     ],
+     [
+      "Ars",
+      2,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "interceptions cancel to zero",
+   "kind": "edge",
+   "data": {
+    "Teams": [
+     [
+      1,
+      "Ars"
+     ],
+     [
+      2,
+      "Ars"
+     ],
+     [
+      3,
+      "Che"
+     ],
+     [
+      4,
+      "Che"
+     ]
+    ],
+    "Passes": [
+     [
+      1,
+      "10:00",
+      2
+     ],
+     [
+      1,
+      "11:00",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "team_name",
+     "half_number",
+     "dominance"
+    ],
+    "rows": [
+     [
+      "Ars",
+      1,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's methods turn minutes above 59 into an invalid TIME"
+ ]
+}

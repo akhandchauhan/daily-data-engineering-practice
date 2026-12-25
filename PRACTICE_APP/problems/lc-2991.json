@@ -1,0 +1,344 @@
+{
+ "id": "lc-2991",
+ "number": 2991,
+ "title": "Top Three Wineries",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Wineries\n```\n+-------------+----------+\n| Column Name | Type     |\n+-------------+----------+\n| id          | int      |\n| country     | varchar  |\n| points      | int      |\n| winery      | varchar  |\n+-------------+----------+\n```\nid is column of unique values for this table.\nThis table contains id, country, points, and winery.\n\nWrite a solution to find the top three wineries in each country based on\ntheir total points. If multiple wineries have the same total points,\norder them by winery name in ascending order. If there's no second winery,\noutput 'No Second Winery,' and if there's no third winery, output 'No Third Winery.'\nReturn the result table ordered by country in ascending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nWineries table:\n```\n+-----+-----------+--------+-----------------+\n| id  | country   | points | winery          |\n+-----+-----------+--------+-----------------+\n| 103 | Australia | 84     | WhisperingPines |\n| 737 | Australia | 85     | GrapesGalore    |\n| 848 | Australia | 100    | HarmonyHill     |\n| 222 | Hungary   | 60     | MoonlitCellars  |\n| 116 | USA       | 47     | RoyalVines      |\n| 124 | USA       | 45     | Eagle'sNest     |\n| 648 | India     | 69     | SunsetVines     |\n| 894 | USA       | 39     | RoyalVines      |\n| 677 | USA       | 9      | PacificCrest    |\n+-----+-----------+--------+-----------------+\n```\nOutput:\n```\n+-----------+---------------------+-------------------+----------------------+\n| country   | top_winery          | second_winery     | third_winery         |\n+-----------+---------------------+-------------------+----------------------+\n| Australia | HarmonyHill (100)   | GrapesGalore (85) | WhisperingPines (84) |\n| Hungary   | MoonlitCellars (60) | No second winery  | No third winery      |\n| India     | SunsetVines (69)    | No second winery  | No third winery      |\n| USA       | RoyalVines (86)     | Eagle'sNest (45)  | PacificCrest (9)     |\n+-----------+---------------------+-------------------+----------------------+\n```\nExplanation\nFor Australia\n - HarmonyHill Winery accumulates the highest score of 100 points in Australia.\n - GrapesGalore Winery has a total of 85 points, securing the second-highest position\nin Australia.\n - WhisperingPines Winery has a total of 80 points, ranking as the third-highest.\nFor Hungary\n - MoonlitCellars is the sole winery, accruing 60 points, automatically making it the\nhighest. There is no second or third winery.\nFor India\n - SunsetVines is the sole winery, earning 69 points, making it the top winery.\nThere is no second or third winery.\nFor the USA\n - RoyalVines Wines accumulates a total of 47 + 39 = 86 points, claiming the highest\nposition in the USA.\n - Eagle'sNest has a total of 45 points, securing the second-highest position in\nthe USA.\n - PacificCrest accumulates 9 points, ranking as the third-highest winery in the USA\nOutput table is ordered by country in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_18_Aug_2024_2991.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_8_April_2026_2991.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Wineries",
+   "py_name": "wineries_df",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "country",
+     "type": "VARCHAR(60)"
+    },
+    {
+     "name": "points",
+     "type": "INT"
+    },
+    {
+     "name": "winery",
+     "type": "VARCHAR(60)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: wineries_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte AS (\n    SELECT country, winery, SUM(points) AS total_points,\n    ROW_NUMBER() OVER (PARTITION BY country ORDER BY SUM(points)  DESC,winery) AS rnk\n    FROM Wineries\n    GROUP BY country, winery\n),\ncte2 as(\nSELECT *,CONCAT(winery,\" (\",total_points,\")\" ) as wwp\nFROM cte\nwhere rnk <=3\n)\nSELECT country,MAX(case when rnk =1 then wwp else NULL end) AS top_winery,\n  IFNULL(MAX(case when rnk =2 then wwp else NULL end),'No Second winery') AS second_winery,\n  IFNULL(MAX(case when rnk =3 then wwp else NULL end),'No Third winery') AS third_winery\nFROM cte2\nGROUP BY country;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH wineries_points_agg AS (\n  SELECT \n        country,\n        winery,\n        SUM(points) AS total_points\n  FROM Wineries\n  GROUP BY country,\n          winery\n),\nwineries_ranked AS (\n  SELECT \n        country,\n        winery,\n        total_points,\n        ROW_NUMBER() OVER(\n          PARTITION BY country \n          ORDER BY \n                total_points DESC,\n                winery\n        ) AS winery_rank\n  FROM wineries_points_agg \n)\nSELECT \n    country,\n    MAX(CASE WHEN winery_rank = 1 THEN CONCAT(winery,' (',total_points,')') \n        END\n      ) AS top_winery,\n      COALESCE(\n          MAX(CASE WHEN winery_rank = 2 THEN CONCAT(winery,' (',total_points,')') \n        END\n          )    \n       , 'No Second Winery') AS second_winery,\n      COALESCE(\n        MAX(CASE WHEN winery_rank = 3 THEN CONCAT(winery,' (',total_points,')') \n        END)\n       , 'No Third Winery') AS third_winery\nFROM wineries_ranked\nGROUP BY country\nORDER BY country ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = wineries_df.copy()\n\n# Step 1: Aggregate\ndf = (\n    df.groupby(['country', 'winery'], as_index=False)['points']\n    .sum()\n    .rename(columns={'points': 'total_points'})\n)\n\n# Step 2: Sort properly\ndf = df.sort_values(\n    by=['country', 'total_points', 'winery'],\n    ascending=[True, False, True]\n)\n\n# Step 3: Rank within country\ndf['rank'] = df.groupby('country').cumcount() + 1\n\n# Step 4: Keep top 3\ndf = df[df['rank'] <= 3]\n\n# Step 5: Format string\ndf['formatted'] = df['winery'] + ' (' + df['total_points'].astype(str) + ')'\n\n# Step 6: Pivot\nresult = (\n    df.pivot(index='country', columns='rank', values='formatted')\n    .rename(columns={\n        1: 'top_winery',\n        2: 'second_winery',\n        3: 'third_winery'\n    })\n    .reset_index()\n)\n\n# Step 7: Fill missing\nresult['second_winery'] = result['second_winery'].fillna('No second winery')\nresult['third_winery'] = result['third_winery'].fillna('No third winery')\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "WITH ranked AS (\n    SELECT country, CONCAT(winery, ' (', SUM(points), ')') AS label,\n           ROW_NUMBER() OVER (PARTITION BY country ORDER BY SUM(points) DESC, winery) AS rn\n    FROM Wineries\n    GROUP BY country, winery\n)\nSELECT country,\n       MAX(IF(rn = 1, label, NULL)) AS top_winery,\n       COALESCE(MAX(IF(rn = 2, label, NULL)), 'No second winery') AS second_winery,\n       COALESCE(MAX(IF(rn = 3, label, NULL)), 'No third winery') AS third_winery\nFROM ranked\nGROUP BY country\nORDER BY country",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Wineries": [
+     [
+      103,
+      "Australia",
+      84,
+      "WhisperingPines"
+     ],
+     [
+      737,
+      "Australia",
+      85,
+      "GrapesGalore"
+     ],
+     [
+      848,
+      "Australia",
+      100,
+      "HarmonyHill"
+     ],
+     [
+      222,
+      "Hungary",
+      60,
+      "MoonlitCellars"
+     ],
+     [
+      116,
+      "USA",
+      47,
+      "RoyalVines"
+     ],
+     [
+      124,
+      "USA",
+      45,
+      "Eagle'sNest"
+     ],
+     [
+      648,
+      "India",
+      69,
+      "SunsetVines"
+     ],
+     [
+      894,
+      "USA",
+      39,
+      "RoyalVines"
+     ],
+     [
+      677,
+      "USA",
+      9,
+      "PacificCrest"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country",
+     "top_winery",
+     "second_winery",
+     "third_winery"
+    ],
+    "rows": [
+     [
+      "Australia",
+      "HarmonyHill (100)",
+      "GrapesGalore (85)",
+      "WhisperingPines (84)"
+     ],
+     [
+      "Hungary",
+      "MoonlitCellars (60)",
+      "No second winery",
+      "No third winery"
+     ],
+     [
+      "India",
+      "SunsetVines (69)",
+      "No second winery",
+      "No third winery"
+     ],
+     [
+      "USA",
+      "RoyalVines (86)",
+      "Eagle'sNest (45)",
+      "PacificCrest (9)"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal totals ordered by winery name",
+   "kind": "edge",
+   "data": {
+    "Wineries": [
+     [
+      1,
+      "X",
+      10,
+      "Zeta"
+     ],
+     [
+      2,
+      "X",
+      10,
+      "Alpha"
+     ],
+     [
+      3,
+      "X",
+      10,
+      "Mid"
+     ],
+     [
+      4,
+      "X",
+      10,
+      "Beta"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country",
+     "top_winery",
+     "second_winery",
+     "third_winery"
+    ],
+    "rows": [
+     [
+      "X",
+      "Alpha (10)",
+      "Beta (10)",
+      "Mid (10)"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "two wineries only",
+   "kind": "edge",
+   "data": {
+    "Wineries": [
+     [
+      1,
+      "X",
+      5,
+      "A"
+     ],
+     [
+      2,
+      "X",
+      9,
+      "B"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country",
+     "top_winery",
+     "second_winery",
+     "third_winery"
+    ],
+    "rows": [
+     [
+      "X",
+      "B (9)",
+      "A (5)",
+      "No third winery"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "points summed before ranking",
+   "kind": "edge",
+   "data": {
+    "Wineries": [
+     [
+      1,
+      "X",
+      50,
+      "Big"
+     ],
+     [
+      2,
+      "X",
+      30,
+      "Sum"
+     ],
+     [
+      3,
+      "X",
+      30,
+      "Sum"
+     ],
+     [
+      4,
+      "Y",
+      1,
+      "Sum"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country",
+     "top_winery",
+     "second_winery",
+     "third_winery"
+    ],
+    "rows": [
+     [
+      "X",
+      "Sum (60)",
+      "Big (50)",
+      "No third winery"
+     ],
+     [
+      "Y",
+      "Sum (1)",
+      "No second winery",
+      "No third winery"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "countries returned in order",
+   "kind": "edge",
+   "data": {
+    "Wineries": [
+     [
+      1,
+      "Peru",
+      1,
+      "P"
+     ],
+     [
+      2,
+      "Chile",
+      2,
+      "C"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "country",
+     "top_winery",
+     "second_winery",
+     "third_winery"
+    ],
+    "rows": [
+     [
+      "Chile",
+      "C (2)",
+      "No second winery",
+      "No third winery"
+     ],
+     [
+      "Peru",
+      "P (1)",
+      "No second winery",
+      "No third winery"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data taken from the statement; the SQL file spells EaglesNest instead of Eagle'sNest",
+  "reference written by importer: the file's methods write \"No Second winery\"/\"No Second Winery\"; the example shows \"No second winery\""
+ ]
+}

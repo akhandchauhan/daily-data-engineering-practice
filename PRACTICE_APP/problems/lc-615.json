@@ -1,0 +1,360 @@
+{
+ "id": "lc-615",
+ "number": 615,
+ "title": "Average Salary Departments VS Company",
+ "topic": "CASE WHEN",
+ "difficulty": "Hard",
+ "statement_md": "Table: Salary\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| id          | int  |\n| employee_id | int  |\n| amount      | int  |\n| pay_date    | date |\n+-------------+------+\n```\nIn SQL, id is the primary key column for this table.\nEach row of this table indicates the salary of an employee in one month.\nemployee_id is a foreign key (reference column) from the Employee table.\n\nTable: Employee\n```\n+---------------+------+\n| Column Name   | Type |\n+---------------+------+\n| employee_id   | int  |\n| department_id | int  |\n+---------------+------+\n```\nIn SQL, employee_id is the primary key column for this table.\nEach row of this table indicates the department of an employee.\n\nFind the comparison result (higher/lower/same) of the average salary of employees\nin a department to the company's average salary.\nReturn the result table in any order.\n\nExample 1:\n\nInput:\nSalary table:\n```\n+----+-------------+--------+------------+\n| id | employee_id | amount | pay_date   |\n+----+-------------+--------+------------+\n| 1  | 1           | 9000   | 2017/03/31 |\n| 2  | 2           | 6000   | 2017/03/31 |\n| 3  | 3           | 10000  | 2017/03/31 |\n| 4  | 1           | 7000   | 2017/02/28 |\n| 5  | 2           | 6000   | 2017/02/28 |\n| 6  | 3           | 8000   | 2017/02/28 |\n+----+-------------+--------+------------+\n```\nEmployee table:\n```\n+-------------+---------------+\n| employee_id | department_id |\n+-------------+---------------+\n| 1           | 1             |\n| 2           | 2             |\n| 3           | 2             |\n+-------------+---------------+\n```\nOutput:\n```\n+-----------+---------------+------------+\n| pay_month | department_id | comparison |\n+-----------+---------------+------------+\n| 2017-02   | 1             | same       |\n| 2017-03   | 1             | higher     |\n| 2017-02   | 2             | same       |\n| 2017-03   | 2             | lower      |\n+-----------+---------------+------------+\n```\nExplanation:\nIn March, the company's average salary is (9000+6000+10000)/3 = 8333.33...\nThe average salary for department '1' is 9000, which is the salary of employee_id '1'\nsince there is only one employee in this department. So the comparison result is 'higher'\nsince 9000 > 8333.33 obviously.\nThe average salary of department '2' is (6000 + 10000)/2 = 8000, which is the average of\nemployee_id '2' and '3'. So the comparison result is 'lower' since 8000 < 8333.33.\n\nWith he same formula for the average salary comparison in February, the result\n is 'same' since both the department '1' and '2' have the same average salary\n with the company, which is 7000.",
+ "source_files": {
+  "sql": "CASE WHEN/SQL/HARD/Leetcode_22_Feb_2026_615.sql",
+  "pandas": "CASE WHEN/PANDAS/HARD/Leetcode_22_Feb_2026_615.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Salary",
+   "py_name": "salary",
+   "primary_key": [
+    "id"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "employee_id",
+     "type": "INT"
+    },
+    {
+     "name": "amount",
+     "type": "INT"
+    },
+    {
+     "name": "pay_date",
+     "type": "DATE"
+    }
+   ]
+  },
+  {
+   "sql_name": "Employee",
+   "py_name": "employee",
+   "primary_key": [
+    "employee_id"
+   ],
+   "columns": [
+    {
+     "name": "employee_id",
+     "type": "INT"
+    },
+    {
+     "name": "department_id",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: salary, employee\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH average_department_salary AS (\n    SELECT \n        DATE_FORMAT(pay_date, '%Y-%m') AS pay_month,\n        department_id,\n        AVG(amount) AS department_average_salary\n    FROM Employee e    \n    JOIN Salary s \n    ON e.employee_id = s.employee_id\n    GROUP BY 1,2\n),\naverage_salary_company_cte AS (\n    SELECT DATE_FORMAT(pay_date, '%Y-%m') AS pay_month,\n           AVG(amount) AS company_average_salary\n    FROM Salary \n    GROUP BY 1\n)\nSELECT ads.pay_month,\n       ads.department_id,\n       CASE WHEN ads.department_average_salary > ascc.company_average_salary THEN 'higher'\n            WHEN ads.department_average_salary < ascc.company_average_salary THEN 'lower'\n            ELSE 'same'\n       END AS comparison\nFROM average_department_salary ads  \nJOIN average_salary_company_cte ascc \nON ads.pay_month = ascc.pay_month;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH company_department_info AS (\n    SELECT \n        DATE_FORMAT(s.pay_date, '%Y-%m') AS pay_month,\n        e.department_id,\n        AVG(amount) OVER(PARTITION BY DATE_FORMAT(s.pay_date, '%Y-%m'), department_id) AS average_department_salary,\n        AVG(amount) OVER(PARTITION BY DATE_FORMAT(s.pay_date, '%Y-%m')) AS company_average_salary  \n       FROM Employee e    \n    LEFT JOIN Salary s \n    ON e.employee_id = s.employee_id\n)\nSELECT DISTINCT \n       pay_month,\n       department_id,\n       CASE WHEN average_department_salary > company_average_salary THEN 'higher'\n            WHEN average_department_salary < company_average_salary THEN 'lower'\n            ELSE 'same'\n       END AS comparison\nFROM company_department_info;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH company_department_info AS (\n    SELECT \n        DATE_FORMAT(s.pay_date, '%Y-%m') AS pay_month,\n        e.department_id,\n        AVG(amount) OVER(PARTITION BY DATE_FORMAT(s.pay_date, '%Y-%m'), department_id) AS average_department_salary,\n        AVG(amount) OVER(PARTITION BY DATE_FORMAT(s.pay_date, '%Y-%m')) AS company_average_salary  \n       FROM Employee e    \n    LEFT JOIN Salary s \n    ON e.employee_id = s.employee_id\n)\nSELECT  \n       pay_month,\n       department_id,\n       MAX(CASE WHEN average_department_salary > company_average_salary THEN 'higher'\n            WHEN average_department_salary < company_average_salary THEN 'lower'\n            ELSE 'same'\n       END) AS comparison\nFROM company_department_info\nGROUP BY 1,2;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m3",
+    "code": "salary['pay_month'] = salary['pay_date'].dt.strftime('%Y-%m')\n\ndf = salary.merge(employee, on ='employee_id')\ndf['employee_average_salary'] = df.groupby('pay_month')['amount'].transform('mean')\ndf['department_average_salary'] = df.groupby(['department_id','pay_month'])['amount'].transform('mean')\n\nconditions = [\n    df['department_average_salary'] > df['employee_average_salary'],\n    df['department_average_salary'] < df['employee_average_salary']\n]\n\nvalues = [\n    'higher',\n    'lower'\n]\n\ndf['comparison'] = np.select(conditions, values, default = 'same')\ndf = df.groupby(['pay_month','department_id'])['comparison'].max().reset_index()\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH average_department_salary AS (\n    SELECT\n        DATE_FORMAT(pay_date, '%Y-%m') AS pay_month,\n        department_id,\n        AVG(amount) AS department_average_salary\n    FROM Employee e\n    JOIN Salary s\n    ON e.employee_id = s.employee_id\n    GROUP BY 1,2\n),\naverage_salary_company_cte AS (\n    SELECT DATE_FORMAT(pay_date, '%Y-%m') AS pay_month,\n           AVG(amount) AS company_average_salary\n    FROM Salary\n    GROUP BY 1\n)\nSELECT ads.pay_month,\n       ads.department_id,\n       CASE WHEN ads.department_average_salary > ascc.company_average_salary THEN 'higher'\n            WHEN ads.department_average_salary < ascc.company_average_salary THEN 'lower'\n            ELSE 'same'\n       END AS comparison\nFROM average_department_salary ads\nJOIN average_salary_company_cte ascc\nON ads.pay_month = ascc.pay_month",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Salary": [
+     [
+      1,
+      1,
+      9000,
+      "2017-03-31"
+     ],
+     [
+      2,
+      2,
+      6000,
+      "2017-03-31"
+     ],
+     [
+      3,
+      3,
+      10000,
+      "2017-03-31"
+     ],
+     [
+      4,
+      1,
+      7000,
+      "2017-02-28"
+     ],
+     [
+      5,
+      2,
+      6000,
+      "2017-02-28"
+     ],
+     [
+      6,
+      3,
+      8000,
+      "2017-02-28"
+     ]
+    ],
+    "Employee": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "pay_month",
+     "department_id",
+     "comparison"
+    ],
+    "rows": [
+     [
+      "2017-03",
+      1,
+      "higher"
+     ],
+     [
+      "2017-03",
+      2,
+      "lower"
+     ],
+     [
+      "2017-02",
+      1,
+      "same"
+     ],
+     [
+      "2017-02",
+      2,
+      "same"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single department is always same",
+   "kind": "edge",
+   "data": {
+    "Salary": [
+     [
+      1,
+      1,
+      100,
+      "2020-01-31"
+     ],
+     [
+      2,
+      2,
+      300,
+      "2020-01-31"
+     ]
+    ],
+    "Employee": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "pay_month",
+     "department_id",
+     "comparison"
+    ],
+    "rows": [
+     [
+      "2020-01",
+      1,
+      "same"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "company average is per employee not per department",
+   "kind": "edge",
+   "data": {
+    "Salary": [
+     [
+      1,
+      1,
+      100,
+      "2020-01-31"
+     ],
+     [
+      2,
+      2,
+      100,
+      "2020-01-31"
+     ],
+     [
+      3,
+      3,
+      100,
+      "2020-01-31"
+     ],
+     [
+      4,
+      4,
+      500,
+      "2020-01-31"
+     ]
+    ],
+    "Employee": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "pay_month",
+     "department_id",
+     "comparison"
+    ],
+    "rows": [
+     [
+      "2020-01",
+      1,
+      "lower"
+     ],
+     [
+      "2020-01",
+      2,
+      "higher"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same month of different years and different pay days",
+   "kind": "edge",
+   "data": {
+    "Salary": [
+     [
+      1,
+      1,
+      100,
+      "2019-01-31"
+     ],
+     [
+      2,
+      2,
+      200,
+      "2019-01-15"
+     ],
+     [
+      3,
+      1,
+      900,
+      "2020-01-31"
+     ],
+     [
+      4,
+      2,
+      100,
+      "2020-01-31"
+     ]
+    ],
+    "Employee": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "pay_month",
+     "department_id",
+     "comparison"
+    ],
+    "rows": [
+     [
+      "2019-01",
+      1,
+      "lower"
+     ],
+     [
+      "2019-01",
+      2,
+      "higher"
+     ],
+     [
+      "2020-01",
+      1,
+      "higher"
+     ],
+     [
+      "2020-01",
+      2,
+      "lower"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

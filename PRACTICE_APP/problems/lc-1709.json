@@ -1,0 +1,243 @@
+{
+ "id": "lc-1709",
+ "number": 1709,
+ "title": "Biggest Window Between Visits",
+ "topic": "WINDOW_FUNCTION/LAG_LEAD",
+ "difficulty": "Medium",
+ "statement_md": "Table: UserVisits\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| user_id     | int  |\n| visit_date  | date |\n+-------------+------+\n```\nThis table does not have a primary key.\nThis table contains logs of the dates that users vistied a certain retailer.\n\nAssume today's date is '2021-1-1'.\n\nWrite an SQL query that will, for each user_id, find out the largest window\nof days between each visit and the one right after it (or today if you are considering the last visit).\n\nReturn the result table ordered by user_id.\n\nThe query result format is in the following example:\n\nUserVisits table:\n```\n+---------+------------+\n| user_id | visit_date |\n+---------+------------+\n| 1       | 2020-11-28 |\n| 1       | 2020-10-20 |\n| 1       | 2020-12-3  |\n| 2       | 2020-10-5  |\n| 2       | 2020-12-9  |\n| 3       | 2020-11-11 |\n+---------+------------+\n```\nResult table:\n```\n+---------+---------------+\n| user_id | biggest_window|\n+---------+---------------+\n| 1       | 39            |\n| 2       | 65            |\n| 3       | 51            |\n+---------+---------------+\n```\nFor the first user, the windows in question are between dates:\n    - 2020-10-20 and 2020-11-28 with a total of 39 days.\n    - 2020-11-28 and 2020-12-3 with a total of 5 days.\n    - 2020-12-3 and 2021-1-1 with a total of 29 days.\nMaking the biggest window the one with 39 days.\nFor the second user, the windows in question are between dates:\n    - 2020-10-5 and 2020-12-9 with a total of 65 days.\n    - 2020-12-9 and 2021-1-1 with a total of 23 days.\nMaking the biggest window the one with 65 days.\nFor the third user, the only window in question is between dates 2020-11-11 and 2021-1-1 with a total of 51 days.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/LAG_LEAD/SQL/Medium/Leetcode_26_Jan_2025_1709.sql",
+  "pandas": "WINDOW_FUNCTION/LAG_LEAD/PANDAS/Medium/Leetcode_26_Jan_2025_1709.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Visits",
+   "py_name": "UserVisits",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "visit_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: UserVisits\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "-- m1 using lead/lag\nWITH user_visit_info AS (\n    SELECT user_id,\n        visit_date,\n        LEAD(visit_date,1,'2021-01-01') OVER(PARTITION BY user_id ORDER BY visit_date) AS nxt_visit_dt\n    FROM Visits \n)\nSELECT user_id,\n        MAX(DATEDIFF(nxt_visit_dt,visit_date)) AS biggest_window\nFROM user_visit_info \nGROUP BY user_id\nORDER BY user_id;"
+   },
+   {
+    "label": "m2 (marked wrong in the file)",
+    "code": "-- m2 not working overcomplicated\n-- using ranking \n\nWITH user_visit_info AS (\n    SELECT user_id,\n        visit_date,\n        ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY visit_date) AS user_visit_rank,\n        COUNT(user_id) OVER(PARTITION BY user_id) AS user_count\n    FROM Visits\n)\nSELECT * \nFROM user_visit_info uvi1\nJOIN user_visit_info uvi2 \nON uvi1.user_id = uvi2.user_id \nAND\n( CASE WHEN uvi1.user_count = 1 \n    THEN uvi1.user_visit_rank = uvi2.user_visit_rank \n    ELSE uvi1.user_visit_rank = uvi2.user_visit_rank + 1\n    END \n)"
+   },
+   {
+    "label": "m3",
+    "code": "WITH ranked_visits AS (\n    SELECT \n        user_id,\n        visit_date,\n        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY visit_date) AS rn\n    FROM Visits\n),\npaired_visits AS (\n    SELECT \n        v1.user_id,\n        v1.visit_date,\n        COALESCE(v2.visit_date, '2021-01-01') AS next_visit_date\n    FROM ranked_visits v1\n    LEFT JOIN ranked_visits v2\n      ON v1.user_id = v2.user_id\n     AND v1.rn + 1 = v2.rn\n)\nSELECT\n    user_id,\n    MAX(DATEDIFF(next_visit_date, visit_date)) AS biggest_window\nFROM paired_visits\nGROUP BY user_id\nORDER BY user_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m2",
+    "code": "#m2 refined using chatgpt\n\n# print(\n#         UserVisits\n#         .sort_values(['user_id', 'visit_date'])\n#         .assign(\n#             next_visit_date=lambda d:\n#                 d.groupby('user_id')['visit_date'].shift(-1)\n#                 .fillna(pd.Timestamp('2021-01-01'))\n#         )\n#         .assign(\n#             visit_date_diff=lambda d:\n#                 (d['next_visit_date'] - d['visit_date']).dt.days\n#         )\n#         .groupby('user_id', as_index=False)\n#         .agg(biggest_window=('visit_date_diff', 'max'))\n#         .sort_values('user_id')\n# )\n\n\n\ndef biggest_window_between_visits_ranking(df: pd.DataFrame) -> pd.DataFrame:\n    # Sort and add ranking\n    df_ranked = (\n        df\n        .sort_values(['user_id', 'visit_date'])\n        .assign(rn=lambda d: d.groupby('user_id').cumcount() + 1)\n    )\n    \n    # Create next visit by incrementing rank\n    df_next = df_ranked.copy()\n    df_next['rn'] = df_next['rn'] - 1  # Decrement so we can join current with next\n    df_next = df_next.rename(columns={'visit_date': 'next_visit_date'})\n    \n    # Merge current visits with next visits\n    paired = (\n        df_ranked\n        .merge(\n            df_next[['user_id', 'rn', 'next_visit_date']],\n            on=['user_id', 'rn'],\n            how='left'\n        )\n        .assign(\n            next_visit_date=lambda d: d['next_visit_date'].fillna(pd.Timestamp('2021-01-01'))\n        )\n        .assign(\n            visit_date_diff=lambda d: (d['next_visit_date'] - d['visit_date']).dt.days\n        )\n    )\n    \n    # Get maximum window per user\n    result = (\n        paired\n        .groupby('user_id', as_index=False)\n        .agg(biggest_window=('visit_date_diff', 'max'))\n        .sort_values('user_id')\n    )\n    \n    return result\n\n\n\n\nprint(biggest_window_between_visits_ranking(UserVisits))"
+   }
+  ]
+ },
+ "reference_sql": "WITH user_visit_info AS (\n    SELECT user_id,\n        visit_date,\n        LEAD(visit_date,1,'2021-01-01') OVER(PARTITION BY user_id ORDER BY visit_date) AS nxt_visit_dt\n    FROM Visits\n)\nSELECT user_id,\n        MAX(DATEDIFF(nxt_visit_dt,visit_date)) AS biggest_window\nFROM user_visit_info\nGROUP BY user_id\nORDER BY user_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Visits": [
+     [
+      1,
+      "2020-11-28"
+     ],
+     [
+      1,
+      "2020-10-20"
+     ],
+     [
+      1,
+      "2020-12-03"
+     ],
+     [
+      2,
+      "2020-10-05"
+     ],
+     [
+      2,
+      "2020-12-09"
+     ],
+     [
+      3,
+      "2020-11-11"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "biggest_window"
+    ],
+    "rows": [
+     [
+      1,
+      39
+     ],
+     [
+      2,
+      65
+     ],
+     [
+      3,
+      51
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single visit counts until today",
+   "kind": "edge",
+   "data": {
+    "Visits": [
+     [
+      1,
+      "2020-12-31"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "biggest_window"
+    ],
+    "rows": [
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "duplicate visit dates",
+   "kind": "edge",
+   "data": {
+    "Visits": [
+     [
+      1,
+      "2020-12-01"
+     ],
+     [
+      1,
+      "2020-12-01"
+     ],
+     [
+      2,
+      "2021-01-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "biggest_window"
+    ],
+    "rows": [
+     [
+      1,
+      31
+     ],
+     [
+      2,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "last window to today is the biggest",
+   "kind": "edge",
+   "data": {
+    "Visits": [
+     [
+      1,
+      "2020-01-01"
+     ],
+     [
+      1,
+      "2020-01-05"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "biggest_window"
+    ],
+    "rows": [
+     [
+      1,
+      362
+     ]
+    ]
+   }
+  },
+  {
+   "name": "windows do not cross users",
+   "kind": "edge",
+   "data": {
+    "Visits": [
+     [
+      2,
+      "2020-12-30"
+     ],
+     [
+      1,
+      "2020-01-01"
+     ],
+     [
+      2,
+      "2020-12-25"
+     ],
+     [
+      1,
+      "2020-12-31"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "biggest_window"
+    ],
+    "rows": [
+     [
+      1,
+      365
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Visits: the statement describes ['UserVisits']"
+ ]
+}

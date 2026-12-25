@@ -1,0 +1,224 @@
+{
+ "id": "lc-1972",
+ "number": 1972,
+ "title": "First and Last Call On the Same Day",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Calls\n```\n+--------------+----------+\n| Column Name  | Type     |\n+--------------+----------+\n| caller_id    | int      |\n| recipient_id | int      |\n| call_time    | datetime |\n+--------------+----------+\n```\n(caller_id, recipient_id, call_time) is the primary key for this table.\nEach row contains information about a call the time of a call between caller_id\nand recipient_id.\n\nWrite an  SQL query to report the IDs of the user who had the first and the last\ncall with the same person on any day.\nReturn the result table in any order.\n\nCalls table:\n```\n+-----------+--------------+---------------------+\n| caller_id | recipient_id | call_time           |\n+-----------+--------------+---------------------+\n| 8         | 4            | 2021-08-24 17:46:07 |\n| 4         | 8            | 2021-08-24 19:57:13 |\n| 5         | 1            | 2021-08-11 05:28:44 |\n| 8         | 3            | 2021-08-17 04:04:15 |\n| 11        | 3            | 2021-08-17 13:07:00 |\n| 8         | 11           | 2021-08-17 22:22:22 |\n+-----------+--------------+---------------------+\n```\n\nResult table:\n```\n+---------+\n| user_id |\n+---------+\n| 1       |\n| 4       |\n| 5       |\n| 8       |\n+---------+\n```\nOn 2021-08-24, the first and last call of this day for user 8 was with\nuser 4. User 8 should be included in the answer.\nSimilary, User 4 had the first and last call on 2021-08-24 with\nuser 8. User 4 should be included in the answer.\nOn 2021-08-11, user 1 and 5 had a call. The call was the\nonly call for both of them on this day.\nSince this call is the first and last call of the day for both\nof them, they both should be included in the answer.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_2_Nov_2024_1972.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Calls",
+   "py_name": "calls",
+   "columns": [
+    {
+     "name": "caller_id",
+     "type": "INT"
+    },
+    {
+     "name": "recipient_id",
+     "type": "INT"
+    },
+    {
+     "name": "call_time",
+     "type": "DATETIME"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: calls\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "with t1 as (\n    select caller_id as id1, recipient_id as id2, call_time from Calls\n    union all\n    select recipient_id as id1, caller_id as id2, call_time from Calls\n),\nt2 as (\n    select id1, id2, date(call_time) as dt,\n        rank() over(partition by id1, date(call_time) order by call_time) as rk1,\n        rank() over(partition by id1, date(call_time) order by call_time desc) as rk2\n    from t1\n)\nselect distinct id1 user_id from t2 \nwhere rk1 = 1 or rk2 = 1\ngroup by dt, id1 having count(distinct id2) = 1;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte AS (\n    SELECT * FROM Calls\n    UNION\n    SELECT recipient_id, caller_id, call_time FROM Calls\n),\ncte2 AS (\n    SELECT *,\n           FIRST_VALUE(recipient_id) OVER(PARTITION BY caller_id, DATE(call_time) ORDER BY call_time ASC) AS fcw,\n           FIRST_VALUE(recipient_id) OVER(PARTITION BY caller_id, DATE(call_time) ORDER BY call_time DESC) AS lcw\n    FROM cte\n)\nSELECT DISTINCT caller_id AS user_id\nFROM cte2\nWHERE fcw = lcw;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "with t1 as (\n    select caller_id as id1, recipient_id as id2, call_time from Calls\n    union all\n    select recipient_id as id1, caller_id as id2, call_time from Calls\n),\nt2 as (\n    select id1, id2, date(call_time) as dt,\n        rank() over(partition by id1, date(call_time) order by call_time) as rk1,\n        rank() over(partition by id1, date(call_time) order by call_time desc) as rk2\n    from t1\n)\nselect distinct id1 user_id from t2\nwhere rk1 = 1 or rk2 = 1\ngroup by dt, id1 having count(distinct id2) = 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Calls": [
+     [
+      8,
+      4,
+      "2021-08-24 17:46:07"
+     ],
+     [
+      4,
+      8,
+      "2021-08-24 19:57:13"
+     ],
+     [
+      5,
+      1,
+      "2021-08-11 05:28:44"
+     ],
+     [
+      8,
+      3,
+      "2021-08-17 04:04:15"
+     ],
+     [
+      11,
+      3,
+      "2021-08-17 13:07:00"
+     ],
+     [
+      8,
+      11,
+      "2021-08-17 22:22:22"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      5
+     ],
+     [
+      4
+     ],
+     [
+      8
+     ]
+    ]
+   }
+  },
+  {
+   "name": "first and last with different people",
+   "kind": "edge",
+   "data": {
+    "Calls": [
+     [
+      1,
+      2,
+      "2021-08-01 08:00:00"
+     ],
+     [
+      1,
+      3,
+      "2021-08-01 20:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "other people called in between",
+   "kind": "edge",
+   "data": {
+    "Calls": [
+     [
+      1,
+      2,
+      "2021-08-01 08:00:00"
+     ],
+     [
+      1,
+      3,
+      "2021-08-01 12:00:00"
+     ],
+     [
+      2,
+      1,
+      "2021-08-01 20:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "days are judged separately around midnight",
+   "kind": "edge",
+   "data": {
+    "Calls": [
+     [
+      1,
+      2,
+      "2021-08-01 23:59:59"
+     ],
+     [
+      3,
+      1,
+      "2021-08-02 00:00:00"
+     ],
+     [
+      1,
+      4,
+      "2021-08-02 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

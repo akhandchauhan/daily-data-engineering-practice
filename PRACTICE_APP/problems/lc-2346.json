@@ -1,0 +1,350 @@
+{
+ "id": "lc-2346",
+ "number": 2346,
+ "title": "Compute the Rank as a Percentage",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Students\n```\n+---------------+------+\n| Column Name   | Type |\n+---------------+------+\n| student_id    | int  |\n| department_id | int  |\n| mark          | int  |\n+---------------+------+\n```\nstudent_id contains unique values.\nEach row of this table indicates a student's ID, the ID of the department in\nwhich the student enrolled, and their mark in the exam.\n\nWrite a solution to report the rank of each student in their department as a percentage,\nwhere the rank as a percentage is computed using the following formula:\n(student_rank_in_the_department - 1) * 100 / (the_number_of_students_in_the_department - 1).\nThe percentage should be rounded to 2 decimal places. student_rank_in_the_department is determined\nby descending mark, such that the student with the highest mark is rank 1. If two students get the\nsame mark, they also get the same rank.\n\nInput:\nStudents table:\n```\n+------------+---------------+------+\n| student_id | department_id | mark |\n+------------+---------------+------+\n| 2          | 2             | 650  |\n| 8          | 2             | 650  |\n| 7          | 1             | 920  |\n| 1          | 1             | 610  |\n| 3          | 1             | 530  |\n+------------+---------------+------+\n```\nOutput:\n```\n+------------+---------------+------------+\n| student_id | department_id | percentage |\n+------------+---------------+------------+\n| 7          | 1             | 0.0        |\n| 1          | 1             | 50.0       |\n| 3          | 1             | 100.0      |\n| 2          | 2             | 0.0        |\n| 8          | 2             | 0.0        |\n+------------+---------------+------------+\n```\nExplanation:\nFor Department 1:\n - Student 7: percentage = (1 - 1) * 100 / (3 - 1) = 0.0\n - Student 1: percentage = (2 - 1) * 100 / (3 - 1) = 50.0\n - Student 3: percentage = (3 - 1) * 100 / (3 - 1) = 100.0\nFor Department 2:\n - Student 2: percentage = (1 - 1) * 100 / (2 - 1) = 0.0\n - Student 8: percentage = (1 - 1) * 100 / (2 - 1) = 0.0",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_25_March_2026_2346.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_8_April_2025_2346.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Students",
+   "py_name": "students",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "INT"
+    },
+    {
+     "name": "department_id",
+     "type": "INT"
+    },
+    {
+     "name": "mark",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: students\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH student_rank_info AS (\n    SELECT \n            student_id,\n            department_id,\n            RANK() OVER(\n                PARTITION BY department_id \n                ORDER BY mark DESC\n            ) AS stud_rank_dept,\n            COUNT(student_id) OVER(\n                PARTITION BY department_id\n            ) AS number_students_department\n     FROM Students\n)\nSELECT \n        student_id,\n        department_id,\n        IFNULL\n            (ROUND\n            ((stud_rank_dept -1)*100.0/(number_students_department-1),\n            2),\n        0) AS percentage\nFROM student_rank_info"
+   },
+   {
+    "label": "m2",
+    "code": "-- percent_rank doesnt return null, default it will return 0\nSELECT \n    student_id,\n    department_id,\n    ROUND(\n        PERCENT_RANK() OVER (\n            PARTITION BY department_id \n            ORDER BY mark DESC\n        ) * 100.0,\n    2) AS percentage\nFROM Students;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "students['rnk'] = students.groupby('department_id')['mark'].rank(method ='dense',ascending=False)\nstudents['cnt'] = students.groupby('department_id')['mark'].transform('count')\nstudents['percentage'] = ((students['rnk']-1) * 100 /(students['cnt']-1)).round(2).fillna(0)\nstudents = students[['student_id', 'department_id', 'percentage']]\nprint(students)"
+   },
+   {
+    "label": "m2",
+    "code": "df = students.copy()\ndf = (\n    df\n    .assign(\n        student_rank_in_the_department = lambda d : d.groupby('department_id')['mark']\n                                                     .rank(method = 'dense', ascending= False),\n        number_students_dept = lambda d : d.groupby('department_id')['student_id'].transform('count'),\n        percentage = lambda d : ((d['student_rank_in_the_department'] -1) * 100.0/ (d['number_students_dept'] - 1)).round(2).fillna(0)\n    )\n    [['student_id','department_id','percentage']]\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH student_rank_info AS (\n    SELECT\n            student_id,\n            department_id,\n            RANK() OVER(\n                PARTITION BY department_id\n                ORDER BY mark DESC\n            ) AS stud_rank_dept,\n            COUNT(student_id) OVER(\n                PARTITION BY department_id\n            ) AS number_students_department\n     FROM Students\n)\nSELECT\n        student_id,\n        department_id,\n        IFNULL\n            (ROUND\n            ((stud_rank_dept -1)*100.0/(number_students_department-1),\n            2),\n        0) AS percentage\nFROM student_rank_info",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Students": [
+     [
+      2,
+      2,
+      650
+     ],
+     [
+      8,
+      2,
+      650
+     ],
+     [
+      7,
+      1,
+      920
+     ],
+     [
+      1,
+      1,
+      610
+     ],
+     [
+      3,
+      1,
+      530
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id",
+     "department_id",
+     "percentage"
+    ],
+    "rows": [
+     [
+      7,
+      1,
+      0
+     ],
+     [
+      1,
+      1,
+      50
+     ],
+     [
+      3,
+      1,
+      100
+     ],
+     [
+      2,
+      2,
+      0
+     ],
+     [
+      8,
+      2,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single student department",
+   "kind": "edge",
+   "data": {
+    "Students": [
+     [
+      1,
+      1,
+      50
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id",
+     "department_id",
+     "percentage"
+    ],
+    "rows": [
+     [
+      1,
+      1,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ties skip ranks",
+   "kind": "edge",
+   "data": {
+    "Students": [
+     [
+      1,
+      1,
+      90
+     ],
+     [
+      2,
+      1,
+      90
+     ],
+     [
+      3,
+      1,
+      80
+     ],
+     [
+      4,
+      1,
+      70
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id",
+     "department_id",
+     "percentage"
+    ],
+    "rows": [
+     [
+      1,
+      1,
+      0
+     ],
+     [
+      2,
+      1,
+      0
+     ],
+     [
+      3,
+      1,
+      66.67
+     ],
+     [
+      4,
+      1,
+      100
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rounding to two decimals",
+   "kind": "edge",
+   "data": {
+    "Students": [
+     [
+      1,
+      1,
+      99
+     ],
+     [
+      2,
+      1,
+      98
+     ],
+     [
+      3,
+      1,
+      97
+     ],
+     [
+      4,
+      1,
+      96
+     ],
+     [
+      5,
+      1,
+      95
+     ],
+     [
+      6,
+      1,
+      94
+     ],
+     [
+      7,
+      1,
+      93
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id",
+     "department_id",
+     "percentage"
+    ],
+    "rows": [
+     [
+      1,
+      1,
+      0
+     ],
+     [
+      2,
+      1,
+      16.67
+     ],
+     [
+      3,
+      1,
+      33.33
+     ],
+     [
+      4,
+      1,
+      50
+     ],
+     [
+      5,
+      1,
+      66.67
+     ],
+     [
+      6,
+      1,
+      83.33
+     ],
+     [
+      7,
+      1,
+      100
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same marks in different departments",
+   "kind": "edge",
+   "data": {
+    "Students": [
+     [
+      1,
+      1,
+      10
+     ],
+     [
+      2,
+      2,
+      10
+     ],
+     [
+      3,
+      2,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "student_id",
+     "department_id",
+     "percentage"
+    ],
+    "rows": [
+     [
+      1,
+      1,
+      0
+     ],
+     [
+      3,
+      2,
+      0
+     ],
+     [
+      2,
+      2,
+      100
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

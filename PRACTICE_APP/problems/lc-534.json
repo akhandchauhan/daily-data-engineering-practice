@@ -1,0 +1,308 @@
+{
+ "id": "lc-534",
+ "number": 534,
+ "title": "Game Play Analysis III",
+ "topic": "JOIN/INNER",
+ "difficulty": "Medium",
+ "statement_md": "Table: Activity\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| player_id    | int     |\n| device_id    | int     |\n| event_date   | date    |\n| games_played | int     |\n+--------------+---------+\n```\n(player_id, event_date) is the primary key (column with unique values) of this table.\nThis table shows the activity of players of some games.\nEach row is a record of a player who logged in and played a number of games\n(possibly 0) before logging out on someday using some device.\n\nWrite a solution to report for each player and date, how many games played\n so far by the player.\nThat is, the total number of games played by the player until that date.\nCheck the example for clarity.\nReturn the result table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nActivity table:\n```\n+-----------+-----------+------------+--------------+\n| player_id | device_id | event_date | games_played |\n+-----------+-----------+------------+--------------+\n| 1         | 2         | 2016-03-01 | 5            |\n| 1         | 2         | 2016-05-02 | 6            |\n| 1         | 3         | 2017-06-25 | 1            |\n| 3         | 1         | 2016-03-02 | 0            |\n| 3         | 4         | 2018-07-03 | 5            |\n+-----------+-----------+------------+--------------+\n```\nOutput:\n```\n+-----------+------------+---------------------+\n| player_id | event_date | games_played_so_far |\n+-----------+------------+---------------------+\n| 1         | 2016-03-01 | 5                   |\n| 1         | 2016-05-02 | 11                  |\n| 1         | 2017-06-25 | 12                  |\n| 3         | 2016-03-02 | 0                   |\n| 3         | 2018-07-03 | 5                   |\n+-----------+------------+---------------------+\n```\nExplanation:\nFor the player with id 1, 5 + 6 = 11 games played by 2016-05-02,\nand 5 + 6 + 1 = 12 games played by 2017-06-25.\nFor the player with id 3, 0 + 5 = 5 games played by 2018-07-03.\nNote that for each player we only care about the days when the player logged in.",
+ "source_files": {
+  "sql": "JOIN/INNER/SQL/MEDIUM/Leetcode_21_April_2026_534.sql",
+  "pandas": "JOIN/INNER/PANDAS/MEDIUM/Leetcode_8_March_2024_534.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Activity",
+   "py_name": "df",
+   "primary_key": [
+    "player_id",
+    "event_date"
+   ],
+   "columns": [
+    {
+     "name": "player_id",
+     "type": "INT"
+    },
+    {
+     "name": "device_id",
+     "type": "INT"
+    },
+    {
+     "name": "event_date",
+     "type": "DATE"
+    },
+    {
+     "name": "games_played",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n        player_id,\n        event_date,\n        SUM(games_played) OVER(\n            PARTITION BY player_id\n            ORDER BY event_date\n            ROWS BETWEEN UNBOUNDED PRECEDING\n            AND CURRENT ROW\n        ) AS games_played_so_far\nFROM Activity\n\nSELECT \n       curr_a.player_id,\n       curr_a.event_date,\n       SUM(prev_a.games_played) AS games_played_so_far\nFROM Activity curr_a\nJOIN Activity prev_a \nON curr_a.player_id = prev_a.player_id \nAND curr_a.event_date >= prev_a.event_date\nGROUP BY \n        curr_a.player_id,\n        curr_a.event_date ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# m1 using cumsum\n\ndf = df.copy()\ndf = df.sort_values(by = ['player_id','event_date'])\ndf['games_played_so_far'] = df.groupby('player_id')['games_played'].transform('cumsum')\ndf = df[['player_id','event_date','games_played_so_far']]\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "# m2 using self join\ndf = df.merge(df,on='player_id',how ='inner')\ndf = df.query('event_date_x >= event_date_y')\ndf['games_played_so_far'] = df.groupby(['player_id','event_date_x'])['games_played_y'].transform('cumsum')\ndf = df.groupby(['player_id','event_date_x'])['games_played_so_far'].last()\nprint(df)"
+   },
+   {
+    "label": "m3",
+    "code": "# m3 using gpt\n\n\nresult = (\n    df.merge(df, on='player_id', how='inner')\n    .query('event_date_x >= event_date_y')\n    .groupby(['player_id', 'event_date_x'])['games_played_y']\n    .sum()\n    .reset_index()\n    .rename(columns={'event_date_x': 'event_date', 'games_played_y': 'games_played_so_far'})\n    .sort_values(by=['player_id', 'event_date'])\n)\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT player_id, event_date,\n       SUM(games_played) OVER (PARTITION BY player_id ORDER BY event_date) AS games_played_so_far\nFROM Activity",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Activity": [
+     [
+      1,
+      2,
+      "2016-03-01",
+      5
+     ],
+     [
+      1,
+      2,
+      "2016-05-02",
+      6
+     ],
+     [
+      1,
+      3,
+      "2017-06-25",
+      1
+     ],
+     [
+      3,
+      1,
+      "2016-03-02",
+      0
+     ],
+     [
+      3,
+      4,
+      "2018-07-03",
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "event_date",
+     "games_played_so_far"
+    ],
+    "rows": [
+     [
+      1,
+      "2016-03-01",
+      5
+     ],
+     [
+      1,
+      "2016-05-02",
+      11
+     ],
+     [
+      1,
+      "2017-06-25",
+      12
+     ],
+     [
+      3,
+      "2016-03-02",
+      0
+     ],
+     [
+      3,
+      "2018-07-03",
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rows out of date order",
+   "kind": "edge",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2016-05-01",
+      3
+     ],
+     [
+      1,
+      1,
+      "2016-01-01",
+      1
+     ],
+     [
+      1,
+      1,
+      "2016-03-01",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "event_date",
+     "games_played_so_far"
+    ],
+    "rows": [
+     [
+      1,
+      "2016-01-01",
+      1
+     ],
+     [
+      1,
+      "2016-03-01",
+      3
+     ],
+     [
+      1,
+      "2016-05-01",
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal game counts and shared dates across players",
+   "kind": "edge",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2016-01-01",
+      5
+     ],
+     [
+      2,
+      1,
+      "2016-01-01",
+      5
+     ],
+     [
+      1,
+      1,
+      "2016-01-02",
+      5
+     ],
+     [
+      2,
+      2,
+      "2016-01-02",
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "event_date",
+     "games_played_so_far"
+    ],
+    "rows": [
+     [
+      1,
+      "2016-01-01",
+      5
+     ],
+     [
+      1,
+      "2016-01-02",
+      10
+     ],
+     [
+      2,
+      "2016-01-01",
+      5
+     ],
+     [
+      2,
+      "2016-01-02",
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "name": "zero games and year boundary",
+   "kind": "edge",
+   "data": {
+    "Activity": [
+     [
+      1,
+      1,
+      "2015-12-31",
+      0
+     ],
+     [
+      1,
+      1,
+      "2016-01-01",
+      0
+     ],
+     [
+      1,
+      1,
+      "2017-01-01",
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "player_id",
+     "event_date",
+     "games_played_so_far"
+    ],
+    "rows": [
+     [
+      1,
+      "2015-12-31",
+      0
+     ],
+     [
+      1,
+      "2016-01-01",
+      0
+     ],
+     [
+      1,
+      "2017-01-01",
+      4
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the SQL in the file has a syntax error"
+ ]
+}

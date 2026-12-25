@@ -1,0 +1,279 @@
+{
+ "id": "lc-2314",
+ "number": 2314,
+ "title": "The First Day of the Maximum Recorded Degree in Each City",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Weather\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| city_id     | int  |\n| day         | date |\n| degree      | int  |\n+-------------+------+\n```\n(city_id, day) is the primary key for this table.\nEach row in this table contains the degree of the weather of a city on a certain day.\nAll the degrees are recorded in the year 2022.\n\nWrite an  SQL query to report the day that has the maximum recorded degree in each city.\n If the maximum degree was recorded for the same city multiple times, return the earliest day among them.\nReturn the result table ordered by city_id in ascending order.\nThe query result format is shown in the following example.\n\nExample 1:\nInput:\nWeather table:\n```\n+---------+------------+--------+\n| city_id | day        | degree |\n+---------+------------+--------+\n| 1       | 2022-01-07 | -12    |\n| 1       | 2022-03-07 | 5      |\n| 1       | 2022-07-07 | 24     |\n| 2       | 2022-08-07 | 37     |\n| 2       | 2022-08-17 | 37     |\n| 3       | 2022-02-07 | -7     |\n| 3       | 2022-12-07 | -6     |\n+---------+------------+--------+\n```\nOutput:\n```\n+---------+------------+--------+\n| city_id | day        | degree |\n+---------+------------+--------+\n| 1       | 2022-07-07 | 24     |\n| 2       | 2022-08-07 | 37     |\n| 3       | 2022-12-07 | -6     |\n+---------+------------+--------+\n```\nExplanation:\nFor city 1, the maximum degree was recorded on 2022-07-07 with 24 degrees.\nFor city 1, the maximum degree was recorded on 2022-08-07 and 2022-08-17 with 37 degrees.\nWe choose the earlier date (2022-08-07).\nFor city 3, the maximum degree was recorded on 2022-12-07 with -6 degrees.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_6_Oct_2024_2314.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_20_March_2025_2314.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Weather",
+   "py_name": "weather_df",
+   "primary_key": [
+    "city_id",
+    "day"
+   ],
+   "columns": [
+    {
+     "name": "city_id",
+     "type": "INT"
+    },
+    {
+     "name": "day",
+     "type": "DATE"
+    },
+    {
+     "name": "degree",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: weather_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT DISTINCT city_id,\n      FIRST_VALUE(day) OVER(partition by city_id ORDER BY degree desc, day) as day,\n      FIRST_VALUE(degree) OVER(partition by city_id ORDER BY degree desc, day) as degree\nFROM Weather\nORDER BY 1;"
+   },
+   {
+    "label": "m2",
+    "code": "-- m2 - using Row_Number 24 Dec, 2026\nWITH city_info AS (\n    SELECT\n        city_id,\n        day,\n        degree,\n        ROW_NUMBER() OVER(\n            PARTITION BY city_id\n            ORDER BY degree DESC,\n            day\n        ) AS city_temp_rank\n    FROM\n        Weather\n)\nSELECT\n    city_id,\n    day,\n    degree\nFROM\n    city_info\nWHERE\n    city_temp_rank=1\nORDER BY\n    city_id ;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH max_degree AS (\n    SELECT city_id, MAX(degree) AS max_deg\n    FROM Weather\n    GROUP BY city_id\n)\nSELECT \n    w.city_id,\n    MIN(w.day) AS day,\n    w.degree\nFROM Weather w\nJOIN max_degree m\n    ON w.city_id = m.city_id\n   AND w.degree = m.max_deg\nGROUP BY w.city_id, w.degree\nORDER BY w.city_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# improve: rank(method='first') on degree alone breaks ties by row order, not earliest day (wrong when rows are not sorted by day); sort_values(['city_id','day']) first, or use cumcount after sorting\n\nweather_df['rnk'] = weather_df.groupby('city_id')['degree'].rank(method='first', ascending=False)\nweather_df_filtered = weather_df[weather_df['rnk'] == 1]\nweather_df_filtered = weather_df_filtered[['city_id', 'day', 'degree']]\nprint(weather_df_filtered)"
+   },
+   {
+    "label": "m2",
+    "code": "def weather_info(weather_df:pd.DataFrame) -> pd.DataFrame: \n    max_weather_df = ( weather_df\n                    .groupby('city_id', as_index = False)['degree']\n                    .max()\n                    .rename(columns = {'degree':'max_degree'})\n    )\n\n    merged_df = (\n                    weather_df.merge(max_weather_df,\n                                    left_on = ['city_id','degree'], \n                                    right_on = ['city_id', 'max_degree']\n                                    )\n                    .groupby(['city_id','degree'], as_index= False)['day']\n                    .min()\n                    .sort_values(by = 'city_id')\n                    [['city_id','day','degree']]\n                    \n    )\n    return merged_df\n\nprint(weather_info(weather_df))"
+   },
+   {
+    "label": "m3",
+    "code": "# m3 24 Dec, 2026\n\ndf = weather_df.copy()\ndf = df.sort_values(by=['city_id','degree', 'day'], ascending=[True, False, True])\ndf['city_temp_rank'] = df.groupby('city_id').cumcount()+1\ndf = df.loc[lambda d:d['city_temp_rank']==1][['city_id', 'day', 'degree']].sort_values(['city_id']).reset_index(drop=True)\nprint(df)"
+   },
+   {
+    "label": "m4",
+    "code": "max_degree = weather_df.groupby('city_id')['degree'].transform('max')\n\nresult = (\n    weather_df[weather_df['degree'] == max_degree]\n    .sort_values(['city_id','day'])\n    .drop_duplicates('city_id')\n    [['city_id','day','degree']]\n)\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT DISTINCT city_id,\n      FIRST_VALUE(day) OVER(partition by city_id ORDER BY degree desc, day) as day,\n      FIRST_VALUE(degree) OVER(partition by city_id ORDER BY degree desc, day) as degree\nFROM Weather\nORDER BY 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Weather": [
+     [
+      1,
+      "2022-01-07",
+      -12
+     ],
+     [
+      1,
+      "2022-03-07",
+      5
+     ],
+     [
+      1,
+      "2022-07-07",
+      24
+     ],
+     [
+      2,
+      "2022-08-07",
+      37
+     ],
+     [
+      2,
+      "2022-08-17",
+      37
+     ],
+     [
+      3,
+      "2022-02-07",
+      -7
+     ],
+     [
+      3,
+      "2022-12-07",
+      -6
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city_id",
+     "day",
+     "degree"
+    ],
+    "rows": [
+     [
+      1,
+      "2022-07-07",
+      24
+     ],
+     [
+      2,
+      "2022-08-07",
+      37
+     ],
+     [
+      3,
+      "2022-12-07",
+      -6
+     ]
+    ]
+   }
+  },
+  {
+   "name": "earliest of tied days inserted last",
+   "kind": "edge",
+   "data": {
+    "Weather": [
+     [
+      1,
+      "2022-05-01",
+      10
+     ],
+     [
+      1,
+      "2022-04-01",
+      10
+     ],
+     [
+      1,
+      "2022-01-01",
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city_id",
+     "day",
+     "degree"
+    ],
+    "rows": [
+     [
+      1,
+      "2022-04-01",
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all negative degrees",
+   "kind": "edge",
+   "data": {
+    "Weather": [
+     [
+      2,
+      "2022-01-01",
+      -30
+     ],
+     [
+      2,
+      "2022-01-02",
+      -5
+     ],
+     [
+      1,
+      "2022-01-03",
+      -40
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city_id",
+     "day",
+     "degree"
+    ],
+    "rows": [
+     [
+      1,
+      "2022-01-03",
+      -40
+     ],
+     [
+      2,
+      "2022-01-02",
+      -5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same maximum in two cities",
+   "kind": "edge",
+   "data": {
+    "Weather": [
+     [
+      3,
+      "2022-06-02",
+      20
+     ],
+     [
+      1,
+      "2022-06-03",
+      20
+     ],
+     [
+      2,
+      "2022-06-01",
+      25
+     ],
+     [
+      3,
+      "2022-06-01",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "city_id",
+     "day",
+     "degree"
+    ],
+    "rows": [
+     [
+      1,
+      "2022-06-03",
+      20
+     ],
+     [
+      2,
+      "2022-06-01",
+      25
+     ],
+     [
+      3,
+      "2022-06-02",
+      20
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

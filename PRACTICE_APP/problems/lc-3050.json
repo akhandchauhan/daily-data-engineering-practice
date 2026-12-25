@@ -1,0 +1,246 @@
+{
+ "id": "lc-3050",
+ "number": 3050,
+ "title": "Pizza Toppings Cost Analysis",
+ "topic": "JOIN/NON-EQUI",
+ "difficulty": "Medium",
+ "statement_md": "Table: Toppings\n```\n+--------------+---------+\n| Column Name  | Type    |\n+--------------+---------+\n| topping_name | varchar |\n| cost         | decimal |\n+--------------+---------+\n```\ntopping_name is the primary key for this table.\nEach row of this table contains topping name and the cost of the topping.\n\nWrite a solution to calculate the total cost of all possible 3-topping pizza combinations from a given list of toppings.\nThe total cost of toppings must be rounded to 2 decimal places.\nNote:\nDo not include the pizzas where a topping is repeated. For example, 'Pepperoni, Pepperoni, Onion Pizza'.\nToppings must be listed in alphabetical order. For example, 'Chicken, Onions, Sausage'. 'Onion, Sausage, Chicken' is not acceptable.\nReturn the result table ordered by total cost in descending order and combination of toppings in ascending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nToppings table:\n```\n+--------------+------+\n| topping_name | cost |\n+--------------+------+\n| Pepperoni    | 0.50 |\n| Sausage      | 0.70 |\n| Chicken      | 0.55 |\n| Extra Cheese | 0.40 |\n+--------------+------+\n```\nOutput:\n```\n+--------------------------------+------------+\n| pizza                          | total_cost |\n+--------------------------------+------------+\n| Chicken,Pepperoni,Sausage      | 1.75       |\n| Chicken,Extra Cheese,Sausage   | 1.65       |\n| Extra Cheese,Pepperoni,Sausage | 1.60       |\n| Chicken,Extra Cheese,Pepperoni | 1.45       |\n+--------------------------------+------------+\n```\nExplanation:\nThere are only four different combinations possible with the three topings:\n- Chicken, Pepperoni, Sausage: Total cost is $1.75 (Chicken $0.55, Pepperoni $0.50, Sausage $0.70).\n- Chicken, Extra Cheese, Sausage: Total cost is $1.65 (Chicken $0.55, Extra Cheese $0.40, Sausage $0.70).\n- Extra Cheese, Pepperoni, Sausage: Total cost is $1.60 (Extra Cheese $0.40, Pepperoni $0.50, Sausage $0.70).\n- Chicken, Extra Cheese, Pepperoni: Total cost is $1.45 (Chicken $0.55, Extra Cheese $0.40, Pepperoni $0.50).\nOutput table is ordered by the total cost in descending order.",
+ "source_files": {
+  "sql": "JOIN/NON-EQUI/SQL/MEDIUM/Leetcode_22_July_2024_3050.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Toppings",
+   "py_name": "toppings",
+   "columns": [
+    {
+     "name": "topping_name",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "cost",
+     "type": "DECIMAL(5,2)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: toppings\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT CONCAT(t1.topping_name,\",\",t2.topping_name,\",\",t3.topping_name) as pizza,\nROUND(t1.cost+t2.cost+t3.cost,2) as total_cost\nFROM Toppings as t1\nINNER JOIN Toppings as t2\nON t1.topping_name < t2.topping_name\nINNER JOIN Toppings as t3\nON t2.topping_name < t3.topping_name\nORDER BY total_cost desc,pizza;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT CONCAT(t1.topping_name,\",\",t2.topping_name,\",\",t3.topping_name) as pizza,\nROUND(t1.cost+t2.cost+t3.cost,2) as total_cost\nFROM Toppings as t1\nINNER JOIN Toppings as t2\nON t1.topping_name < t2.topping_name\nINNER JOIN Toppings as t3\nON t2.topping_name < t3.topping_name\nORDER BY total_cost desc,pizza",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Toppings": [
+     [
+      "Pepperoni",
+      0.5
+     ],
+     [
+      "Sausage",
+      0.7
+     ],
+     [
+      "Chicken",
+      0.55
+     ],
+     [
+      "Extra Cheese",
+      0.4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "pizza",
+     "total_cost"
+    ],
+    "rows": [
+     [
+      "Chicken,Pepperoni,Sausage",
+      1.75
+     ],
+     [
+      "Chicken,Extra Cheese,Sausage",
+      1.65
+     ],
+     [
+      "Extra Cheese,Pepperoni,Sausage",
+      1.6
+     ],
+     [
+      "Chicken,Extra Cheese,Pepperoni",
+      1.45
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal totals ordered by pizza name",
+   "kind": "edge",
+   "data": {
+    "Toppings": [
+     [
+      "Ham",
+      1.0
+     ],
+     [
+      "Basil",
+      1.0
+     ],
+     [
+      "Corn",
+      1.0
+     ],
+     [
+      "Apple",
+      1.0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "pizza",
+     "total_cost"
+    ],
+    "rows": [
+     [
+      "Apple,Basil,Corn",
+      3
+     ],
+     [
+      "Apple,Basil,Ham",
+      3
+     ],
+     [
+      "Apple,Corn,Ham",
+      3
+     ],
+     [
+      "Basil,Corn,Ham",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "exactly three toppings",
+   "kind": "edge",
+   "data": {
+    "Toppings": [
+     [
+      "c",
+      0.1
+     ],
+     [
+      "a",
+      0.2
+     ],
+     [
+      "b",
+      0.3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "pizza",
+     "total_cost"
+    ],
+    "rows": [
+     [
+      "a,b,c",
+      0.6
+     ]
+    ]
+   }
+  },
+  {
+   "name": "fewer than three toppings gives empty result",
+   "kind": "edge",
+   "data": {
+    "Toppings": [
+     [
+      "a",
+      1.0
+     ],
+     [
+      "b",
+      2.0
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "pizza",
+     "total_cost"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "free toppings and higher cost first",
+   "kind": "edge",
+   "data": {
+    "Toppings": [
+     [
+      "A",
+      0.0
+     ],
+     [
+      "B",
+      0.0
+     ],
+     [
+      "C",
+      0.0
+     ],
+     [
+      "D",
+      9.99
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "pizza",
+     "total_cost"
+    ],
+    "rows": [
+     [
+      "A,B,D",
+      9.99
+     ],
+     [
+      "A,C,D",
+      9.99
+     ],
+     [
+      "B,C,D",
+      9.99
+     ],
+     [
+      "A,B,C",
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

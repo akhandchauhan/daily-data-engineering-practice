@@ -1,0 +1,289 @@
+{
+ "id": "lc-2820",
+ "number": 2820,
+ "title": "Election Results",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Votes\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| voter       | varchar |\n| candidate   | varchar |\n+-------------+---------+\n```\n(voter, candidate) is the primary key (combination of unique values) for this table.\nEach row of this table contains name of the voter and their candidate.\nThe election is conducted in a city where everyone can vote for one or more candidates or choose\nnot to vote. Each person has\n1 vote so if they vote for multiple candidates, their vote gets equally split across them.\nFor example, if a person votes for 2 candidates, these candidates receive an equivalent of 0.5\nvotes each.\n\nWrite a solution to find candidate who got the most votes and won the election. Output the name\nof the candidate or If multiple\ncandidates have an equal number of votes, display the names of all of them.\nReturn the result table ordered by candidate in ascending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nVotes table:\n```\n+----------+-----------+\n| voter    | candidate |\n+----------+-----------+\n| Kathy    | null      |\n| Charles  | Ryan      |\n| Charles  | Christine |\n| Charles  | Kathy     |\n| Benjamin | Christine |\n| Anthony  | Ryan      |\n| Edward   | Ryan      |\n| Terry    | null      |\n| Evelyn   | Kathy     |\n| Arthur   | Christine |\n+----------+-----------+\n```\nOutput:\n```\n+-----------+\n| candidate |\n+-----------+\n| Christine |\n| Ryan      |\n+-----------+\n```\nExplanation:\n- Kathy and Terry opted not to participate in voting, resulting in their votes\nbeing recorded as 0. Charles distributed\nhis vote among three candidates, equating to 0.33 for each candidate. On the\nother hand, Benjamin, Arthur, Anthony, Edward,\nand Evelyn each cast their votes for a single candidate.\n- Collectively, Candidate Ryan and Christine amassed a total of 2.33 votes,\nwhile Kathy received a combined total of 1.33 votes.\nSince Ryan and Christine received an equal number of votes, we will display\ntheir names in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_20_Oct_2024_2820.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_23_March_2026_2820.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Votes",
+   "py_name": "votes",
+   "columns": [
+    {
+     "name": "voter",
+     "type": "VARCHAR(30)"
+    },
+    {
+     "name": "candidate",
+     "type": "VARCHAR(30)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: votes\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH vote_split AS (\n    SELECT \n        voter,\n        candidate,\n        1.0 / COUNT(*) OVER (PARTITION BY voter) AS vote_share\n    FROM Votes\n    WHERE candidate IS NOT NULL\n)\nSELECT candidate\nFROM (\n    SELECT \n        candidate,\n        DENSE_RANK() OVER (ORDER BY SUM(vote_share) DESC) AS rnk\n    FROM vote_split\n    GROUP BY candidate\n) t\nWHERE rnk = 1\nORDER BY candidate;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH voter_info AS (\n    SELECT \n            voter,\n            SUM(CASE WHEN candidate IS NOT NULL THEN 1 ELSE 0 END) AS voter_count\n    FROM Votes \n    GROUP BY voter\n),\ncandidate_voter_info AS (\n    SELECT \n            v.voter,\n            v.candidate,\n            CASE \n                WHEN vi.voter_count > 1 \n                THEN 1*1.0/vi.voter_count \n                ELSE vi.voter_count\n            END \n            AS candidate_vote_count \n    FROM voter_info vi \n    JOIN votes v \n    ON vi.voter = v.voter \n)\nSELECT candidate\nFROM (\n    SELECT \n            candidate,\n            DENSE_RANK() OVER(\n                        ORDER BY SUM(candidate_vote_count) DESC\n                    )\n                    AS candidate_rank\n    FROM candidate_voter_info \n    GROUP BY candidate\n) a \nWHERE candidate_rank = 1\nORDER BY candidate;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "votes_df = votes.copy()\n\nvotes_df = votes_df[votes_df['candidate'].notna()]\nvotes_df['voter_rank'] = (votes_df\n                          .groupby('voter')['candidate']\n                          .transform('count')\n)\nvotes_df['proportion_vote'] = (1.0/votes_df['voter_rank'])\n\ndf = votes_df.groupby('candidate', as_index = False)['proportion_vote'].sum()\n\ndf['candidate_rank'] = df['proportion_vote'].rank(method = 'dense', ascending = False)\n\ndf= df[df['candidate_rank'] == 1][['candidate']].reset_index(drop = True)\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "df = (\n    votes[votes['candidate'].notna()]\n    .assign(vote_share=lambda d: 1.0 / d.groupby('voter')['candidate'].transform('count'))\n    .groupby('candidate', as_index=False)['vote_share']\n    .sum()\n)\n\nresult = df[df['vote_share'] == df['vote_share'].max()][['candidate']]"
+   }
+  ]
+ },
+ "reference_sql": "WITH shares AS (\n    SELECT candidate, 1e0 / COUNT(*) OVER (PARTITION BY voter) AS share\n    FROM Votes\n    WHERE candidate IS NOT NULL\n),\ntotals AS (\n    SELECT candidate, RANK() OVER (ORDER BY ROUND(SUM(share), 6) DESC) AS rk\n    FROM shares\n    GROUP BY candidate\n)\nSELECT candidate\nFROM totals\nWHERE rk = 1\nORDER BY candidate",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Votes": [
+     [
+      "Kathy",
+      null
+     ],
+     [
+      "Charles",
+      "Ryan"
+     ],
+     [
+      "Charles",
+      "Christine"
+     ],
+     [
+      "Charles",
+      "Kathy"
+     ],
+     [
+      "Benjamin",
+      "Christine"
+     ],
+     [
+      "Anthony",
+      "Ryan"
+     ],
+     [
+      "Edward",
+      "Ryan"
+     ],
+     [
+      "Terry",
+      null
+     ],
+     [
+      "Evelyn",
+      "Kathy"
+     ],
+     [
+      "Arthur",
+      "Christine"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "candidate"
+    ],
+    "rows": [
+     [
+      "Christine"
+     ],
+     [
+      "Ryan"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "three thirds tie one full vote",
+   "kind": "edge",
+   "data": {
+    "Votes": [
+     [
+      "v1",
+      "A"
+     ],
+     [
+      "v1",
+      "B"
+     ],
+     [
+      "v1",
+      "C"
+     ],
+     [
+      "v2",
+      "A"
+     ],
+     [
+      "v2",
+      "B"
+     ],
+     [
+      "v2",
+      "C"
+     ],
+     [
+      "v3",
+      "A"
+     ],
+     [
+      "v3",
+      "B"
+     ],
+     [
+      "v3",
+      "C"
+     ],
+     [
+      "v4",
+      "D"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "candidate"
+    ],
+    "rows": [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ],
+     [
+      "C"
+     ],
+     [
+      "D"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "split votes lose to one full vote",
+   "kind": "edge",
+   "data": {
+    "Votes": [
+     [
+      "v1",
+      "A"
+     ],
+     [
+      "v1",
+      "B"
+     ],
+     [
+      "v2",
+      "A"
+     ],
+     [
+      "v2",
+      "C"
+     ],
+     [
+      "v3",
+      "D"
+     ],
+     [
+      "v4",
+      "D"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "candidate"
+    ],
+    "rows": [
+     [
+      "D"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "abstentions are not a candidate",
+   "kind": "edge",
+   "data": {
+    "Votes": [
+     [
+      "v1",
+      null
+     ],
+     [
+      "v2",
+      null
+     ],
+     [
+      "v3",
+      null
+     ],
+     [
+      "v4",
+      "Z"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "candidate"
+    ],
+    "rows": [
+     [
+      "Z"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "nobody voted",
+   "kind": "edge",
+   "data": {
+    "Votes": [
+     [
+      "v1",
+      null
+     ],
+     [
+      "v2",
+      null
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "candidate"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: 1.0 / COUNT(*) is cut to 5 decimals, so three votes of 1/3 do not tie with one full vote"
+ ]
+}

@@ -1,0 +1,237 @@
+{
+ "id": "lc-2853",
+ "number": 2853,
+ "title": "Highest Salaries Difference",
+ "topic": "MISC",
+ "difficulty": "Easy",
+ "statement_md": "Table: Salaries\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| emp_name    | varchar |\n| department  | varchar |\n| salary      | int     |\n+-------------+---------+\n```\n(emp_name, department) is the primary key for this table.\nEach row of this table contains emp_name, department and salary. There will be at\nleast one entry for the engineering and marketing departments.\n\nWrite an  SQL query to calculate the difference between the highest salaries\nin the marketing and engineering department. Output the absolute difference in salaries.\n\nInput:\nSalaries table:\n```\n+----------+-------------+--------+\n| emp_name | department  | salary |\n+----------+-------------+--------+\n| Kathy    | Engineering | 50000  |\n| Roy      | Marketing   | 30000  |\n| Charles  | Engineering | 45000  |\n| Jack     | Engineering | 85000  |\n| Benjamin | Marketing   | 34000  |\n| Anthony  | Marketing   | 42000  |\n| Edward   | Engineering | 102000 |\n| Terry    | Engineering | 44000  |\n| Evelyn   | Marketing   | 53000  |\n| Arthur   | Engineering | 32000  |\n+----------+-------------+--------+\n```\nOutput:\n```\n+-------------------+\n| salary_difference |\n+-------------------+\n| 49000             |\n+-------------------+\n```\nExplanation:\n- The Engineering and Marketing departments have the highest salaries of 102,000\nand 53,000, respectively. Resulting in an absolute difference of 49,000.",
+ "source_files": {
+  "sql": "MISC/SQL/EASY/Leetcode_31_July_2024_2853.sql",
+  "pandas": "MISC/PANDAS/EASY/Leetcode_13_May_2026_2853.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Salaries",
+   "py_name": "salaries_df",
+   "columns": [
+    {
+     "name": "emp_name",
+     "type": "VARCHAR(30)"
+    },
+    {
+     "name": "department",
+     "type": "VARCHAR(30)"
+    },
+    {
+     "name": "salary",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: salaries_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT\n    ABS(\n        MAX(CASE WHEN department = 'Engineering' THEN salary END) -\n        MAX(CASE WHEN department = 'Marketing' THEN salary END)\n    ) AS salary_difference\nFROM Salaries;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT ABS((SELECT MAX(salary) \nFROM Salaries\nWHERE department='Engineering')\n-(SELECT MAX(salary) \nFROM Salaries\nWHERE department='Marketing')) as salary_difference;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "eng_sal = salaries_df[salaries_df['department'] == 'Engineering']['salary'].max()\nmarket_sal = salaries_df[salaries_df['department'] == 'Marketing']['salary'].max()\n\nresult_df = pd.DataFrame({'salary_difference' : [abs(eng_sal - market_sal)]})\n\nprint(result_df)"
+   },
+   {
+    "label": "m2",
+    "code": "max_salaries = (\n    salaries_df\n    .groupby('department')['salary']\n    .max()\n)\n\nresult_df = pd.DataFrame({\n    'salary_difference': [\n        abs(\n            max_salaries['Engineering']\n            -\n            max_salaries['Marketing']\n        )\n    ]\n})"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    ABS(\n        MAX(CASE WHEN department = 'Engineering' THEN salary END) -\n        MAX(CASE WHEN department = 'Marketing' THEN salary END)\n    ) AS salary_difference\nFROM Salaries",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Salaries": [
+     [
+      "Kathy",
+      "Engineering",
+      50000
+     ],
+     [
+      "Roy",
+      "Marketing",
+      30000
+     ],
+     [
+      "Charles",
+      "Engineering",
+      45000
+     ],
+     [
+      "Jack",
+      "Engineering",
+      85000
+     ],
+     [
+      "Benjamin",
+      "Marketing",
+      34000
+     ],
+     [
+      "Anthony",
+      "Marketing",
+      42000
+     ],
+     [
+      "Edward",
+      "Engineering",
+      102000
+     ],
+     [
+      "Terry",
+      "Engineering",
+      44000
+     ],
+     [
+      "Evelyn",
+      "Marketing",
+      53000
+     ],
+     [
+      "Arthur",
+      "Engineering",
+      32000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "salary_difference"
+    ],
+    "rows": [
+     [
+      49000
+     ]
+    ]
+   }
+  },
+  {
+   "name": "marketing higher than engineering",
+   "kind": "edge",
+   "data": {
+    "Salaries": [
+     [
+      "a",
+      "Engineering",
+      10
+     ],
+     [
+      "b",
+      "Marketing",
+      90
+     ],
+     [
+      "c",
+      "Marketing",
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "salary_difference"
+    ],
+    "rows": [
+     [
+      80
+     ]
+    ]
+   }
+  },
+  {
+   "name": "equal top salaries give zero",
+   "kind": "edge",
+   "data": {
+    "Salaries": [
+     [
+      "a",
+      "Engineering",
+      50
+     ],
+     [
+      "a",
+      "Marketing",
+      50
+     ],
+     [
+      "b",
+      "Marketing",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "salary_difference"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "other departments ignored",
+   "kind": "edge",
+   "data": {
+    "Salaries": [
+     [
+      "a",
+      "Engineering",
+      70
+     ],
+     [
+      "b",
+      "Marketing",
+      40
+     ],
+     [
+      "c",
+      "Sales",
+      1000
+     ],
+     [
+      "d",
+      "HR",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "salary_difference"
+    ],
+    "rows": [
+     [
+      30
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

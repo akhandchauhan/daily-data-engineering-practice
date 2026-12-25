@@ -1,0 +1,299 @@
+{
+ "id": "lc-2362",
+ "number": 2362,
+ "title": "Generate the Invoice",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Hard",
+ "statement_md": "Table: Products\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| product_id  | int  |\n| price       | int  |\n+-------------+------+\n```\nproduct_id is the primary key for this table.\nEach row in this table shows the ID of a product and the price of one unit.\n\nTable: Purchases\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| invoice_id  | int  |\n| product_id  | int  |\n| quantity    | int  |\n+-------------+------+\n```\n(invoice_id, product_id) is the primary key for this table.\nEach row in this table shows the quantity ordered from one product in an invoice.\n\nWrite an  SQL query to show the details of the invoice with the highest price.\nIf two or more invoices have the same price, return the details of the one\nwith the smallest invoice_id.\nReturn the result table in any order.\nThe query result format is shown in the following example.\n\nExample 1:\nInput:\nProducts table:\n```\n+------------+-------+\n| product_id | price |\n+------------+-------+\n| 1          | 100   |\n| 2          | 200   |\n+------------+-------+\n```\nPurchases table:\n```\n+------------+------------+----------+\n| invoice_id | product_id | quantity |\n+------------+------------+----------+\n| 1          | 1          | 2        |\n| 3          | 2          | 1        |\n| 2          | 2          | 3        |\n| 2          | 1          | 4        |\n| 4          | 1          | 10       |\n+------------+------------+----------+\n```\nOutput:\n```\n+------------+----------+-------+\n| product_id | quantity | price |\n+------------+----------+-------+\n| 2          | 3        | 600   |\n| 1          | 4        | 400   |\n+------------+----------+-------+\n```\nExplanation:\nInvoice 1: price = (2 * 100) = $200\nInvoice 2: price = (4 * 100) + (3 * 200) = $1000\nInvoice 3: price = (1 * 200) = $200\nInvoice 4: price = (10 * 100) = $1000\n\nThe highest price is $1000, and the invoices with the highest prices are 2 and 4.\nWe return the details of the one with the smallest ID, which is invoice 2.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Hard/Leetcode_30_Oct_2024_2362.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Hard/Leetcode_1_April_2026_2362.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Products",
+   "py_name": "products_df",
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "price",
+     "type": "INT"
+    }
+   ]
+  },
+  {
+   "sql_name": "Purchases",
+   "py_name": "purchases_df",
+   "columns": [
+    {
+     "name": "invoice_id",
+     "type": "INT"
+    },
+    {
+     "name": "product_id",
+     "type": "INT"
+    },
+    {
+     "name": "quantity",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: products_df, purchases_df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\nSELECT invoice_id, SUM(quantity * price) as total,\nRANK() OVER(ORDER BY SUM(quantity * price) DESC, invoice_id ) as rnk\nFROM Purchases p\nJOIN Products pr\nON p.product_id = pr.product_id\nGROUP BY invoice_id\nORDER BY total DESC, invoice_id\n)\nSELECT P.product_id, quantity, price * quantity as price\nFROM Purchases p\nJOIN Products pr\nON p.product_id = pr.product_id\nWHERE invoice_id IN (SELECT invoice_id FROM cte where rnk = 1);"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte as(SELECT invoice_id,SUM(price*quantity) as sum_p_q\nFROM Products p \nLEFT JOIN Purchases pu\nON p.product_id = pu.product_id\nGROUP BY invoice_id\nORDER BY 2 desc,1\nLIMIT 1\n)\nSELECT p.product_id, quantity, price\nFROM Products p \nLEFT JOIN Purchases pu\nON p.product_id = pu.product_id\nWHERE invoice_id in (SELECT invoice_id FROM cte);"
+   },
+   {
+    "label": "m3",
+    "code": "WITH invoice_info AS (\n    SELECT \n            pu.invoice_id,\n            SUM(pu.quantity * pr.price) AS price\n    FROM Purchases pu \n    JOIN Products pr \n    ON pu.product_id = pr.product_id\n    GROUP BY pu.invoice_id\n    ORDER BY price DESC, pu.invoice_id\n    LIMIT 1\n)\nSELECT \n        pu.product_id,\n        pu.quantity,\n        pu.quantity * pr.price AS price\nFROM Purchases pu \nJOIN invoice_info io\nON pu.invoice_id = io.invoice_id\nJOIN Products pr \nON pr.product_id = pu.product_id;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH invoice_info AS (\n    SELECT \n        pu.invoice_id,\n        pu.product_id,\n        pu.quantity,\n        pu.quantity * pr.price AS price,\n        SUM(pu.quantity * pr.price) OVER(PARTITION BY pu.invoice_id) AS invoice_price\n    FROM Purchases pu \n    JOIN Products pr \n    ON pu.product_id = pr.product_id\n    ORDER BY price DESC, pu.invoice_id\n),\ninvoices_ranked AS(\n    SELECT *,\n        DENSE_RANK() OVER(\n            ORDER BY invoice_price DESC, invoice_id\n        ) AS invoice_rank\n    FROM invoice_info \n)\nSELECT\n    product_id,\n    quantity,\n    price\nFROM invoices_ranked\nWHERE invoice_rank = 1\n;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    products_df.merge(purchases_df, how = 'inner', on = 'product_id')\n    .assign(\n        price = lambda d : d['price'] * d['quantity']\n    )\n    .groupby('invoice_id')['price']\n    .sum()\n    .reset_index()\n    .sort_values(by = ['price','invoice_id'], ascending= [False, True])\n    .head(1)\n)\n\nfinal = (\n    df.merge(purchases_df, on ='invoice_id')\n    .merge(products_df, on ='product_id')\n    .assign(\n        price = lambda d : d['price_y'] * d['quantity']\n    )\n    [['product_id','quantity','price']]\n)\n# print(final)"
+   },
+   {
+    "label": "m2",
+    "code": "# m2 using window functions\n\n# Step 1\ndf = products_df.merge(purchases_df, on='product_id')\n\n# Step 2\ndf['total_price'] = df['price'] * df['quantity']\n\n# Step 3\ninvoice_totals = (\n    df.groupby('invoice_id', as_index=False)['total_price']\n      .sum()\n      .rename(columns={'total_price': 'invoice_total'})\n)\n\n# Step 4 \ninvoice_totals = invoice_totals.sort_values(\n    ['invoice_total', 'invoice_id'],\n    ascending=[False, True]\n)\n\nbest_invoice = invoice_totals.iloc[0]['invoice_id']\n\n# Step 5\nresult = (\n    df[df['invoice_id'] == best_invoice]\n    [['product_id', 'quantity', 'total_price']]\n    .rename(columns={'total_price': 'price'})\n)\n\nprint(result)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\nSELECT invoice_id, SUM(quantity * price) as total,\nRANK() OVER(ORDER BY SUM(quantity * price) DESC, invoice_id ) as rnk\nFROM Purchases p\nJOIN Products pr\nON p.product_id = pr.product_id\nGROUP BY invoice_id\nORDER BY total DESC, invoice_id\n)\nSELECT P.product_id, quantity, price * quantity as price\nFROM Purchases p\nJOIN Products pr\nON p.product_id = pr.product_id\nWHERE invoice_id IN (SELECT invoice_id FROM cte where rnk = 1)",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Products": [
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      200
+     ]
+    ],
+    "Purchases": [
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      3,
+      2,
+      1
+     ],
+     [
+      2,
+      2,
+      3
+     ],
+     [
+      2,
+      1,
+      4
+     ],
+     [
+      4,
+      1,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "quantity",
+     "price"
+    ],
+    "rows": [
+     [
+      2,
+      3,
+      600
+     ],
+     [
+      1,
+      4,
+      400
+     ]
+    ]
+   }
+  },
+  {
+   "name": "tied totals take the smallest invoice id",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      20
+     ]
+    ],
+    "Purchases": [
+     [
+      5,
+      1,
+      4
+     ],
+     [
+      2,
+      2,
+      2
+     ],
+     [
+      9,
+      1,
+      2
+     ],
+     [
+      9,
+      2,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "quantity",
+     "price"
+    ],
+    "rows": [
+     [
+      2,
+      2,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "name": "total beats largest single line",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      60
+     ],
+     [
+      3,
+      60
+     ]
+    ],
+    "Purchases": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      2,
+      1
+     ],
+     [
+      2,
+      3,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "quantity",
+     "price"
+    ],
+    "rows": [
+     [
+      2,
+      1,
+      60
+     ],
+     [
+      3,
+      1,
+      60
+     ]
+    ]
+   }
+  },
+  {
+   "name": "total beats largest quantity",
+   "kind": "edge",
+   "data": {
+    "Products": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      500
+     ]
+    ],
+    "Purchases": [
+     [
+      1,
+      1,
+      100
+     ],
+     [
+      2,
+      2,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "product_id",
+     "quantity",
+     "price"
+    ],
+    "rows": [
+     [
+      2,
+      1,
+      500
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

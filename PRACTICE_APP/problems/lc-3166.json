@@ -1,0 +1,289 @@
+{
+ "id": "lc-3166",
+ "number": 3166,
+ "title": "Calculate Parking Fees and Duration",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: ParkingTransactions\n```\n+--------------+-----------+\n| Column Name  | Type      |\n+--------------+-----------+\n| lot_id       | int       |\n| car_id       | int       |\n| entry_time   | datetime  |\n| exit_time    | datetime  |\n| fee_paid     | decimal   |\n+--------------+-----------+\n```\n(lot_id, car_id, entry_time) is the primary key (combination of columns with unique values) for this\ntable.\nEach row of this table contains the ID of the parking lot, the ID of the car, the entry and exit times,\nand the fee paid for the parking duration.\n\nWrite a solution to find the total parking fee paid by each car across all parking lots, and the\naverage hourly fee (rounded to 2 decimal places) paid by each car. Also, find the parking lot where\neach car spent the most total time.\nReturn the result table ordered by car_id in ascending order.\nNote: Test cases are generated in such a way that an individual car cannot be in multiple\nparking lots at the same time.\n\nParkingTransactions table:\n```\n+--------+--------+---------------------+---------------------+----------+\n| lot_id | car_id | entry_time          | exit_time           | fee_paid |\n+--------+--------+---------------------+---------------------+----------+\n| 1      | 1001   | 2023-06-01 08:00:00 | 2023-06-01 10:30:00 | 5.00     |\n| 1      | 1001   | 2023-06-02 11:00:00 | 2023-06-02 12:45:00 | 3.00     |\n| 2      | 1001   | 2023-06-01 10:45:00 | 2023-06-01 12:00:00 | 6.00     |\n| 2      | 1002   | 2023-06-01 09:00:00 | 2023-06-01 11:30:00 | 4.00     |\n| 3      | 1001   | 2023-06-03 07:00:00 | 2023-06-03 09:00:00 | 4.00     |\n| 3      | 1002   | 2023-06-02 12:00:00 | 2023-06-02 14:00:00 | 2.00     |\n+--------+--------+---------------------+---------------------+----------+\n```\nOutput:\n```\n+--------+----------------+----------------+---------------+\n| car_id | total_fee_paid | avg_hourly_fee | most_time_lot |\n+--------+----------------+----------------+---------------+\n| 1001   | 18.00          | 2.40           | 1             |\n| 1002   | 6.00           | 1.33           | 2             |\n+--------+----------------+----------------+---------------+\n```\nExplanation:\nFor car ID 1001:\nFrom 2023-06-01 08:00:00 to 2023-06-01 10:30:00 in lot 1: 2.5 hours, fee 5.00\nFrom 2023-06-02 11:00:00 to 2023-06-02 12:45:00 in lot 1: 1.75 hours, fee 3.00\nFrom 2023-06-01 10:45:00 to 2023-06-01 12:00:00 in lot 2: 1.25 hours, fee 6.00\nFrom 2023-06-03 07:00:00 to 2023-06-03 09:00:00 in lot 3: 2 hours, fee 4.00\nTotal fee paid: 18.00, total hours: 7.5, average hourly fee: 2.40, most time spent in lot 1: 4.25 hours.\nFor car ID 1002:\nFrom 2023-06-01 09:00:00 to 2023-06-01 11:30:00 in lot 2: 2.5 hours, fee 4.00\nFrom 2023-06-02 12:00:00 to 2023-06-02 14:00:00 in lot 3: 2 hours, fee 2.00\nTotal fee paid: 6.00, total hours: 4.5, average hourly fee: 1.33, most time spent in lot 2: 2.5 hours.\nNote: Output table is ordered by car_id in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_18_Oct_2024_3166.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_2_April_2025_3166.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "ParkingTransactions",
+   "py_name": "parking_transactions",
+   "columns": [
+    {
+     "name": "lot_id",
+     "type": "INT"
+    },
+    {
+     "name": "car_id",
+     "type": "INT"
+    },
+    {
+     "name": "entry_time",
+     "type": "DATETIME"
+    },
+    {
+     "name": "exit_time",
+     "type": "DATETIME"
+    },
+    {
+     "name": "fee_paid",
+     "type": "DECIMAL(10,2)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: parking_transactions\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH T AS (\n        SELECT car_id, lot_id,\n            SUM(TIMESTAMPDIFF(SECOND, entry_time, exit_time)) AS duration\n        FROM ParkingTransactions\n        GROUP BY 1, 2\n    ),\n    P AS (\n        SELECT *,\n            RANK() OVER (PARTITION BY car_id ORDER BY duration DESC) AS rk\n        FROM T\n    )\nSELECT t1.car_id, SUM(fee_paid) AS total_fee_paid,\n    ROUND(SUM(fee_paid) / (SUM(TIMESTAMPDIFF(SECOND, entry_time, exit_time)) / 3600),2) AS avg_hourly_fee,\n    t2.lot_id AS most_time_lot\nFROM ParkingTransactions AS t1\nLEFT JOIN P AS t2 \nON t1.car_id = t2.car_id AND t2.rk = 1\nGROUP BY 1\nORDER BY 1;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH car_parking_info AS (\n    SELECT \n            lot_id,\n            car_id,\n            SUM(TIMESTAMPDIFF(minute,entry_time, exit_time))/60 AS time_parked,\n            SUM(fee_paid) AS fee_paid\n    FROM ParkingTransactions \n    GROUP BY lot_id, \n            car_id \n),\nmost_time_spend AS (\n    SELECT \n            car_id,\n            lot_id AS most_time_lot,\n            ROW_NUMBER() OVER(PARTITION BY car_id ORDER BY time_parked DESC) AS car_rank\n    FROM car_parking_info\n)\nSELECT \n        cpi.car_id,\n        ROUND(SUM(cpi.fee_paid), 2) AS total_fee_paid,\n        ROUND(SUM(cpi.fee_paid)/SUM(cpi.time_parked), 2)  AS avg_hourly_fee,\n        mts.most_time_lot\nFROM car_parking_info cpi \nJOIN most_time_spend mts \nON cpi.car_id = mts.car_id\nAND mts.car_rank = 1\nGROUP BY cpi.car_id,\n         mts.most_time_lot\nORDER BY cpi.car_id ;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH base AS (\n    SELECT \n        car_id,\n        lot_id,\n        SUM(TIMESTAMPDIFF(SECOND, entry_time, exit_time)) AS total_seconds,\n        SUM(fee_paid) AS total_fee\n    FROM ParkingTransactions\n    GROUP BY car_id, lot_id\n),\nranked AS (\n    SELECT *,\n        ROW_NUMBER() OVER (PARTITION BY car_id ORDER BY total_seconds DESC) AS rn\n    FROM base\n),\ncar_total AS (\n    SELECT \n        car_id,\n        SUM(total_fee) AS total_fee_paid,\n        SUM(total_seconds) AS total_seconds\n    FROM base\n    GROUP BY car_id\n)\nSELECT \n    ct.car_id,\n    ct.total_fee_paid,\n    ROUND(ct.total_fee_paid / (ct.total_seconds / 3600), 2) AS avg_hourly_fee,\n    r.lot_id AS most_time_lot\nFROM car_total ct\nJOIN ranked r \nON ct.car_id = r.car_id AND r.rn = 1\nORDER BY ct.car_id;"
+   },
+   {
+    "label": "m4",
+    "code": "WITH cte AS (\n    SELECT \n        *,\n        TIMESTAMPDIFF(SECOND, entry_time, exit_time) / 3600 AS hours\n    FROM ParkingTransactions\n),\n\ncte2 AS (\n    SELECT \n        car_id, \n        lot_id, \n        SUM(fee_paid) AS total_fee_paid_lot, \n        SUM(hours) AS parking_hours_lot, \n        DENSE_RANK() OVER (\n            PARTITION BY car_id \n            ORDER BY SUM(hours) DESC\n        ) AS rnk\n    FROM cte\n    GROUP BY car_id, lot_id\n)\n\nSELECT \n    car_id, \n    SUM(total_fee_paid_lot) AS total_fee_paid, \n    ROUND(SUM(total_fee_paid_lot) / SUM(parking_hours_lot), 2) AS avg_hourly_fee, \n    SUM(CASE WHEN rnk = 1 THEN lot_id ELSE 0 END) AS most_time_lot\nFROM cte2\nGROUP BY car_id\nORDER BY car_id;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# Calculate duration in hours\nparking_transactions['duration_hours'] = (parking_transactions['exit_time'] - parking_transactions['entry_time']).\\\n                                            dt.total_seconds() / 3600\n\n# First group by lot_id and car_id (your approach)\nlot_car_metrics = parking_transactions.groupby(['lot_id', 'car_id']).agg(\n    fee_paid_lot=('fee_paid', 'sum'),\n    total_hours_lot=('duration_hours', 'sum')\n).reset_index()\n\n# Now calculate the required metrics by car_id\ntotal_fees = lot_car_metrics.groupby('car_id')['fee_paid_lot'].sum().reset_index()\ntotal_hours = lot_car_metrics.groupby('car_id')['total_hours_lot'].sum().reset_index()\n\n# Calculate average hourly fee\nsummary = pd.merge(total_fees, total_hours, on='car_id')\nsummary['avg_hourly_fee'] = (summary['fee_paid_lot'] / summary['total_hours_lot']).round(2)\n\n# Find the lot where each car spent the most time\nmost_time_lot = lot_car_metrics.loc[lot_car_metrics.groupby('car_id')['total_hours_lot'].idxmax()][['car_id', 'lot_id']]\nmost_time_lot.columns = ['car_id', 'most_time_lot']\n\n# Merge all results\nresult = pd.merge(summary, most_time_lot, on='car_id')\nresult = result[['car_id', 'fee_paid_lot', 'avg_hourly_fee', 'most_time_lot']]\nresult.columns = ['car_id', 'total_fee_paid', 'avg_hourly_fee', 'most_time_lot']\n\n# Sort by car_id\nresult = result.sort_values('car_id').reset_index(drop=True)\n\nprint(result)"
+   },
+   {
+    "label": "m2",
+    "code": "import pandas as pd\nimport datetime as dt\n\npd.set_option('display.max_columns', None)\n\n\ndf = parking_transactions.copy()\n\n\ndf['entry_time'] = pd.to_datetime(df['entry_time'])\ndf['exit_time'] = pd.to_datetime(df['exit_time'])\n\nbase_df = (\n    df\n    .assign(\n        time_parked = lambda d : (d['exit_time'] - d['entry_time']).dt.seconds/3600\n    )\n    .groupby(['lot_id','car_id'])\n    .agg(\n        total_fee_paid = ('fee_paid','sum'),\n        time_parked = ('time_parked','sum')\n    )\n    .reset_index()\n)\n\nfee_time_df = (\n    base_df.groupby('car_id', as_index = False)\n    .agg(\n        total_fee_paid = ('total_fee_paid','sum'),\n        time_parked = ('time_parked','sum')\n    )\n    .assign(\n        avg_hourly_fee = lambda d : (d['total_fee_paid']/d['time_parked']).round(2),\n        total_fee_paid = lambda d: (d['total_fee_paid'].round(2))\n    )\n    [['car_id','total_fee_paid','avg_hourly_fee']]\n    \n)\n\nparking_rank_df = base_df.copy()\n\nparking_rank_df = (\n    base_df\n    .sort_values(['car_id','time_parked','lot_id'], ascending=[True, False, True])\n    .assign(ranking=lambda d: d.groupby('car_id').cumcount() + 1)\n)\n\nparking_rank_df = (\n     parking_rank_df.query(\"ranking == 1\")\n     .rename(columns= {'lot_id':'most_time_lot'})\n     [['car_id','most_time_lot']]\n )\n\n\nfinal_df = (\n    fee_time_df.merge(parking_rank_df , on = 'car_id')\n    [['car_id','total_fee_paid','avg_hourly_fee','most_time_lot']]\n)\nprint(final_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH lots AS (\n    SELECT car_id, lot_id, SUM(fee_paid) AS fee,\n           SUM(TIMESTAMPDIFF(SECOND, entry_time, exit_time)) AS secs\n    FROM ParkingTransactions\n    GROUP BY car_id, lot_id\n),\nranked AS (\n    SELECT lots.*, ROW_NUMBER() OVER (PARTITION BY car_id ORDER BY secs DESC, lot_id) AS rn\n    FROM lots\n)\nSELECT car_id, SUM(fee) AS total_fee_paid,\n       ROUND(SUM(fee) * 3600 / SUM(secs), 2) AS avg_hourly_fee,\n       MAX(IF(rn = 1, lot_id, NULL)) AS most_time_lot\nFROM ranked\nGROUP BY car_id\nORDER BY car_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "ParkingTransactions": [
+     [
+      1,
+      1001,
+      "2023-06-01 08:00:00",
+      "2023-06-01 10:30:00",
+      5
+     ],
+     [
+      1,
+      1001,
+      "2023-06-02 11:00:00",
+      "2023-06-02 12:45:00",
+      3
+     ],
+     [
+      2,
+      1001,
+      "2023-06-01 10:45:00",
+      "2023-06-01 12:00:00",
+      6
+     ],
+     [
+      2,
+      1002,
+      "2023-06-01 09:00:00",
+      "2023-06-01 11:30:00",
+      4
+     ],
+     [
+      3,
+      1001,
+      "2023-06-03 07:00:00",
+      "2023-06-03 09:00:00",
+      4
+     ],
+     [
+      3,
+      1002,
+      "2023-06-02 12:00:00",
+      "2023-06-02 14:00:00",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "car_id",
+     "total_fee_paid",
+     "avg_hourly_fee",
+     "most_time_lot"
+    ],
+    "rows": [
+     [
+      1001,
+      18,
+      2.4,
+      1
+     ],
+     [
+      1002,
+      6,
+      1.33,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "average is total fee over total hours",
+   "kind": "edge",
+   "data": {
+    "ParkingTransactions": [
+     [
+      1,
+      1,
+      "2023-06-01 00:00:00",
+      "2023-06-01 01:00:00",
+      10
+     ],
+     [
+      1,
+      1,
+      "2023-06-02 00:00:00",
+      "2023-06-02 09:00:00",
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "car_id",
+     "total_fee_paid",
+     "avg_hourly_fee",
+     "most_time_lot"
+    ],
+    "rows": [
+     [
+      1,
+      20,
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "partial hours and seconds",
+   "kind": "edge",
+   "data": {
+    "ParkingTransactions": [
+     [
+      1,
+      7,
+      "2023-06-01 08:00:00",
+      "2023-06-01 08:20:30",
+      1
+     ],
+     [
+      2,
+      7,
+      "2023-06-01 09:00:00",
+      "2023-06-01 09:20:00",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "car_id",
+     "total_fee_paid",
+     "avg_hourly_fee",
+     "most_time_lot"
+    ],
+    "rows": [
+     [
+      7,
+      2,
+      2.96,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "lot time is summed across visits and midnight",
+   "kind": "edge",
+   "data": {
+    "ParkingTransactions": [
+     [
+      1,
+      5,
+      "2023-06-01 23:00:00",
+      "2023-06-02 01:00:00",
+      4
+     ],
+     [
+      1,
+      5,
+      "2023-06-03 10:00:00",
+      "2023-06-03 12:00:00",
+      4
+     ],
+     [
+      2,
+      5,
+      "2023-06-04 10:00:00",
+      "2023-06-04 13:00:00",
+      9
+     ],
+     [
+      3,
+      4,
+      "2023-06-04 10:00:00",
+      "2023-06-04 11:00:00",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "car_id",
+     "total_fee_paid",
+     "avg_hourly_fee",
+     "most_time_lot"
+    ],
+    "rows": [
+     [
+      4,
+      2,
+      2,
+      3
+     ],
+     [
+      5,
+      17,
+      2.43,
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's methods round hours before dividing or cut seconds"
+ ]
+}

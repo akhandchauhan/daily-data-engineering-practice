@@ -1,0 +1,332 @@
+{
+ "id": "lc-2986",
+ "number": 2986,
+ "title": "Find Third Transaction",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "2986. Find Third Transaction\n\nTable: Transactions\n```\n+------------------+----------+\n| Column Name      | Type     |\n+------------------+----------+\n| user_id          | int      |\n| spend            | decimal  |\n| transaction_date | datetime |\n+------------------+----------+\n```\n(user_id, transaction_date) is column of unique values for this table.\nThis table contains user_id, spend, and transaction_date.\n\nWrite a solution to find the third transaction (if they have at least three transactions)\nof every user, where the spending on the preceding two transactions is lower than the spending\n on the third transaction.\nReturn the result table by user_id in ascending order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nTransactions table:\n```\n+---------+--------+---------------------+\n| user_id | spend  | transaction_date    |\n+---------+--------+---------------------+\n| 1       | 65.56  | 2023-11-18 13:49:42 |\n| 1       | 96.0   | 2023-11-30 02:47:26 |\n| 1       | 7.44   | 2023-11-02 12:15:23 |\n| 1       | 49.78  | 2023-11-12 00:13:46 |\n| 2       | 40.89  | 2023-11-21 04:39:15 |\n| 2       | 100.44 | 2023-11-20 07:39:34 |\n| 3       | 37.33  | 2023-11-03 06:22:02 |\n| 3       | 13.89  | 2023-11-11 16:00:14 |\n| 3       | 7.0    | 2023-11-29 22:32:36 |\n+---------+--------+---------------------+\n```\nOutput\n```\n+---------+-------------------------+------------------------+\n| user_id | third_transaction_spend | third_transaction_date |\n+---------+-------------------------+------------------------+\n| 1       | 65.56                   | 2023-11-18 13:49:42    |\n+---------+-------------------------+------------------------+\n```\nExplanation\n- For user_id 1, their third transaction occurred on 2023-11-18 at 13:49:42 with an amount of $65.56,\nsurpassing the expenditures of the previous two transactions which were $7.44 on 2023-11-02 at 12:15:23\nand $49.78 on 2023-11-12 at 00:13:46. Thus, this third transaction will be included in the output table.\n- user_id 2 only has a total of 2 transactions, so there isn't a third transaction to consider.\n- For user_id 3, the amount of $7.0 for their third transaction is less than that of the preceding two\ntransactions, so it won't be included.\nOutput table is ordered by user_id in ascending order.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_24_Dec_2025_2986.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_12_April_2025_2986.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Transactions",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "spend",
+     "type": "DECIMAL(5,2)"
+    },
+    {
+     "name": "transaction_date",
+     "type": "DATETIME"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte1 AS (\n    SELECT *,\n           ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY transaction_date) AS rw,\n           LAG(spend, 1) OVER(PARTITION BY user_id ORDER BY transaction_date) AS lag1,\n           LAG(spend, 2) OVER(PARTITION BY user_id ORDER BY transaction_date) AS lag2\n    FROM Transactions\n)\nSELECT user_id,transaction_date, spend,lag1, lag2\nFROM cte1\nWHERE rw = 3 AND spend > lag1 AND spend > lag2;"
+   },
+   {
+    "label": "m2",
+    "code": "WITH cte as(\n    SELECT *, LEAD(spend,1) OVER(PARTITION BY user_id ORDER BY transaction_date) as nxt_spend,\n            LEAD(spend,2) OVER(PARTITION BY user_id ORDER BY transaction_date) as nxt_nxt_spend,\n            LEAD(transaction_date,2) OVER(PARTITION BY user_id ORDER BY transaction_date) as nxt_nxt_dt,\n            ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY transaction_date) as rnk\n    FROM transactions\n)\nSELECT user_id, nxt_nxt_spend as third_transaction_spend,nxt_nxt_dt as third_transaction_date\nFROM cte\nWHERE rnk = 1 and nxt_nxt_spend > spend and nxt_nxt_spend > nxt_spend;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH cte as(\n    SELECT *, DENSE_RANK() OVER(PARTITION BY user_id ORDER BY transaction_date) as order_rnk\n    FROM transactions\n),\ncte2 as(\n    SELECT *,DENSE_RANK() OVER(PARTITION BY user_id ORDER BY spend) as spend_rnk\n    FROM cte\n    WHERE order_rnk <= 3\n)\nSELECT user_id, spend as third_transaction_spend, transaction_date as third_transaction_date\nFROM cte2\nWHERE order_rnk = 3 and spend_rnk = 3;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m2",
+    "code": "df = df.sort_values(by=['user_id', 'transaction_date'])\ndf['order_rnk'] = df.groupby('user_id')['transaction_date'].rank(method='dense')\ndf['spend_lag1'] = df.groupby('user_id')['spend'].shift(1)\ndf['spend_lag2'] = df.groupby('user_id')['spend'].shift(2)\n\ndf_result = df[\n    (df['order_rnk'] == 3) &\n    (df['spend'] > df['spend_lag1']) &\n    (df['spend'] > df['spend_lag2'])\n][['user_id', 'spend', 'transaction_date']]\n\ndf_result = df_result.rename(columns={\n    'spend': 'third_transaction_spend',\n    'transaction_date': 'third_transaction_date'\n}).sort_values(by='user_id').reset_index(drop=True)\n\nprint(df_result)"
+   },
+   {
+    "label": "m3",
+    "code": "df = (\n    df\n    .sort_values(['user_id','transaction_date'])\n    .assign(\n        prev_spend = lambda d : d.groupby('user_id')['spend'].shift(1),\n        prev_to_prev_spend = lambda d : d.groupby('user_id')['spend'].shift(2),\n        transaction_rank = lambda d : d.groupby('user_id')['transaction_date'].cumcount() +1 \n    )\n    .query(\"transaction_rank == 3 and spend > prev_spend and spend > prev_to_prev_spend\")\n    [['user_id','spend','transaction_date']]\n    .rename(columns= {'spend':'third_transaction_spend','transaction_date':'third_transaction_date'})\n    .sort_values('user_id')\n)\n\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\n    SELECT *, LEAD(spend,1) OVER(PARTITION BY user_id ORDER BY transaction_date) as nxt_spend,\n            LEAD(spend,2) OVER(PARTITION BY user_id ORDER BY transaction_date) as nxt_nxt_spend,\n            LEAD(transaction_date,2) OVER(PARTITION BY user_id ORDER BY transaction_date) as nxt_nxt_dt,\n            ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY transaction_date) as rnk\n    FROM transactions\n)\nSELECT user_id, nxt_nxt_spend as third_transaction_spend,nxt_nxt_dt as third_transaction_date\nFROM cte\nWHERE rnk = 1 and nxt_nxt_spend > spend and nxt_nxt_spend > nxt_spend",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      65.56,
+      "2023-11-18 13:49:42"
+     ],
+     [
+      1,
+      96,
+      "2023-11-30 02:47:26"
+     ],
+     [
+      1,
+      7.44,
+      "2023-11-02 12:15:23"
+     ],
+     [
+      1,
+      49.78,
+      "2023-11-12 00:13:46"
+     ],
+     [
+      2,
+      40.89,
+      "2023-11-21 04:39:15"
+     ],
+     [
+      2,
+      100.44,
+      "2023-11-20 07:39:34"
+     ],
+     [
+      3,
+      37.33,
+      "2023-11-03 06:22:02"
+     ],
+     [
+      3,
+      13.89,
+      "2023-11-11 16:00:14"
+     ],
+     [
+      3,
+      7,
+      "2023-11-29 22:32:36"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "third_transaction_spend",
+     "third_transaction_date"
+    ],
+    "rows": [
+     [
+      1,
+      65.56,
+      "2023-11-18 13:49:42"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "third equal to an earlier spend excluded",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      50,
+      "2023-11-01 10:00:00"
+     ],
+     [
+      1,
+      10,
+      "2023-11-02 10:00:00"
+     ],
+     [
+      1,
+      50,
+      "2023-11-03 10:00:00"
+     ],
+     [
+      2,
+      10,
+      "2023-11-01 10:00:00"
+     ],
+     [
+      2,
+      50,
+      "2023-11-02 10:00:00"
+     ],
+     [
+      2,
+      50,
+      "2023-11-03 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "third_transaction_spend",
+     "third_transaction_date"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "only the third transaction matters",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      1,
+      "2023-11-01 10:00:00"
+     ],
+     [
+      1,
+      2,
+      "2023-11-02 10:00:00"
+     ],
+     [
+      1,
+      1.5,
+      "2023-11-03 10:00:00"
+     ],
+     [
+      1,
+      100,
+      "2023-11-04 10:00:00"
+     ],
+     [
+      2,
+      30,
+      "2023-11-01 10:00:00"
+     ],
+     [
+      2,
+      20,
+      "2023-11-02 10:00:00"
+     ],
+     [
+      2,
+      30.01,
+      "2023-11-03 10:00:00"
+     ],
+     [
+      2,
+      1,
+      "2023-11-04 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "third_transaction_spend",
+     "third_transaction_date"
+    ],
+    "rows": [
+     [
+      2,
+      30.01,
+      "2023-11-03 10:00:00"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rows unsorted and several users ordered",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      9,
+      30,
+      "2023-11-03 10:00:00"
+     ],
+     [
+      9,
+      10,
+      "2023-11-01 10:00:00"
+     ],
+     [
+      9,
+      20,
+      "2023-11-02 10:00:00"
+     ],
+     [
+      3,
+      5,
+      "2023-11-07 10:00:00"
+     ],
+     [
+      3,
+      1,
+      "2023-11-05 10:00:00"
+     ],
+     [
+      3,
+      2,
+      "2023-11-06 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "third_transaction_spend",
+     "third_transaction_date"
+    ],
+    "rows": [
+     [
+      3,
+      5,
+      "2023-11-07 10:00:00"
+     ],
+     [
+      9,
+      30,
+      "2023-11-03 10:00:00"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "fewer than three transactions",
+   "kind": "edge",
+   "data": {
+    "Transactions": [
+     [
+      1,
+      1,
+      "2023-11-01 10:00:00"
+     ],
+     [
+      1,
+      2,
+      "2023-11-02 10:00:00"
+     ],
+     [
+      2,
+      5,
+      "2023-11-01 10:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "third_transaction_spend",
+     "third_transaction_date"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

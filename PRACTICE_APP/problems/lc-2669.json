@@ -1,0 +1,277 @@
+{
+ "id": "lc-2669",
+ "number": 2669,
+ "title": "Count Artist Occurrences On Spotify Ranking List",
+ "topic": "GROUPBY",
+ "difficulty": "Easy",
+ "statement_md": "Table: Spotify\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| id          | int     |\n| track_name  | varchar |\n| artist      | varchar |\n+-------------+---------+\n```\nid is the primary Key for this table.\nEach row contains an id, track_name, and artist.\n\nWrite an SQL query to find how many times each artist appeared on the spotify\n ranking list.\nReturn the result table having the artist's name along with the corresponding\nnumber of\n occurrences ordered by occurrence count in descending order. If the\noccurrences are equal,\n then it’s ordered by the artist’s name in ascending order.\nThe query result format is in the following example​​​​​​.\n\nExample 1:\nInput:\nSpotify table:\n```\n+---------+--------------------+------------+\n| id      | track_name         | artist     |\n+---------+--------------------+------------+\n| 303651  | Heart Wont Forget | Sia        |\n| 1046089 | Shape of you       | Ed Sheeran |\n| 33445   | Im the one        | DJ Khalid  |\n| 811266  | Young Dumb & Broke | DJ Khalid  |\n| 505727  | Happier            | Ed Sheeran |\n+---------+--------------------+------------+\n```\nOutput:\n```\n+------------+-------------+\n| artist     | occurrences |\n+------------+-------------+\n| DJ Khalid  | 2           |\n| Ed Sheeran | 2           |\n| Sia        | 1           |\n+------------+-------------+\n```\nExplanation: The count of occurrences is listed in descending order under\nthe column name \"occurrences\".\n If the number of occurrences is the same, the artist's names are sorted\nin ascending order.",
+ "source_files": {
+  "sql": "GROUPBY/SQL/EASY/Leetcode_24_Jan_2024_2669.sql",
+  "pandas": "GROUPBY/PANDAS/EASY/Leetcode_14_April_2026_2669.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Spotify",
+   "py_name": "spotify",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INT"
+    },
+    {
+     "name": "track_name",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "artist",
+     "type": "VARCHAR(100)"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: spotify\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n      artist,\n      COUNT(id) AS occurrences\nFROM Spotify\nGROUP BY artist\nORDER BY occurrences DESC,\n         artist;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    spotify.groupby('artist')['id']\n    .count()\n    .reset_index(name = 'occurrences')\n    .sort_values(by = ['occurrences','artist'], ascending= [False, True])\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n      artist,\n      COUNT(id) AS occurrences\nFROM Spotify\nGROUP BY artist\nORDER BY occurrences DESC,\n         artist",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Spotify": [
+     [
+      303651,
+      "Heart Wont Forget",
+      "Ed Sheeran"
+     ],
+     [
+      1046089,
+      "Shape of you",
+      "Sia"
+     ],
+     [
+      33445,
+      "Im the one",
+      "DJ Khalid"
+     ],
+     [
+      811266,
+      "Young Dumb & Broke",
+      "DJ Khalid"
+     ],
+     [
+      505727,
+      "Happier",
+      "Ed Sheeran"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "artist",
+     "occurrences"
+    ],
+    "rows": [
+     [
+      "DJ Khalid",
+      2
+     ],
+     [
+      "Ed Sheeran",
+      2
+     ],
+     [
+      "Sia",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all artists tie sorted by name",
+   "kind": "edge",
+   "data": {
+    "Spotify": [
+     [
+      1,
+      "t0",
+      "Zed"
+     ],
+     [
+      2,
+      "t1",
+      "Mia"
+     ],
+     [
+      3,
+      "t2",
+      "Abe"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "artist",
+     "occurrences"
+    ],
+    "rows": [
+     [
+      "Abe",
+      1
+     ],
+     [
+      "Mia",
+      1
+     ],
+     [
+      "Zed",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "higher count comes before alphabetical order",
+   "kind": "edge",
+   "data": {
+    "Spotify": [
+     [
+      1,
+      "t0",
+      "Abe"
+     ],
+     [
+      2,
+      "t1",
+      "Zed"
+     ],
+     [
+      3,
+      "t2",
+      "Zed"
+     ],
+     [
+      4,
+      "t3",
+      "Zed"
+     ],
+     [
+      5,
+      "t4",
+      "Mia"
+     ],
+     [
+      6,
+      "t5",
+      "Mia"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "artist",
+     "occurrences"
+    ],
+    "rows": [
+     [
+      "Zed",
+      3
+     ],
+     [
+      "Mia",
+      2
+     ],
+     [
+      "Abe",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same track name twice by one artist counts twice",
+   "kind": "edge",
+   "data": {
+    "Spotify": [
+     [
+      1,
+      "x",
+      "A"
+     ],
+     [
+      2,
+      "x",
+      "A"
+     ],
+     [
+      3,
+      "x",
+      "B"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "artist",
+     "occurrences"
+    ],
+    "rows": [
+     [
+      "A",
+      2
+     ],
+     [
+      "B",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single row",
+   "kind": "edge",
+   "data": {
+    "Spotify": [
+     [
+      1,
+      "t0",
+      "Solo"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "artist",
+     "occurrences"
+    ],
+    "rows": [
+     [
+      "Solo",
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Spotify: 5 rows in the file, 5 in the statement; only in statement [[303651.0, 'Heart Wont Forget', 'Sia'], [1046089.0, 'Shape of you', 'Ed Sheeran']], only in file [[303651.0, 'Heart Wont Forget', 'Ed Sheeran'], [1046089.0, 'Shape of you', 'Sia']]"
+ ]
+}

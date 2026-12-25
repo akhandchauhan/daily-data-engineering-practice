@@ -1,0 +1,408 @@
+{
+ "id": "lc-1127",
+ "number": 1127,
+ "title": "User Purchase Platform",
+ "topic": "CASE WHEN",
+ "difficulty": "Hard",
+ "statement_md": "Table: Spending\n\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| user_id     | int     |\n| spend_date  | date    |\n| platform    | enum    |\n| amount      | int     |\n+-------------+---------+\n```\nThe table logs the spendings history of users that make purchases from an online shopping\n website which has a desktop and a mobile application.\n(user_id, spend_date, platform) is the primary key of this table.\nThe platform column is an ENUM type of ('desktop', 'mobile').\n\nWrite an SQL query to find the total number of users and the total amount spent using\nmobile only, desktop only and both mobile and desktop together for each date.\n\nThe query result format is in the following example:\n\nSpending table:\n```\n+---------+------------+----------+--------+\n| user_id | spend_date | platform | amount |\n+---------+------------+----------+--------+\n| 1       | 2019-07-01 | mobile   | 100    |\n| 1       | 2019-07-01 | desktop  | 100    |\n| 2       | 2019-07-01 | mobile   | 100    |\n| 2       | 2019-07-02 | mobile   | 100    |\n| 3       | 2019-07-01 | desktop  | 100    |\n| 3       | 2019-07-02 | desktop  | 100    |\n+---------+------------+----------+--------+\n```\n\nResult table:\n```\n+------------+----------+--------------+-------------+\n| spend_date | platform | total_amount | total_users |\n+------------+----------+--------------+-------------+\n| 2019-07-01 | desktop  | 100          | 1           |\n| 2019-07-01 | mobile   | 100          | 1           |\n| 2019-07-01 | both     | 200          | 1           |\n| 2019-07-02 | desktop  | 100          | 1           |\n| 2019-07-02 | mobile   | 100          | 1           |\n| 2019-07-02 | both     | 0            | 0           |\n+------------+----------+--------------+-------------+\n```\nOn 2019-07-01, user 1 purchased using both desktop and mobile, user 2 purchased using\nmobile only and user 3 purchased using desktop only.\nOn 2019-07-02, user 2 purchased using mobile only, user 3 purchased using desktop only\n and no one purchased using both platforms.",
+ "source_files": {
+  "sql": "CASE WHEN/SQL/HARD/Leetcode_1_May_2026_1127.sql",
+  "pandas": "CASE WHEN/PANDAS/HARD/Leetcode_1_May_2026_1127.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Spending",
+   "py_name": "spending",
+   "primary_key": [
+    "user_id",
+    "spend_date",
+    "platform"
+   ],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "spend_date",
+     "type": "DATE"
+    },
+    {
+     "name": "platform",
+     "type": "ENUM('desktop','mobile')"
+    },
+    {
+     "name": "amount",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: spending\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH  date_create_cte AS (\n    -- SELECT  - Wrong approach\n    --     MIN(spend_date) AS start_date,\n    --     MAX(spend_date) AS end_date\n    -- FROM Spending\n    -- UNION ALL\n    -- SELECT \n    --     DATE_ADD(start_date,INTERVAL 1 DAY) AS start_date,\n    --     end_date\n    -- FROM date_create_cte\n    -- WHERE start_date < end_date\n    SELECT DISTINCT spend_date AS start_date\n    FROM Spending\n),\nall_platform AS (\n    SELECT 'both' AS platform\n    UNION \n    SELECT 'mobile'\n    UNION\n    SELECT 'desktop'\n),\nuser_platform_info AS (\n    SELECT\n            user_id,\n            spend_date,\n            SUM(CASE WHEN platform = 'mobile' THEN 1 ELSE 0 END) AS mobile_platform_count,\n            SUM(CASE WHEN platform = 'desktop' THEN 1 ELSE 0 END) AS desktop_platform_count,\n            SUM(CASE WHEN platform = 'mobile' THEN amount ELSE 0 END) AS mobile_amount,\n            SUM(CASE WHEN platform = 'desktop' THEN amount ELSE 0 END) AS desktop_amount\n    FROM Spending\n    GROUP BY user_id,\n            spend_date\n),\nagg_platform_info AS (\n    SELECT \n        spend_date,\n        CASE \n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 1 THEN 'both'\n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 0 THEN 'mobile'\n            WHEN mobile_platform_count = 0 AND desktop_platform_count = 1 THEN 'desktop'\n        END AS platform,\n        SUM(\n            CASE \n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 1 THEN mobile_amount + desktop_amount\n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 0 THEN mobile_amount\n            WHEN mobile_platform_count = 0 AND desktop_platform_count = 1 THEN desktop_amount\n        END\n        ) AS total_amount,\n        SUM(\n            CASE \n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 1 THEN 1 \n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 0 THEN 1\n            WHEN mobile_platform_count = 0 AND desktop_platform_count = 1 THEN 1\n            ELSE 0\n        END\n        ) AS total_users\n    FROM user_platform_info\n    GROUP BY spend_date,\n            platform\n)\nSELECT \n        dcc.start_date AS spend_date,\n        ap.platform,\n        COALESCE(api.total_amount, 0) AS total_amount,\n        COALESCE(api.total_users, 0 ) AS total_users\nFROM date_create_cte  dcc\nCROSS JOIN all_platform ap \nLEFT JOIN agg_platform_info api\nON dcc.start_date = api.spend_date\nAND ap.platform = api.platform\nORDER BY dcc.start_date\n;"
+   },
+   {
+    "label": "m2",
+    "code": "-- m2 = BEST SOLUTION\nWITH user_day AS (\n    SELECT \n        user_id,\n        spend_date,\n        SUM(CASE WHEN platform = 'mobile' THEN amount ELSE 0 END) AS mobile_amt,\n        SUM(CASE WHEN platform = 'desktop' THEN amount ELSE 0 END) AS desktop_amt\n    FROM Spending\n    GROUP BY user_id, spend_date\n)\nSELECT \n    spend_date,\n    'mobile' AS platform,\n    SUM(CASE WHEN mobile_amt > 0 AND desktop_amt = 0 THEN mobile_amt ELSE 0 END) AS total_amount,\n    SUM(CASE WHEN mobile_amt > 0 AND desktop_amt = 0 THEN 1 ELSE 0 END) AS total_users\nFROM user_day\nGROUP BY spend_date\n\nUNION ALL\nSELECT \n    spend_date,\n    'desktop',\n    SUM(CASE WHEN desktop_amt > 0 AND mobile_amt = 0 THEN desktop_amt ELSE 0 END),\n    SUM(CASE WHEN desktop_amt > 0 AND mobile_amt = 0 THEN 1 ELSE 0 END)\nFROM user_day\nGROUP BY spend_date\n\nUNION ALL\nSELECT \n    spend_date,\n    'both',\n    SUM(CASE WHEN mobile_amt > 0 AND desktop_amt > 0 THEN mobile_amt + desktop_amt ELSE 0 END),\n    SUM(CASE WHEN mobile_amt > 0 AND desktop_amt > 0 THEN 1 ELSE 0 END)\nFROM user_day\nGROUP BY spend_date;"
+   },
+   {
+    "label": "m3",
+    "code": "WITH combo_info AS (\n    SELECT *\n    FROM (\n        SELECT DISTINCT spend_date\n        FROM spending\n    ) AS a\n    CROSS JOIN (\n        SELECT DISTINCT platform \n        FROM spending\n        UNION ALL\n        SELECT 'both' COLLATE utf8mb4_unicode_ci\n    ) AS b\n),\nplatform_info AS (\n    SELECT\n        user_id,\n        spend_date,\n        COUNT(DISTINCT platform) AS unique_platform_count\n    FROM Spending\n    GROUP BY \n        user_id,\n        spend_date\n),\nfinal_spend_info AS (\n    SELECT \n            s.user_id,\n            s.spend_date,\n            MAX(CASE \n                WHEN unique_platform_count = 2 THEN 'both'\n                WHEN s.platform = 'mobile' THEN 'mobile'\n                WHEN s.platform = 'desktop' THEN 'desktop'\n            END) AS platform,\n            SUM(s.amount) AS amount   \n    FROM Spending s\n    JOIN platform_info pi \n    ON s.user_id = pi.user_id\n    AND s.spend_date = pi.spend_date\n    GROUP BY \n            s.user_id,\n            s.spend_date\n)\nSELECT \n    ci.spend_date,\n    ci.platform,\n    IFNULL(SUM(fsi.amount), 0) AS total_amount,\n    COUNT(fsi.user_id) AS total_users\nFROM combo_info ci \nLEFT JOIN final_spend_info fsi \nON ci.spend_date = fsi.spend_date\nAND ci.platform = fsi.platform\nGROUP BY \n        ci.spend_date,\n        ci.platform\nORDER BY \n        ci.spend_date,\n        ci.platform ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = spending.copy()\n\nagg_df = (\n    df.groupby(['spend_date','platform'], as_index = False)['amount']\n    .sum()\n)\n\nprint(agg_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH  date_create_cte AS (\n    SELECT DISTINCT spend_date AS start_date\n    FROM Spending\n),\nall_platform AS (\n    SELECT 'both' AS platform\n    UNION\n    SELECT 'mobile'\n    UNION\n    SELECT 'desktop'\n),\nuser_platform_info AS (\n    SELECT\n            user_id,\n            spend_date,\n            SUM(CASE WHEN platform = 'mobile' THEN 1 ELSE 0 END) AS mobile_platform_count,\n            SUM(CASE WHEN platform = 'desktop' THEN 1 ELSE 0 END) AS desktop_platform_count,\n            SUM(CASE WHEN platform = 'mobile' THEN amount ELSE 0 END) AS mobile_amount,\n            SUM(CASE WHEN platform = 'desktop' THEN amount ELSE 0 END) AS desktop_amount\n    FROM Spending\n    GROUP BY user_id,\n            spend_date\n),\nagg_platform_info AS (\n    SELECT\n        spend_date,\n        CASE\n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 1 THEN 'both'\n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 0 THEN 'mobile'\n            WHEN mobile_platform_count = 0 AND desktop_platform_count = 1 THEN 'desktop'\n        END AS platform,\n        SUM(\n            CASE\n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 1 THEN mobile_amount + desktop_amount\n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 0 THEN mobile_amount\n            WHEN mobile_platform_count = 0 AND desktop_platform_count = 1 THEN desktop_amount\n        END\n        ) AS total_amount,\n        SUM(\n            CASE\n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 1 THEN 1\n            WHEN mobile_platform_count = 1 AND desktop_platform_count = 0 THEN 1\n            WHEN mobile_platform_count = 0 AND desktop_platform_count = 1 THEN 1\n            ELSE 0\n        END\n        ) AS total_users\n    FROM user_platform_info\n    GROUP BY spend_date,\n            platform\n)\nSELECT\n        dcc.start_date AS spend_date,\n        ap.platform,\n        COALESCE(api.total_amount, 0) AS total_amount,\n        COALESCE(api.total_users, 0 ) AS total_users\nFROM date_create_cte  dcc\nCROSS JOIN all_platform ap\nLEFT JOIN agg_platform_info api\nON dcc.start_date = api.spend_date\nAND ap.platform = api.platform\nORDER BY dcc.start_date",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Spending": [
+     [
+      1,
+      "2019-07-01",
+      "mobile",
+      100
+     ],
+     [
+      1,
+      "2019-07-01",
+      "desktop",
+      100
+     ],
+     [
+      2,
+      "2019-07-01",
+      "mobile",
+      100
+     ],
+     [
+      2,
+      "2019-07-02",
+      "mobile",
+      100
+     ],
+     [
+      3,
+      "2019-07-01",
+      "desktop",
+      100
+     ],
+     [
+      3,
+      "2019-07-02",
+      "desktop",
+      100
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "spend_date",
+     "platform",
+     "total_amount",
+     "total_users"
+    ],
+    "rows": [
+     [
+      "2019-07-01",
+      "desktop",
+      100,
+      1
+     ],
+     [
+      "2019-07-01",
+      "mobile",
+      100,
+      1
+     ],
+     [
+      "2019-07-01",
+      "both",
+      200,
+      1
+     ],
+     [
+      "2019-07-02",
+      "desktop",
+      100,
+      1
+     ],
+     [
+      "2019-07-02",
+      "mobile",
+      100,
+      1
+     ],
+     [
+      "2019-07-02",
+      "both",
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single user using both on one day",
+   "kind": "edge",
+   "data": {
+    "Spending": [
+     [
+      1,
+      "2019-07-01",
+      "mobile",
+      30
+     ],
+     [
+      1,
+      "2019-07-01",
+      "desktop",
+      70
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "spend_date",
+     "platform",
+     "total_amount",
+     "total_users"
+    ],
+    "rows": [
+     [
+      "2019-07-01",
+      "both",
+      100,
+      1
+     ],
+     [
+      "2019-07-01",
+      "mobile",
+      0,
+      0
+     ],
+     [
+      "2019-07-01",
+      "desktop",
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same user switches platform across days",
+   "kind": "edge",
+   "data": {
+    "Spending": [
+     [
+      1,
+      "2019-07-01",
+      "mobile",
+      10
+     ],
+     [
+      1,
+      "2019-07-02",
+      "desktop",
+      20
+     ],
+     [
+      1,
+      "2019-07-03",
+      "mobile",
+      5
+     ],
+     [
+      1,
+      "2019-07-03",
+      "desktop",
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "spend_date",
+     "platform",
+     "total_amount",
+     "total_users"
+    ],
+    "rows": [
+     [
+      "2019-07-01",
+      "desktop",
+      0,
+      0
+     ],
+     [
+      "2019-07-01",
+      "mobile",
+      10,
+      1
+     ],
+     [
+      "2019-07-01",
+      "both",
+      0,
+      0
+     ],
+     [
+      "2019-07-02",
+      "desktop",
+      20,
+      1
+     ],
+     [
+      "2019-07-02",
+      "mobile",
+      0,
+      0
+     ],
+     [
+      "2019-07-02",
+      "both",
+      0,
+      0
+     ],
+     [
+      "2019-07-03",
+      "desktop",
+      0,
+      0
+     ],
+     [
+      "2019-07-03",
+      "mobile",
+      0,
+      0
+     ],
+     [
+      "2019-07-03",
+      "both",
+      10,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "several users per group are summed",
+   "kind": "edge",
+   "data": {
+    "Spending": [
+     [
+      1,
+      "2019-07-01",
+      "mobile",
+      10
+     ],
+     [
+      2,
+      "2019-07-01",
+      "mobile",
+      20
+     ],
+     [
+      3,
+      "2019-07-01",
+      "desktop",
+      5
+     ],
+     [
+      4,
+      "2019-07-01",
+      "desktop",
+      5
+     ],
+     [
+      5,
+      "2019-07-01",
+      "mobile",
+      1
+     ],
+     [
+      5,
+      "2019-07-01",
+      "desktop",
+      2
+     ],
+     [
+      6,
+      "2019-07-01",
+      "mobile",
+      3
+     ],
+     [
+      6,
+      "2019-07-01",
+      "desktop",
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "spend_date",
+     "platform",
+     "total_amount",
+     "total_users"
+    ],
+    "rows": [
+     [
+      "2019-07-01",
+      "desktop",
+      10,
+      2
+     ],
+     [
+      "2019-07-01",
+      "mobile",
+      30,
+      2
+     ],
+     [
+      "2019-07-01",
+      "both",
+      10,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "empty spending table",
+   "kind": "edge",
+   "data": {
+    "Spending": []
+   },
+   "expected": {
+    "columns": [
+     "spend_date",
+     "platform",
+     "total_amount",
+     "total_users"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

@@ -1,0 +1,270 @@
+{
+ "id": "lc-2686",
+ "number": 2686,
+ "title": "Immediate Food Delivery III",
+ "topic": "CASE WHEN",
+ "difficulty": "Medium",
+ "statement_md": "Table: Delivery\n```\n+-----------------------------+---------+\n| Column Name                 | Type    |\n+-----------------------------+---------+\n| delivery_id                 | int     |\n| customer_id                 | int     |\n| order_date                  | date    |\n| customer_pref_delivery_date | date    |\n+-----------------------------+---------+\n```\ndelivery_id is the primary key of this table.\nEach row contains information about food delivery to a customer that makes an order at\nsome date and specifies a preferred delivery date (on the order date or after it).\nIf the customer's preferred delivery date is the same as the order date, then the order\nis called immediate, otherwise, it is scheduled.\n\nWrite an SQL query to find the percentage of immediate orders on each unique\norder_date, rounded to 2 decimal places.\nReturn the result table ordered by order_date in ascending order.\n\nInput:\nDelivery table:\n```\n+-------------+-------------+------------+-----------------------------+\n| delivery_id | customer_id | order_date | customer_pref_delivery_date |\n+-------------+-------------+------------+-----------------------------+\n| 1           | 1           | 2019-08-01 | 2019-08-02                  |\n| 2           | 2           | 2019-08-01 | 2019-08-01                  |\n| 3           | 1           | 2019-08-01 | 2019-08-01                  |\n| 4           | 3           | 2019-08-02 | 2019-08-13                  |\n| 5           | 3           | 2019-08-02 | 2019-08-02                  |\n| 6           | 2           | 2019-08-02 | 2019-08-02                  |\n| 7           | 4           | 2019-08-03 | 2019-08-03                  |\n| 8           | 1           | 2019-08-03 | 2019-08-03                  |\n| 9           | 5           | 2019-08-04 | 2019-08-08                  |\n| 10          | 2           | 2019-08-04 | 2019-08-18                  |\n+-------------+-------------+------------+-----------------------------+\n```\nOutput:\n```\n+------------+----------------------+\n| order_date | immediate_percentage |\n+------------+----------------------+\n| 2019-08-01 | 66.67                |\n| 2019-08-02 | 66.67                |\n| 2019-08-03 | 100.00               |\n| 2019-08-04 | 0.00                 |\n+------------+----------------------+\n```\n\nExplanation:\n- On 2019-08-01 there were three orders, out of those, two were immediate and one was scheduled.\nSo, immediate percentage for that date was 66.67.\n- On 2019-08-02 there were three orders, out of those, two were immediate and one was scheduled.\nSo, immediate percentage for that date was 66.67.\n- On 2019-08-03 there were two orders, both were immediate. So, the immediate percentage for that\ndate was 100.00.\n- On 2019-08-04 there were two orders, both were scheduled. So, the immediate percentage for that\ndate was 0.00.\norder_date is sorted in ascending order.",
+ "source_files": {
+  "sql": "CASE WHEN/SQL/MEDIUM/Leetcode_16_Sept_2024_2686.sql",
+  "pandas": "CASE WHEN/PANDAS/MEDIUM/Leetcode_9_May_2026_2686.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Delivery",
+   "py_name": "delivery",
+   "columns": [
+    {
+     "name": "delivery_id",
+     "type": "INT"
+    },
+    {
+     "name": "customer_id",
+     "type": "INT"
+    },
+    {
+     "name": "order_date",
+     "type": "DATE"
+    },
+    {
+     "name": "customer_pref_delivery_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: delivery\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT  order_date\n       ,round(100*SUM(IF(customer_pref_delivery_date = order_date,1,0))/COUNT(*),2) AS immediate_percentage\nFROM Delivery\nGROUP BY  order_date\nORDER BY order_date;"
+   },
+   {
+    "label": "m2",
+    "code": "-- m2 while practice\nWITH cte as(\nSELECT *,IF(DATE(order_date) = DATE(customer_pref_delivery_date),1,0) as pref\nFROM Delivery\n)\nSELECT order_date,ROUND(SUM(pref=1) *100 /COUNT(pref), 2) as immediate_percentage\nFROM cte\nGROUP BY 1\nORDER BY 1;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT order_date,\n       ROUND(COUNT(\n        CASE \n            WHEN order_date = customer_pref_delivery_date \n            THEN 1 \n        END\n        ) * 100.0/COUNT(order_date),2) as immediate_percentage\nFROM Delivery \nGROUP BY order_date\nORDER BY order_date ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "df = (\n    delivery\n    .assign(\n        immediate_delivery = lambda d: d['order_date'] == d['customer_pref_delivery_date']\n    )\n    .groupby(\"order_date\", as_index = False)\n    .agg(\n        immediate_delivery_count = ('immediate_delivery', 'sum'),\n        total_delivery_count = ('delivery_id','count')\n    )\n    .assign(\n        immediate_percentage = lambda d: (d['immediate_delivery_count']*100/d['total_delivery_count']).round(2)\n    )\n    .sort_values('order_date')\n    [['order_date','immediate_percentage']]\n)\nprint(df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT  order_date\n       ,round(100*SUM(IF(customer_pref_delivery_date = order_date,1,0))/COUNT(*),2) AS immediate_percentage\nFROM Delivery\nGROUP BY  order_date\nORDER BY order_date",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Delivery": [
+     [
+      1,
+      1,
+      "2019-08-01",
+      "2019-08-02"
+     ],
+     [
+      2,
+      2,
+      "2019-08-01",
+      "2019-08-01"
+     ],
+     [
+      3,
+      1,
+      "2019-08-01",
+      "2019-08-01"
+     ],
+     [
+      4,
+      3,
+      "2019-08-02",
+      "2019-08-13"
+     ],
+     [
+      5,
+      3,
+      "2019-08-02",
+      "2019-08-02"
+     ],
+     [
+      6,
+      2,
+      "2019-08-02",
+      "2019-08-02"
+     ],
+     [
+      7,
+      4,
+      "2019-08-03",
+      "2019-08-03"
+     ],
+     [
+      8,
+      1,
+      "2019-08-03",
+      "2019-08-03"
+     ],
+     [
+      9,
+      5,
+      "2019-08-04",
+      "2019-08-18"
+     ],
+     [
+      10,
+      2,
+      "2019-08-04",
+      "2019-08-18"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "order_date",
+     "immediate_percentage"
+    ],
+    "rows": [
+     [
+      "2019-08-01",
+      66.67
+     ],
+     [
+      "2019-08-02",
+      66.67
+     ],
+     [
+      "2019-08-03",
+      100
+     ],
+     [
+      "2019-08-04",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rounding to two decimals",
+   "kind": "edge",
+   "data": {
+    "Delivery": [
+     [
+      1,
+      1,
+      "2019-01-02",
+      "2019-01-02"
+     ],
+     [
+      2,
+      2,
+      "2019-01-02",
+      "2019-01-03"
+     ],
+     [
+      3,
+      3,
+      "2019-01-02",
+      "2019-01-03"
+     ],
+     [
+      4,
+      1,
+      "2019-01-01",
+      "2019-01-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "order_date",
+     "immediate_percentage"
+    ],
+    "rows": [
+     [
+      "2019-01-01",
+      100
+     ],
+     [
+      "2019-01-02",
+      33.33
+     ]
+    ]
+   }
+  },
+  {
+   "name": "same customer counts every order",
+   "kind": "edge",
+   "data": {
+    "Delivery": [
+     [
+      1,
+      1,
+      "2019-03-01",
+      "2019-03-05"
+     ],
+     [
+      2,
+      1,
+      "2019-03-01",
+      "2019-03-01"
+     ],
+     [
+      3,
+      1,
+      "2019-03-01",
+      "2019-03-01"
+     ],
+     [
+      4,
+      1,
+      "2019-03-01",
+      "2019-03-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "order_date",
+     "immediate_percentage"
+    ],
+    "rows": [
+     [
+      "2019-03-01",
+      75
+     ]
+    ]
+   }
+  },
+  {
+   "name": "empty table",
+   "kind": "edge",
+   "data": {
+    "Delivery": []
+   },
+   "expected": {
+    "columns": [
+     "order_date",
+     "immediate_percentage"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": [
+  "sample data differs: Delivery: 10 rows in the file, 10 in the statement; only in statement [[9.0, 5.0, '2019-08-04', '2019-08-08']], only in file [[9.0, 5.0, '2019-08-04', '2019-08-18']]",
+  "sample data differs: Delivery: notebook DataFrame delivery has other sample rows than the SQL file"
+ ]
+}

@@ -1,0 +1,307 @@
+{
+ "id": "lc-1126",
+ "number": 1126,
+ "title": "Active Businesses",
+ "topic": "WINDOW_FUNCTION/RANKING",
+ "difficulty": "Medium",
+ "statement_md": "Table: Events\n```\n+---------------+---------+\n| Column Name   | Type    |\n+---------------+---------+\n| business_id   | int     |\n| event_type    | varchar |\n| occurences    | int     |\n+---------------+---------+\n```\n(business_id, event_type) is the primary key of this table.\nEach row in the table logs the info that an event of some type occured at some business for\na number of times.\n\nWrite an  SQL query to find all active businesses.\nAn active business is a business that has more than one event type with occurences greater\nthan the average occurences of that event type among all businesses.\n\nEvents table:\n```\n+-------------+------------+------------+\n| business_id | event_type | occurences |\n+-------------+------------+------------+\n| 1           | reviews    | 7          |\n| 3           | reviews    | 3          |\n| 1           | ads        | 11         |\n| 2           | ads        | 7          |\n| 3           | ads        | 6          |\n| 1           | page views | 3          |\n| 2           | page views | 12         |\n+-------------+------------+------------+\n```\nResult table:\n```\n+-------------+\n| business_id |\n+-------------+\n| 1           |\n+-------------+\n```\nAverage for 'reviews', 'ads' and 'page views' are (7+3)/2=5, (11+7+6)/3=8, (3+12)/2=7.5 respectively.\nBusiness with id 1 has 7 'reviews' events (more than 5) and 11 'ads' events (more than 8) so it is an\nactive business.",
+ "source_files": {
+  "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_18_March_2025_1126.sql",
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_18_March_2025_1126.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Events",
+   "py_name": "df",
+   "primary_key": [
+    "business_id",
+    "event_type"
+   ],
+   "columns": [
+    {
+     "name": "business_id",
+     "type": "INT"
+    },
+    {
+     "name": "event_type",
+     "type": "VARCHAR(255)"
+    },
+    {
+     "name": "occurences",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "WITH cte as(\nSELECT *, AVG(occurences) OVER(PARTITION BY event_type) as avg_occ\nFROM Events\n)\nSELECT business_id\nFROM cte\nWHERE occurences > avg_occ\nGROUP BY business_id\nHAVING COUNT(DISTINCT event_type) > 1;"
+   },
+   {
+    "label": "m2 (marked wrong in the file)",
+    "code": "-- improve: ef.event_type_count counts all event types, not above-average ones, and there is no GROUP BY, so rows repeat (1,1,2 on sample); count e.occurences > avg rows per business with GROUP BY + HAVING COUNT(*) > 1\n-- m2 Wrong\nWITH average_occurence_info AS (\n    SELECT \n        event_type,\n        AVG(occurences) AS average_occurences\n    FROM Events \n    GROUP BY event_type\n), \n-- event_type average_occurences\n-- ads\t8\n-- page views\t7.5\n-- reviews\t5\nevents_frequency AS (\n    SELECT \n        business_id,\n        COUNT(DISTINCT event_type) AS event_type_count\n    FROM Events \n    GROUP BY business_id\n)\n-- business_id event_type_count\n-- 1\t3\n-- 2\t2\n-- 3\t2\n-- An active business is a business that has more than one event type with occurences greater \n-- than the average occurences of that event type among all businesses.\nSELECT \n        e.business_id\nFROM Events e \nJOIN average_occurence_info aoi \nON e.event_type = aoi.event_type\nJOIN events_frequency ef \nON ef.business_id = e.business_id\nAND aoi.average_occurences < e.occurences\nAND ef.event_type_count > 1;"
+   },
+   {
+    "label": "m3",
+    "code": "SELECT business_id\nFROM (\n    SELECT\n        business_id,\n        event_type,\n        occurences,\n        AVG(occurences) OVER (PARTITION BY event_type) AS avg_occ\n    FROM Events\n) t\nWHERE occurences > avg_occ\nGROUP BY business_id\nHAVING COUNT(*) > 1;"
+   },
+   {
+    "label": "m4",
+    "code": "-- m4 22 Dec, 2026\nWITH event_info AS (\n    SELECT\n        business_id,\n        event_type,\n        occurences,\n        AVG(occurences) OVER(\n            PARTITION BY event_type\n        ) AS overall_avg_event_type_occ\n    FROM \n        events \n)\nSELECT\n    business_id\nFROM \n    event_info\nGROUP BY \n    business_id\nHAVING\n    SUM(\n            CASE \n                WHEN occurences > overall_avg_event_type_occ \n                THEN 1 ELSE 0 \n            END\n     )>1 ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "events_df = df.copy()\nevents_df['avg_occ'] = events_df.groupby('event_type')['occurences'].transform('mean')\nevents_df = events_df[events_df['occurences'] > events_df['avg_occ']]\nevents_df = events_df.groupby('business_id')['event_type'].agg(count='count').reset_index()\nevents_df =  events_df.query('count > 1')[['business_id']]\nprint(events_df)"
+   },
+   {
+    "label": "m2",
+    "code": "event_average_df = (\n                    df.groupby('event_type')['occurences']\n                    .mean()\n                    .reset_index(name = 'average_event_occurence')\n\n)\nfinal = ( df.merge(event_average_df, on = 'event_type')\n            .query(\"occurences > average_event_occurence\")\n            .groupby('business_id')['event_type']\n            .count()\n            .reset_index(name = 'df_size')\n            .query(\"df_size > 1\")\n            [['business_id']]\n)\nprint(final)"
+   },
+   {
+    "label": "m3",
+    "code": "# improve: df[...] = ... adds avg column to the input frame in place; use df.assign or a copy\ndf['average_event_occurence'] = df.groupby('event_type')['occurences'].transform('mean')\n\nfinal = (   df\n            .query(\"occurences > average_event_occurence\")\n            .groupby('business_id')['event_type']\n            .count()\n            .reset_index(name = 'df_size')\n            .query(\"df_size > 1\")\n            [['business_id']]\n)\n\nprint(final)"
+   },
+   {
+    "label": "m4",
+    "code": "# m4 22 Dec, 2026\nevent_df = (\n    df.assign(\n        avg_occ=lambda d:d.groupby('event_type')['occurences'].transform('mean')\n    )\n    .loc[lambda d:d['occurences']>d['avg_occ']]\n    .groupby('business_id', as_index=False)['event_type']\n    .count()\n    .loc[lambda d:d['event_type']>1]\n    [['business_id']]\n)\nprint(event_df)"
+   }
+  ]
+ },
+ "reference_sql": "WITH cte as(\nSELECT *, AVG(occurences) OVER(PARTITION BY event_type) as avg_occ\nFROM Events\n)\nSELECT business_id\nFROM cte\nWHERE occurences > avg_occ\nGROUP BY business_id\nHAVING COUNT(DISTINCT event_type) > 1",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Events": [
+     [
+      1,
+      "reviews",
+      7
+     ],
+     [
+      3,
+      "reviews",
+      3
+     ],
+     [
+      1,
+      "ads",
+      11
+     ],
+     [
+      2,
+      "ads",
+      7
+     ],
+     [
+      3,
+      "ads",
+      6
+     ],
+     [
+      1,
+      "page views",
+      3
+     ],
+     [
+      2,
+      "page views",
+      12
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "business_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "occurrences equal to average do not count",
+   "kind": "edge",
+   "data": {
+    "Events": [
+     [
+      1,
+      "ads",
+      5
+     ],
+     [
+      2,
+      "ads",
+      5
+     ],
+     [
+      1,
+      "reviews",
+      9
+     ],
+     [
+      2,
+      "reviews",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "business_id"
+    ],
+    "rows": []
+   }
+  },
+  {
+   "name": "exactly two event types above average is active",
+   "kind": "edge",
+   "data": {
+    "Events": [
+     [
+      1,
+      "ads",
+      10
+     ],
+     [
+      2,
+      "ads",
+      2
+     ],
+     [
+      1,
+      "reviews",
+      10
+     ],
+     [
+      2,
+      "reviews",
+      2
+     ],
+     [
+      1,
+      "views",
+      1
+     ],
+     [
+      2,
+      "views",
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "business_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "average is per event type not global",
+   "kind": "edge",
+   "data": {
+    "Events": [
+     [
+      1,
+      "a",
+      3
+     ],
+     [
+      2,
+      "a",
+      1
+     ],
+     [
+      1,
+      "b",
+      3
+     ],
+     [
+      2,
+      "b",
+      1
+     ],
+     [
+      1,
+      "c",
+      100
+     ],
+     [
+      2,
+      "c",
+      1000
+     ],
+     [
+      3,
+      "c",
+      1000
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "business_id"
+    ],
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no active business",
+   "kind": "edge",
+   "data": {
+    "Events": [
+     [
+      1,
+      "ads",
+      10
+     ],
+     [
+      2,
+      "ads",
+      2
+     ],
+     [
+      2,
+      "reviews",
+      10
+     ],
+     [
+      1,
+      "reviews",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "business_id"
+    ],
+    "rows": []
+   }
+  }
+ ],
+ "needs_review": []
+}

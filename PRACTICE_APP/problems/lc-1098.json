@@ -1,0 +1,321 @@
+{
+ "id": "lc-1098",
+ "number": 1098,
+ "title": "Unpopular Books",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Medium",
+ "statement_md": "Table: Books\n```\n+----------------+---------+\n| Column Name    | Type    |\n+----------------+---------+\n| book_id        | int     |\n| name           | varchar |\n| available_from | date    |\n+----------------+---------+\n```\nbook_id is the primary key of this table.\n\nTable: Orders\n```\n+----------------+---------+\n| Column Name    | Type    |\n+----------------+---------+\n| order_id       | int     |\n| book_id        | int     |\n| quantity       | int     |\n| dispatch_date  | date    |\n+----------------+---------+\n```\norder_id is the primary key of this table.\nbook_id is a foreign key to the Books table.\n\nWrite an SQL query that reports the books that have sold less than 10\ncopies in the last year,\nexcluding books that have been available for less than 1 month from today.\nAssume today is 2019-06-23.\n\nBooks table:\n```\n+---------+--------------------+----------------+\n| book_id | name               | available_from |\n+---------+--------------------+----------------+\n| 1       | Kalila And Demna   | 2010-01-01     |\n| 2       | 28 Letters         | 2012-05-12     |\n| 3       | The Hobbit         | 2019-06-10     |\n| 4       | 13 Reasons Why     | 2019-06-01     |\n| 5       | The Hunger Games   | 2008-09-21     |\n+---------+--------------------+----------------+\n```\nOrders table:\n```\n+----------+---------+----------+---------------+\n| order_id | book_id | quantity | dispatch_date |\n+----------+---------+----------+---------------+\n| 1        | 1       | 2        | 2018-07-26    |\n| 2        | 1       | 1        | 2018-11-05    |\n| 3        | 3       | 8        | 2019-06-11    |\n| 4        | 4       | 6        | 2019-06-05    |\n| 5        | 4       | 5        | 2019-06-20    |\n| 6        | 5       | 9        | 2009-02-02    |\n| 7        | 5       | 8        | 2010-04-13    |\n+----------+---------+----------+---------------+\n```\nResult table:\n```\n+-----------+--------------------+\n| book_id   | name               |\n+-----------+--------------------+\n| 1         | Kalila And Demna   |\n| 2         | 28 Letters         |\n| 5         | The Hunger Games   |\n+-----------+--------------------+\n```",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/MEDIUM/Leetcode_22_Oct_2024_1098.sql",
+  "pandas": "JOIN/LEFT/PANDAS/MEDIUM/Leetcode_27_May_2026_1098.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Books",
+   "py_name": "books",
+   "columns": [
+    {
+     "name": "book_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "name": "available_from",
+     "type": "DATE"
+    }
+   ]
+  },
+  {
+   "sql_name": "Orders",
+   "py_name": "orders",
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "INT"
+    },
+    {
+     "name": "book_id",
+     "type": "INT"
+    },
+    {
+     "name": "quantity",
+     "type": "INT"
+    },
+    {
+     "name": "dispatch_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: books, orders\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT book_id, name\nFROM Books\nLEFT JOIN Orders\nUSING (book_id)\nWHERE available_from < '2019-05-23'\nGROUP BY 1, 2\nHAVING SUM(IF(dispatch_date >= '2018-06-23', quantity, 0)) < 10;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT \n    b.book_id,\n    b.name\nFROM Books b \nLEFT JOIN Orders o \nON b.book_id = o.book_id\nAND o.dispatch_date BETWEEN DATE_SUB('2019-06-23', INTERVAL 1 YEAR)\n                        AND '2019-06-23'\nWHERE DATEDIFF('2019-06-23',b.available_from) > 30\nGROUP BY \n        b.book_id,\n        b.name\nHAVING COALESCE(SUM(o.quantity), 0) < 10;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "# taken from other cells of the notebook\nend_date = pd.to_datetime('2019-06-23')\n\nstart_date = end_date - pd.DateOffset(years=1)\n\norders_df = (\n    orders[orders['dispatch_date'].between(start_date, end_date)]\n    .groupby('book_id', as_index = False)['quantity'].sum()\n    [['book_id','quantity']]\n)\n\nbook_available_end = pd.to_datetime('2019-06-23')\nbook_available_start = book_available_end - pd.DateOffset(months=1)\n\nbooks_df = books[~books['available_from'].between(book_available_start,book_available_end)][['book_id','name']]\n\nmerged_df = (\n    books_df.merge(orders_df, how ='left', on ='book_id')\n    .loc[lambda d: (d['quantity'].isna()) | (d['quantity'] < 10)]\n    [['book_id','name']]\n)\n\nprint(merged_df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT b.book_id, b.name\nFROM Books b\nLEFT JOIN Orders o\n  ON o.book_id = b.book_id\n AND o.dispatch_date BETWEEN '2018-06-23' AND '2019-06-23'\nWHERE b.available_from <= '2019-05-23'\nGROUP BY b.book_id, b.name\nHAVING COALESCE(SUM(o.quantity), 0) < 10",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Books": [
+     [
+      1,
+      "Kalila And Demna",
+      "2010-01-01"
+     ],
+     [
+      2,
+      "28 Letters",
+      "2012-05-12"
+     ],
+     [
+      3,
+      "The Hobbit",
+      "2019-06-10"
+     ],
+     [
+      4,
+      "13 Reasons Why",
+      "2019-06-01"
+     ],
+     [
+      5,
+      "The Hunger Games",
+      "2008-09-21"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      1,
+      2,
+      "2018-07-26"
+     ],
+     [
+      2,
+      1,
+      1,
+      "2018-11-05"
+     ],
+     [
+      3,
+      3,
+      8,
+      "2019-06-11"
+     ],
+     [
+      4,
+      4,
+      6,
+      "2019-06-05"
+     ],
+     [
+      5,
+      4,
+      5,
+      "2019-06-20"
+     ],
+     [
+      6,
+      5,
+      9,
+      "2009-02-02"
+     ],
+     [
+      7,
+      5,
+      8,
+      "2010-04-13"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "book_id",
+     "name"
+    ],
+    "rows": [
+     [
+      1,
+      "Kalila And Demna"
+     ],
+     [
+      2,
+      "28 Letters"
+     ],
+     [
+      5,
+      "The Hunger Games"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no orders at all",
+   "kind": "edge",
+   "data": {
+    "Books": [
+     [
+      1,
+      "A",
+      "2018-01-01"
+     ],
+     [
+      2,
+      "B",
+      "2019-06-01"
+     ]
+    ],
+    "Orders": []
+   },
+   "expected": {
+    "columns": [
+     "book_id",
+     "name"
+    ],
+    "rows": [
+     [
+      1,
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "exactly ten copies and one month boundary",
+   "kind": "edge",
+   "data": {
+    "Books": [
+     [
+      1,
+      "Ten",
+      "2010-01-01"
+     ],
+     [
+      2,
+      "Nine",
+      "2010-01-01"
+     ],
+     [
+      3,
+      "OnBoundary",
+      "2019-05-23"
+     ],
+     [
+      4,
+      "TooNew",
+      "2019-05-24"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      1,
+      4,
+      "2019-01-01"
+     ],
+     [
+      2,
+      1,
+      6,
+      "2019-02-01"
+     ],
+     [
+      3,
+      2,
+      9,
+      "2019-03-01"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "book_id",
+     "name"
+    ],
+    "rows": [
+     [
+      2,
+      "Nine"
+     ],
+     [
+      3,
+      "OnBoundary"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "last year date boundaries",
+   "kind": "edge",
+   "data": {
+    "Books": [
+     [
+      1,
+      "Inside",
+      "2010-01-01"
+     ],
+     [
+      2,
+      "Outside",
+      "2010-01-01"
+     ]
+    ],
+    "Orders": [
+     [
+      1,
+      1,
+      10,
+      "2018-06-23"
+     ],
+     [
+      2,
+      2,
+      10,
+      "2018-06-22"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "book_id",
+     "name"
+    ],
+    "rows": [
+     [
+      2,
+      "Outside"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the file's methods do not bound the last year or the one-month limit exactly"
+ ]
+}

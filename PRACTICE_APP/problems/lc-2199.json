@@ -1,0 +1,322 @@
+{
+ "id": "lc-2199",
+ "number": 2199,
+ "title": "Finding the Topic of Each Post",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Hard",
+ "statement_md": "Table: Keywords\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| topic_id    | int     |\n| word        | varchar |\n+-------------+---------+\n```\n(topic_id, word) is the primary key (combination of columns with unique values) for this table.\nEach row of this table contains the id of a topic and a word that is used to express this topic.\nThere may be more than one word to express the same topic and one word may be used to\nexpress multiple topics.\n\nTable: Posts\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| post_id     | int     |\n| content     | varchar |\n+-------------+---------+\n```\npost_id is the primary key (column with unique values) for this table.\nContent will consist only of English letters and spaces.\n\nWrite a solution to find the topics of each post:\nIf the post does not have keywords from any topic, its topic should be \"Ambiguous!\".\nIf the post has at least one keyword of any topic, its topic should be a string of the IDs\nof its topics sorted in ascending order and separated by commas ','.\nReturn the result table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nKeywords table:\n```\n+----------+----------+\n| topic_id | word     |\n+----------+----------+\n| 1        | handball |\n| 1        | football |\n| 3        | WAR      |\n| 2        | Vaccine  |\n+----------+----------+\n```\nPosts table:\n```\n+---------+------------------------------------------------------------------------+\n| post_id | content                                                                |\n+---------+------------------------------------------------------------------------+\n| 1       | We call it soccer They call it football hahaha                         |\n| 2       | Americans prefer basketball while Europeans love handball and football |\n| 3       | stop the war and play handball                                         |\n| 4       | warning I planted some flowers this morning and then got vaccinated    |\n+---------+------------------------------------------------------------------------+\n```\nOutput:\n```\n+---------+------------+\n| post_id | topic      |\n+---------+------------+\n| 1       | 1          |\n| 2       | 1          |\n| 3       | 1,3        |\n| 4       | Ambiguous! |\n+---------+------------+\n```\nExplanation:\n1: \"football\" expresses topic 1.\n2: \"handball\" and \"football\" both express topic 1.\n3: \"war\" expresses topic 3, \"handball\" expresses topic 1.\n4: \"warning\" is different from \"war\" — this post is ambiguous.",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/HARD/Leetcode_29_Oct_2024_2199.sql"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Keywords",
+   "py_name": "keywords",
+   "primary_key": [
+    "topic_id",
+    "word"
+   ],
+   "columns": [
+    {
+     "name": "topic_id",
+     "type": "INT"
+    },
+    {
+     "name": "word",
+     "type": "VARCHAR(255)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Posts",
+   "py_name": "posts",
+   "primary_key": [
+    "post_id"
+   ],
+   "columns": [
+    {
+     "name": "post_id",
+     "type": "INT"
+    },
+    {
+     "name": "content",
+     "type": "VARCHAR(500)"
+    }
+   ]
+  }
+ ],
+ "ordered": false,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: keywords, posts\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT post_id,\n    IFNULL(GROUP_CONCAT(DISTINCT topic_id ORDER BY topic_id), 'Ambiguous!') AS topic\nFROM Posts\nLEFT JOIN Keywords ON\nCONCAT(' ', LOWER(content), ' ') LIKE CONCAT('% ', LOWER(word), ' %')\nGROUP BY post_id;"
+   }
+  ],
+  "pandas": []
+ },
+ "reference_sql": "SELECT post_id,\n    IFNULL(GROUP_CONCAT(DISTINCT topic_id ORDER BY topic_id), 'Ambiguous!') AS topic\nFROM Posts\nLEFT JOIN Keywords ON\nCONCAT(' ', LOWER(content), ' ') LIKE CONCAT('% ', LOWER(word), ' %')\nGROUP BY post_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Keywords": [
+     [
+      1,
+      "handball"
+     ],
+     [
+      1,
+      "football"
+     ],
+     [
+      3,
+      "WAR"
+     ],
+     [
+      2,
+      "Vaccine"
+     ]
+    ],
+    "Posts": [
+     [
+      1,
+      "We call it soccer They call it football hahaha"
+     ],
+     [
+      2,
+      "Americans prefer basketball while Europeans love handball and football"
+     ],
+     [
+      3,
+      "stop the war and play handball"
+     ],
+     [
+      4,
+      "warning I planted some flowers this morning and then got vaccinated"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "post_id",
+     "topic"
+    ],
+    "rows": [
+     [
+      1,
+      "1"
+     ],
+     [
+      2,
+      "1"
+     ],
+     [
+      3,
+      "1,3"
+     ],
+     [
+      4,
+      "Ambiguous!"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "whole words only not substrings",
+   "kind": "edge",
+   "data": {
+    "Keywords": [
+     [
+      1,
+      "war"
+     ],
+     [
+      2,
+      "art"
+     ],
+     [
+      10,
+      "sun"
+     ],
+     [
+      2,
+      "paint"
+     ]
+    ],
+    "Posts": [
+     [
+      1,
+      "warning party sunny"
+     ],
+     [
+      2,
+      "software start"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "post_id",
+     "topic"
+    ],
+    "rows": [
+     [
+      1,
+      "Ambiguous!"
+     ],
+     [
+      2,
+      "Ambiguous!"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "topic ids sorted numerically and listed once",
+   "kind": "edge",
+   "data": {
+    "Keywords": [
+     [
+      1,
+      "war"
+     ],
+     [
+      2,
+      "art"
+     ],
+     [
+      10,
+      "sun"
+     ],
+     [
+      2,
+      "paint"
+     ]
+    ],
+    "Posts": [
+     [
+      1,
+      "sun paint art war"
+     ],
+     [
+      2,
+      "art art paint"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "post_id",
+     "topic"
+    ],
+    "rows": [
+     [
+      1,
+      "1,2,10"
+     ],
+     [
+      2,
+      "2"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "case insensitive match at start and end",
+   "kind": "edge",
+   "data": {
+    "Keywords": [
+     [
+      3,
+      "WaR"
+     ],
+     [
+      4,
+      "Peace"
+     ]
+    ],
+    "Posts": [
+     [
+      1,
+      "war and PEACE"
+     ],
+     [
+      2,
+      "peace"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "post_id",
+     "topic"
+    ],
+    "rows": [
+     [
+      1,
+      "3,4"
+     ],
+     [
+      2,
+      "4"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "one word expressing several topics",
+   "kind": "edge",
+   "data": {
+    "Keywords": [
+     [
+      7,
+      "apple"
+     ],
+     [
+      2,
+      "apple"
+     ],
+     [
+      5,
+      "pear"
+     ]
+    ],
+    "Posts": [
+     [
+      1,
+      "apple pie"
+     ],
+     [
+      2,
+      "banana"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "post_id",
+     "topic"
+    ],
+    "rows": [
+     [
+      1,
+      "2,7"
+     ],
+     [
+      2,
+      "Ambiguous!"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": []
+}

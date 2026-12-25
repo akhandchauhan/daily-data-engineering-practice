@@ -1,0 +1,311 @@
+{
+ "id": "lc-2837",
+ "number": 2837,
+ "title": "Total Traveled Distance",
+ "topic": "JOIN/LEFT",
+ "difficulty": "Easy",
+ "statement_md": "Table: Users\n```\n+-------------+---------+\n| Column Name | Type    |\n+-------------+---------+\n| user_id     | int     |\n| name        | varchar |\n+-------------+---------+\n```\nuser_id is the primary key for this table.\nEach row of this table contains user id and name.\n\nTable: Rides\n```\n+--------------+------+\n| Column Name  | Type |\n+--------------+------+\n| ride_id      | int  |\n| user_id      | int  |\n| distance     | int  |\n+--------------+------+\n```\nride_id is the primary key for this table.\nEach row of this table contains ride id, user id, and traveled distance.\n\nWrite an  SQL query to calculate the distance traveled by each user.\nIf there is a user who hasn't completed any rides, then their distance\nshould be considered as 0. Output the user_id, name and total traveled distance.\n\nReturn the result table ordered by user_id in ascending order.\n\nInput:\nUsers table:\n```\n+---------+---------+\n| user_id | name    |\n+---------+---------+\n| 17      | Addison |\n| 14      | Ethan   |\n| 4       | Michael |\n| 2       | Avery   |\n| 10      | Eleanor |\n+---------+---------+\n```\nRides table:\n```\n+---------+---------+----------+\n| ride_id | user_id | distance |\n+---------+---------+----------+\n| 72      | 17      | 160      |\n| 42      | 14      | 161      |\n| 45      | 4       | 59       |\n| 32      | 2       | 197      |\n| 15      | 4       | 357      |\n| 56      | 2       | 196      |\n| 10      | 14      | 25       |\n+---------+---------+----------+\n```\nOutput:\n```\n+---------+---------+-------------------+\n| user_id | name    | traveled distance |\n+---------+---------+-------------------+\n| 2       | Avery   | 393               |\n| 4       | Michael | 416               |\n| 10      | Eleanor | 0                 |\n| 14      | Ethan   | 186               |\n| 17      | Addison | 160               |\n+---------+---------+-------------------+\n```\nExplanation:\n-  User id 2 completed two journeys of 197 and 196, resulting in a combined\ntravel distance of 393.\n-  User id 4 completed two journeys of 59 and 357, resulting in a combined\ntravel distance of 416.\n-  User id 14 completed two journeys of 161 and 25, resulting in a combined\ntravel distance of 186.\n-  User id 16 completed only one journey of 160.\n-  User id 10 did not complete any journeys, thus the total travel distance\n remains at 0.\nReturning the table orderd by user_id in ascending order.",
+ "source_files": {
+  "sql": "JOIN/LEFT/SQL/EASY/Leetcode_25_July_2024_2837.sql",
+  "pandas": "JOIN/LEFT/PANDAS/EASY/Leetcode_20_April_2026_2837.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Users",
+   "py_name": "users",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(30)"
+    }
+   ]
+  },
+  {
+   "sql_name": "Rides",
+   "py_name": "rides",
+   "columns": [
+    {
+     "name": "ride_id",
+     "type": "INT"
+    },
+    {
+     "name": "user_id",
+     "type": "INT"
+    },
+    {
+     "name": "distance",
+     "type": "INT"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: users, rides\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n    u.user_id,\n    u.name,\n    COALESCE(SUM(r.distance),S 0) AS `traveled distance`\nFROM Users u \nLEFT JOIN Rides r    \nON u.user_id=r.user_id\nGROUP BY \n    u.user_id,\n    u.name\nORDER BY u.user_id ;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "users_rides_df = (\n                users.merge(rides, how='left', on='user_id')\n                .groupby(['user_id', 'name'], as_index=False)['distance']\n                .sum()\n                .rename(columns={'distance':'traveled distance'})\n)\nusers_rides_df['traveled distance'] = users_rides_df['traveled distance'].astype(int)\nprint(users_rides_df)"
+   }
+  ]
+ },
+ "reference_sql": "SELECT u.user_id, u.name, COALESCE(SUM(r.distance), 0) AS `traveled distance`\nFROM Users u\nLEFT JOIN Rides r ON r.user_id = u.user_id\nGROUP BY u.user_id, u.name\nORDER BY u.user_id",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Users": [
+     [
+      17,
+      "Addison"
+     ],
+     [
+      14,
+      "Ethan"
+     ],
+     [
+      4,
+      "Michael"
+     ],
+     [
+      2,
+      "Avery"
+     ],
+     [
+      10,
+      "Eleanor"
+     ]
+    ],
+    "Rides": [
+     [
+      72,
+      17,
+      160
+     ],
+     [
+      42,
+      14,
+      161
+     ],
+     [
+      45,
+      4,
+      59
+     ],
+     [
+      32,
+      2,
+      197
+     ],
+     [
+      15,
+      4,
+      357
+     ],
+     [
+      56,
+      2,
+      196
+     ],
+     [
+      10,
+      14,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "name",
+     "traveled distance"
+    ],
+    "rows": [
+     [
+      2,
+      "Avery",
+      393
+     ],
+     [
+      4,
+      "Michael",
+      416
+     ],
+     [
+      10,
+      "Eleanor",
+      0
+     ],
+     [
+      14,
+      "Ethan",
+      186
+     ],
+     [
+      17,
+      "Addison",
+      160
+     ]
+    ]
+   }
+  },
+  {
+   "name": "nobody has ridden",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      2,
+      "B"
+     ],
+     [
+      1,
+      "A"
+     ]
+    ],
+    "Rides": []
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "name",
+     "traveled distance"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      0
+     ],
+     [
+      2,
+      "B",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "users sharing a name stay separate",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      1,
+      "Sam"
+     ],
+     [
+      2,
+      "Sam"
+     ]
+    ],
+    "Rides": [
+     [
+      1,
+      1,
+      5
+     ],
+     [
+      2,
+      2,
+      7
+     ],
+     [
+      3,
+      2,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "name",
+     "traveled distance"
+    ],
+    "rows": [
+     [
+      1,
+      "Sam",
+      5
+     ],
+     [
+      2,
+      "Sam",
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "name": "numeric user id ordering",
+   "kind": "edge",
+   "data": {
+    "Users": [
+     [
+      10,
+      "J"
+     ],
+     [
+      2,
+      "B"
+     ],
+     [
+      1,
+      "A"
+     ]
+    ],
+    "Rides": [
+     [
+      1,
+      10,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "user_id",
+     "name",
+     "traveled distance"
+    ],
+    "rows": [
+     [
+      1,
+      "A",
+      0
+     ],
+     [
+      2,
+      "B",
+      0
+     ],
+     [
+      10,
+      "J",
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "reference written by importer: the SQL in the file has a syntax error"
+ ]
+}

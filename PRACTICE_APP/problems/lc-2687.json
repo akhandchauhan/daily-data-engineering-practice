@@ -1,0 +1,253 @@
+{
+ "id": "lc-2687",
+ "number": 2687,
+ "title": "Bikes Last Time Used",
+ "topic": "GROUPBY",
+ "difficulty": "Easy",
+ "statement_md": "Table: Bikes\n```\n+-------------+----------+\n| Column Name | Type     |\n+-------------+----------+\n| ride_id     | int      |\n| bike_number | int      |\n| start_time  | datetime |\n| end_time    | datetime |\n+-------------+----------+\n```\nride_id is the primary key for this table.\nEach row contains a ride information that includes ride_id, bike number,\nstart and end time of the ride.\n\nWrite an SQL query to find the last time when each  bike was used.\n\nReturn the result table ordered by the  bikes that were most recently used.\n\nBikes table:\n```\n+---------+-------------+---------------------+---------------------+\n| ride_id | bike_number | start_time          | end_time            |\n+---------+-------------+---------------------+---------------------+\n| 1       | W00576      | 2012-03-25 11:30:00 | 2012-03-25 12:40:00 |\n| 2       | W00300      | 2012-03-25 10:30:00 | 2012-03-25 10:50:00 |\n| 3       | W00455      | 2012-03-26 14:30:00 | 2012-03-26 17:40:00 |\n| 4       | W00455      | 2012-03-25 12:30:00 | 2012-03-25 13:40:00 |\n| 5       | W00576      | 2012-03-25 08:10:00 | 2012-03-25 09:10:00 |\n| 6       | W00576      | 2012-03-28 02:30:00 | 2012-03-28 02:50:00 |\n+---------+-------------+---------------------+---------------------+\n```\n\nOutput:\n```\n+-------------+---------------------+\n| bike_number | end_time            |\n+-------------+---------------------+\n| W00576      | 2012-03-28 02:50:00 |\n| W00455      | 2012-03-26 17:40:00 |\n| W00300      | 2012-03-25 10:50:00 |\n+-------------+---------------------+\n```\nExplanation:\nbike with number W00576 has three rides, out of that, most recent ride is with\nride_id 6 which ended on 2012-03-28 02:50:00.\nbike with number W00300 has only 1 ride so we will include end_time in output\ndirectly.\nbike with number W00455 has two rides, out of that, most recent ride is with\nride_id 3 which ended on 2012-03-26 17:40:00.\nReturning output in order by the bike that were most recently used.",
+ "source_files": {
+  "sql": "GROUPBY/SQL/EASY/Leetcode_31_July_2024_2687.sql",
+  "pandas": "GROUPBY/PANDAS/EASY/Leetcode_22_April_2026_2687.ipynb"
+ },
+ "languages": [
+  "sql",
+  "pandas"
+ ],
+ "tables": [
+  {
+   "sql_name": "Bikes",
+   "py_name": "df",
+   "columns": [
+    {
+     "name": "ride_id",
+     "type": "INT"
+    },
+    {
+     "name": "bike_number",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "name": "start_time",
+     "type": "DATETIME"
+    },
+    {
+     "name": "end_time",
+     "type": "DATETIME"
+    }
+   ]
+  }
+ ],
+ "ordered": true,
+ "starter_sql": "-- Write your MySQL query below\n",
+ "starter_pandas": "import pandas as pd\n\n# input DataFrames: df\n# assign the answer DataFrame to `result`\nresult = ...\n",
+ "solutions": {
+  "sql": [
+   {
+    "label": "m1",
+    "code": "SELECT \n    bike_number,\n    MAX(end_time) AS end_time\nFROM Bikes\nGROUP BY bike_number\nORDER BY end_time DESC;"
+   },
+   {
+    "label": "m2",
+    "code": "SELECT bike_number, end_time\nFROM (\n    SELECT \n        bike_number,\n        end_time,\n        ROW_NUMBER() OVER (\n            PARTITION BY bike_number \n            ORDER BY end_time DESC\n        ) AS rn\n    FROM Bikes\n) t\nWHERE rn = 1\nORDER BY end_time DESC;"
+   }
+  ],
+  "pandas": [
+   {
+    "label": "m1",
+    "code": "bike_df = (\n    df.groupby('bike_number', as_index = False)['end_time']\n    .max()\n    .sort_values(by = 'end_time', ascending= False)\n)\nprint(bike_df)"
+   },
+   {
+    "label": "m2",
+    "code": "bike_df = df.sort_values(by = ['bike_number','end_time'],\n                        ascending= [True, False])\nbike_df['bike_ranked'] = (\n     bike_df\n    .groupby('bike_number')['end_time']\n    .cumcount() + 1\n)\nbike_df = (\n    bike_df[bike_df['bike_ranked'] == 1]\n    .sort_values(by = 'end_time', ascending = False)\n    [['bike_number','end_time']]\n)\n    \nprint(bike_df)"
+   },
+   {
+    "label": "m3",
+    "code": "max_times = df.groupby('bike_number')['end_time'].transform('max')\nbike_df = df[df['end_time'] == max_times] \\\n            .sort_values(by='end_time', ascending=False)[['bike_number','end_time']]"
+   }
+  ]
+ },
+ "reference_sql": "SELECT\n    bike_number,\n    MAX(end_time) AS end_time\nFROM Bikes\nGROUP BY bike_number\nORDER BY end_time DESC",
+ "tests": [
+  {
+   "name": "sample",
+   "kind": "sample",
+   "data": {
+    "Bikes": [
+     [
+      1,
+      "W00576",
+      "2012-03-25 11:30:00",
+      "2012-03-25 12:40:00"
+     ],
+     [
+      2,
+      "W00300",
+      "2012-03-25 10:30:00",
+      "2012-03-25 10:50:00"
+     ],
+     [
+      3,
+      "W00455",
+      "2012-03-26 14:30:00",
+      "2012-03-26 17:40:00"
+     ],
+     [
+      4,
+      "W00455",
+      "2012-03-25 12:30:00",
+      "2012-03-25 13:40:00"
+     ],
+     [
+      5,
+      "W00576",
+      "2012-03-25 08:10:00",
+      "2012-03-25 09:10:00"
+     ],
+     [
+      6,
+      "W00576",
+      "2012-03-28 02:30:00",
+      "2012-03-28 02:50:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "bike_number",
+     "end_time"
+    ],
+    "rows": [
+     [
+      "W00576",
+      "2012-03-28 02:50:00"
+     ],
+     [
+      "W00455",
+      "2012-03-26 17:40:00"
+     ],
+     [
+      "W00300",
+      "2012-03-25 10:50:00"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "longest or latest started ride is not the last end",
+   "kind": "edge",
+   "data": {
+    "Bikes": [
+     [
+      1,
+      "A",
+      "2012-01-01 08:00:00",
+      "2012-01-05 08:00:00"
+     ],
+     [
+      2,
+      "A",
+      "2012-01-02 08:00:00",
+      "2012-01-02 09:00:00"
+     ],
+     [
+      3,
+      "B",
+      "2012-01-03 08:00:00",
+      "2012-01-03 09:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "bike_number",
+     "end_time"
+    ],
+    "rows": [
+     [
+      "A",
+      "2012-01-05 08:00:00"
+     ],
+     [
+      "B",
+      "2012-01-03 09:00:00"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "single ride",
+   "kind": "edge",
+   "data": {
+    "Bikes": [
+     [
+      1,
+      "W1",
+      "2012-03-25 11:30:00",
+      "2012-03-25 12:40:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "bike_number",
+     "end_time"
+    ],
+    "rows": [
+     [
+      "W1",
+      "2012-03-25 12:40:00"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "ordering by time of day on same date",
+   "kind": "edge",
+   "data": {
+    "Bikes": [
+     [
+      1,
+      "A",
+      "2012-01-01 06:00:00",
+      "2012-01-01 07:00:00"
+     ],
+     [
+      2,
+      "B",
+      "2012-01-01 20:00:00",
+      "2012-01-01 21:00:00"
+     ],
+     [
+      3,
+      "C",
+      "2012-01-01 12:00:00",
+      "2012-01-01 13:00:00"
+     ]
+    ]
+   },
+   "expected": {
+    "columns": [
+     "bike_number",
+     "end_time"
+    ],
+    "rows": [
+     [
+      "B",
+      "2012-01-01 21:00:00"
+     ],
+     [
+      "C",
+      "2012-01-01 13:00:00"
+     ],
+     [
+      "A",
+      "2012-01-01 07:00:00"
+     ]
+    ]
+   }
+  }
+ ],
+ "needs_review": [
+  "the order of bikes with the same last end_time is not defined by the statement"
+ ]
+}
