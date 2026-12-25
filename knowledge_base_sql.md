@@ -257,6 +257,19 @@ FROM Insurance;
 -- pid 2: c15 = 1, cloc = 2   -> fails both rules
 ```
 
+### 28. "Nth row, or the only row if there is just one": rank = N OR count = 1
+_LeetCode 1369_
+
+Rank each group and also put the group size on every row with `COUNT(*) OVER`. Keep rows where the rank is N, or where the group has a single row. Sort descending so rank 2 means second most recent, not second earliest.
+
+```sql
+DENSE_RANK() OVER(PARTITION BY username ORDER BY startdate DESC) AS rnk,
+COUNT(*)     OVER(PARTITION BY username)                         AS cnt
+...
+WHERE rnk = 2 OR cnt = 1
+-- 4 activities -> the 2nd newest, 1 activity -> that one
+```
+
 ## STRING
 
 ### 17. Collation mismatch error: literals use the server default
