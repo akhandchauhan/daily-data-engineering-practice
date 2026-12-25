@@ -54,7 +54,6 @@
 -- | 1           |
 -- +-------------+
 -- Explanation: The first project has 3 employees while the second one has 2.
-
 DROP TABLE IF EXISTS Project;
 
 CREATE TABLE Project (
@@ -70,19 +69,27 @@ INSERT INTO Project (project_id, employee_id) VALUES
 (2, 4);
 
 
--- m1
-WITH project_info AS (
-    SELECT project_id,
-            COUNT(employee_id) AS employee_count
-    FROM Project
-    GROUP BY project_id
+-- m1 25 Dec, 2026
+WITH employee_info AS (
+    SELECT
+        project_id,
+        COUNT(employee_id) AS employee_count
+    FROM
+        Project
+    GROUP BY
+        project_id
 )
-SELECT project_id
-FROM project_info
-WHERE employee_count = (
-    SELECT MAX(employee_count)
-    FROM project_info
-);
+SELECT
+    project_id
+FROM
+    employee_info
+WHERE
+    employee_count = (
+        SELECT
+            MAX(employee_count)
+        FROM
+            employee_info
+    ) ;
 
 -- m2 
 WITH project_info AS (
