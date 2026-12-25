@@ -54,7 +54,6 @@ VALUES
 ('Alice', 'Travel', '2020-02-24', '2020-02-28'),
 ('Bob', 'Travel', '2020-02-11', '2020-02-18');
 
--- improve: ORDER BY startdate in DENSE_RANK() is ascending, so rank 2 is the second earliest, not second most recent (4 activities gives a2 instead of a3, 2 activities returns the later one); use ORDER BY startdate DESC
 -- m1
 WITH user_info AS (
     SELECT
@@ -64,7 +63,7 @@ WITH user_info AS (
         enddate,
         DENSE_RANK() OVER(
             PARTITION BY username
-            ORDER BY startdate
+            ORDER BY startdate DESC
         ) AS user_activity_rank,
         COUNT(activity) OVER(
             PARTITION BY username
