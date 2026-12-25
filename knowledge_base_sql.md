@@ -242,6 +242,21 @@ SELECT
 FROM t;
 ```
 
+### 27. COUNT(*) OVER (PARTITION BY ...) finds shared or unique values without a self-join
+_LeetCode 585_
+
+`COUNT(*) OVER (PARTITION BY col)` puts the group size on every row. Keep `> 1` for values that repeat, and `= 1` for values that appear once. This replaces a self-join, which compares every row with every other.
+
+```sql
+SELECT
+    pid,
+    COUNT(*) OVER(PARTITION BY tiv_2015) AS c15,
+    COUNT(*) OVER(PARTITION BY lat, lon) AS cloc
+FROM Insurance;
+-- pid 1: c15 = 3, cloc = 1   -> shared tiv_2015, unique city
+-- pid 2: c15 = 1, cloc = 2   -> fails both rules
+```
+
 ## STRING
 
 ### 17. Collation mismatch error: literals use the server default
@@ -251,6 +266,19 @@ A string literal gets the server default collation (`utf8mb4_0900_ai_ci`), but a
 
 ```sql
 SELECT 'both' COLLATE utf8mb4_unicode_ci
+```
+
+### 26. CONCAT on FLOAT columns keeps only about 6 digits
+_LeetCode 585_
+
+`CONCAT(lat, '-', lon)` turns a `FLOAT` into a string with about 6 significant digits, so two different values can become the same key. Compare the columns directly instead.
+
+```sql
+-- 10.123456 and 10.123457 both give '10.1235-5'
+SELECT CONCAT(lat, '-', lon) FROM t;
+
+-- safe
+ON a.lat = b.lat AND a.lon = b.lon
 ```
 
 ## WHERE
