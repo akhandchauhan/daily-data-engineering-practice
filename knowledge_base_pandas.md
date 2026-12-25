@@ -47,6 +47,19 @@ employee.merge(department, left_on='departmentId', right_on='id')
 employee.merge(department, left_on='departmentId', right_on='id', suffixes=('_employee', '_department'))
 ```
 
+### 25. `df['col'].sum()` is a number, `df[['col']].sum()` is a Series
+_LeetCode 585_
+
+One bracket picks a Series, so `.sum()` returns a plain number. Double brackets pick a DataFrame, so `.sum()` returns a Series indexed by column name. Wrapping that Series in `[ ]` puts the whole Series inside the cell. To get a one-row frame from the Series, use `.to_frame().T`.
+
+```python
+s = df['tiv_2016'].sum()             # 75
+pd.DataFrame({'tiv_2016': [s]})      # one row, one column
+
+t = df[['tiv_2016']].sum()           # Series, index = 'tiv_2016'
+t.to_frame().T                       # one row, one column
+```
+
 ## LOC
 
 ### 3. .loc with a lambda filters inside a chain
