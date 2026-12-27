@@ -62,10 +62,6 @@
    {
     "label": "m1",
     "code": "transactions_df['day'] = transactions_df['day'].dt.date\ntransactions_df['maxi'] = transactions_df.groupby('day')['amount'].transform('max')\ntransactions_df = transactions_df.query('amount == maxi')[['transaction_id']].sort_values('transaction_id')\nprint(transactions_df)"
-   },
-   {
-    "label": "m1 [Leetcode_7_March_2025_1596_1831]",
-    "code": "import pandas as pd\nimport datetime as dt\n\ntransactions_df['day'] = pd.to_datetime(transactions_df['day'])\ntransactions_df['day'] = transactions_df['day'].dt.date\ntransactions_df['maxi'] = transactions_df.groupby('day')['amount'].transform('max')\ntransactions_df = transactions_df.query('amount == maxi')[['transaction_id']].sort_values(by = 'transaction_id')\nprint(transactions_df)"
    }
   ]
  },

@@ -41,8 +41,10 @@ function loadScript([path, integrity]) {
 
 /* ---------- settings ---------- */
 
-const DEFAULT_SETTINGS = { fontSize: 14, tabSize: 4, keyMap: 'default', theme: 'dark', wrap: false };
-const settings = { ...DEFAULT_SETTINGS, ...store.getJSON('settings', {}) };
+const DEFAULT_SETTINGS = { fontSize: 14, tabSize: 4, keyMap: 'default', theme: 'dark', wrap: true, wrapByDefault: true };
+const saved = store.getJSON('settings', {});
+if (!saved.wrapByDefault) delete saved.wrap;          // saved before wrapping became the default
+const settings = { ...DEFAULT_SETTINGS, ...saved };
 
 function applySettings() {
   const root = document.documentElement;
@@ -150,9 +152,9 @@ const editor = {
     const comment = cm => cm.toggleComment({ lineComment: this.lang === 'sql' ? '--' : '#' });
     this.cm = window.CodeMirror.fromTextArea(ta, {
       theme: 'practice', mode: MODES[this.lang], lineNumbers: true, indentWithTabs: false, styleActiveLine: true,
-      matchBrackets: true, autoCloseBrackets: true, hintOptions: { hint: completions, completeSingle: false },
-      extraKeys: { Tab: spaces, 'Shift-Tab': 'indentLess', 'Ctrl-/': comment, 'Cmd-/': comment,
-        'Ctrl-Space': 'autocomplete', 'Ctrl-F': 'findPersistent', 'Cmd-F': 'findPersistent', 'Ctrl-H': 'replace' },
+      matchBrackets: true, autoCloseBrackets: { explode: '' }, hintOptions: { hint: completions, completeSingle: false, customKeys: HINT_KEYS },
+      extraKeys: { Enter: cm => newline(cm, this.lang), Tab: spaces, 'Shift-Tab': 'indentLess', 'Ctrl-/': comment, 'Cmd-/': comment,
+        'Ctrl-F': 'findPersistent', 'Cmd-F': 'findPersistent', 'Ctrl-H': 'replace' },
     });
     this.cm.getInputField().setAttribute('aria-label', 'Code editor');
     this.cm.on('change', () => { if (!this.silent) { this.clearError(); this.onChange(); } });
@@ -165,6 +167,31 @@ const editor = {
     document.dispatchEvent(new Event('editor-ready'));
   },
 };
+
+/* Enter keeps the indentation of the current line, one level deeper after an opening bracket (or ':' in Python).
+   The language mode's own indent is not used, because it can jump left in the middle of a method chain. */
+function nextIndent(before, lang) {
+  const indent = before.match(/^[ \t]*/)[0];
+  const opens = /[([{]\s*$/.test(before) || (lang !== 'sql' && /^[^#]*:\s*$/.test(before));
+  return opens ? indent + ' '.repeat(settings.tabSize) : indent;
+}
+
+function newline(cm, lang) {
+  if (cm.state.vim && !cm.state.vim.insertMode) return window.CodeMirror.Pass;
+  cm.operation(() => {
+    const ranges = cm.listSelections(), texts = ranges.map(r => '\n' + nextIndent(cm.getLine(r.from().line).slice(0, r.from().ch), lang));
+    const from = ranges[0].from(), before = cm.getLine(from.line).slice(0, from.ch);
+    const between = ranges.length === 1 && !cm.somethingSelected()
+      && ['()', '[]', '{}'].includes(before.slice(-1) + cm.getLine(from.line).charAt(from.ch));
+    cm.replaceSelections(texts, 'end', '+input');
+    if (between) {                       // the closing bracket goes on its own line, the cursor stays between
+      const cursor = cm.getCursor();
+      cm.replaceRange('\n' + before.match(/^[ \t]*/)[0], cursor, cursor, '+input');
+      cm.setCursor(cursor);
+    }
+    cm.scrollIntoView(null);
+  });
+}
 
 function insertText(ta, text) {
   /* execCommand keeps the browser's undo history; setRangeText is the backup. */
@@ -183,6 +210,11 @@ function setupTextarea() {
   for (const ev of ['keyup', 'click', 'input']) ta.addEventListener(ev, () => editor.showCursor());
   ta.addEventListener('keydown', e => {
     if (e.key === 'Escape') { escaped = true; return; }          // Esc then Tab leaves the editor
+    if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      const before = ta.value.slice(0, ta.selectionStart);
+      insertText(ta, '\n' + nextIndent(before.slice(before.lastIndexOf('\n') + 1), editor.lang));
+    }
     if (e.key === 'Tab' && !e.shiftKey && !escaped && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       const unit = ' '.repeat(settings.tabSize), { selectionStart: a, selectionEnd: b, value } = ta;
@@ -206,6 +238,11 @@ function codeBlock(code, lang) {
 }
 
 /* ---------- autocomplete ---------- */
+/* Only Tab accepts a suggestion. customKeys replaces the addon's defaults, so Enter types a new line. */
+const HINT_KEYS = {
+  Up: (cm, menu) => menu.moveFocus(-1), Down: (cm, menu) => menu.moveFocus(1),
+  Tab: (cm, menu) => menu.pick(), Esc: (cm, menu) => menu.close(),
+};
 
 const SQL_WORDS = ('SELECT DISTINCT FROM WHERE GROUP BY ORDER HAVING LIMIT OFFSET JOIN INNER LEFT RIGHT CROSS ON USING UNION ALL WITH RECURSIVE AS AND OR NOT IN EXISTS BETWEEN LIKE '
   + 'REGEXP IS NULL CASE WHEN THEN ELSE END ASC DESC OVER PARTITION ROWS RANGE PRECEDING FOLLOWING UNBOUNDED CURRENT ROW INTERVAL DAY MONTH YEAR COUNT SUM AVG MIN MAX ROUND ROW_NUMBER '

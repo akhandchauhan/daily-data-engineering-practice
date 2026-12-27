@@ -7,7 +7,7 @@
  "statement_md": "Table: Sales\n```\n+-------------+-------+\n| Column Name | Type  |\n+-------------+-------+\n| sale_id     | int   |\n| product_id  | int   |\n| user_id     | int   |\n| quantity    | int   |\n+-------------+-------+\n```\nsale_id contains unique values.\nproduct_id is a foreign key (reference column) to Product table.\nEach row of this table shows the ID of the product and the quantity\npurchased by a user.\n\nTable: Product\n```\n+-------------+------+\n| Column Name | Type |\n+-------------+------+\n| product_id  | int  |\n| price       | int  |\n+-------------+------+\n```\nproduct_id contains unique values.\nEach row of this table indicates the price of each product.\n\nWrite a solution that reports for each user the product id on which the\nuser spent the most money. In case the same user spent the most money on\ntwo or more products, report all of them.\nReturn the resulting table in any order.\nThe result format is in the following example.\n\nExample 1:\nInput:\nSales table:\n```\n+---------+------------+---------+----------+\n| sale_id | product_id | user_id | quantity |\n+---------+------------+---------+----------+\n| 1       | 1          | 101     | 10       |\n| 2       | 3          | 101     | 7        |\n| 3       | 1          | 102     | 9        |\n| 4       | 2          | 102     | 6        |\n| 5       | 3          | 102     | 10       |\n| 6       | 1          | 102     | 6        |\n+---------+------------+---------+----------+\n```\nProduct table:\n```\n+------------+-------+\n| product_id | price |\n+------------+-------+\n| 1          | 10    |\n| 2          | 25    |\n| 3          | 15    |\n+------------+-------+\n```\nOutput:\n```\n+---------+------------+\n| user_id | product_id |\n+---------+------------+\n| 101     | 3          |\n| 102     | 1          |\n| 102     | 2          |\n| 102     | 3          |\n+---------+------------+\n```\nExplanation:\nUser 101:\n    - Spent 10 * 10 = 100 on product 1.\n    - Spent 7 * 15 = 105 on product 3.\nUser 101 spent the most money on product 3.\nUser 102:\n    - Spent (9 + 6) * 10 = 150 on product 1.\n    - Spent 6 * 25 = 150 on product 2.\n    - Spent 10 * 15 = 150 on product 3.\nUser 102 spent the most money on products 1, 2, and 3.",
  "source_files": {
   "sql": "WINDOW_FUNCTION/RANKING/SQL/Medium/Leetcode_20_Dec_2024_2324.sql",
-  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_29_March_2025_2324_1555.ipynb"
+  "pandas": "WINDOW_FUNCTION/RANKING/Pandas/Medium/Leetcode_29_March_2025_2324.ipynb"
  },
  "languages": [
   "sql",
@@ -68,7 +68,7 @@
    },
    {
     "label": "m2",
-    "code": "WITH user_spending_info AS (\nSELECT \n        s.user_id,\n        s.product_id,\n        DENSE_RANK() OVER(PARTITION BY s.user_id ORDER BY SUM(s.quantity * p.price) DESC) AS spend_rank\nFROM Sales s \nJOIN Product p \nON s.product_id = p.product_id\nGROUP BY s.user_id,\n         s.product_id\n)\nSELECT \n        user_id,\n        product_id\nFROM user_spending_info\nWHERE spend_rank = 1;"
+    "code": "-- m2 27 Dec, 2026\nWITH user_info AS (\n    SELECT\n        s.user_id,\n        p.product_id,\n        SUM(s.quantity*p.price) AS total_cost,\n        DENSE_RANK() OVER(\n                PARTITION BY s.user_id\n                ORDER BY SUM(s.quantity*p.price) DESC\n        ) AS user_spent_rank\n    FROM\n        Sales s\n    JOIN\n        Product p\n    ON\n        p.product_id=s.product_id\n    GROUP BY\n        s.user_id,\n        p.product_id\n )\n SELECT\n     user_id,\n     product_id\n FROM\n     user_info\n WHERE\n     user_spent_rank=1 ;"
    },
    {
     "label": "m3",
@@ -81,12 +81,20 @@
   ],
   "pandas": [
    {
+    "label": "m1",
+    "code": "# improve: transform('max') runs on 'tot' (single rows), not 'total' (per-product sum), so a product bought twice gives an empty result\ndf = pd.merge(sales_df,product_df,on='product_id')\ndf['tot'] = df['quantity'] * df['price']\ndf['total'] = df.groupby(['user_id', 'product_id'])['tot'].transform('sum')\ndf['max_total'] = df.groupby(['user_id'])['tot'].transform('max')\ndf = df[df['total'] == df['max_total']][['user_id','product_id']].drop_duplicates()\nprint(df)"
+   },
+   {
+    "label": "m2",
+    "code": "#m2 27 Dec, 2026\n\nmerged_df = (\n        product_df.merge(sales_df, how='inner', on='product_id')\n        .assign(\n            cost=lambda d: d['price']*d['quantity']\n        )\n        .groupby(['user_id', 'product_id'], as_index=False)['cost']\n        .sum()\n        .assign(\n            user_product_spent_rank=lambda d: d.groupby('user_id')['cost'].rank(method='dense', ascending=False).astype('int')\n        )\n        .loc[lambda d:d['user_product_spent_rank']==1]\n        [['user_id', 'product_id']]\n)\nprint(merged_df)"
+   },
+   {
     "label": "m3",
     "code": "sales_product_df = (\n             sales_df\n            .merge(product_df, on = 'product_id')\n            .assign(amount = lambda x: x['quantity']*x['price'])\n            .groupby(['user_id','product_id'], as_index = False)['amount']\n            .sum()\n            .rename(columns = {'amount':'total_amount'})\n            .assign(product_ranked = lambda x: x.groupby('user_id')['total_amount']\n                                    .rank(method = 'dense', ascending = False)\n                                    .astype(int)\n            )\n            .query(\"product_ranked == 1\")\n            .reset_index(drop=True)\n            [['user_id','product_id']]\n                     \n)\n\nprint(sales_product_df)"
    },
    {
     "label": "m4",
-    "code": "df = (\n    sales_df\n    .merge(product_df, on='product_id')\n    .assign(amount=lambda x: x['quantity'] * x['price'])\n    .groupby(['user_id','product_id'], as_index=False)['amount']\n    .sum()\n)\n\ndf = df[df['amount'] == df.groupby('user_id')['amount'].transform('max')]\n\nresult = df[['user_id','product_id']]"
+    "code": "df = (\n    sales_df\n    .merge(product_df, on='product_id')\n    .assign(amount=lambda x: x['quantity'] * x['price'])\n    .groupby(['user_id','product_id'], as_index=False)['amount']\n    .sum()\n)\n\ndf = df[df['amount'] == df.groupby('user_id')['amount'].transform('max')]\nresult = df[['user_id','product_id']]"
    }
   ]
  },

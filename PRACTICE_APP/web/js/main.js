@@ -100,7 +100,7 @@ function openShortcuts() {
   openDialog('Keyboard shortcuts', [
     ...group('Problem', [['Ctrl+Enter', 'Run the testcases'], ['Ctrl+Shift+Enter', 'Submit'], ['Alt+Shift+F', 'Focus mode'],
       ['Alt+Shift+K', 'Previous problem'], ['Alt+Shift+J', 'Next problem'], ['Alt+Shift+R', 'Random problem'], ['Alt+N', 'Set a testcase cell to NULL, or back']]),
-    ...group('Editor', [['Ctrl+Space', 'Autocomplete'], ['Ctrl+/', 'Comment or uncomment'], ['Ctrl+F', 'Find'], ['Ctrl+H', 'Find and replace'],
+    ...group('Editor', [['Tab', 'Accept autocomplete suggestion'], ['Ctrl+/', 'Comment or uncomment'], ['Ctrl+F', 'Find'], ['Ctrl+H', 'Find and replace'],
       ['Ctrl+Z', 'Undo'], ['Tab', 'Indent'], ['Shift+Tab', 'Remove indent']]),
     ...group('Problem list', [['/', 'Search']]), ...group('Everywhere', [['?', 'Show this help']]),
   ], null, 'shortcuts');

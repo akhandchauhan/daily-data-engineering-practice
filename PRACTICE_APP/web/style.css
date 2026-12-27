@@ -184,7 +184,7 @@ body.resizing { user-select: none; }
 .md li > ul, .md li > ol { margin-bottom: 0; }
 code { font-family: var(--mono); font-size: .93em; background: var(--raised); border-radius: 4px; padding: 1px 5px; }
 pre { font: 12.5px/1.4 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 0 0 14px; overflow-x: auto; tab-size: 4; }
-pre.code { color: var(--text); font-size: 13px; line-height: 1.5; }
+pre.code { color: var(--text); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .block-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 8px; }
 .block-head h3 { font-size: 14px; }
 .back { margin: -6px 0 10px -10px; }
