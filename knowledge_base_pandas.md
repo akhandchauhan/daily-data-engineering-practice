@@ -251,6 +251,17 @@ _LeetCode 1050_
 
 Inside `.agg`, `size` still needs a column: `cnt=('rating', 'size')` is `COUNT(*)`, `('rating', 'count')` is `COUNT(rating)` (skips NaN).
 
+### 26. Take the max of the group totals, not of the raw rows
+_LeetCode 2324_
+
+`transform('sum')` puts each group's total on its rows, so the next `max` must run on that total column. Running it on the raw values compares a total with a single row.
+
+```python
+df['total'] = df.groupby(['user_id', 'product_id'])['tot'].transform('sum')
+df.groupby('user_id')['tot'].transform('max')     # wrong: largest single row (50)
+df.groupby('user_id')['total'].transform('max')   # right: largest total (100)
+```
+
 ## DATE_TIME
 
 ### 9. strftime vs to_period for a month column
