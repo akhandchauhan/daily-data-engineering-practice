@@ -72,6 +72,21 @@ A lambda in `.loc` receives the current frame as `d`, so you can filter right af
     .loc[lambda d: (d['bonus'].isna()) | (d['bonus'] < 1000), ['name', 'bonus']])
 ```
 
+### 27. `df['col']` is a Series, `df[['col']]` is a DataFrame
+_LeetCode 177_
+
+The outer `[]` selects from the table, the inner `[]` is a list of column names. Use `[]` when the next step needs a column of values (a dict value in `pd.DataFrame`, `.max()`), and `[[]]` when it needs a table. A whole table cannot be a dict value.
+
+| You write | You get |
+|---|---|
+| `df['salary']` | Series, just the values (1D) |
+| `df[['salary']]` | DataFrame, a table with a header (2D) |
+
+```python
+pd.DataFrame({'new_name': df['salary']})             # column -> new table
+df[['salary']].rename(columns={'salary': 'new_name'})  # already a table -> rename
+```
+
 ## MEMBERSHIP
 
 ### 4. isin() for filtering, never `in`
