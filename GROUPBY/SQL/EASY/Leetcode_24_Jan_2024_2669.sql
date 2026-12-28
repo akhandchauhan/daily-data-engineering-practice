@@ -44,6 +44,7 @@
 -- the column name "occurrences".
 --  If the number of occurrences is the same, the artist's names are sorted 
 -- in ascending order.
+
 Create table If Not Exists Spotify (id int,track_name varchar(100),artist varchar(100));
 Truncate table Spotify;
 
@@ -54,11 +55,15 @@ INSERT INTO Spotify (id, track_name, artist) VALUES
 (811266, 'Young Dumb & Broke', 'DJ Khalid'),
 (505727, 'Happier', 'Ed Sheeran');
 
-SELECT 
-      artist,
-      COUNT(id) AS occurrences
-FROM Spotify
-GROUP BY artist
-ORDER BY occurrences DESC,
-         artist;
+-- m1 28 Dec, 2026
+SELECT
+    artist,
+    COUNT(id) AS occurrences 
+FROM
+    Spotify
+GROUP BY
+    artist
+ORDER BY
+    occurrences DESC,
+    artist ;
 
