@@ -7,6 +7,14 @@ Local LeetCode-style runner for the repo's SQL and pandas problems. Read `SPEC.m
 - One-time: set env `MYSQL_PWD`, then `python PRACTICE_APP/tools/setup_db.py` (creates the restricted user `lc_runner`).
 - Tests (from `PRACTICE_APP/`): `python -m unittest discover -s tests`.
 
+- After a change under `web/`, reload with Ctrl+F5. After a change to a `.py` file, restart the server.
+
+## Editor behaviour (user's choices, keep them)
+- Only Tab accepts an autocomplete suggestion. Enter always adds a new line.
+- Enter keeps the current indentation, one level deeper after `(`, `[`, `{`, or a trailing `:` in pandas.
+- Word wrap is on by default.
+- Do not show the importer's `needs_review` notes in the UI.
+
 ## Layout
 - `server.py` HTTP API and static files; `judge.py` comparison; `sql_runner.py`, `pandas_runner.py`, `sandbox_pandas.py` execution; `cases.py` custom testcases; `userdb.py` SQLite state.
 - `web/` vanilla JS, no build step. `tests/stub_server.py` serves the UI with fake data on port 8010.

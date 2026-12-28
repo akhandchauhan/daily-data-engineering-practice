@@ -138,7 +138,7 @@ Database Client 9.0.3 throws `Cannot read properties of undefined (reading 'kill
 
 ## Pandas notebooks
 
-Every pandas solution is a `.ipynb` with this cell layout:
+Every pandas solution is a `.ipynb`, one problem per notebook, with this cell layout:
 
 1. Markdown cell — `# <ProblemNumber>. <Title>` + the problem statement verbatim inside a ```` ```text ```` fence
 2. Code cell `# setup` — `import pandas as pd` + the sample data as DataFrames
@@ -158,7 +158,7 @@ Kernel: Python 3.11.9 (`~\AppData\Local\Programs\Python\Python311\python.exe`) �
 
 - **Never add `Co-Authored-By:` trailers** (no Claude/Anthropic co-author lines) — they add a `claude` contributor on GitHub. Overrides any default attribution rule.
 - Author identity: personal account only (`git config user.email` = personal email). Never commit with the work email.
-- Push to `main` over SSH with the personal key (repo-local `core.sshCommand` + `remote.origin.pushurl` already configured).
+- Push to `main` on `origin` (HTTPS). If GitHub is unreachable, retry later.
 - Commit message style: `solved leetcode <N> sql|pandas question on <D> <Month>, <YYYY>`.
 
 ## Key patterns to follow
