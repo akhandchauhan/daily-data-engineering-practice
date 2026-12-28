@@ -2,10 +2,10 @@
 
 -- Table: Candidates
 -- +--------------+---------+ 
--- \| Column Name  \| Type    \| 
+-- | Column Name  | Type    | 
 -- +--------------+---------+ 
--- \| candidate_id \| int     \| 
--- \| skill        \| varchar \|
+-- | candidate_id | int     | 
+-- | skill        | varchar |
 -- +--------------+---------+
 -- (candidate_id, skill) is the primary key (columns with unique values) for this table.
 -- Each row includes candidate_id and skill.
@@ -17,27 +17,27 @@
 -- Input: 
 -- Candidates table:
 -- +---------------+--------------+
--- \| candidate_id  \| skill        \| 
+-- | candidate_id  | skill        | 
 -- +---------------+--------------+
--- \| 123           \| Python       \|
--- \| 234           \| R            \| 
--- \| 123           \| Tableau      \| 
--- \| 123           \| PostgreSQL   \| 
--- \| 234           \| PowerBI      \| 
--- \| 234           \| SQL Server   \| 
--- \| 147           \| Python       \| 
--- \| 147           \| Tableau      \| 
--- \| 147           \| Java         \|
--- \| 147           \| PostgreSQL   \|
--- \| 256           \| Tableau      \|
--- \| 102           \| DataAnalysis \|
+-- | 123           | Python       |
+-- | 234           | R            | 
+-- | 123           | Tableau      | 
+-- | 123           | PostgreSQL   | 
+-- | 234           | PowerBI      | 
+-- | 234           | SQL Server   | 
+-- | 147           | Python       | 
+-- | 147           | Tableau      | 
+-- | 147           | Java         |
+-- | 147           | PostgreSQL   |
+-- | 256           | Tableau      |
+-- | 102           | DataAnalysis |
 -- +---------------+--------------+
 -- Output: 
 -- +--------------+
--- \| candidate_id \|  
+-- | candidate_id |  
 -- +--------------+
--- \| 123          \|  
--- \| 147          \| 
+-- | 123          |  
+-- | 147          | 
 -- +--------------+
 -- Explanation: 
 -- - Candidates 123 and 147 possess the necessary skills in Python, Tableau, and 
@@ -46,9 +46,12 @@
 -- - Candidate 256 has proficiency in Tableau but is missing skills in Python and 
 -- PostgreSQL.
 -- The output table is sorted by candidate_id in ascending order.
+
 drop table Candidates;
+
 Create table If Not Exists Candidates (candidate_id int, skill varchar(30));
 Truncate table Candidates;
+
 INSERT INTO Candidates (candidate_id, skill) VALUES
 ('123', 'Python'),
 ('234', 'R'),
@@ -63,13 +66,19 @@ INSERT INTO Candidates (candidate_id, skill) VALUES
 ('256', 'Tableau'),
 ('102', 'DataAnalysis');
 
--- m1
-SELECT candidate_id
-FROM Candidates 
-WHERE skill IN ('Python','Tableau','PostgreSQL')
-GROUP BY candidate_id
-HAVING COUNT(DISTINCT skill) = 3
-ORDER BY candidate_id;
+-- m1 28 Dec, 2026
+SELECT
+    candidate_id
+FROM
+    Candidates
+WHERE
+    skill IN ('Python', 'Tableau', 'PostgreSQL')
+GROUP BY
+    candidate_id
+HAVING
+    COUNT(DISTINCT skill)=3
+ORDER BY
+    candidate_id ;
 
 -- m2
 SELECT candidate_id
