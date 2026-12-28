@@ -82,7 +82,6 @@ ORDER BY
 
 -- improve: ORDER BY first_ranking, second_ranking sorts whole rows, so second_col stays paired with first_col; rank each column in its own CTE and join on the rank
 -- m2 = wrong query
-
 WITH data_ranking AS (
     SELECT 
             first_col,
