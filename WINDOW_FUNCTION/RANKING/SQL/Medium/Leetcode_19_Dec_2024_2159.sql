@@ -46,26 +46,41 @@ INSERT INTO Data (first_col, second_col) VALUES
 (3, 1),
 (1, 4);
 
-WITH cte1 AS (
-    SELECT 
-        first_col, 
-        ROW_NUMBER() OVER (ORDER BY first_col) AS rnk1
-    FROM Data
-),
-cte2 AS (
-    SELECT 
-        second_col, 
-        ROW_NUMBER() OVER (ORDER BY second_col DESC) AS rnk2
-    FROM Data
-)
-SELECT 
-    cte1.first_col, 
-    cte2.second_col
-FROM cte1
-JOIN cte2
-ON cte1.rnk1 = cte2.rnk2;
+-- m1 28 Dec, 2026
+WITH 
+    first_col_info AS (
+    SELECT
+        first_col,
+        ROW_NUMBER() OVER(
+            ORDER BY first_col
+        ) AS first_rank
+    FROM
+        Data
+ ),
+ second_col_info AS (
+     SELECT
+         second_col,
+         ROW_NUMBER() OVER(
+               ORDER BY second_col DESC
+         ) AS second_rank
+     FROM
+         data
+ )
+SELECT
+    fci.first_col,
+    sci.second_col
+FROM
+     first_col_info fci
+JOIN
+    second_col_info sci
+ON
+    fci.first_rank=sci.second_rank
+ORDER BY
+    fci.first_rank,
+    sci.second_rank ;
+   
 
-
+-- improve: ORDER BY first_ranking, second_ranking sorts whole rows, so second_col stays paired with first_col; rank each column in its own CTE and join on the rank
 -- m2 = wrong query
 
 WITH data_ranking AS (
