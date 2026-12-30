@@ -56,13 +56,16 @@ INSERT INTO Bikes (ride_id, bike_number, start_time, end_time) VALUES
 (5, 'W00576', '2012-03-25 08:10:00', '2012-03-25 09:10:00'),
 (6, 'W00576', '2012-03-28 02:30:00', '2012-03-28 02:50:00');
 
--- m1
-SELECT 
+-- m1 30 Dec, 2026
+SELECT
     bike_number,
     MAX(end_time) AS end_time
-FROM Bikes
-GROUP BY bike_number
-ORDER BY end_time DESC;
+FROM
+    Bikes
+GROUP BY
+    bike_number
+ORDER BY
+    end_time DESC ;
 
 -- m2
 SELECT bike_number, end_time
