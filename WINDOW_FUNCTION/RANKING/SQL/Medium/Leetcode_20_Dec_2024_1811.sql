@@ -1,5 +1,4 @@
 -- 1811. Find Interview Candidates
--- SQL Schema
 
 -- Table: Contests
 -- +--------------+------+
@@ -30,7 +29,7 @@
 -- Write an SQL query to report the name and the mail of all interview 
 -- candidates. A user is an interview candidate if at least one of these two 
 -- conditions is true:
--- The user won any medal in three or more consecutive contests.
+-- The user won any medal in three or more consecutive contests
 -- The user won the gold medal in three or more different contests 
 -- (not necessarily consecutive).
 -- Return the result table in any order.
@@ -71,8 +70,6 @@
 --     - Note that he also won a medal in 3 other consecutive contests (194, 195, and 196).
 -- Alice won a medal in 3 consecutive contests (191, 192, and 193), so we include her in the result table.
 -- Quarz won a medal in 5 consecutive contests (190, 191, 192, 193, and 194), so we include them in the result table.
-
-DROP TABLE Users;
 DROP TABLE Contests;
 CREATE TABLE Users (
     user_id INT PRIMARY KEY,
@@ -90,6 +87,14 @@ CREATE TABLE Contests (
     FOREIGN KEY (bronze_medal) REFERENCES Users(user_id)
 );
 
+-- Users table
+INSERT INTO Users (user_id, mail, name) VALUES
+(1, 'sarah@leetcode.com', 'Sarah'),
+(2, 'bob@leetcode.com', 'Bob'),
+(3, 'alice@leetcode.com', 'Alice'),
+(4, 'hercy@leetcode.com', 'Hercy'),
+(5, 'quarz@leetcode.com', 'Quarz');
+
 -- Contests table
 INSERT INTO Contests (contest_id, gold_medal, silver_medal, bronze_medal) VALUES
 (190, 1, 5, 2),
@@ -100,13 +105,6 @@ INSERT INTO Contests (contest_id, gold_medal, silver_medal, bronze_medal) VALUES
 (195, 4, 2, 1),
 (196, 1, 5, 2);
 
--- Users table
-INSERT INTO Users (user_id, mail, name) VALUES
-(1, 'sarah@leetcode.com', 'Sarah'),
-(2, 'bob@leetcode.com', 'Bob'),
-(3, 'alice@leetcode.com', 'Alice'),
-(4, 'hercy@leetcode.com', 'Hercy'),
-(5, 'quarz@leetcode.com', 'Quarz');
 
 -- m1
 WITH cte AS (
@@ -208,3 +206,83 @@ SELECT
 FROM final f 
 JOIN Users u 
 ON f.user_id = u.user_id;
+
+
+-- m3 30 Dec, 2026
+WITH contest_info AS (
+    SELECT
+        contest_id,
+        gold_medal AS user_id,
+        'gold' AS medal_type
+    FROM
+        Contests
+    UNION ALL
+    SELECT
+        contest_id,
+        silver_medal,
+        'silver'
+    FROM
+        Contests
+    UNION ALL
+    SELECT
+        contest_id,
+        bronze_medal,
+        'bronze'
+    FROM
+        Contests
+),
+gold_user AS (
+    SELECT
+        user_id
+    FROM
+        contest_info
+    WHERE
+        medal_type='gold'
+    GROUP BY
+        user_id
+    HAVING
+        COUNT(DISTINCT contest_id)>=3
+),
+consecutive_contest_info AS (
+    SELECT
+        user_id,
+        contest_id,
+        contest_id-ROW_NUMBER() OVER(
+            PARTITION BY user_id
+            ORDER BY contest_id
+        ) AS user_group
+    FROM
+        contest_info
+),
+consecutive_user AS (
+    SELECT
+        DISTINCT
+            user_id
+    FROM
+        consecutive_contest_info
+    GROUP BY
+        user_id,
+        user_group
+    HAVING
+        COUNT(*)>=3
+),
+interview_user AS (
+    SELECT
+        user_id
+    FROM
+        consecutive_user
+    UNION
+    SELECT
+        user_id
+    FROM
+        gold_user
+)
+SELECT
+    u.name,
+    u.mail
+FROM
+    interview_user iu
+JOIN
+    users u
+ON
+    u.user_id=iu.user_id ;
