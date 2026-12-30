@@ -340,3 +340,16 @@ A filtered DataFrame with no matches has zero rows, the same as an empty SQL res
 if result.empty:
     return pd.DataFrame({'SecondHighestSalary': [None]})
 ```
+
+## UNION
+
+### 28. UNION ALL is `pd.concat`, UNION is `concat` + `drop_duplicates`
+
+`concat` stacks rows and keeps duplicates, like `UNION ALL`. Add `drop_duplicates()` to get `UNION`. Unlike SQL, columns are matched by name, not position, so a differently named column becomes a new NaN-filled column.
+
+```python
+pd.concat([a, b], ignore_index=True)                   # UNION ALL
+pd.concat([a, b], ignore_index=True).drop_duplicates() # UNION
+```
+
+`ignore_index=True` gives a clean 0..n index. `drop_duplicates` treats two NaN values as equal, like `UNION` does with NULLs.
