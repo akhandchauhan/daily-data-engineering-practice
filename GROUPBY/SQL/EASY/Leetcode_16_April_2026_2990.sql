@@ -101,7 +101,7 @@ WHERE mortage_flag = 1
 AND refinance_flag = 1
 ORDER BY user_id;
 
--- m3
+-- m3 30 Dec, 2026
 SELECT user_id
 FROM Sessions
 WHERE loan_type IN ('Mortgage','Refinance')
