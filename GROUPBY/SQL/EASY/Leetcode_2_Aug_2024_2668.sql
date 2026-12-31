@@ -59,6 +59,7 @@
 -- - emp_id 5 has only one salary record so that is already an updated salary.
 -- - emp_id 6 has two records with a salary of 79632, 90000 out of these 90000 is 
 -- an updated salary.
+
  drop Table Salary;
 Create table If Not Exists Salary (emp_id int,firstname varchar(100),
 lastname varchar(100),salary int, department_id varchar(100));
@@ -77,8 +78,9 @@ VALUES
 (6, 'Natasha', 'Swanson', 90000, 'D1005');
 
 
--- m1
-SELECT emp_id, firstname, lastname,department_id,MAX(salary)
+-- improve: GROUP BY department_id (and names) splits an employee whose department changed into one row per department; group by emp_id only or use m2/m3
+-- m1 this is wrong
+SELECT emp_id, firstname, lastname,MAX(salary) AS salary, department_id
 FROM Salary
 GROUP BY emp_id, firstname, lastname,department_id
 ORDER BY emp_id;
@@ -102,22 +104,31 @@ FROM salary_info
 WHERE salary = latest_salary
 ORDER BY emp_id;
 
--- m3
-WITH emp_salary_ranked AS (
-SELECT
-    *,
-    ROW_NUMBER() OVER(
-        PARTITION BY emp_id
-        ORDER BY salary DESC
-    ) AS salary_ranked
-FROM Salary
+-- m3 31 Dec, 2026
+WITH 
+    emp_info AS (
+    SELECT
+        emp_id,
+        firstname,
+        lastname,
+        salary,
+        department_id,
+        ROW_NUMBER() OVER(
+            PARTITION BY emp_id
+            ORDER BY salary DESC
+        ) AS emp_salary_rank
+    FROM
+        Salary
 )
-SELECT 
+SELECT
     emp_id,
     firstname,
     lastname,
     salary,
     department_id
-FROM emp_salary_ranked
-WHERE salary_ranked = 1
-ORDER BY emp_id;
+FROM
+    emp_info
+WHERE
+    emp_salary_rank=1
+ORDER BY
+    emp_id ;
