@@ -73,15 +73,22 @@ HAVING AVG(price) >(SELECT AVG(price) from Listings)
 ORDER BY city;
 
 --m2
-WITH city_info AS (
-SELECT 
+WITH
+    city_price_info AS (
+SELECT
     city,
-    AVG(price) OVER() AS overall_avg,
-    AVG(price) OVER(PARTITION BY city) AS city_avg
-FROM Listings
+    AVG(price) OVER(
+        PARTITION BY city
+    ) AS city_avg_price,
+    AVG(price) OVER() AS national_avg_home_price
+FROM
+    Listings
 )
-SELECT 
+SELECT
     DISTINCT city
-FROM city_info 
-WHERE city_avg > overall_avg
-ORDER BY city;
+FROM
+    city_price_info
+WHERE
+    city_avg_price>national_avg_home_price
+ORDER BY
+    city ;
