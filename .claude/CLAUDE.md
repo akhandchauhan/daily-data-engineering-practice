@@ -1,3 +1,5 @@
+Start the practice app server: `python PRACTICE_APP/server.py` (from the repo root), then open http://localhost:8000. Stop with Ctrl+C.
+
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
