@@ -71,6 +71,7 @@ INSERT INTO Traffic (user_id, activity, activity_date) VALUES
 (5, 'login', '2019-06-21'),
 (5, 'logout', '2019-06-21');
 
+-- improve: output column is activity_date but the problem asks for login_date; alias it (AS login_date)
 -- m1
 WITH user_info AS (
     SELECT 
@@ -88,6 +89,7 @@ WHERE user_activity_rank = 1
 AND activity_date between DATE_ADD('2019-06-30',  INTERVAL - 90 DAY) AND '2019-06-30'
 GROUP BY activity_date;
 
+-- improve: output column is activity_date but the problem asks for login_date; alias it (AS login_date)
 -- m2
 WITH user_info AS (
     SELECT 
@@ -103,3 +105,35 @@ SELECT
 FROM user_info
 WHERE activity_date between DATE_SUB('2019-06-30', INTERVAL 90 DAY) AND '2019-06-30'
 GROUP BY activity_date;
+
+
+--m3 1 Jan, 2027
+WITH 
+    user_login_info AS (
+    SELECT
+        user_id,
+        activity,
+        activity_date,
+        ROW_NUMBER() OVER(
+            PARTITION BY user_id
+            ORDER BY activity_date
+        ) AS user_activity_rank
+    FROM
+        Traffic
+    WHERE
+        activity='login'
+)
+
+SELECT
+    activity_date AS login_date,
+    COUNT(user_id) AS user_count
+FROM
+    user_login_info
+WHERE
+    user_activity_rank=1
+AND
+    activity_date >= DATE_SUB('2019-06-30', INTERVAL 90 DAY)
+AND
+    activity_date <= '2019-06-30'
+GROUP BY
+    activity_date ;
