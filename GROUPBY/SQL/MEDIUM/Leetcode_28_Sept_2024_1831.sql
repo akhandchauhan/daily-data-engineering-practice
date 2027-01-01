@@ -108,3 +108,26 @@ SELECT transaction_id
 FROM cte
 WHERE rnk = 1
 ORDER BY 1;
+
+
+-- m5 1 Jan, 2027
+
+WITH transaction_info AS (
+    SELECT
+        transaction_id,
+        DATE(day) AS day,
+        amount,
+        MAX(amount) OVER(
+            PARTITION BY DATE(day)
+        ) AS max_amt_day
+    FROM
+        Transactions
+)
+SELECT
+    transaction_id
+FROM
+    transaction_info
+WHERE
+    max_amt_day=amount 
+ORDER BY
+    transaction_id;
